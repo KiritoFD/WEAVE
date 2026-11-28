@@ -23,6 +23,10 @@ STYLES = ('Early_Renaissance', 'Impressionism', 'Minimalism', 'Rococo', 'Ukiyo_e
 
 def _canonical(im):
     from PIL import Image
+    try:
+        im.draft('RGB',(768,768))
+    except Exception:
+        pass
     im=im.convert('RGB')
     w,h=im.size
     if w!=h:

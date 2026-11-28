@@ -6,7 +6,7 @@ if tmux has-session -t cleave-r3-s1 2>/dev/null; then
     echo 'Existing cleave-r3-s1 session; inspect before starting another.' >&2
     exit 1
 fi
-if pgrep -f '^python3 .*exp.paper_evidence.same150' >/dev/null; then
+if pgrep -f '^python3 .*exp.paper_evidence.(same150|matched_one|stats_s1|scoring|report_s1)' >/dev/null; then
     echo 'Existing evidence worker; refusing duplicate.' >&2
     exit 1
 fi

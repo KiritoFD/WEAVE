@@ -8,22 +8,38 @@ def main():
     out=OUT
     a0=read(out/'A0_manifest.json') if (out/'A0_manifest.json').exists() else {}
     a2=read(out/'A2_source_inventory.json') if (out/'A2_source_inventory.json').exists() else {}
-    same=read(out/'same150/summary.json')
+    same_path=out/'same150/summary.json'
+    same=read(same_path) if same_path.exists() else {}
     stats=read(out/'paired_test750.json') if (out/'paired_test750.json').exists() else {}
     matched=ROOT/'runs/paper_evidence_r3/matched_one'
     done=matched/'generation_complete.json'
     progress_path=matched/'progress.json'
     prog=read(progress_path) if progress_path.exists() else {}
     sg_count=150 if (ROOT/'docs/baseline/StyleGallery/eval_stylegallery.json').exists() else 0
+    if same and not any('metrics' in v for v in same.values()):same={}
+    if not same and (out/'same150/per_task.json').exists():
+      import numpy as np
+      from .scoring import _cluster_ci
+      task_by_id={t['task_id']:t for t in read(ROOT/'eval_protocol/tasks_750.json')['tasks']}
+      raw=read(out/'same150/per_task.json')['rows']
+      same={}
+      for arm in ('identity','reconstruction','StyleGallery'):
+        pairs=[(r['src_stem'],r['metrics'][arm]) for r in raw if arm in r['metrics'] and 'dino_c' in r['metrics'][arm]]
+        if not pairs:continue
+        metrics={m:_cluster_ci([v[m] for _,v in pairs],[s for s,_ in pairs]) for m in ('dino_c','lpips','gray_ssim','target_top1')}
+        same[arm]={'n':len(pairs),'metrics':metrics}
     lines=['# REVIEW_S1｜3060 第一片状态与结果','',
       '更新时间以本报告文件时间为准。测试集 `tasks_750` 曾参与开发，因此本片配对统计不能称独立盲测。所有数字来自保存的逐任务数据；缺失项明确保留。','',
       '## 已完成证据','','- A0 远端清单已生成于 WSL 的 `runs/paper_evidence_r3/s1/A0_manifest.json`；规范 test750 为 600 Cross + 150 Same。F7 只按指定产物目录盘点，不重跑。',
-      f'- Same150 Identity / A0→S10 / StyleGallery 输出已逐图评分。分数：`same150/summary.json`。SG Same150 复用 {sg_count}/150 输出。',
+      f'- Same150 Identity / A0→S10 / StyleGallery 输出已逐图评分。SG Same150 复用 {sg_count}/150 输出。逐任务来源：`runs/paper_evidence_r3/s1/same150/per_task.json`。',
       '- Identity 是像素级 sanity control；A0→S10 是重建下界。A3 的 Same150 结果不是独立泛化。','',
       '| Same150 臂 | n | DINO-C | LPIPS | 灰度 SSIM | Target Top-1 |','|---|---:|---:|---:|---:|---:|']
-    for arm in ('identity','reconstruction','StyleGallery'):
-      if arm not in same:continue
-      m=same[arm]['metrics']; lines.append(f"| {arm} | {same[arm]['n']} | {m['dino_c']['mean']:.4f} [{m['dino_c']['ci95'][0]:.4f}, {m['dino_c']['ci95'][1]:.4f}] | {m['lpips']['mean']:.4f} | {m['gray_ssim']['mean']:.4f} | {100*m['target_top1']['mean']:.2f}% |")
+    if same:
+      for arm in ('identity','reconstruction','StyleGallery'):
+        if arm not in same:continue
+        m=same[arm]['metrics']; lines.append(f"| {arm} | {same[arm]['n']} | {m['dino_c']['mean']:.4f} [{m['dino_c']['ci95'][0]:.4f}, {m['dino_c']['ci95'][1]:.4f}] | {m['lpips']['mean']:.4f} | {m['gray_ssim']['mean']:.4f} | {100*m['target_top1']['mean']:.2f}% |")
+    else:
+      lines.append('| 尚未重评 | — | — | — | — | — |')
     lines += ['', '## 配对统计状态','']
     if stats:
       lps=sum(x['metric']=='lpips' for x in stats['comparisons'])

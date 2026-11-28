@@ -19,6 +19,7 @@ for p in ['runs/a0/a0_encoder_only.pt','runs/v36_art_foundation/checkpoints/v36_
 print('asset_preflight=ready',flush=True)
 PY
 mkdir -p runs/paper_evidence_r3/s1/logs
+rm -f runs/paper_evidence_r3/s1/exit_code
 python3 -u -m exp.paper_evidence.same150 --stage score > runs/paper_evidence_r3/s1/logs/A3_score.log 2>&1
 python3 -u -m exp.paper_evidence.stats_s1 > runs/paper_evidence_r3/s1/logs/A2_stats.log 2>&1 &
 stats_pid=$!

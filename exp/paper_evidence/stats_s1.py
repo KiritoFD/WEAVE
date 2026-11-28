@@ -34,6 +34,22 @@ def _valid_tasks(rows,metrics=('dino_c','dino_s','target_top1')):
     return {r['task_id'] for r in rows if all(m in r and np.isfinite(float(r[m])) for m in metrics)}
 
 
+def _pareto_check():
+    """Validate the required vector outputs exist and describe current row coverage."""
+    from docs.performance.plot_cleave_pareto import collect_triptych_data
+    data=collect_triptych_data()
+    svg=ROOT/'docs/performance/figures/cleave_pareto_latest.svg'
+    html=ROOT/'docs/performance/figures/cleave_pareto_latest.html'
+    rec={'source':'existing docs/performance/plot_cleave_pareto.py output',
+         'svg':svg.relative_to(ROOT).as_posix(),'html':html.relative_to(ROOT).as_posix(),
+         'svg_present':svg.is_file(),'html_present':html.is_file(),
+         'ours_pcore_points':len(data['ours_pcore']),'ours_ecore_points':len(data['ours_ecore']),
+         'external_points':len(data['external']),'updated_by_s1':False,
+         'note':'Existing files are preserved. This 3060 Same150 task is not a completed test750 stage and supplies no new Pareto point.'}
+    write(OUT/'pareto_checkpoint.json',rec)
+    return rec
+
+
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--refresh',action='store_true');a=ap.parse_args()
     started=time.monotonic();tasks=read(ROOT/'eval_protocol/tasks_750.json')['tasks'];tid={t['task_id']:t for t in tasks}
@@ -81,7 +97,8 @@ def main():
         'valid_joint_dino_c_dino_s_top1':len(_valid_tasks(v['rows'])),
         'valid_joint_task_ids_sha256':hashlib.sha256('\n'.join(sorted(_valid_tasks(v['rows']))).encode()).hexdigest()} for k,v in methods.items()},
       'unavailable_row_methods':inventory,'comparisons':comparisons,'elapsed_cpu_seconds':time.monotonic()-started,
-      'caveat':'Fixed test750 was used for development; these paired statistics describe the frozen set, not an independent blind test. Missing rows are not inferred from aggregate means.'}
+      'caveat':'Fixed test750 was used for development; these paired statistics describe the frozen set, not an independent blind test. Missing rows are not inferred from aggregate means.',
+      'pareto_checkpoint':_pareto_check()}
     out=OUT/'paired_test750.json';write(out,result)
     _write_coverage(result)
     _matched_content(methods)
