@@ -37,7 +37,7 @@ def _valid_tasks(rows,metrics=('dino_c','dino_s','target_top1')):
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--refresh',action='store_true');a=ap.parse_args()
     started=time.monotonic();tasks=read(ROOT/'eval_protocol/tasks_750.json')['tasks'];tid={t['task_id']:t for t in tasks}
-    source=ROOT/'runs/cross_all750_comparison/cleave_rows.json'
+    source=OUT/'input_cache/cleave_rows.json' if (OUT/'input_cache/cleave_rows.json').exists() else ROOT/'runs/cross_all750_comparison/cleave_rows.json'
     methods={}
     ours=[]
     for arm in read(source):
@@ -47,10 +47,12 @@ def main():
         ours.append(arm['arm'])
     baseline_files={
       'StyleGallery':ROOT/'docs/baseline/StyleGallery/eval_stylegallery.json',
-      'Qwen-Image-2.1-Turbo':ROOT/'docs/baseline/QwenImage21Turbo/eval/eval.json',
+      'Qwen-Image-2.1-Turbo':(OUT/'input_cache/qwen_eval.json' if (OUT/'input_cache/qwen_eval.json').exists() else ROOT/'docs/baseline/QwenImage21Turbo/eval/eval.json'),
       'Hist2Style':ROOT/'docs/baseline/Hist2Style/eval/eval.json',
     }
+    cache_baselines={'Qwen-Image-2.1-Turbo':OUT/'input_cache/qwen_eval.json'}
     for name,path in baseline_files.items():
+        if not path.is_file() and name in cache_baselines:path=cache_baselines[name]
         if not path.is_file():continue
         pack=read(path);rows=_normalize_rows(pack.get('rows',[]))
         rows=[dict(r,src_stem=tid[r['task_id']]['source_stem'],is_cross=tid[r['task_id']]['is_cross']) for r in rows if r['task_id'] in tid]
@@ -69,8 +71,9 @@ def main():
                         q.update(comparison=name,branch=family,arm=arm,split=split,metric=metric)
                         comparisons.append(q)
     inventory=[]
+    comp_path=OUT/'input_cache/comparison.json' if (OUT/'input_cache/comparison.json').exists() else ROOT/'docs/performance/protocol_comparison/comparison.json'
     for item in ('StyleShot','StyTr2','AesPA','Seedream 4.5','AdaIN','SaMST','SaMAM','CUT','SD-Turbo'):
-        inventory.append({'method':item,'aggregated_available':any(x['name']==item for x in read(ROOT/'docs/performance/protocol_comparison/comparison.json')['baselines']),
+        inventory.append({'method':item,'aggregated_available':any(x['name']==item for x in read(comp_path)['baselines']),
                            'per_task_rows_available':item in methods})
     result={'protocol':'Fixed test750 tasks; Cross600 primary, Same150 separate; all paired by exact task_id; cluster bootstrap resamples 150 source images preserving their rows.',
       'bootstrap':{'draws':BOOT,'seed':SEED},'source_hash':sha(source),'methods':{k:{'source':v['source'],'sha256':v['sha256'],'n_rows':v['n'],

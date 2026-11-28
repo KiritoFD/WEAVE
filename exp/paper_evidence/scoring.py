@@ -157,15 +157,17 @@ def _summary(arms,contract):
     sg=read(ROOT/'runs/paper_evidence_r3/s1/same150/per_task.json')['rows']
     sg=[dict(task_id=r['task_id'],src_stem=r['src_stem'],is_cross=r['is_cross'],
              dino_c=r['metrics']['StyleGallery']['dino_c'],
-             dino_s=r['metrics']['StyleGallery'].get('bank_dino_s',r['metrics']['StyleGallery'].get('dino_s',0)),
+             dino_s=r['metrics']['StyleGallery'].get('inst_dino_s',0),
              target_top1=r['metrics']['StyleGallery']['target_top1'],lpips=r['metrics']['StyleGallery']['lpips']) for r in sg]
     for name,rows in arms.items():
         result['paired_vs_sg'][name]={}
-        for m in ('dino_c','dino_s','target_top1','lpips'):
+        for m in ('dino_c','inst_dino_s','inst_csd','dino_s','target_top1','lpips'):
             if m=='dino_s':
                 result['paired_vs_sg'][name][m]=_paired(rows,sg,m,mask=lambda r:not r['is_cross'])
             elif m=='target_top1':result['paired_vs_sg'][name][m]=_paired(rows,sg,'target_top1',mask=lambda r:not r['is_cross'])
             elif m=='lpips':result['paired_vs_sg'][name][m]=_paired(rows,sg,'lpips',mask=lambda r:not r['is_cross'])
+            elif m=='inst_dino_s':result['paired_vs_sg'][name][m]=_paired(rows,sg,m,mask=lambda r:not r['is_cross'])
+            elif m=='inst_csd':result['paired_vs_sg'][name][m]={'status':'not available in historical SG per-task output'}
             else:result['paired_vs_sg'][name][m]=_paired(rows,sg,m,mask=lambda r:not r['is_cross'])
     return result
 
