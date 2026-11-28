@@ -19,6 +19,12 @@ for p in ['runs/a0/a0_encoder_only.pt','runs/v36_art_foundation/checkpoints/v36_
 print('asset_preflight=ready',flush=True)
 PY
 mkdir -p runs/paper_evidence_r3/s1/logs
-python3 -u -m exp.paper_evidence.matched_one --stage generate > runs/paper_evidence_r3/s1/logs/B2_generate.log 2>&1
-python3 -u -m exp.paper_evidence.matched_one --stage score > runs/paper_evidence_r3/s1/logs/B2_score.log 2>&1
+python3 -u -m exp.paper_evidence.stats_s1 > runs/paper_evidence_r3/s1/logs/A2_stats.log 2>&1 &
+stats_pid=$!
 python3 -u -m exp.paper_evidence.same150 --stage score > runs/paper_evidence_r3/s1/logs/A3_score.log 2>&1
+python3 -u -m exp.paper_evidence.matched_one --stage generate --limit 25 --batch 4 > runs/paper_evidence_r3/s1/logs/B2_pilot.log 2>&1
+python3 -u -m exp.paper_evidence.matched_one --stage generate --limit 150 --batch 4 > runs/paper_evidence_r3/s1/logs/B2_generate.log 2>&1
+python3 -u -m exp.paper_evidence.matched_one --stage score > runs/paper_evidence_r3/s1/logs/B2_score.log 2>&1
+wait "$stats_pid"
+python3 -u -m exp.paper_evidence.stats_s1 --refresh > runs/paper_evidence_r3/s1/logs/A2_stats_final.log 2>&1
+python3 -u -m exp.paper_evidence.report_s1 > runs/paper_evidence_r3/s1/logs/REVIEW_S1.log 2>&1
