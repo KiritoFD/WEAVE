@@ -21,6 +21,9 @@ def _normalize_rows(rows):
         r=dict(row)
         if 'dino_s' not in r and 'bank_dino_s' in r:r['dino_s']=r['bank_dino_s']
         if 'target_top1' not in r and 'top1' in r:r['target_top1']=r['top1']
+        if 'dino_s' not in r and 'metrics' in r:
+            m=r['metrics'].get('StyleGallery',{})
+            if 'bank_dino_s' in m:r['dino_s']=m['bank_dino_s']
         if 'src_stem' not in r:
             tid=r.get('task_id','')
             r['src_stem']=tid.rsplit('/',1)[0].split('/',1)[-1]

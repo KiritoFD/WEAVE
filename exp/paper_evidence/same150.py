@@ -79,10 +79,12 @@ def score():
     import torch.nn.functional as F
     from PIL import Image
     from skimage.metrics import structural_similarity
-    from src.utils import FeatureStack
+    from src.utils import FeatureStack, reference_bank
     from src.eval.metrics import bootstrap_source_ci
     tasks = same_tasks(read(ROOT/'eval_protocol/tasks_750.json')['tasks'])
     stack = FeatureStack('cuda')
+    ref_dino=[x for x in reference_bank('cuda')['dino']]
+    ref_stems={s:{r['stem'] for r in rs} for s,rs in read(ROOT/'eval_protocol/references_v1.json')['references'].items()}
     dest = SAME_DIR
     rows = read(dest/'per_task.json')['rows'] if (dest/'per_task.json').exists() else []
     seen = {r['task_id'] for r in rows}
@@ -100,9 +102,8 @@ def score():
     started = time.time()
     monotonic_started = time.monotonic()
     completed_before = len(rows)
+    row_index={r['task_id']:i for i,r in enumerate(rows)}
     for i,task in enumerate(tasks):
-        if task['task_id'] in seen:
-            continue
         paths = dict(identity=dest/'sources'/f'{i:03d}.png', reconstruction=dest/'reconstruction'/f'{i:03d}.png')
         j,_ = sgmap[task['task_id']]
         sg = sgroot/f"{j:04d}_{hashlib.sha256(task['task_id'].encode()).hexdigest()[:10]}.png"
@@ -125,7 +126,14 @@ def score():
         metrics = {}
         gray = np.array(images[0].convert('L'))
         for k,(arm,p) in enumerate(paths.items()):
+            sid=int(task['target_style_id'])
+            bank_sim=dino[k] @ ref_dino[sid].detach().cpu().numpy().T
+            if task['source_stem'] in ref_stems[task['target_style']]:
+                ref_records=read(ROOT/'eval_protocol/references_v1.json')['references'][task['target_style']]
+                for ri,record in enumerate(ref_records):
+                    if record['stem']==task['source_stem']:bank_sim[ri]=-1e9
             metrics[arm] = dict(dino_c=float(dino[k]@dino[0]), lpips=float(lp[k]),
+                bank_dino_s=float(np.max(bank_sim)),
                 gray_ssim=float(structural_similarity(gray, np.array(images[k].convert('L')),data_range=255)),
                 target_top1=int(csd[k].argmax()==task['target_style_id']), output_sha256=sha(p))
             if ref_path is not None:
@@ -134,7 +142,9 @@ def score():
         metrics['reference']=({'path':str(ref_path),'sha256':ref_sha,'id':ref_meta['stem'] if ref_meta else style_path.stem}
                               if ref_path is not None else
                               {'path':str(style_path),'sha256':ref_sha,'id':None,'status':'original reference mapping unresolved'})
-        rows.append(dict(task_id=task['task_id'],src_stem=task['source_stem'],source_style=task['source_style'],target_style=task['target_style'],is_cross=task['is_cross'],metrics=metrics))
+        item=dict(task_id=task['task_id'],src_stem=task['source_stem'],source_style=task['source_style'],target_style=task['target_style'],is_cross=task['is_cross'],metrics=metrics)
+        if task['task_id'] in row_index:rows[row_index[task['task_id']]]=item
+        else:row_index[task['task_id']]=len(rows);rows.append(item)
         write(dest/'per_task.json',dict(rows=rows,n=len(rows)))
         progress('A3_scoring',len(rows),150,started,completed_before=completed_before,
                  monotonic_started=monotonic_started)
