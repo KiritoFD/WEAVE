@@ -62,7 +62,7 @@ def main():
     for arm in read(source):
         rows=_normalize_rows(arm['rows'])
         rows=[dict(r,src_stem=tid[r['task_id']]['source_stem'],is_cross=tid[r['task_id']]['is_cross']) for r in rows if r['task_id'] in tid]
-        methods[arm['arm']]={'rows':rows,'source':arm['source'],'sha256':arm.get('sha256'),'n':len(rows)}
+        methods[arm['arm']]={'rows':rows,'source':arm['source'],'source_file_sha256':arm.get('sha256'),'n':len(rows)}
         ours.append(arm['arm'])
     baseline_files={
       'StyleGallery':ROOT/'docs/baseline/StyleGallery/eval_stylegallery.json',
@@ -75,7 +75,7 @@ def main():
         if not path.is_file():continue
         pack=read(path);rows=_normalize_rows(pack.get('rows',[]))
         rows=[dict(r,src_stem=tid[r['task_id']]['source_stem'],is_cross=tid[r['task_id']]['is_cross']) for r in rows if r['task_id'] in tid]
-        methods[name]={'rows':rows,'source':path.relative_to(ROOT).as_posix(),'sha256':sha(path),'n':len(rows)}
+        methods[name]={'rows':rows,'source':path.relative_to(ROOT).as_posix(),'source_file_sha256':sha(path),'n':len(rows)}
     all_methods={'P8_P':sorted(x for x in ours if x.startswith('P8_')),'P9_E':sorted(x for x in ours if x.startswith('P9_'))}
     comparisons=[]
     for name,record in methods.items():
@@ -95,7 +95,7 @@ def main():
         inventory.append({'method':item,'aggregated_available':any(x['name']==item for x in read(comp_path)['baselines']),
                            'per_task_rows_available':item in methods})
     result={'protocol':'Fixed test750 tasks; Cross600 primary, Same150 separate; all paired by exact task_id; cluster bootstrap resamples 150 source images preserving their rows.',
-      'bootstrap':{'draws':BOOT,'seed':SEED},'source_hash':sha(source),'methods':{k:{'source':v['source'],'sha256':v['sha256'],'n_rows':v['n'],
+      'bootstrap':{'draws':BOOT,'seed':SEED},'source_hash':sha(source),'methods':{k:{'source':v['source'],'source_file_sha256':v.get('source_file_sha256'),'n_rows':v['n'],
         'metric_coverage':{m:sum(1 for r in v['rows'] if m in r and np.isfinite(float(r[m]))) for m in METRICS},
         'valid_joint_dino_c_dino_s_top1':len(_valid_tasks(v['rows'])),
         'valid_joint_task_ids_sha256':hashlib.sha256('\n'.join(sorted(_valid_tasks(v['rows']))).encode()).hexdigest()} for k,v in methods.items()},

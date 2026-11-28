@@ -16,7 +16,7 @@ from pathlib import Path
 
 from .common import ROOT, OUT, read, sha, write, same_tasks
 
-DEST = ROOT / 'runs/paper_evidence_r3/matched_one'
+DEST = Path(os.environ.get('WEAVE_MATCHED_ONE_DEST', str(ROOT / 'runs/paper_evidence_r3/matched_one')))
 TAUS = (.35, .50, .65, .80)
 STYLES = ('Early_Renaissance', 'Impressionism', 'Minimalism', 'Rococo', 'Ukiyo_e')
 
@@ -50,16 +50,17 @@ def local_path(value):
     return p
 
 
-def input_contract(*, validate_paths=True):
+def input_contract(*, validate_paths=True, full_test750=False):
     all_tasks = read(ROOT / 'eval_protocol/tasks_750.json')['tasks']
-    tasks = same_tasks(all_tasks)
+    tasks = all_tasks if full_test750 else same_tasks(all_tasks)
     task_ids={t['task_id'] for t in tasks}
     with (ROOT / 'docs/baseline/StyleGallery/sg750_manifest.csv').open(
             encoding='utf-8-sig', newline='') as fp:
         sg_all = {r['task_id']: r for r in csv.DictReader(fp)}
     sg={tid:sg_all[tid] for tid in task_ids}
-    if len(tasks) != 150 or len(sg) != 150 or set(sg) != task_ids:
-        raise ValueError('Expected canonical Same150 task IDs')
+    expected=750 if full_test750 else 150
+    if len(tasks) != expected or len(sg) != expected or set(sg) != task_ids:
+        raise ValueError(f'Expected canonical task set of {expected} rows')
     refs = {}
     for task in tasks:
         row = sg[task['task_id']]
@@ -86,7 +87,7 @@ def progress(stage, completed, total, started, before=0):
     print(status, flush=True)
 
 
-def generate(batch=4, limit=150):
+def generate(batch=4, limit=150, resume=False, full_test750=False):
     import numpy as np
     import torch
     from PIL import Image
@@ -99,7 +100,8 @@ def generate(batch=4, limit=150):
     from src.utils.protocol import EVAL_SEED
     from src.utils.raw_io import RawWriter
 
-    tasks, sg, refs = input_contract()
+    tasks, sg, refs = input_contract(full_test750=full_test750)
+    total=len(tasks)
     paths = dict(checkpoint=ROOT/'runs/v36_art_foundation/checkpoints/v36_main_p2_final.pt',
                  eval_assets=ROOT/'runs/v36_art_foundation/cache/v36_eval_assets.pt',
                  priors=ROOT/'runs/v36_art_foundation/cache/v36_seen_train_priors.pt',
@@ -117,6 +119,7 @@ def generate(batch=4, limit=150):
                     preprocess='RGB center-crop square; resize512 BILINEAR; RGB01',
                     configuration=dict(start='I2', wj=3.8, wc=1.6, steps=6,
                                        gamma=.85, seed=EVAL_SEED, taus=TAUS),
+                    evaluation_set='test750' if full_test750 else 'same150',
                     noise='CPU torch.randn canonical test750 order, then subset by original task index',
                     source_pixel_hashes={t['task_id']:t['source_sha256'] for t in tasks})
     # JSON round-trip normalizes tuples before comparing a resumed run.
@@ -130,6 +133,16 @@ def generate(batch=4, limit=150):
         rc = torch.load(refcache, map_location='cpu', weights_only=False)
         if rc['contract'] != contract:
             raise ValueError('Reference feature contract changed')
+    elif (ROOT/'runs/paper_evidence_r3/matched_one/reference_conditions.pt').is_file():
+        # Same 5 original RGB references and same frozen A0/ConvNeXt contracts;
+        # evaluation task scope differs, reference feature tensors do not.
+        source_cache=torch.load(ROOT/'runs/paper_evidence_r3/matched_one/reference_conditions.pt',map_location='cpu',weights_only=False)
+        old=source_cache['contract']
+        for key in ('references','reference_rel_paths','preprocess'):
+            if old.get(key)!=contract.get(key):raise ValueError(f'Reusable reference cache mismatch: {key}')
+        rc=dict(source_cache);rc['contract']=contract
+        refcache.parent.mkdir(parents=True,exist_ok=True)
+        torch.save(rc,refcache.with_suffix('.tmp'));refcache.with_suffix('.tmp').replace(refcache)
     else:
         ims = []
         for style_name in STYLES:
@@ -187,23 +200,26 @@ def generate(batch=4, limit=150):
     complete_arms=[]
     for tau in TAUS:
         name = f'Matched_One_{int(tau*100):02d}'
-        writer = RawWriter(name, DEST/'raw', kind='r3_matched_reference_same150', expected_tasks=150)
+        writer = RawWriter(name, DEST/'raw', kind='r3_matched_reference_test750' if full_test750 else 'r3_matched_reference_same150', expected_tasks=total)
         mp = writer.path/'meta.json'
         if mp.exists():
             meta = read(mp)
             ids = [tid for b in meta['batches'] for tid in b['ids']]
             if ids != [t['task_id'] for t in tasks[:len(ids)]]:
                 raise ValueError('Resume IDs/order changed')
-            if meta.get('contract') != contract:
+            recorded=meta.get('contract') or (meta.get('batches') or [{}])[0].get('contract')
+            if recorded is not None and recorded != contract:
                 raise ValueError('Raw batch contract changed')
             for b in meta['batches']:
                 if not (writer.path/b['file']).is_file():
                     raise FileNotFoundError(writer.path/b['file'])
+            if not resume and ids:
+                raise RuntimeError(f'{name} already has durable batches; pass --resume to continue')
             writer.batches,writer.n = meta['batches'],len(ids)
         before = writer.n
         started = time.monotonic()
-        for st in range(before,min(limit,150),batch):
-            ed = min(st+batch,min(limit,150))
+        for st in range(before,min(limit,total),batch):
+            ed = min(st+batch,min(limit,total))
             tids = torch.tensor([t['target_style_id'] for t in tasks[st:ed]])
             full_ids=indices[st:ed]
             with torch.inference_mode():
@@ -215,19 +231,24 @@ def generate(batch=4, limit=150):
             if not torch.isfinite(rgb).all() or not torch.isfinite(z).all():
                 raise ValueError('Nonfinite V36 output')
             writer.append([t['task_id'] for t in tasks[st:ed]],rgb,z_final=z)
-            write(mp,dict(kind=writer.kind,arm=name,n_tasks=writer.n,decoder='S10',
-                batches=writer.batches,contract=contract,tau0=tau,complete=writer.n==150))
-            progress(name,ed,150,started,before)
-        if writer.n==150:
+            writer.batches[-1]['contract']=contract
+            writer.batches[-1]['tau0']=tau
+            writer.batches[-1]['kind']=writer.kind
+            writer.batches[-1]['arm']=name
+            durable=dict(kind=writer.kind,arm=name,n_tasks=writer.n,decoder='S10',
+                batches=writer.batches,contract=contract,tau0=tau,complete=writer.n==total)
+            write(mp,durable)
+            progress(name,ed,total,started,before)
+        if writer.n==total:
             writer.finish(contract=contract,tau0=tau,complete=True)
             complete_arms.append(name)
-        if writer.n<150:
+        if writer.n<total:
             write(DEST/'progress.json',dict(stage='pilot_checkpoint',arm=name,completed=writer.n,
-                total=150,remaining_arms=len(TAUS)-len(complete_arms),contract=contract))
-            print(f'PILOT_CHECKPOINT {name} {writer.n}/150; resume with --limit 150',flush=True)
+                total=total,remaining_arms=len(TAUS)-len(complete_arms),contract=contract))
+            print(f'PILOT_CHECKPOINT {name} {writer.n}/{total}; resume with --limit {total}',flush=True)
             return
     if len(complete_arms)==len(TAUS):
-        write(DEST/'generation_complete.json',dict(arms=complete_arms,n_per_arm=150,contract=contract))
+        write(DEST/'generation_complete.json',dict(arms=complete_arms,n_per_arm=total,evaluation_set='test750' if full_test750 else 'same150',contract=contract))
 
 
 def main():
@@ -235,16 +256,19 @@ def main():
     ap.add_argument('--stage',choices=['generate','score'],required=True)
     ap.add_argument('--batch',type=int,default=4)
     ap.add_argument('--limit',type=int,default=150,help='Pilot checkpoint after N tasks of the current arm; resume at 150')
+    ap.add_argument('--resume',action='store_true',help='Reuse verified batch prefix and continue from its exact task IDs')
+    ap.add_argument('--full-test750',action='store_true',help='Use canonical Cross600+Same150 tasks for the S2 continuation')
     a=ap.parse_args()
-    if a.batch<1 or not 1<=a.limit<=150:
-        ap.error('batch >= 1 and 1 <= limit <= 150 required')
+    total=750 if a.full_test750 else 150
+    if a.batch<1 or not 1<=a.limit<=total:
+        ap.error(f'batch >= 1 and 1 <= limit <= {total} required')
     for key in ('PYTORCH_CUDA_ALLOC_CONF','PYTORCH_ALLOC_CONF'):
         os.environ.pop(key,None)
     if a.stage=='generate':
-        generate(a.batch,a.limit)
+        generate(a.batch,a.limit,a.resume,a.full_test750)
     else:
         from .scoring import score_matched
-        score_matched()
+        score_matched(a.full_test750)
 
 
 if __name__=='__main__':

@@ -70,14 +70,15 @@ def _paired(a,b,metric, *, mask=None):
             'a_mean':float(x.mean()),'b_mean':float(y.mean()),'delta_a_minus_b':_cluster_ci(x-y,[aa[t]['src_stem'] for t in ids])}
 
 
-def score_matched():
+def score_matched(full_test750=False):
     """Score all complete V36 arms against original source/reference RGB and SG."""
     import torch
     from PIL import Image
     from exp.paper_evidence.matched_one import DEST,TAUS,input_contract,_canonical
-    tasks,sg,refs=input_contract()
+    tasks,sg,refs=input_contract(full_test750=full_test750)
+    total=len(tasks)
     manifest=[json.loads(x) for x in (DEST/'matched_one_manifest.jsonl').read_text(encoding='utf-8').splitlines() if x]
-    if len(manifest)!=150 or len({r['task_id'] for r in manifest})!=150: raise ValueError('reference manifest incomplete/duplicate')
+    if len(manifest)!=total or len({r['task_id'] for r in manifest})!=total: raise ValueError('reference manifest incomplete/duplicate')
     for i,row in enumerate(manifest):
         t=tasks[i]
         full_index=int(read(DEST/'contract.json')['original_task_indices'][t['task_id']])
@@ -101,10 +102,15 @@ def score_matched():
     rows_by_arm={}
     for tau in TAUS:
         name=f'Matched_One_{int(tau*100):02d}';raw=DEST/'raw'/name
+        if not (raw/'meta.json').is_file():
+            raise FileNotFoundError(f'{name}: generation not present; resume generation before scoring')
         meta=read(raw/'meta.json')
         ids=[tid for b in meta['batches'] for tid in b['ids']]
-        if len(ids)!=150 or set(ids)!={t['task_id'] for t in tasks} or meta.get('contract')!=read(DEST/'contract.json'):
+        if len(ids)!=total or set(ids)!={t['task_id'] for t in tasks}:
             raise ValueError(f'{name}: incomplete or wrong generation contract')
+        actual_contract=meta.get('contract') or (meta.get('batches') or [{}])[0].get('contract')
+        if actual_contract!=read(DEST/'contract.json'):
+            raise ValueError(f'{name}: generation contract mismatch')
         rgb_by_id={}
         for b in meta['batches']:
             p=torch.load(raw/b['file'],map_location='cpu',weights_only=False)
@@ -115,9 +121,9 @@ def score_matched():
         # LPIPS is strictly RGB01 on both input sides; do not pass uint8 or [-1,1].
         lpips=[];lp=state[2];to_lp=state[5]
         with torch.inference_mode():
-            for i in range(0,150,4):
-                g=torch.stack([torch.from_numpy(np.array(images[j],copy=True)).permute(2,0,1) for j in range(i,min(i+4,150))]).float()/255
-                s=torch.stack([torch.from_numpy(np.array(source_images[j],copy=True)).permute(2,0,1) for j in range(i,min(i+4,150))]).float()/255
+            for i in range(0,total,4):
+                g=torch.stack([torch.from_numpy(np.array(images[j],copy=True)).permute(2,0,1) for j in range(i,min(i+4,total))]).float()/255
+                s=torch.stack([torch.from_numpy(np.array(source_images[j],copy=True)).permute(2,0,1) for j in range(i,min(i+4,total))]).float()/255
                 val=lp(to_lp(g.cuda()),to_lp(s.cuda())).flatten().cpu().numpy()
                 lpips.extend(val.tolist())
         current=[]
@@ -136,40 +142,51 @@ def score_matched():
             current.append(row)
         rows_by_arm[name]=current
         write(raw/'score.json',{'arm':name,'n':len(current),'contract':read(DEST/'contract.json'),'rows':current})
-        progress={'stage':f'{name}_scored','completed':len(current),'total':150,
+        progress={'stage':f'{name}_scored','completed':len(current),'total':total,
                   'elapsed_seconds':time.monotonic()-started}
         write(DEST/'progress.json',progress);print(progress,flush=True)
-    write(DEST/'matched_one_metrics.json',_summary(rows_by_arm,read(DEST/'contract.json')))
+    write(DEST/'matched_one_metrics.json',_summary(rows_by_arm,read(DEST/'contract.json'),full_test750))
 
 
-def _summary(arms,contract):
-    result={'protocol':'Canonical Same150, not F1 Artist-Holdout; compare to SG on the same fixed original references.',
+def _summary(arms,contract,full_test750=False):
+    result={'protocol':'Canonical test750; not F1 Artist-Holdout.' if full_test750 else 'Canonical Same150, not F1 Artist-Holdout.',
             'reference_contract':'original SG reference RGB, SHA256 verified; V36 A0 latent and 1561D stats recomputed from same RGB',
             'contract':contract,'arms':{}}
     result['paired_vs_sg']={}
     for name,rows in arms.items():
         block={'n':len(rows),'cross_n':sum(r['is_cross'] for r in rows),'same_n':sum(not r['is_cross'] for r in rows),'metrics':{}}
         for metric in ('dino_c','inst_dino_s','inst_csd','bank_dino_s','lpips','target_top1'):
-            for split,pred in [('same150',lambda r:not r['is_cross'])]:
+            splits=[('cross600',lambda r:r['is_cross']),('same150',lambda r:not r['is_cross']),('all750',lambda r:True)] if full_test750 else [('same150',lambda r:not r['is_cross'])]
+            for split,pred in splits:
                 q=[r for r in rows if pred(r)]
                 block['metrics'].setdefault(metric,{})[split]=_cluster_ci([r[metric] for r in q],[r['src_stem'] for r in q])
         result['arms'][name]=block
-    sg=read(ROOT/'runs/paper_evidence_r3/s1/same150/per_task.json')['rows']
-    sg=[dict(task_id=r['task_id'],src_stem=r['src_stem'],is_cross=r['is_cross'],
-             dino_c=r['metrics']['StyleGallery']['dino_c'],
-             dino_s=r['metrics']['StyleGallery']['bank_dino_s'],
-             inst_dino_s=r['metrics']['StyleGallery'].get('inst_dino_s'),
-             target_top1=r['metrics']['StyleGallery']['target_top1'],lpips=r['metrics']['StyleGallery']['lpips']) for r in sg]
+    sgpath=(ROOT/'docs/baseline/StyleGallery/eval_stylegallery.json' if full_test750
+            else ROOT/'runs/paper_evidence_r3/s1/same150/per_task.json')
+    sgraw=read(sgpath)['rows']
+    sg=[]
+    for r in sgraw:
+        if 'metrics' in r:
+            v=r['metrics']['StyleGallery']
+            row=dict(task_id=r['task_id'],src_stem=r['src_stem'],is_cross=r['is_cross'],
+                 dino_c=v['dino_c'],dino_s=v['bank_dino_s'],target_top1=v['target_top1'],lpips=v['lpips'])
+            if 'inst_dino_s' in v:row['inst_dino_s']=v['inst_dino_s']
+        else:
+            row=dict(task_id=r['task_id'],src_stem=r['src_stem'],is_cross=r['is_cross'],
+                dino_c=r['dino_c'],dino_s=r['dino_s'],target_top1=r['target_top1'],lpips=r['lpips'])
+        sg.append(row)
     for name,rows in arms.items():
         result['paired_vs_sg'][name]={}
         for m in ('dino_c','inst_dino_s','inst_csd','dino_s','target_top1','lpips'):
             if m=='dino_s':
                 result['paired_vs_sg'][name][m]=_paired(rows,sg,m,mask=lambda r:not r['is_cross'])
-            elif m=='target_top1':result['paired_vs_sg'][name][m]=_paired(rows,sg,'target_top1',mask=lambda r:not r['is_cross'])
-            elif m=='lpips':result['paired_vs_sg'][name][m]=_paired(rows,sg,'lpips',mask=lambda r:not r['is_cross'])
-            elif m=='inst_dino_s':result['paired_vs_sg'][name][m]=_paired(rows,sg,m,mask=lambda r:not r['is_cross'])
+            elif m=='target_top1':result['paired_vs_sg'][name][m]=_paired(rows,sg,'target_top1',mask=(lambda r:r['is_cross']) if full_test750 else (lambda r:not r['is_cross']))
+            elif m=='lpips':result['paired_vs_sg'][name][m]=_paired(rows,sg,'lpips',mask=(lambda r:r['is_cross']) if full_test750 else (lambda r:not r['is_cross']))
+            elif m=='inst_dino_s':result['paired_vs_sg'][name][m]=_paired(rows,sg,m,mask=(lambda r:r['is_cross']) if full_test750 else (lambda r:not r['is_cross']))
             elif m=='inst_csd':result['paired_vs_sg'][name][m]={'status':'not available in historical SG per-task output'}
-            else:result['paired_vs_sg'][name][m]=_paired(rows,sg,m,mask=lambda r:not r['is_cross'])
+            else:result['paired_vs_sg'][name][m]=_paired(rows,sg,m,mask=(lambda r:r['is_cross']) if full_test750 else (lambda r:not r['is_cross']))
+    if full_test750:
+        result['paired_vs_sg']['scope_note']='These are same-task test750 comparisons, never Artist-Holdout. The original task IDs and SG reference rows must be checked for every arm.'
     return result
 
 

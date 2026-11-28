@@ -158,7 +158,8 @@ def score():
     for arm in sorted({a for r in rows for a in r['metrics'] if isinstance(r['metrics'][a],dict) and 'dino_c' in r['metrics'][a]}):
         sub=[r for r in rows if arm in r['metrics'] and isinstance(r['metrics'][arm],dict) and 'dino_c' in r['metrics'][arm]]
         summary[arm]=dict(n=len(sub),metrics={})
-        for metric in ('dino_c','lpips','gray_ssim','target_top1'):
+        for metric in ('dino_c','dino_s','inst_dino_s','inst_csd','lpips','gray_ssim','target_top1'):
+            if not all(metric in r['metrics'][arm] for r in sub):continue
             values=[r['metrics'][arm][metric] for r in sub]
             summary[arm]['metrics'][metric]=bootstrap_source_ci(values,[r['src_stem'] for r in sub],n_boot=2000,seed=20261129)
         summary[arm]['c_p10']=float(np.percentile([r['metrics'][arm]['dino_c'] for r in sub],10))

@@ -26,6 +26,16 @@ def test_matched_reference_contract_is_canonical_same150():
         assert sum(t['target_style'] == style for t in tasks) == 30
 
 
+def test_full_matched_reference_contract_keeps_canonical_task_order():
+    from exp.paper_evidence.matched_one import input_contract
+    tasks, manifest, refs = input_contract(validate_paths=False, full_test750=True)
+    assert len(tasks) == len(manifest) == 750
+    assert len(refs) == 5
+    assert sum(t['is_cross'] for t in tasks) == 600
+    assert sum(not t['is_cross'] for t in tasks) == 150
+    assert [t['task_id'] for t in tasks] == [t['task_id'] for t in read(ROOT/'eval_protocol/tasks_750.json')['tasks']]
+
+
 def test_cluster_bootstrap_and_paired_join_use_task_ids():
     a = [dict(task_id=f's/{i}/x', src_stem=f's/{i}', value=float(i)) for i in range(3)]
     b = [dict(task_id=f's/{i}/x', src_stem=f's/{i}', value=float(i)-1) for i in reversed(range(3))]
