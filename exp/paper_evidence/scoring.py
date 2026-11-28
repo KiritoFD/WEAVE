@@ -157,7 +157,8 @@ def _summary(arms,contract):
     sg=read(ROOT/'runs/paper_evidence_r3/s1/same150/per_task.json')['rows']
     sg=[dict(task_id=r['task_id'],src_stem=r['src_stem'],is_cross=r['is_cross'],
              dino_c=r['metrics']['StyleGallery']['dino_c'],
-             dino_s=r['metrics']['StyleGallery'].get('inst_dino_s',0),
+             dino_s=r['metrics']['StyleGallery']['bank_dino_s'],
+             inst_dino_s=r['metrics']['StyleGallery'].get('inst_dino_s'),
              target_top1=r['metrics']['StyleGallery']['target_top1'],lpips=r['metrics']['StyleGallery']['lpips']) for r in sg]
     for name,rows in arms.items():
         result['paired_vs_sg'][name]={}

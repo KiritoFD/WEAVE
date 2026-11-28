@@ -21,6 +21,8 @@ PY
 mkdir -p runs/paper_evidence_r3/s1/logs
 rm -f runs/paper_evidence_r3/s1/exit_code
 python3 -u -m exp.paper_evidence.same150 --stage score > runs/paper_evidence_r3/s1/logs/A3_score.log 2>&1
+python3 -u -m exp.paper_evidence.matched_one --stage generate --limit 1 --batch 1 > runs/paper_evidence_r3/s1/logs/B2_smoke.log 2>&1
+python3 -u -m exp.paper_evidence.matched_one --stage score > runs/paper_evidence_r3/s1/logs/B2_smoke_score.log 2>&1
 python3 -u -m exp.paper_evidence.stats_s1 > runs/paper_evidence_r3/s1/logs/A2_stats.log 2>&1 &
 stats_pid=$!
 python3 -u -m exp.paper_evidence.matched_one --stage generate --limit 25 --batch 4 > runs/paper_evidence_r3/s1/logs/B2_pilot.log 2>&1

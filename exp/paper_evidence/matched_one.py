@@ -148,8 +148,9 @@ def generate(batch=4, limit=150):
         del a0, state
         gc.collect(); torch.cuda.empty_cache()
         backbone = ConvNeXtExplicitAndPatchBackbone('cuda').eval()
-        with torch.inference_mode():
-            stat = torch.cat([backbone.extract_stat_1561(x.cuda()).cpu() for x in rgb.split(1)])
+        from src.utils.runtime import bf16_autocast
+        with torch.inference_mode(), bf16_autocast('cuda'):
+            stat = torch.cat([backbone.extract_stat_1561(x.cuda()).float().cpu() for x in rgb.split(1)])
         del backbone
         gc.collect(); torch.cuda.empty_cache()
         rc = dict(contract=contract,z_ref=zref,stat_1561=stat)

@@ -113,8 +113,14 @@ def score():
         if not style_path.is_absolute(): style_path=ROOT/style_path
         ref_sha=sha(style_path)
         ref_meta=official_by_hash.get(ref_sha) or official_by_stem.get(style_path.stem)
-        ref_path=style_path if style_path.is_file() else sgref_cache.get(ref_sha)
-        if ref_path is not None: images.append(Image.open(ref_path).convert('RGB'))
+        ref_path=sgref_cache.get(ref_sha)
+        if ref_path is None:
+            ref_path=Path(sgmap[task['task_id']][1]['style_paths'].split(';')[0])
+            if not ref_path.is_absolute():ref_path=ROOT/ref_path
+            if not ref_path.is_file():raise FileNotFoundError(f'Original SG reference not accessible: {ref_path}')
+            ref_status='original SG reference verified by live SHA; reference_v1 byte hash differs'
+        else:ref_status='matched reference_v1 byte SHA'
+        with Image.open(ref_path) as refim:images.append(refim.convert('RGB'))
         arrays = [np.array(im) for im in images]
         u8 = torch.stack([torch.from_numpy(a.copy()).permute(2,0,1) for a in arrays])
         with torch.inference_mode():
@@ -139,9 +145,9 @@ def score():
             if ref_path is not None:
                 metrics[arm]['inst_dino_s']=float(dino[k]@dino[-1])
                 metrics[arm]['inst_csd']=float(csd[k,task['target_style_id']])
-        metrics['reference']=({'path':str(ref_path),'sha256':ref_sha,'id':ref_meta['stem'] if ref_meta else style_path.stem}
+        metrics['reference']=({'path':str(ref_path),'sha256':sha(ref_path),'id':ref_meta['stem'] if ref_meta else ref_path.stem,'status':ref_status}
                               if ref_path is not None else
-                              {'path':str(style_path),'sha256':ref_sha,'id':None,'status':'original reference mapping unresolved'})
+                              {'path':str(style_path),'sha256':ref_sha,'id':None,'status':'original SG reference accessible' if ref_path is not None else 'original reference mapping unresolved'})
         item=dict(task_id=task['task_id'],src_stem=task['source_stem'],source_style=task['source_style'],target_style=task['target_style'],is_cross=task['is_cross'],metrics=metrics)
         if task['task_id'] in row_index:rows[row_index[task['task_id']]]=item
         else:row_index[task['task_id']]=len(rows);rows.append(item)

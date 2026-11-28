@@ -28,6 +28,13 @@ def main():
         if not pairs:continue
         metrics={m:_cluster_ci([v[m] for _,v in pairs],[s for s,_ in pairs]) for m in ('dino_c','lpips','gray_ssim','target_top1')}
         same[arm]={'n':len(pairs),'metrics':metrics}
+    if same and any('metrics' in v for v in same.values()):
+      for arm in ('identity','reconstruction','StyleGallery'):
+        if arm in same and 'metrics' in same[arm]:continue
+        pairs=[(r['src_stem'],r['metrics'][arm]) for r in read(out/'same150/per_task.json')['rows'] if arm in r['metrics'] and 'dino_c' in r['metrics'][arm]] if (out/'same150/per_task.json').exists() else []
+        if pairs:
+          from .scoring import _cluster_ci
+          same[arm]={'n':len(pairs),'metrics':{m:_cluster_ci([v[m] for _,v in pairs],[s for s,_ in pairs]) for m in ('dino_c','lpips','gray_ssim','target_top1')}}
     lines=['# REVIEW_S1｜3060 第一片状态与结果','',
       '更新时间以本报告文件时间为准。测试集 `tasks_750` 曾参与开发，因此本片配对统计不能称独立盲测。所有数字来自保存的逐任务数据；缺失项明确保留。','',
       '## 已完成证据','','- A0 远端清单已生成于 WSL 的 `runs/paper_evidence_r3/s1/A0_manifest.json`；规范 test750 为 600 Cross + 150 Same。F7 只按指定产物目录盘点，不重跑。',
