@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT=/mnt/i/Latent_Style/WEAVE
+ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 cd "$ROOT"
 export PYTHONUTF8=1 PYTHONIOENCODING=utf-8 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
-export TORCH_HOME=/mnt/i/Latent_Style/eval_cache/torch WEAVE_EVAL_CACHE_ROOT=/mnt/i/Latent_Style/eval_cache
+export TORCH_HOME="$(dirname "$ROOT")/eval_cache/torch" WEAVE_EVAL_CACHE_ROOT="$(dirname "$ROOT")/eval_cache"
 export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
 python3 - <<'PY'
 import importlib.util,torch,subprocess
@@ -19,8 +19,6 @@ for p in ['runs/a0/a0_encoder_only.pt','runs/v36_art_foundation/checkpoints/v36_
 print('asset_preflight=ready',flush=True)
 PY
 mkdir -p runs/paper_evidence_r3/s1/logs
-python3 -u -m exp.paper_evidence.assets_s1 --out runs/paper_evidence_r3/s1 --f7-root /mnt/f/WEAVE/runs/paper_audit/f7_3060 > runs/paper_evidence_r3/s1/logs/A0_A2.log 2>&1 &
-audit_pid=$!
-python3 -u -m exp.paper_evidence.same150 --stage reconstruct > runs/paper_evidence_r3/s1/logs/A3_reconstruct.log 2>&1
+python3 -u -m exp.paper_evidence.matched_one --stage generate > runs/paper_evidence_r3/s1/logs/B2_generate.log 2>&1
+python3 -u -m exp.paper_evidence.matched_one --stage score > runs/paper_evidence_r3/s1/logs/B2_score.log 2>&1
 python3 -u -m exp.paper_evidence.same150 --stage score > runs/paper_evidence_r3/s1/logs/A3_score.log 2>&1
-wait "$audit_pid"

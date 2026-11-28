@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd /mnt/i/Latent_Style/WEAVE
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 mkdir -p runs/paper_evidence_r3/s1/logs
 if tmux has-session -t cleave-r3-s1 2>/dev/null; then
     echo 'Existing cleave-r3-s1 session; inspect before starting another.' >&2
