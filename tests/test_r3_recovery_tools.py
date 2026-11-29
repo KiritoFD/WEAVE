@@ -62,10 +62,10 @@ def test_archived_baseline_filename_rules_match_all_saved_outputs():
     tasks = json.loads(baseline_rescore.TASKS_PATH.read_text(encoding="utf-8-sig"))["tasks"]
     counts = {"StyleShot": 745, "StyTr2": 750, "AesPA": 750}
     for method, expected in counts.items():
-        directory, rows, missing = baseline_rescore.manifest(method)
+        directory, canonical, rows, missing = baseline_rescore.manifest(method)
         assert len(rows) == expected
         assert len(missing) == 750 - expected
         assert all((directory / baseline_rescore.image_path(directory, task).name).is_file()
-                   for task in tasks if task["task_id"] not in set(missing))
+                   for task in canonical if task["task_id"] not in set(missing))
         if method == "StyleShot":
             assert len({task["source_stem"] for task in tasks if task["task_id"] in set(missing)}) == 1
