@@ -1,0 +1,366 @@
+{
+  "historical_trt_gates_source": "docs/performance/data/3060_distillation_summary.json",
+  "historical_trt_gates_source_sha256": "932854690bdd94cd8b200cc477897f3a7c695b328645d705768808bceb46abf3",
+  "arms": {
+    "e_l050": {
+      "n_sources": 150,
+      "n_boot": 2000,
+      "cross600": {
+        "csd_top1_pp": {
+          "delta": 0.3333333333333333,
+          "ci95_lo": -0.3333333333333333,
+          "ci95_hi": 1.0
+        },
+        "dino_s": {
+          "delta": -6.061414877573649E-05,
+          "ci95_lo": -0.00021142212208360433,
+          "ci95_hi": 8.415671531110996E-05
+        },
+        "dino_c": {
+          "delta": -2.119481563568115E-05,
+          "ci95_lo": -0.00018084374939401944,
+          "ci95_hi": 0.00013321498533089954
+        },
+        "lpips": {
+          "delta": -1.7314509799083072E-05,
+          "ci95_lo": -8.299249953900774E-05,
+          "ci95_hi": 4.434945868949092E-05
+        },
+        "affinity": {
+          "delta": -2.151439587275187E-05,
+          "ci95_lo": -0.00011728548491373658,
+          "ci95_hi": 7.047659344971177E-05
+        }
+      },
+      "same150": {
+        "csd_top1_pp": {
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0
+        }
+      },
+      "non_inferiority_pass": true,
+      "checks": {
+        "dino_c": true,
+        "dino_s": true,
+        "csd_top1": true,
+        "same150": true,
+        "lpips": true
+      },
+      "point_checks": {
+        "dino_c": true,
+        "dino_s": true,
+        "csd_top1": true,
+        "same150": true,
+        "lpips": true
+      },
+      "status": "pass"
+    },
+    "e_l060": {
+      "n_sources": 150,
+      "n_boot": 2000,
+      "cross600": {
+        "csd_top1_pp": {
+          "delta": -0.16666666666666666,
+          "ci95_lo": -0.8333333333333334,
+          "ci95_hi": 0.3333333333333333
+        },
+        "dino_s": {
+          "delta": -3.302379200855891E-05,
+          "ci95_lo": -0.0002093002311885357,
+          "ci95_hi": 0.00013003174060334757
+        },
+        "dino_c": {
+          "delta": 6.884535153706868E-05,
+          "ci95_lo": -9.395067021250726E-05,
+          "ci95_hi": 0.0002208792567253111
+        },
+        "lpips": {
+          "delta": -1.1827883621056875E-05,
+          "ci95_lo": -8.444228457907835E-05,
+          "ci95_hi": 6.457239917169013E-05
+        },
+        "affinity": {
+          "delta": -4.293028886119525E-05,
+          "ci95_lo": -0.0001471830690279603,
+          "ci95_hi": 5.573401553556323E-05
+        }
+      },
+      "same150": {
+        "csd_top1_pp": {
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0
+        }
+      },
+      "non_inferiority_pass": true,
+      "checks": {
+        "dino_c": true,
+        "dino_s": true,
+        "csd_top1": true,
+        "same150": true,
+        "lpips": true
+      },
+      "point_checks": {
+        "dino_c": true,
+        "dino_s": true,
+        "csd_top1": true,
+        "same150": true,
+        "lpips": true
+      },
+      "status": "pass"
+    },
+    "p_s060": {
+      "n_sources": 150,
+      "n_boot": 2000,
+      "cross600": {
+        "csd_top1_pp": {
+          "delta": -0.3333333333333333,
+          "ci95_lo": -1.0,
+          "ci95_hi": 0.3333333333333333
+        },
+        "dino_s": {
+          "delta": -0.0001326537256439527,
+          "ci95_lo": -0.00026725046119342245,
+          "ci95_hi": 1.3661384582518257E-06
+        },
+        "dino_c": {
+          "delta": -4.0294229984283446E-05,
+          "ci95_lo": -0.00017899151891469955,
+          "ci95_hi": 0.00010177517682313917
+        },
+        "lpips": {
+          "delta": -8.975019057591755E-06,
+          "ci95_lo": -5.487320944666862E-05,
+          "ci95_hi": 3.374273516237734E-05
+        },
+        "affinity": {
+          "delta": -7.396437848607699E-05,
+          "ci95_lo": -0.0001610872979896764,
+          "ci95_hi": 1.635868055745951E-05
+        }
+      },
+      "same150": {
+        "csd_top1_pp": {
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0
+        }
+      },
+      "non_inferiority_pass": true,
+      "checks": {
+        "dino_c": true,
+        "dino_s": true,
+        "csd_top1": true,
+        "same150": true,
+        "lpips": true
+      },
+      "point_checks": {
+        "dino_c": true,
+        "dino_s": true,
+        "csd_top1": true,
+        "same150": true,
+        "lpips": true
+      },
+      "status": "pass"
+    },
+    "p_s085": {
+      "n_sources": 150,
+      "n_boot": 2000,
+      "cross600": {
+        "csd_top1_pp": {
+          "delta": 0.0,
+          "ci95_lo": -0.5,
+          "ci95_hi": 0.5
+        },
+        "dino_s": {
+          "delta": 0.00014995351433753966,
+          "ci95_lo": -2.0700729141632717E-05,
+          "ci95_hi": 0.000331331493332982
+        },
+        "dino_c": {
+          "delta": -2.0050927996635437E-05,
+          "ci95_lo": -0.00020143063614765804,
+          "ci95_hi": 0.00014984158736964061
+        },
+        "lpips": {
+          "delta": -5.0627862413724264E-05,
+          "ci95_lo": -8.070556198557218E-05,
+          "ci95_hi": -2.1836750209331613E-05
+        },
+        "affinity": {
+          "delta": 8.840538561344147E-05,
+          "ci95_lo": -2.2707232894996797E-05,
+          "ci95_hi": 0.0002013251079867283
+        }
+      },
+      "same150": {
+        "csd_top1_pp": {
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0
+        }
+      },
+      "non_inferiority_pass": true,
+      "checks": {
+        "dino_c": true,
+        "dino_s": true,
+        "csd_top1": true,
+        "same150": true,
+        "lpips": true
+      },
+      "point_checks": {
+        "dino_c": true,
+        "dino_s": true,
+        "csd_top1": true,
+        "same150": true,
+        "lpips": true
+      },
+      "status": "pass"
+    },
+    "p_s100": {
+      "n_sources": 150,
+      "n_boot": 2000,
+      "cross600": {
+        "csd_top1_pp": {
+          "delta": 0.0,
+          "ci95_lo": -0.5,
+          "ci95_hi": 0.5
+        },
+        "dino_s": {
+          "delta": 5.367894967397054E-05,
+          "ci95_lo": -0.00012729655268291633,
+          "ci95_hi": 0.00022568499917785295
+        },
+        "dino_c": {
+          "delta": -7.451745371023814E-05,
+          "ci95_lo": -0.00026537181623280046,
+          "ci95_hi": 0.00010779417989154654
+        },
+        "lpips": {
+          "delta": -4.011973738670349E-05,
+          "ci95_lo": -6.325854361057281E-05,
+          "ci95_hi": -1.687751213709518E-05
+        },
+        "affinity": {
+          "delta": 2.2631635268529256E-05,
+          "ci95_lo": -8.513431747754415E-05,
+          "ci95_hi": 0.0001280840905383229
+        }
+      },
+      "same150": {
+        "csd_top1_pp": {
+          "delta": 0.6666666666666666,
+          "ci95_lo": 0.0,
+          "ci95_hi": 2.0
+        }
+      },
+      "non_inferiority_pass": true,
+      "checks": {
+        "dino_c": true,
+        "dino_s": true,
+        "csd_top1": true,
+        "same150": true,
+        "lpips": true
+      },
+      "point_checks": {
+        "dino_c": true,
+        "dino_s": true,
+        "csd_top1": true,
+        "same150": true,
+        "lpips": true
+      },
+      "status": "pass"
+    },
+    "p_s150": {
+      "n_sources": 150,
+      "n_boot": 2000,
+      "cross600": {
+        "csd_top1_pp": {
+          "delta": 0.0,
+          "ci95_lo": -0.5,
+          "ci95_hi": 0.5
+        },
+        "dino_s": {
+          "delta": 6.204688300689061E-05,
+          "ci95_lo": -0.0001198545681933562,
+          "ci95_hi": 0.00023411790654063224
+        },
+        "dino_c": {
+          "delta": -0.00011993048246949911,
+          "ci95_lo": -0.0002650178475305438,
+          "ci95_hi": 2.4264863731029092E-05
+        },
+        "lpips": {
+          "delta": -5.089869101842245E-05,
+          "ci95_lo": -6.980819627642633E-05,
+          "ci95_hi": -3.069270526369413E-05
+        },
+        "affinity": {
+          "delta": 9.596404309074085E-05,
+          "ci95_lo": -1.9830412231385707E-05,
+          "ci95_hi": 0.0002030299350929756
+        }
+      },
+      "same150": {
+        "csd_top1_pp": {
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0
+        }
+      },
+      "non_inferiority_pass": true,
+      "checks": {
+        "dino_c": true,
+        "dino_s": true,
+        "csd_top1": true,
+        "same150": true,
+        "lpips": true
+      },
+      "point_checks": {
+        "dino_c": true,
+        "dino_s": true,
+        "csd_top1": true,
+        "same150": true,
+        "lpips": true
+      },
+      "status": "pass"
+    }
+  },
+  "registered_E075_P072": {
+    "optimized_control": {
+      "status": "missing",
+      "required_assets": [
+        "runs/v35_3060_opt/test750_gate/measured/optimized_e_l075/eval.json",
+        "runs/v35_3060_opt/test750_gate/measured/optimized_p_s072/eval.json"
+      ]
+    },
+    "a0_only_trt": {
+      "status": "missing",
+      "required_assets": [
+        "runs/paper_audit/f7_3060/raw/a0_s10_trt_e_l075/meta.json",
+        "runs/paper_audit/f7_3060/raw/a0_s10_trt_p_s072/meta.json",
+        "runs/paper_audit/f7_3060/a0_s10_trt_quality.json"
+      ]
+    }
+  },
+  "f7_quality": {
+    "status": "blocked",
+    "missing": [
+      "runs/paper_audit/f7_3060/stiefel_ns10_audit.json",
+      "runs/paper_audit/f7_3060/f7_summary.json",
+      "runs/paper_audit/f7_3060/a0_s10_trt_quality.json"
+    ],
+    "present_speed_files": 16,
+    "no_live_worker_verified": true
+  },
+  "source_hashes": {
+    "docs/archive/historical/v35/data/p9_paper_audit_report.json": "a1604d13b2b8e64c6b39682152626df8f2b2577a0c7a25b2507cbdf931c88693",
+    "docs/archive/historical/v35/data/p8_final_report.json": "9cfce66c9ae6f1434f8e28c40e2d1f618a1955e956d79a691994a7d9463916ca",
+    "docs/archive/historical/v34/data/stage_c_report.json": "ab520758b7176238134816eab1279b8dcc6eccd9c27ce1a42c72cc35c7e5f984",
+    "docs/performance/data/3060_profile_summary.json": "00ae2ea9bf6cb2147f7f26c485a715806463542e64ef5babc654f8f6f743ed2b",
+    "runs/deploy_bundle_v35/manifest.json": "07f2c477eaf7f0cc1229a8a4fdbd29e84d2fdd845b5e130597b8f999c3c3a088"
+  },
+  "pareto_updated": false,
+  "pareto_reason": "S2 has no independent holdout evidence or eligible new complete frontier point."
+}

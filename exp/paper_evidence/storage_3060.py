@@ -115,8 +115,13 @@ def install_b3_reuse():
     work = ROOT / 'runs/paper_evidence_r3'
     expected = json.loads((work/'b3_reuse_inputs.json').read_text())
     for relative, wanted in expected.items():
+        if relative=='tasks_canonical_json_sha256':continue
         actual = digest(ROOT/relative)
         if actual != wanted:
+            if relative=='eval_protocol/tasks_750.json':
+                document=json.loads((ROOT/relative).read_text(encoding='utf-8-sig'))
+                canonical=hashlib.sha256(json.dumps(document,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()).hexdigest()
+                if canonical==expected.get('tasks_canonical_json_sha256'):continue
             raise ValueError(f'B3 archived input differs: {relative}')
     files = json.loads((work/'b3_reuse_manifest.json').read_text())
     with tarfile.open(work/'b3_reuse.tgz') as archive:
@@ -146,12 +151,16 @@ def install_b3_reuse():
                 raise ValueError(f'Archived B3 schedule mismatch: {source_tag}')
             if len(score['rows'])!=750 or {r['task_id'] for r in score['rows']}!=ids:
                 raise ValueError(f'Archived B3 task coverage mismatch: {source_tag}')
+            existing=any((ROOT/'runs/v35_final'/tier/target_tag).exists() and
+                         (ROOT/'runs/v35_final'/tier/target_tag).resolve()!=(ROOT/'runs/v35_final'/tier/source_tag).resolve()
+                         for tier in ('raw','measured'))
+            if existing:
+                aliases.append({'arm':target_tag,'original':source_tag,'reused':False,'reason':'A newly generated cell already exists; keep its output and allow its running process to finish.'})
+                continue
             for tier in ('raw','measured'):
                 target=ROOT/'runs/v35_final'/tier/target_tag
                 source=ROOT/'runs/v35_final'/tier/source_tag
                 if not target.exists():target.symlink_to(source,target_is_directory=True)
-                elif target.resolve()!=source.resolve():
-                    raise ValueError(f'Generated B3 output already present; preserve it: {target}')
             aliases.append({'arm':target_tag,'original':source_tag,'raw_scope':'Archived metadata; pixel shards retained on 4090. Scores used for factorial statistics.'})
     (work/'b3_reuse_verified.json').write_text(json.dumps({'inputs':expected,'files':files,'aliases':aliases},indent=2))
     print('B3_REUSE_VERIFIED',len(aliases),'arms',flush=True)

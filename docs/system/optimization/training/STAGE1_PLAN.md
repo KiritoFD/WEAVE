@@ -1,7 +1,12 @@
 # CLEAVE 第一阶段训练定型｜RTX 3060 · 16小时预算
 
-STAGE 1 DEPLOYMENT STATUS (2026-11-28): Code and plan are deployed to the existing NVMe workspace I:\Latent_Style\WEAVE. No new WEAVE directory was created and no old experiment files were cleaned. Stage 1 has NOT started. Remote preflight is ready=false: P2 checkpoint, V36 cache/memmaps, offline VGG16 and ConvNeXt are missing. E4500, P1 and SD0 files exist; the P1 target is smaller than the verified source and SD0 SHA256 is unchecked. Large-file transfer timed out. Remote compilation and plan mode passed; 18 local focused tests passed. No training, profile or quality evaluation ran.
+## 3060 执行状态（2026-11-28）
 
+代码与配置运行在已有 NVMe 工作树 `I:\Latent_Style\WEAVE`；没有新建 WEAVE 目录或清理旧实验。V36 cache 从 `I:\WEAVE` 直接复用，P1/P2 终点和 E4500 起点已在工作树核验，S10/SD0 与 referee 权重也可用。Seen-Dev、Artist-OOD、Movement-OOD 和 Core750 CPU 装包检查全部通过。本机专项回归 19 项通过。
+
+当前状态：用户要求停止实验，队列与 worker 均已退出，`WEAVE-Stage1-Recipe` 计划任务已注销，临时启动脚本已清除。S0 CPU 审计与 E-Core 输入契约已完成；S1 首个 P1 锚点的 300 张生成保留，评分未完成，正式 E/P 训练尚未开始，没有新质量结论。
+
+运行环境使用管理员账户现有 Python 3.12 和 tmux 3.3.6；依赖已修复，详见[3060 环境交接](ENVIRONMENT_3060.md)。原始输出、manifest、STOP 和 worker 日志保留在 `runs/stage1_recipe/`，不删除或伪改旧状态。旧 worker 的 `deadline` 是 STOP 路径的旧实现误标，不代表完成或预算自然耗尽；本地代码已修正状态处理逻辑。当前不自动恢复。
 依据：[整体报告](../../OVERALL_REPORT.md)、[V37后续结论](../../paper-audit/POST_12H_CONCLUSIONS.md)、[超参数审计](HYPERPARAMETERS_AND_MUON.md)。机器可读配置：[stage1_config.json](stage1_config.json)；执行入口及文件职责：[代码说明](../../../../exp/stage1_recipe/README.md)。本文与配置为本轮执行依据，不把历史V37的E1反向配对当作本轮E1。
 
 ## 1. 要回答的三个问题
@@ -159,21 +164,23 @@ I0只在Seen-Dev，对入选候选τ=.50分别比较原配置、wj×.9、wj×1.1
 
 ## 9. 运行、恢复与停止
 
-以下前两条为CPU准备；最后一条仅供未来独占3060窗口使用，**本轮未执行**。
+本节仅记录操作路径；当前实验已停止，本轮不恢复。后续需得到重新启动指令后才可使用现有 tmux 和管理员账户，禁止计划任务启动。
 
 ```powershell
 python -m exp.stage1_recipe.queue --config docs/system/optimization/training/stage1_config.json
 python -m exp.stage1_recipe.evaluation.audit --config docs/system/optimization/training/stage1_config.json --out runs/stage1_recipe/preparation/s0_cpu_audit.json
 python -m exp.stage1_recipe.queue --config docs/system/optimization/training/stage1_config.json --preflight
-# Qwen/F7结束后，在已有正确环境、仓库根执行；不要现在运行
-python -m exp.stage1_recipe.queue --config docs/system/optimization/training/stage1_config.json --execute
+# 执行入口会在启动前检查 Python worker 和 tmux session
+powershell -ExecutionPolicy Bypass -File exp/stage1_recipe/run_3060.ps1 -Mode Plan
+# Execute 只会创建 tmux 会话；它不会自动恢复本次 STOP 的运行
+powershell -ExecutionPolicy Bypass -File exp/stage1_recipe/run_3060.ps1 -Mode Execute
 ```
 
-3060 PowerShell包装入口为 `exp/stage1_recipe/deploy_3060.ps1 -Mode Audit`；它顺序执行只读资产盘点及CPU checkpoint/cache头验证，Plan只打印预算，Execute模式调用队列自身的占卡门与锁。远端缓存与起点须经传输校验后再执行Audit。准备阶段仅运行CPU checkpoint加载，不启动训练或安装自动任务。
+3060 首选包装入口为 `exp/stage1_recipe/run_3060.ps1`：`Plan` 打印预算；`Audit` 做只读资产盘点；`Execute` 检查同名 Stage 1 Python worker 和 tmux session，再在当前管理员账户创建 `weave-stage1` 会话，需用户明确 attach 后才查看。`-AllowSharedGpu` 允许 WDDM 桌面进程占用，同时仍拒绝可识别的 Python/Comfy/Blender/Llama/Ollama 进程。旧 `deploy_3060.ps1` 仅为兼容入口，不创建 tmux。
 
 执行模式才查询显卡。必须为单张可见3060、无其他compute worker、显存/利用率低于配置阈值；忙则直接退出，不启动16h倒计时、不杀未知进程。拿到锁后才创建manifest；同输出目录不能重复启动。所有GPU子进程需队列显式设置`WEAVE_STAGE1_GPU_ALLOWED=1`，默认plan/help不探卡。队列设置HF离线环境，不主动下载依赖/模型；缺资产直接报错，环境沿用已验证训练环境。
 
-恢复使用同一配置/同一命令，保留原绝对deadline。活worker存在时拒绝重复启动。崩溃遗留锁只有核验owner已死后才能用`--clear-stale-lock`清理；Windows通过read-only process handle检查，禁止`os.kill(pid,0)`。改变配置、初始权重或seed必须使用新输出根，不能冒充原run续跑。
+现有输出根中的 `STOP` 与 manifest 表示已停的旧 run；新 tmux 入口不会清除 STOP 或绕过原 deadline。继续实验前须单独审查 S1 半完成状态并准备新的有效窗口；活 worker 或同名 tmux session 存在时拒绝启动。
 
 安全退出：在输出根创建`STOP`文件；队列向当前训练run写STOP，等待完整更新后的原子保存。最后手段只停止自己拥有的child tree，绝不停止Qwen/F7等外部进程。恢复前移除本次自己创建的STOP文件，并检查checkpoint、stage状态和剩余预算。
 
@@ -181,6 +188,6 @@ python -m exp.stage1_recipe.queue --config docs/system/optimization/training/sta
 
 ## 10. 本次实现验收与第二阶段边界
 
-本地Stage1专项CPU回归18项通过。3060 I盘已通过Python编译与计划模式；资产预检会拒绝缺失资产。I盘目前缺P2、训练cache/memmap及离线VGG/ConvNeXt权重，完成同步并重跑 `deploy_3060.ps1 -Mode Audit` 后才具备S0起跑条件。
+本地与3060远端Stage1专项CPU回归19项通过，环境交接中的CUDA、CuPy、严格checkpoint加载和单样本训练/评测模型检查均通过。当前停止状态及环境验收见本文页首和环境交接。
 
 第一阶段之后才根据证据选择长训、损失/任务权重进一步搜索、dropout/时间采样、分组LR/beta/decay/Muon或新的风格表征。若生成前沿已有实质进步，优先扩大可靠配方的训练预算。没有前沿收益时不把训练loss、参考跟随率或梯度比例当作采用理由。

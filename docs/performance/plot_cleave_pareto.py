@@ -334,12 +334,29 @@ def collect_triptych_data() -> dict[str, Any]:
     p9_ponly_a3 = _extract_curve(p9["p9c_unified_ep_necessity"]["P9_Ponly_full_a3"]["levels"], ips=None) if (p9 and "p9c_unified_ep_necessity" in p9) else []
     p9_u58_self = _extract_curve(p9["p9e_iso_param_shared_backbone"]["self_ep_levels"], ips=13.1) if (p9 and "p9e_iso_param_shared_backbone" in p9) else []
 
+    sparse16_path = REPO / "runs/sparse16_cleave_16h/REPORT.json"
+    sparse16_report = _load_json(sparse16_path)
+    sparse16_pts, sparse16_all = [], []
+    sparse16_highlights = ("P4_EA75_R1", "EXT_E75_dense_D18_K1", "P1_E75_dense_D12_K1", "P1_E75_dense_D18_K4")
+    if sparse16_report and sparse16_report.get("protocol", {}).get("n_total") == 750:
+        for arm in sparse16_report.get("arms", []):
+            pt = {
+                "knob": arm["arm"], "branch": "sparse16_exploration",
+                "dc": round(float(arm["dino_c"]), 4), "ds": round(float(arm["dino_s"]), 4),
+                "t1": round(float(arm["csd_top1"]) * 100.0, 2),
+                "lpips": round(float(arm["lpips"]), 4),
+                "ips": None, "same": round(float(arm["same_top1"]) * 100.0, 1),
+            }
+            sparse16_all.append(pt)
+            if arm["arm"] in sparse16_highlights:
+                sparse16_pts.append(pt)
+
     # Clean combined Ours Pareto across V35 P-Core (s=0.60..1.50) + Original E-Core (l=0.25..1.00)
     ours_pcore = [p for p in v35_final if p["knob"] != "tau0"]
     ours_ecore = [p for p in v35_eonly if p["knob"] != "l000"]
     distillation = (_load_json(REPO / 'docs/performance/data/3060_distillation_summary.json') or {}).get('points', [])
     qualified = [p for p in distillation if p.get('non_inferiority_pass')]
-    ours_union = ours_pcore + ours_ecore + qualified
+    ours_union = ours_pcore + ours_ecore + qualified + sparse16_pts
     ours_fa_idx = frontier_indices([(p["dc"], p["ds"]) for p in ours_union]) if ours_union else []
     ours_fb_idx = frontier_indices([(p["dc"], p["t1"]) for p in ours_union]) if ours_union else []
     speed_union = [p for p in ours_union if p.get('ips') and p not in qualified]
@@ -463,6 +480,8 @@ def collect_triptych_data() -> dict[str, Any]:
         "ext_front_c": [ext_list[i] for i in fc_idx],
         "ours_pcore": ours_pcore,
         "ours_ecore": ours_ecore,
+        "sparse16_exploration": sparse16_pts,
+        "sparse16_all": sparse16_all,
         "ours_front_a": [ours_union[i] for i in ours_fa_idx],
         "ours_front_b": [ours_union[i] for i in ours_fb_idx],
         "ours_front_c": [speed_union[i] for i in ours_fc_idx],
@@ -585,6 +604,10 @@ def save_matplotlib_triptych(data: dict[str, Any]) -> None:
                    marker="D", s=44, c=TEAL, edgecolors=TEAL_DARK, lw=0.95, zorder=7)
         ax.scatter([p[x_key] for p in pc], [p[y_key] for p in pc],
                    marker="o", s=54, c=FINAL_GRN, edgecolors=FINAL_DARK, lw=1.0, zorder=9)
+        if not speed_panel and data.get("sparse16_exploration"):
+            pts = data["sparse16_exploration"]
+            ax.scatter([p[x_key] for p in pts], [p[y_key] for p in pts],
+                       marker="*", s=155, c=AMBER, edgecolors=AMBER_DARK, linewidths=0.9, zorder=11)
         if v36:
             if not speed_panel:
                 ax.plot([p[x_key] for p in v36], [p[y_key] for p in v36], "-.", color=AMBER, lw=2.1, zorder=8)
@@ -633,6 +656,10 @@ def save_matplotlib_triptych(data: dict[str, Any]) -> None:
             off_v = {"t00": (0, -11), "t35": (5, -9), "t50": (6, -7), "t65": (-6, -9), "t80": (-6, -8)}
             ha_v = "center" if p["knob"] == "t00" else ("right" if p["knob"] in ("t65", "t80") else "left")
             _ann(ax_a, f"V36 τ={p['tau0']:.2f}".rstrip("0").rstrip("."), (p["dc"], p["ds"]), off_v[p["knob"]], ha=ha_v, col=AMBER_DARK, bold=True, fs=6.7)
+    spn = {p["knob"]: p for p in data.get("sparse16_exploration", [])}
+    if "P4_EA75_R1" in spn:
+        p = spn["P4_EA75_R1"]
+        _ann(ax_a, "EA75+R1", (p["dc"], p["ds"]), (-9, 6), ha="right", col=AMBER_DARK, bold=True, fs=6.9, leader=True)
     ax_a.set_xlim(0.28, 0.95)
     ax_a.set_ylim(0.35, 0.618)
     ax_a.set_title("(a) Full-Spectrum Quality Control", fontweight="bold", pad=8)
@@ -672,6 +699,22 @@ def save_matplotlib_triptych(data: dict[str, Any]) -> None:
             off_vb = {"t00": (-5, 8), "t35": (5, 7), "t50": (6, -6), "t65": (6, -6), "t80": (-6, -8)}
             ha_vb = "right" if p["knob"] in ("t00", "t80") else "left"
             _ann(ax_b, f"τ={p['tau0']:.2f}".rstrip("0").rstrip("."), (p["dc"], p["t1"]), off_vb[p["knob"]], ha=ha_vb, col=AMBER_DARK, bold=True, fs=6.8)
+    sp_short_b = {"P4_EA75_R1": "EA75+R1", "EXT_E75_dense_D18_K1": "E75+R1 D18 K1",
+                  "P1_E75_dense_D12_K1": "E75+R1 D12 K1", "P1_E75_dense_D18_K4": "E75+R1 D18 K4"}
+    sp_off_b = {"P4_EA75_R1": ((-9, 6), "right"), "EXT_E75_dense_D18_K1": ((0, 10), "center"),
+                "P1_E75_dense_D12_K1": ((8, -1), "left"), "P1_E75_dense_D18_K4": ((8, 5), "left")}
+    for p in data.get("sparse16_exploration", []):
+        if p["knob"] in sp_short_b:
+            off, ha = sp_off_b[p["knob"]]
+            _ann(ax_b, f"{sp_short_b[p['knob']]} {p['t1']:.1f}%", (p["dc"], p["t1"]),
+                 off, ha=ha, col=AMBER_DARK, bold=True, fs=6.8, leader=True)
+    e75 = next((p for p in ec if p["knob"] == "l075"), None)
+    if e75 and "P4_EA75_R1" in spn:
+        ea = spn["P4_EA75_R1"]
+        ax_b.annotate("", xy=(ea["dc"], ea["t1"]), xytext=(e75["dc"], e75["t1"]),
+                      arrowprops=dict(arrowstyle="-|>", color=AMBER, lw=1.7, shrinkA=8, shrinkB=11), zorder=11)
+        _ann(ax_b, f"+{ea['t1'] - e75['t1']:.1f}pp Top-1", ((ea["dc"] + e75["dc"]) / 2, (ea["t1"] + e75["t1"]) / 2),
+             (-4, -11), ha="center", col=AMBER_DARK, bold=True, fs=7.3)
     ax_b.set_xlim(0.28, 0.95)
     ax_b.set_ylim(-2.0, 99.0)
     ax_b.set_title("(b) Stronger Style Specificity", fontweight="bold", pad=8)
@@ -752,6 +795,8 @@ def save_matplotlib_triptych(data: dict[str, Any]) -> None:
                label=f"Ours P-Core Final (Closed-Set, 44M, {data.get('v35_final_ips', 14.3):.1f} img/s)"),
         Line2D([0], [0], color=TEAL, marker="D", ms=5.6, lw=2.4, mfc=TEAL, mec=TEAL_DARK,
                label="Ours E-Core Original (Closed-Set 1-NFE, 33.1 img/s)"),
+        Line2D([0], [0], color="none", marker="*", ms=8.6, mfc=AMBER, mec=AMBER_DARK,
+               label="Sparse16 R1 best (1-step, full test750; latency n/m)"),
         Line2D([0], [0], color=AMBER, ls="-.", marker="v", ms=5.8, lw=2.2, mfc=AMBER, mec=AMBER_DARK,
                label=f"V36 CLEAVE-One (Open-Ref Core-5 Unseen, B1 {v36_b1:.2f} / B8 {data.get('v36_speed', {}).get('b8_ips', 14.05):.2f} img/s)"),
         Line2D([0], [0], color="#2563eb", ls=":", marker="s", ms=5, label="V36 Reference E-Core (Open-Ref, 4500 updates)"),
@@ -978,6 +1023,7 @@ function renderTriptych() {{
     <span class="lg-item"><span class="swatch" style="background:#064e3b;border-top:1.5px dashed #10b981"></span><b>Ours Closed-Set Pareto (P-Core ∪ E-Core)</b></span>
     <span class="lg-item"><span class="swatch" style="background:#059669"></span><b>Ours P-Core Final (44M, ${{DATA.v35_final_ips || 14.3}} img/s @ 4090)</b></span>
     <span class="lg-item"><span class="swatch" style="background:#0d9488"></span><b>Ours E-Core Original (1-NFE, 33.1 img/s @ 4090)</b></span>
+    <span class="lg-item"><span class="swatch" style="background:#d97706"></span><b>Sparse16 R1 best (full test750)</b> · faint: all exploration arms</span>
     <span class="lg-item"><span class="swatch" style="background:#d97706"></span><b>V36 CLEAVE-One (Open-Ref 1-Shot Core-5 Unseen, B1 ${{(DATA.v36_speed||{{}}).b1_ips||7.84}} / B8 ${{(DATA.v36_speed||{{}}).b8_ips||14.05}} img/s)</b></span>
     <span class="lg-item"><span class="swatch" style="background:#3b82f6"></span>V36 Open-Ref E (4500 updates)</span>
     <span class="lg-item"><span class="swatch" style="background:#f43f5e"></span>V36 Open-Ref E+P (crosses: ablations)</span>
@@ -1005,6 +1051,23 @@ function renderTriptych() {{
     const {{sx, sy}} = p;
     const {{xKey, yKey}} = sp;
     const offMap = sp.isSpeed ? extOffs.spd : extOffs[yKey];
+
+    if (!sp.isSpeed) {{
+      for (const d of (DATA.sparse16_all || [])) {{
+        if ((DATA.sparse16_exploration || []).some(h => h.knob === d.knob)) continue;
+        const cx = sx(d[xKey]), cy = sy(d[yKey]);
+        const mark = el("path", {{d:`M ${{cx-3.2}} ${{cy-3.2}} L ${{cx+3.2}} ${{cy+3.2}} M ${{cx+3.2}} ${{cy-3.2}} L ${{cx-3.2}} ${{cy+3.2}}`, fill:"none", stroke:"#d97706", "stroke-width":1.0}});
+        mark.setAttribute("opacity", 0.26);
+        mark.onmouseenter = () => {{ info.textContent = `[Sparse16 exploration · ${{d.knob}}] C=${{d.dc.toFixed(4)}} S=${{d.ds.toFixed(4)}} Top1=${{d.t1.toFixed(2)}}% LP=${{d.lpips.toFixed(4)}}; latency not measured`; }};
+        svg.appendChild(mark);
+      }}
+      for (const d of (DATA.sparse16_exploration || [])) {{
+        const cx = sx(d[xKey]), cy = sy(d[yKey]);
+        const mark = el("path", {{d:`M ${{cx}} ${{cy-6.5}} L ${{cx+1.9}} ${{cy-2}} L ${{cx+6.5}} ${{cy}} L ${{cx+1.9}} ${{cy+2}} L ${{cx}} ${{cy+6.5}} L ${{cx-1.9}} ${{cy+2}} L ${{cx-6.5}} ${{cy}} L ${{cx-1.9}} ${{cy-2}} Z`, fill:"#d97706", stroke:"#78350f", "stroke-width":0.9}});
+        mark.onmouseenter = () => {{ info.textContent = `[Sparse16 R1 best · ${{d.knob}}] C=${{d.dc.toFixed(4)}} S=${{d.ds.toFixed(4)}} Top1=${{d.t1.toFixed(2)}}% LP=${{d.lpips.toFixed(4)}}; latency not measured`; }};
+        svg.appendChild(mark);
+      }}
+    }}
 
     drawV36ECore({{...sp, ...p}});
 

@@ -40,10 +40,11 @@ def pid_alive(pid: int) -> bool:
     return Path(f"/proc/{pid}").exists()
 
 
-def assert_idle(config):
+def assert_idle(config, allow_shared_gpu=False):
     """Executed only after --execute, immediately before claiming the window."""
     result = subprocess.run(["nvidia-smi", "--query-gpu=name,pci.device_id,memory.used,utilization.gpu",
-                             "--format=csv,noheader,nounits"], capture_output=True, text=True, check=True)
+                             "--format=csv,noheader,nounits"], capture_output=True, text=True,
+                            encoding="utf-8", errors="replace", check=True)
     lines = result.stdout.strip().splitlines()
     if len(lines) != 1:
         raise RuntimeError("This recipe expects one physical GPU")
@@ -51,13 +52,15 @@ def assert_idle(config):
     cfg = config["gpu"]
     if cfg.get("required_name") and cfg["required_name"].lower() not in name.lower() and pci.lower() != "0x250110de":
         raise RuntimeError(f"Expected RTX3060, found {name} / {pci}")
-    processes = subprocess.run(["nvidia-smi", "--query-compute-apps=pid,process_name",
-                                "--format=csv,noheader"], capture_output=True, text=True, check=True).stdout.strip()
+    process_result = subprocess.run(["nvidia-smi", "--query-compute-apps=pid,process_name",
+                                     "--format=csv,noheader"], capture_output=True, text=True,
+                                    encoding="utf-8", errors="replace", check=True)
+    processes = (process_result.stdout or "").strip()
     # Windows WDDM lists desktop graphics applications as compute apps. Check
     # actual Python/CUDA jobs; desktop composition cannot define card ownership.
     workers = [line for line in processes.splitlines() if any(
         token in line.lower() for token in ("python", "comfy", "blender", "llama", "ollama"))]
-    if workers or float(memory) > cfg["idle_memory_mib_max"]:
+    if workers or (not allow_shared_gpu and float(memory) > cfg["idle_memory_mib_max"]):
         raise RuntimeError(f"GPU occupied: {workers}; memory={memory} MiB")
     if os.name != "nt" and float(util) > cfg["idle_util_max"]:
         raise RuntimeError("GPU utilization exceeds idle threshold")
@@ -102,8 +105,7 @@ class Queue:
         for index, value in enumerate(args):
             path = Path(value) if isinstance(value, Path) else None
             if path is not None and not path.is_absolute():
-                base = self.model_root if index > 0 and str(args[index - 1]) == "--resume-from" else self.root
-                path = base / path
+                path = self.root / path
                 value = path
             command_args.append(str(value))
         command = [sys.executable, "-u", "-m", module, *command_args]
@@ -122,14 +124,12 @@ class Queue:
             raise TimeoutError(f"No time left for {label}; deadline is never reset")
         # Recheck after each owned process has exited; never race an existing Qwen/F7 worker.
         shared = bool(allow_other_gpu_processes or getattr(self, "allow_shared_gpu", False))
-        if gpu and not shared:
-            assert_idle(self.config)
+        if gpu:
+            assert_idle(self.config, allow_shared_gpu=shared)
         env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1",
                    HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
         if gpu:
             env["WEAVE_STAGE1_GPU_ALLOWED"] = "1"
-            if shared:
-                env["WEAVE_STAGE1_ALLOW_EXTERNAL_GPU_WORKERS"] = "1"
         else:
             env.pop("WEAVE_STAGE1_GPU_ALLOWED", None)
         log = self.out / "logs" / (label + ".log")
@@ -172,7 +172,9 @@ class Queue:
                         else:
                             child.terminate()
                         child.wait(timeout=15)
-                    state.update(status="interrupted" if self.stop else "deadline", finished_epoch=time.time())
+                    requested_stop = self.stop or (self.out / "STOP").exists()
+                    state.update(status="interrupted" if requested_stop else "deadline", finished_epoch=time.time(),
+                                 worker_alive=False)
                     write(state_path, state)
                     raise TimeoutError(f"{label} ended without a complete result; inspect preserved checkpoints")
                 time.sleep(5)
@@ -650,7 +652,7 @@ def main():
     if not audit["ready"]:
         raise FileNotFoundError("Stage-one training assets are incomplete before GPU check: " +
                                 ", ".join(audit["missing"]))
-    idle = assert_idle(config)
+    idle = assert_idle(config, allow_shared_gpu=args.allow_shared_gpu)
     out = resolve_root(config["paths"]["output_root"], repo_root)
     out.mkdir(parents=True, exist_ok=True)
     with lock_window(out, args.clear_stale_lock):

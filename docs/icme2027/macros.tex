@@ -1,76 +1,84 @@
 % ============================================================================
-% Centralized Macros for CLEAVE (ICME 2027 — Performance-Hybrid P/E-Core Framework)
+% Centralized Macros for CLEAVE (V35 Final Closed-Set Dual-Core + V36/V37 One-Shot)
 % ============================================================================
 \newcommand{\method}{CLEAVE}
 \newcommand{\methodecore}{E-Core}
 \newcommand{\methodpcore}{P-Core}
 \newcommand{\methodcnx}{ConvNeXt-S3}
-\newcommand{\methoddec}{CLEAVE-Dec}
+\newcommand{\methoddec}{S10B}
+\newcommand{\methodone}{CLEAVE-One}
 
-% Parameter Ledger (Zero-DINO)
-\newcommand{\ecoreParams}{11.13\text{M}}
-\newcommand{\pcoreParams}{22.29\text{M}}
-\newcommand{\cnxParams}{12.35\text{M}}
-\newcommand{\genCoreParams}{45.77\text{M}}
-\newcommand{\decParams}{10.66\text{M}}
-\newcommand{\hotTotalParams}{56.43\text{M}}
+% Final Closed-Set Parameter Ledger (Zero-DINO; P8/P9)
 \newcommand{\vaeEncParams}{34.16\text{M}}
-\newcommand{\coldTotalParams}{90.59\text{M}}
+\newcommand{\cnxParams}{12.35\text{M}}
+\newcommand{\ecoreParams}{11.13\text{M}}
+\newcommand{\pcoreParams}{44.54\text{M}}
+\newcommand{\decParams}{10.66\text{M}}
+\newcommand{\genDecParams}{66.33\text{M}}
+\newcommand{\fullResidentParams}{112.84\text{M}}
+\newcommand{\oneshotPParams}{45.22\text{M}}
+\newcommand{\oneshotMlpParams}{0.94\text{M}}
 
+% Decoder Pruning & Unified-Latent P9b/P2 Ledger
 \newcommand{\decPrune}{78.5\%}
-\newcommand{\decSpeedup}{3.15\times}
-\newcommand{\decGain}{+3.17\text{pp}}
-\newcommand{\decClosedGain}{+4.49\text{pp}}
+\newcommand{\decSpeedupStandalone}{3.43\times}
+\newcommand{\decGainRange}{+7.33\text{ to }+12.17\text{pp}}
 
-% Dual Latency & Throughput Ledger (RTX 4090, Cold-Start RGB->RGB vs. Hot Interactive)
-\newcommand{\ecoreColdBatchMs}{30.2\,\text{ms}}
-\newcommand{\ecoreColdBatchFps}{33.1\,\text{img/s}}
-\newcommand{\ecoreColdSingleMs}{41.7\,\text{ms}}
-\newcommand{\ecoreColdSingleFps}{24.0\,\text{img/s}}
-\newcommand{\ecoreHotBatchMs}{13.0\,\text{ms}}
-\newcommand{\ecoreHotBatchFps}{77.1\,\text{img/s}}
+% Warm-Resident Throughput Ledger (Distinct from Process Cold-Start)
+\newcommand{\ecoreFourZeroNineZeroBatchMs}{30.2\,\text{ms}}
+\newcommand{\ecoreFourZeroNineZeroBatchFps}{33.1\,\text{img/s}}
+\newcommand{\ecoreFourZeroNineZeroSingleMs}{41.7\,\text{ms}}
+\newcommand{\ecoreFourZeroNineZeroSingleFps}{24.0\,\text{img/s}}
+\newcommand{\ecoreFourZeroNineZeroHotFps}{77.1\,\text{img/s}}
 
-\newcommand{\pcoreColdBatchMs}{55.0\,\text{ms}}
-\newcommand{\pcoreColdBatchFps}{18.2\,\text{img/s}}
-\newcommand{\pcoreTauZeroColdMs}{54.0\,\text{ms}}
-\newcommand{\pcoreTauZeroColdFps}{18.5\,\text{img/s}}
-\newcommand{\pcoreColdSingleMs}{108.1\,\text{ms}}
-\newcommand{\pcoreColdSingleFps}{9.3\,\text{img/s}}
-\newcommand{\pcoreHotBatchMs}{38.3\,\text{ms}}
-\newcommand{\pcoreHotBatchFps}{26.1\,\text{img/s}}
+\newcommand{\pcoreFourZeroNineZeroBatchMs}{69.8\,\text{ms}}
+\newcommand{\pcoreFourZeroNineZeroBatchFps}{14.3\,\text{img/s}}
+\newcommand{\pcoreFourZeroNineZeroSingleMs}{108.7\,\text{ms}}
+\newcommand{\pcoreFourZeroNineZeroSingleFps}{9.2\,\text{img/s}}
 
-% Canonical Zero-DINO Spectrum Readouts (Cross600)
-\newcommand{\sZeroFortyC}{0.8560}
-\newcommand{\sZeroFortyS}{0.4077}
-\newcommand{\sZeroFortyTop}{20.17\%}
+% Accepted RTX 3060 12GB Host E2E (Pure-PyTorch Optimized & A0 TRT FP16)
+\newcommand{\ecoreOptThreeZeroSixZeroMs}{81.21\,\text{ms}}
+\newcommand{\ecoreOptThreeZeroSixZeroFps}{12.31\,\text{img/s}}
+\newcommand{\pcoreOptThreeZeroSixZeroMs}{181.98\,\text{ms}}
+\newcommand{\pcoreOptThreeZeroSixZeroFps}{5.49\,\text{img/s}}
+\newcommand{\ecoreTrtThreeZeroSixZeroMs}{61.15\,\text{ms}}
+\newcommand{\ecoreTrtThreeZeroSixZeroFps}{16.35\,\text{img/s}}
+\newcommand{\pcoreTrtThreeZeroSixZeroMs}{160.87\,\text{ms}}
+\newcommand{\pcoreTrtThreeZeroSixZeroFps}{6.22\,\text{img/s}}
 
-\newcommand{\sZeroSixtyC}{0.7781}
-\newcommand{\sZeroSixtyS}{0.4407}
-\newcommand{\sZeroSixtyTop}{38.83\%}
+% V35 Final Cross600 Operating Points (P8 / P9a)
+\newcommand{\eFiftyC}{0.8141}
+\newcommand{\eFiftyS}{0.4210}
+\newcommand{\eFiftyTop}{31.67\%}
 
-\newcommand{\sZeroSeventyFiveC}{0.7204}
-\newcommand{\sZeroSeventyFiveS}{0.4671}
-\newcommand{\sZeroSeventyFiveTop}{45.17\%}
+\newcommand{\eSeventyFiveC}{0.7204}
+\newcommand{\eSeventyFiveS}{0.4671}
+\newcommand{\eSeventyFiveTop}{45.33\%}
 
-\newcommand{\ecoreMaxC}{0.5674}
-\newcommand{\ecoreMaxS}{0.5077}
-\newcommand{\ecoreMaxTop}{67.17\%}
-\newcommand{\ecoreCausalGap}{+66.00\text{pp}}
+\newcommand{\eOneHundredC}{0.5675}
+\newcommand{\eOneHundredS}{0.5077}
+\newcommand{\eOneHundredTop}{66.83\%}
 
-\newcommand{\sZeroEightyFiveC}{0.6010}
-\newcommand{\sZeroEightyFiveS}{0.5266}
-\newcommand{\sZeroEightyFiveTop}{62.33\%}
-\newcommand{\sZeroEightyFiveCausal}{+60.16\text{pp}}
+\newcommand{\pSixtyC}{0.7813}
+\newcommand{\pSixtyS}{0.4636}
+\newcommand{\pSixtyTop}{38.83\%}
 
-\newcommand{\sOneHundredC}{0.4896}
-\newcommand{\sOneHundredS}{0.5628}
-\newcommand{\sOneHundredTop}{75.17\%}
+\newcommand{\pSeventyFiveC}{0.6875}
+\newcommand{\pSeventyFiveS}{0.5101}
+\newcommand{\pSeventyFiveTop}{55.67\%}
 
-\newcommand{\sOneTwentyFiveC}{0.4171}
-\newcommand{\sOneTwentyFiveS}{0.5814}
-\newcommand{\sOneTwentyFiveTop}{77.33\%}
+\newcommand{\pEightyFiveC}{0.6514}
+\newcommand{\pEightyFiveS}{0.5261}
+\newcommand{\pEightyFiveTop}{57.83\%}
 
-\newcommand{\sOneFiftyC}{0.2805}
-\newcommand{\sOneFiftyS}{0.6054}
-\newcommand{\sOneFiftyTop}{80.17\%}
-\newcommand{\sOneFiftyCausal}{+78.00\text{pp}}
+\newcommand{\pOneHundredC}{0.5502}
+\newcommand{\pOneHundredS}{0.5597}
+\newcommand{\pOneHundredTop}{69.67\%}
+
+\newcommand{\pOneTwentyFiveC}{0.4678}
+\newcommand{\pOneTwentyFiveS}{0.5749}
+\newcommand{\pOneTwentyFiveTop}{80.83\%}
+
+\newcommand{\pOneFiftyC}{0.3435}
+\newcommand{\pOneFiftyS}{0.5919}
+\newcommand{\pOneFiftyTop}{91.17\%}

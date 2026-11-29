@@ -1,0 +1,417 @@
+{
+  "historical_profile_source": "docs/performance/data/3060_profile_summary.json",
+  "historical_speed": {
+    "reference_E_B16": {
+      "batch_size": 16,
+      "status": "ok",
+      "gpu_per_img_p50_ms": 140.705,
+      "gpu_per_img_p95_ms": 140.984,
+      "wall_per_img_p50_ms": 140.754,
+      "throughput_img_s": 7.107,
+      "peak_alloc_mb": 6553.9,
+      "peak_reserved_mb": 9062.0,
+      "nvidia_smi_vram_mb": 9479.0,
+      "temp_c": 70.0,
+      "power_w": 151.81,
+      "stats_per_call": {
+        "a0_calls": 1.0,
+        "cnx_calls": 1.0,
+        "ecore_calls": 1.0,
+        "pcore_batch_calls": 0.0,
+        "pcore_cond_evals": 0.0,
+        "s10_calls": 1.0,
+        "total_flow_cond_evals": 1.0
+      }
+    },
+    "reference_P_B16": {
+      "batch_size": 16,
+      "status": "ok",
+      "gpu_per_img_p50_ms": 304.899,
+      "gpu_per_img_p95_ms": 305.241,
+      "wall_per_img_p50_ms": 304.964,
+      "throughput_img_s": 3.28,
+      "peak_alloc_mb": 6731.6,
+      "peak_reserved_mb": 9188.0,
+      "nvidia_smi_vram_mb": 9619.0,
+      "temp_c": 72.0,
+      "power_w": 154.97,
+      "stats_per_call": {
+        "a0_calls": 1.0,
+        "cnx_calls": 1.0,
+        "ecore_calls": 1.0,
+        "pcore_batch_calls": 7.0,
+        "pcore_cond_evals": 28.0,
+        "s10_calls": 1.0,
+        "total_flow_cond_evals": 29.0
+      }
+    },
+    "optimized_E_components": {
+      "h2d": 0.143,
+      "a0_encode": 48.013,
+      "cnx_struct_stiefel_y16": 1.833,
+      "ecore_a3": 1.538,
+      "pcore_trajectory": 99.599,
+      "s10b_decode": 32.096,
+      "d2h": 0.18
+    },
+    "optimized_P_components": {
+      "h2d": 0.143,
+      "a0_encode": 48.013,
+      "cnx_struct_stiefel_y16": 1.833,
+      "ecore_a3": 1.538,
+      "pcore_trajectory": 99.599,
+      "s10b_decode": 32.096,
+      "d2h": 0.18
+    },
+    "trt_A0_E_B4": {
+      "profile": "trt",
+      "mode": "e",
+      "batch": 4,
+      "p50_batch_ms": 244.61759999394417,
+      "p95_batch_ms": 245.26689993217587,
+      "ms_img": 61.15439999848604,
+      "ips": 16.35205316420006,
+      "samples": 41,
+      "peak_allocated_gb": 0.10589122772216797,
+      "stats": {
+        "a0_calls": 1,
+        "cnx_calls": 1,
+        "ecore_calls": 1,
+        "pcore_batch_calls": 0,
+        "pcore_cond_evals": 0,
+        "s10_calls": 1,
+        "total_flow_cond_evals": 1
+      },
+      "scope": "warm resident host float32 RGB to host float32 RGB, H2D+D2H included; file IO excluded",
+      "hardware": "NVIDIA Graphics Device"
+    },
+    "trt_A0_P_B4": {
+      "profile": "trt",
+      "mode": "p",
+      "batch": 4,
+      "p50_batch_ms": 643.4948998503387,
+      "p95_batch_ms": 644.6299999952316,
+      "ms_img": 160.87372496258467,
+      "ips": 6.216055482227292,
+      "samples": 30,
+      "peak_allocated_gb": 0.33579540252685547,
+      "stats": {
+        "a0_calls": 1,
+        "cnx_calls": 1,
+        "ecore_calls": 1,
+        "pcore_batch_calls": 7,
+        "pcore_cond_evals": 28,
+        "s10_calls": 1,
+        "total_flow_cond_evals": 29
+      },
+      "scope": "warm resident host float32 RGB to host float32 RGB, H2D+D2H included; file IO excluded",
+      "hardware": "NVIDIA Graphics Device"
+    },
+    "F7_A0_S10_E_B4": {
+      "variant": "a0_s10_trt",
+      "mode": "e",
+      "batch": 4,
+      "init_load_ms": 2848.23,
+      "first_call_ms": 28498.71,
+      "cold_plus_first_call_ms": 31346.94,
+      "trt_load_ms": {
+        "load_a0_trt_ms": 270.01,
+        "load_s10_trt_ms": 174.3
+      },
+      "p50_batch_ms": 253.257,
+      "p95_batch_ms": 260.65,
+      "ms_img": 63.314,
+      "ips": 15.794,
+      "samples": 40,
+      "peak_allocated_gb": 0.1059,
+      "nvidia_smi_used_mb": 3686.0,
+      "stats": {
+        "a0_calls": 1,
+        "cnx_calls": 1,
+        "ecore_calls": 1,
+        "pcore_batch_calls": 0,
+        "pcore_cond_evals": 0,
+        "s10_calls": 1,
+        "total_flow_cond_evals": 1
+      },
+      "hardware": "NVIDIA Graphics Device",
+      "scope": "warm resident host f32 RGB->RGB (H2D+D2H included; disk IO excluded) + explicit cold init/first-call split",
+      "utc": "2026-11-28T13:35:59.38523+08:00"
+    },
+    "F7_A0_S10_P_B4": {
+      "variant": "a0_s10_trt",
+      "mode": "p",
+      "batch": 4,
+      "init_load_ms": 3627.61,
+      "first_call_ms": 43324.25,
+      "cold_plus_first_call_ms": 46951.85,
+      "trt_load_ms": {
+        "load_a0_trt_ms": 269.29,
+        "load_s10_trt_ms": 178.81
+      },
+      "p50_batch_ms": 676.147,
+      "p95_batch_ms": 683.177,
+      "ms_img": 169.037,
+      "ips": 5.916,
+      "samples": 30,
+      "peak_allocated_gb": 0.3358,
+      "nvidia_smi_used_mb": 9807.0,
+      "stats": {
+        "a0_calls": 1,
+        "cnx_calls": 1,
+        "ecore_calls": 1,
+        "pcore_batch_calls": 7,
+        "pcore_cond_evals": 28,
+        "s10_calls": 1,
+        "total_flow_cond_evals": 29
+      },
+      "hardware": "NVIDIA Graphics Device",
+      "scope": "warm resident host f32 RGB->RGB (H2D+D2H included; disk IO excluded) + explicit cold init/first-call split",
+      "utc": "2026-11-28T13:39:09.616875+08:00"
+    }
+  },
+  "source_sha256": "00ae2ea9bf6cb2147f7f26c485a715806463542e64ef5babc654f8f6f743ed2b",
+  "historical_trt": [
+    {
+      "knob": "e_l050",
+      "n_sources": 150,
+      "bootstrap_draws": 2000,
+      "status": "pass",
+      "cross600": {
+        "csd_top1_pp": {
+          "delta": 0.3333333333333333,
+          "ci95_lo": -0.3333333333333333,
+          "ci95_hi": 1.0
+        },
+        "dino_s": {
+          "delta": -6.061414877573649E-05,
+          "ci95_lo": -0.00021142212208360433,
+          "ci95_hi": 8.415671531110996E-05
+        },
+        "dino_c": {
+          "delta": -2.119481563568115E-05,
+          "ci95_lo": -0.00018084374939401944,
+          "ci95_hi": 0.00013321498533089954
+        },
+        "lpips": {
+          "delta": -1.7314509799083072E-05,
+          "ci95_lo": -8.299249953900774E-05,
+          "ci95_hi": 4.434945868949092E-05
+        },
+        "affinity": {
+          "delta": -2.151439587275187E-05,
+          "ci95_lo": -0.00011728548491373658,
+          "ci95_hi": 7.047659344971177E-05
+        }
+      },
+      "same150": {
+        "csd_top1_pp": {
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0
+        }
+      }
+    },
+    {
+      "knob": "e_l060",
+      "n_sources": 150,
+      "bootstrap_draws": 2000,
+      "status": "pass",
+      "cross600": {
+        "csd_top1_pp": {
+          "delta": -0.16666666666666666,
+          "ci95_lo": -0.8333333333333334,
+          "ci95_hi": 0.3333333333333333
+        },
+        "dino_s": {
+          "delta": -3.302379200855891E-05,
+          "ci95_lo": -0.0002093002311885357,
+          "ci95_hi": 0.00013003174060334757
+        },
+        "dino_c": {
+          "delta": 6.884535153706868E-05,
+          "ci95_lo": -9.395067021250726E-05,
+          "ci95_hi": 0.0002208792567253111
+        },
+        "lpips": {
+          "delta": -1.1827883621056875E-05,
+          "ci95_lo": -8.444228457907835E-05,
+          "ci95_hi": 6.457239917169013E-05
+        },
+        "affinity": {
+          "delta": -4.293028886119525E-05,
+          "ci95_lo": -0.0001471830690279603,
+          "ci95_hi": 5.573401553556323E-05
+        }
+      },
+      "same150": {
+        "csd_top1_pp": {
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0
+        }
+      }
+    },
+    {
+      "knob": "p_s060",
+      "n_sources": 150,
+      "bootstrap_draws": 2000,
+      "status": "pass",
+      "cross600": {
+        "csd_top1_pp": {
+          "delta": -0.3333333333333333,
+          "ci95_lo": -1.0,
+          "ci95_hi": 0.3333333333333333
+        },
+        "dino_s": {
+          "delta": -0.0001326537256439527,
+          "ci95_lo": -0.00026725046119342245,
+          "ci95_hi": 1.3661384582518257E-06
+        },
+        "dino_c": {
+          "delta": -4.0294229984283446E-05,
+          "ci95_lo": -0.00017899151891469955,
+          "ci95_hi": 0.00010177517682313917
+        },
+        "lpips": {
+          "delta": -8.975019057591755E-06,
+          "ci95_lo": -5.487320944666862E-05,
+          "ci95_hi": 3.374273516237734E-05
+        },
+        "affinity": {
+          "delta": -7.396437848607699E-05,
+          "ci95_lo": -0.0001610872979896764,
+          "ci95_hi": 1.635868055745951E-05
+        }
+      },
+      "same150": {
+        "csd_top1_pp": {
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0
+        }
+      }
+    },
+    {
+      "knob": "p_s085",
+      "n_sources": 150,
+      "bootstrap_draws": 2000,
+      "status": "pass",
+      "cross600": {
+        "csd_top1_pp": {
+          "delta": 0.0,
+          "ci95_lo": -0.5,
+          "ci95_hi": 0.5
+        },
+        "dino_s": {
+          "delta": 0.00014995351433753966,
+          "ci95_lo": -2.0700729141632717E-05,
+          "ci95_hi": 0.000331331493332982
+        },
+        "dino_c": {
+          "delta": -2.0050927996635437E-05,
+          "ci95_lo": -0.00020143063614765804,
+          "ci95_hi": 0.00014984158736964061
+        },
+        "lpips": {
+          "delta": -5.0627862413724264E-05,
+          "ci95_lo": -8.070556198557218E-05,
+          "ci95_hi": -2.1836750209331613E-05
+        },
+        "affinity": {
+          "delta": 8.840538561344147E-05,
+          "ci95_lo": -2.2707232894996797E-05,
+          "ci95_hi": 0.0002013251079867283
+        }
+      },
+      "same150": {
+        "csd_top1_pp": {
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0
+        }
+      }
+    },
+    {
+      "knob": "p_s100",
+      "n_sources": 150,
+      "bootstrap_draws": 2000,
+      "status": "pass",
+      "cross600": {
+        "csd_top1_pp": {
+          "delta": 0.0,
+          "ci95_lo": -0.5,
+          "ci95_hi": 0.5
+        },
+        "dino_s": {
+          "delta": 5.367894967397054E-05,
+          "ci95_lo": -0.00012729655268291633,
+          "ci95_hi": 0.00022568499917785295
+        },
+        "dino_c": {
+          "delta": -7.451745371023814E-05,
+          "ci95_lo": -0.00026537181623280046,
+          "ci95_hi": 0.00010779417989154654
+        },
+        "lpips": {
+          "delta": -4.011973738670349E-05,
+          "ci95_lo": -6.325854361057281E-05,
+          "ci95_hi": -1.687751213709518E-05
+        },
+        "affinity": {
+          "delta": 2.2631635268529256E-05,
+          "ci95_lo": -8.513431747754415E-05,
+          "ci95_hi": 0.0001280840905383229
+        }
+      },
+      "same150": {
+        "csd_top1_pp": {
+          "delta": 0.6666666666666666,
+          "ci95_lo": 0.0,
+          "ci95_hi": 2.0
+        }
+      }
+    },
+    {
+      "knob": "p_s150",
+      "n_sources": 150,
+      "bootstrap_draws": 2000,
+      "status": "pass",
+      "cross600": {
+        "csd_top1_pp": {
+          "delta": 0.0,
+          "ci95_lo": -0.5,
+          "ci95_hi": 0.5
+        },
+        "dino_s": {
+          "delta": 6.204688300689061E-05,
+          "ci95_lo": -0.0001198545681933562,
+          "ci95_hi": 0.00023411790654063224
+        },
+        "dino_c": {
+          "delta": -0.00011993048246949911,
+          "ci95_lo": -0.0002650178475305438,
+          "ci95_hi": 2.4264863731029092E-05
+        },
+        "lpips": {
+          "delta": -5.089869101842245E-05,
+          "ci95_lo": -6.980819627642633E-05,
+          "ci95_hi": -3.069270526369413E-05
+        },
+        "affinity": {
+          "delta": 9.596404309074085E-05,
+          "ci95_lo": -1.9830412231385707E-05,
+          "ci95_hi": 0.0002030299350929756
+        }
+      },
+      "same150": {
+        "csd_top1_pp": {
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0
+        }
+      }
+    }
+  ],
+  "historical_distillation_source": "docs/performance/data/3060_distillation_summary.json"
+}

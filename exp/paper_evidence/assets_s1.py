@@ -47,7 +47,7 @@ def main():
   m=arm/'meta.json'
   if m.is_file():
    d=read(m);ids=[tid for b in d.get('batches',[]) for tid in b['ids']]; f1meta[arm.name]={'n_tasks':d.get('n_tasks'),'unique_ids':len(set(ids)),'complete':d.get('n_tasks')==750 and len(set(ids))==750,'meta_sha256':sha(m)}
- write(o/'A0_manifest.json',{'created_epoch':time.time(),'root':str(ROOT),'GPU_used':False,'canonical_tasks_sha256':sha(ROOT/'eval_protocol/tasks_750.json'),'n_tasks':len(tasks),'n_cross':sum(x['is_cross'] for x in tasks),'n_same':sum(not x['is_cross'] for x in tasks),'sg_manifest_sha256':sha(manifest),'sg_rows':len(sg),'sg_matches_canonical_order':[sg[i]['task_id']==tasks[i]['task_id'] for i in range(750)].count(True),'reference_hashes':refhash,'assets':findings,'existing_F1_arms':f1meta,'F7_paths_resolved':'/mnt/f/WEAVE/runs/paper_audit/f7_3060','status':'inventory_complete'} )
+ write(o/'A0_manifest.json',{'created_epoch':time.time(),'root':str(ROOT),'GPU_used':False,'canonical_tasks_sha256':sha(ROOT/'eval_protocol/tasks_750.json'),'n_tasks':len(tasks),'n_cross':sum(x['is_cross'] for x in tasks),'n_same':sum(not x['is_cross'] for x in tasks),'sg_manifest_sha256':sha(manifest),'sg_rows':len(sg),'sg_matches_canonical_order':[sg[i]['task_id']==tasks[i]['task_id'] for i in range(750)].count(True),'reference_hashes':refhash,'assets':findings,'existing_F1_arms':f1meta,'F7_paths_resolved':'runs/paper_audit/f7_3060','status':'inventory_complete'} )
  # A2 only reuses original per-task rows present locally; never invent rows from aggregates.
  comp=read(ROOT/'docs/performance/protocol_comparison/comparison.json'); data={}
  for method in comp.get('ours',[]):

@@ -1,6 +1,6 @@
 # CLEAVE stage-one recipe study
 
-Stage 1 deployment status (2026-11-28): code and plan are deployed in the existing NVMe workspace `I:\Latent_Style\WEAVE`. Remote compile and plan mode pass. Asset preflight is `ready=false`: P2, V36 cache/memmaps, VGG16 and ConvNeXt weights are missing. E4500, P1 and SD0 files exist, but P1 size and SD0 hash need verification. Stage 1 has not started.
+Stage 1 is deployed in `I:\Latent_Style\WEAVE`. Assets and CPU split loading passed; S0 completed and the first S1 anchor generated 300 samples. Scoring is incomplete and formal training never started. Execution is stopped at the user request. The temporary scheduled task and launch scripts have been removed. Use the existing Administrator Python environment and tmux for future work; see [environment handoff](../../docs/system/optimization/training/ENVIRONMENT_3060.md).
 
 ```powershell
 # CPU-only: no CUDA query, no model construction, no worker
@@ -9,12 +9,13 @@ python -m exp.stage1_recipe.evaluation.audit --config docs/system/optimization/t
 python -m exp.stage1_recipe.queue --config docs/system/optimization/training/stage1_config.json --preflight
 ```
 
-在 `I:\Latent_Style\WEAVE` 执行 `powershell -ExecutionPolicy Bypass -File exp/stage1_recipe/deploy_3060.ps1 -Mode Audit`。当前审计列出缺失的P2、V36 cache/memmap和离线VGG/ConvNeXt权重；补齐后重跑Audit，只有CPU checkpoint/cache检查通过才算达到S0起跑条件。执行入口还会独立检查3060空闲状态、获取锁并冻结16h绝对deadline。
+在 `I:\Latent_Style\WEAVE` 执行 `powershell -ExecutionPolicy Bypass -File exp/stage1_recipe/deploy_3060.ps1 -Mode Audit`。现有P1/P2/E4500、V36 cache与离线权重已补齐；Audit只做CPU资产检查，不启动训练。执行入口还会独立检查3060空闲状态、获取锁并冻结16h绝对deadline。
 
 | 代码 | 职责 |
 |---|---|
 | `config.py` | CPU配置、11阶段预算、路径与基本契约 |
 | `queue.py` | 严格串行、独占/存活、阶段截止、Seen-Dev选择、R0/I0/F0 |
+| `run_3060.ps1` | 现有 Windows 管理员环境预检与 tmux 会话启动入口 |
 | `training/e_objectives.py` | 固定代理缓存、A/B/C输入契约与B画法倍率 |
 | `training/reference_e.py` | E双EMA、梯度诊断、profile、matched/equal-time与完整恢复 |
 | `training/oneshot_p.py` | P分组LR、同步batch96、双EMA、完整恢复 |

@@ -5,6 +5,7 @@ import argparse
 import csv
 import hashlib
 import json
+import os
 import platform
 import sys
 import time
@@ -19,6 +20,13 @@ from .scoring import _cluster_ci, _features, _load_referee
 DEST = ROOT / 'runs/paper_evidence_r3/s2/matched_one'
 SG_IMAGES = ROOT / 'docs/baseline/StyleGallery/images'
 SG_OUTPUT_ROOT = ROOT.parent / 'StyleGallery_src/StyleGallery-main/sg750_run'
+COLD_ROOT = Path(os.environ.get('WEAVE_COLD_ROOT', '/mnt/f/WEAVE'))
+
+def _sg_file(name: str) -> Path:
+    for path in (ROOT / 'docs/baseline/StyleGallery' / name, COLD_ROOT / 'docs/baseline/StyleGallery' / name):
+        if path.is_file():
+            return path
+    raise FileNotFoundError(f'StyleGallery file missing from hot and cold paths: {name}')
 SCORE_LOG = OUT / 's2/logs/score_sg_instances.progress.log'
 
 

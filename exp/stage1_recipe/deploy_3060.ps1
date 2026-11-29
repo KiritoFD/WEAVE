@@ -1,6 +1,7 @@
 param(
     [ValidateSet('Audit', 'Plan', 'Execute')]
-    [string]$Mode = 'Audit'
+    [string]$Mode = 'Audit',
+    [switch]$AllowSharedGpu
 )
 
 $ErrorActionPreference = 'Stop'
@@ -27,7 +28,9 @@ switch ($Mode) {
         exit $LASTEXITCODE
     }
     'Execute' {
-        & $Python -m exp.stage1_recipe.queue --config $Config --execute
+        $QueueArgs = @('-m', 'exp.stage1_recipe.queue', '--config', $Config, '--execute')
+        if ($AllowSharedGpu) { $QueueArgs += '--allow-shared-gpu' }
+        & $Python @QueueArgs
         exit $LASTEXITCODE
     }
 }

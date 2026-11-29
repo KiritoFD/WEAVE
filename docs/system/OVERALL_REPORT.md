@@ -1,6 +1,8 @@
 # CLEAVE / WEAVE 整体实验报告
 
-**日期：2026-11-28。** 本报告汇总当前闭集系统、开放域 One-shot、外部基线、独立审计及 RTX 3060 部署结果。依据本地已归档的逐任务评分、原始 JSON 和组件报告；远端运行状态没有在本轮重新查询。未完成项按最后可核验产物列示。本轮只整理报告，不新增训练、推理或裁判评测，Qwen Same150 补推理搁置。
+**日期：2026-11-28。** 本报告汇总当前闭集系统、开放域 One-shot、外部基线、独立审计及 RTX 3060 部署结果。依据本地已归档的逐任务评分、原始 JSON 和组件报告；Stage 1 远端状态见[起跑计划](optimization/training/STAGE1_PLAN.md)，其启动准备和当前队列状态已在本轮重新核查。Qwen Same150 补推理搁置。
+
+Stage 1 已部署到既有 NVMe 工作树 `I:\Latent_Style\WEAVE`，复用 I 盘 V36 cache。S0 CPU 审计及输入契约通过，S1 首个 P1 锚点 300 张生成保留，评分未完成；正式训练未开始，没有新质量结果。用户要求停止后，队列及 worker 已退出，新增计划任务和临时启动脚本已移除。远端依赖已修复，19 项专项测试通过；详见[起跑计划](optimization/training/STAGE1_PLAN.md)和[环境交接](optimization/training/ENVIRONMENT_3060.md)。
 
 ## 1. 当前结论与采用决策
 

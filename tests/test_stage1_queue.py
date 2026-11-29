@@ -40,3 +40,19 @@ def test_generated_job_keeps_correct_branch_and_complete_formal_size():
     jobs = q.jobs("P0", "p", p="weights/p.pt", p_ema=".999", split="artist_ood")
     assert [x["tau"] for x in jobs] == [.35, .5, .65, .8]
     assert all(x["n"] == 0 and "lambda" not in x for x in jobs)
+
+
+def test_shared_gpu_mode_allows_desktop_but_still_rejects_workers(monkeypatch):
+    from types import SimpleNamespace
+    import pytest
+    cfg = defaults()
+    outputs = iter(("NVIDIA GeForce RTX 3060, 0x250110DE, 1400, 2\n",
+                    "1234, dwm.exe\n"))
+    monkeypatch.setattr(queue.subprocess, "run", lambda *a, **k: SimpleNamespace(stdout=next(outputs)))
+    result = queue.assert_idle(cfg, allow_shared_gpu=True)
+    assert result["memory_mib"] == 1400
+    outputs = iter(("NVIDIA GeForce RTX 3060, 0x250110DE, 600, 1\n",
+                    "1234, python.exe\n"))
+    monkeypatch.setattr(queue.subprocess, "run", lambda *a, **k: SimpleNamespace(stdout=next(outputs)))
+    with pytest.raises(RuntimeError, match="GPU occupied"):
+        queue.assert_idle(cfg, allow_shared_gpu=True)

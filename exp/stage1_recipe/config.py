@@ -48,7 +48,7 @@ def defaults() -> dict:
         "profile": {"micro_p": [4, 8, 16], "micro_e": [1, 2, 4],
                     "checkpointing": [False, True], "peak_gib_limit": 10.,
                     "warmup": 2, "steps": 5, "safety_factor": .90},
-        "gpu": {"required_name": None, "idle_memory_mib_max": 768, "idle_util_max": 5},
+        "gpu": {"required_name": "3060", "idle_memory_mib_max": 768, "idle_util_max": 5},
         "s0": {"lpips_repair_spec": None, "lpips_device": "cpu"},
         "r0": {"mode": "auto", "seed_offset": 1},
         "prohibited": ["closed_set_retraining", "muon", "encoder_distillation", "cfg_distillation",
