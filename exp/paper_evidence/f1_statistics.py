@@ -110,6 +110,8 @@ def load_scores(path: Path | str, spec: FrozenSpec) -> tuple[dict[str, dict], di
     fresh = evaluation.get("schema") == "f1_unified_eval_v1"
     if fresh:
         evaluator_hash = _fresh_evaluator(evaluation, spec)
+        raw_spec = torch.load(spec.path, map_location="cpu", weights_only=False)
+        references = raw_spec["rebuild_contract"]["references"]
     for row in rows:
         _require(isinstance(row, dict), f"{path}: row dictionary required")
         task_id = row.get("task_id")
@@ -126,8 +128,6 @@ def load_scores(path: Path | str, spec: FrozenSpec) -> tuple[dict[str, dict], di
                      f"{path}/{task_id}: row/common evaluator hash differs")
             output_pixel = row.get("output_pixel_sha256")
             _require(_is_sha(output_pixel), f"{path}/{task_id}: output pixel hash missing")
-            raw_spec = torch.load(spec.path, map_location="cpu", weights_only=False)
-            references = raw_spec["rebuild_contract"]["references"]
             task_index = task["source_pos"] * 5 + task["target_style_id"]
             ref_index = row.get("ref_index")
             requested = row.get("run_target_style_id", task["target_style_id"])
