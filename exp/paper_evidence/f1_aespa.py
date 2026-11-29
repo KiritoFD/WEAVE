@@ -26,7 +26,7 @@ SOURCE_FILES = ("README.md", "aespanet_models.py", "baseline.py", "utils.py", "s
 WEIGHT_SHA = {
     "dec_model.pth": "1e0e84b837a88a3cafce07874d8bcc0fe8b4fe852bfbb5dd3cdfe87458165a31",
     "transformer_model.pth": "3a6b3c7ce123413667fb4ae650cf2af521e77851a3441f27a454cbfc41b2c5af",
-    "vgg_normalised_conv5_1.pth": "359dbc43a6c2a703c692a1da6b7135d8eaffb5f66ef99057a34a2ac29be2e358",
+    "vgg_normalised_conv5_1.pth": "64fa90f34b216088b6d3ac1f35a2d5b13b766c315ad05baa0b9ae6c6d6199a5b",
 }
 VGG_SOURCE = "https://github.com/pietrocarbo/deep-transfer/tree/master/models/autoencoder_vgg19/vgg19_5"
 VGG_SOURCE_SHA = "64fa90f34b216088b6d3ac1f35a2d5b13b766c315ad05baa0b9ae6c6d6199a5b"

@@ -127,6 +127,17 @@ def run(base):
             external_failures.append("StyTr2")
     else:
         external_failures.append("StyTr2 module not synced")
+    if importlib.util.find_spec("exp.paper_evidence.f1_aespa") is not None:
+        ok = _stage(base, state, "aespa_generate", _command("exp.paper_evidence.f1_aespa",
+                    "--base", base, "--generate"), lock_gpu=False, tolerate_failure=True)
+        if ok:
+            _stage(base, state, "aespa_unified", _command("exp.paper_evidence.f1_score_unified",
+                   "--base", base, "--arm", "F1_AesPA"))
+            _paired(base, state, "F1_AesPA")
+        else:
+            external_failures.append("AesPA")
+    else:
+        external_failures.append("AesPA module not synced")
     ok = _stage(base, state, "sg_generate", _command("exp.paper_evidence.f1_sg", "--base", base,
                 "--python", sys.executable, "--run", "--no-score"), tolerate_failure=True)
     if ok:
@@ -135,11 +146,9 @@ def run(base):
         _paired(base, state, "F1_StyleGallery")
     else:
         external_failures.append("StyleGallery")
-    # AesPA is an explicit remaining plan item until its frozen assets/runner
-    # have been registered. Never turn missing optional code into completion.
-    state.update(state="partial" if external_failures else "complete_except_aespa",
+    state.update(state="partial" if external_failures else "complete",
                  current=None, updated_utc=_utc(), failed_or_unavailable=external_failures,
-                 outstanding=["AesPA same-reference generation and paired statistics"])
+                 outstanding=external_failures)
     write(status, state)
 
 
