@@ -80,10 +80,13 @@ def _subset(base):
                for x in receipt[kind]}
     records = []
     for row in selected:
-        item = {"task_id": row["task_id"], "task_index": int(row["original_task_index"]),
-                "source_id": row["source_id"], "source_artist": row["artist_id"],
+        task_index = int(row["original_task_index"])
+        item = {"task_id": row["task_id"], "task_index": task_index,
+                "source_pos": task_index // 5, "source_id": row["source_id"], "source_artist": row["artist_id"],
                 "target_style_id": int(row["target_style_id"]), "ref_id": row["ref_id"],
                 "ref_index": int(row["ref_index"])}
+        if task_index % 5 != item["target_style_id"]:
+            raise ValueError("F1 task order no longer matches source_pos*5+target_style_id")
         for kind, column in (("source", "source_path"), ("reference", "style_paths")):
             entry = by_path[row[column]]
             if entry["png_sha256"] != row["source_png_sha256" if kind == "source" else "ref_png_sha256"]:
@@ -273,17 +276,15 @@ class V36RGB:
         return stage("d2h_output", lambda: rgb.cpu())
 
 
-def _batches(images, batch_size):
+def _batches(images, batch_size, source_noise):
     import torch
-    from src.utils.protocol import EVAL_SEED
-    full_noise = torch.randn((750, 4, 64, 64), generator=torch.Generator().manual_seed(EVAL_SEED))
     groups = []
     for repetition in range(1 + WARMUP + REPETITIONS):
         rows = [images[(repetition * batch_size + j) % len(images)] for j in range(batch_size)]
         groups.append({"source": torch.stack([r["source_tensor"] for r in rows]),
                        "reference": torch.stack([r["reference_tensor"] for r in rows]),
                        "ref_indices": [r["ref_index"] for r in rows],
-                       "noise": torch.stack([full_noise[r["task_index"]] for r in rows]),
+                       "noise": torch.stack([source_noise[r["source_pos"]] for r in rows]),
                        "task_ids": [r["task_id"] for r in rows]})
     return groups
 
@@ -387,6 +388,15 @@ def measure(base=BASE):
     result["precision_runtime"] = {"torch": torch.__version__, "cuda": torch.version.cuda,
         "tf32_matmul": torch.backends.cuda.matmul.allow_tf32, "tf32_cudnn": torch.backends.cudnn.allow_tf32}
     with torch.inference_mode():
+        from src.utils.protocol import EVAL_SEED
+        source_noise = torch.randn((150, 4, 64, 64), generator=torch.Generator().manual_seed(EVAL_SEED))
+        task_mapping = [{"task_id": x["task_id"], "source_pos": x["source_pos"],
+                         "target_style_id": x["target_style_id"]} for x in result["sample"]]
+        noise_contract = {"seed": EVAL_SEED, "shape": list(source_noise.shape),
+                          "scope": "same CPU EVAL_SEED and 150 source-position noise tensors as formal F1; each source noise reused over its five target movements",
+                          "source_position_map_sha256": hashlib.sha256(json.dumps(task_mapping,
+                              sort_keys=True, separators=(",", ":")).encode()).hexdigest()}
+        result["noise_contract"] = noise_contract
         reference_rows = {}
         for row in images:
             reference_rows.setdefault(row["ref_index"], row)
@@ -409,7 +419,7 @@ def measure(base=BASE):
                      for index in cache_indices],
             "description": "Exact fixed F1 task references encoded once into GPU cache; the original ref_index mapping is preserved."}
         for batch_size in BATCHES:
-            groups = _batches(images, batch_size)
+            groups = _batches(images, batch_size, source_noise)
             for mode, cache in (("fresh_reference", None), ("cached_reference", cached_references)):
                 key = f"V36_One_t50_{mode}_b{batch_size}"
                 result["measurements"][key] = _timed_v36(pipeline, groups, batch_size, mode, cache)
