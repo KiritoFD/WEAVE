@@ -9,6 +9,7 @@ import pytest
 from exp.paper_evidence import f1_reference_contract as exporter
 from exp.paper_evidence import baseline_rescore
 from exp.paper_evidence import sync_3060
+from exp.paper_evidence import sync_baseline_images_3060 as transfer
 
 
 def test_reference_exporter_accepts_original_tasks_without_cross_flag():
@@ -69,3 +70,21 @@ def test_archived_baseline_filename_rules_match_all_saved_outputs():
                    for task in canonical if task["task_id"] not in set(missing))
         if method == "StyleShot":
             assert len({task["source_stem"] for task in tasks if task["task_id"] in set(missing)}) == 1
+
+
+def test_upload_creates_missing_image_root_before_method_directory():
+    class RemoteDirectories:
+        paths = {"I:/Latent_Style/WEAVE/docs/performance"}
+
+        def stat(self, path):
+            if path not in self.paths:
+                raise FileNotFoundError(path)
+
+        def mkdir(self, path):
+            assert path.rsplit("/", 1)[0] in self.paths
+            self.paths.add(path)
+
+    remote = RemoteDirectories()
+    transfer._mkdirs(remote, transfer.REMOTE_ROOT)
+    transfer._mkdirs(remote, transfer.REMOTE_ROOT + "/styleshot")
+    assert transfer.REMOTE_ROOT + "/styleshot" in remote.paths

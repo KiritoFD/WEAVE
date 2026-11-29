@@ -22,7 +22,7 @@ def _digest(data: bytes) -> str:
 def _mkdirs(sftp, path: str) -> None:
     pending = []
     current = path
-    while current and current not in (".", REMOTE_ROOT):
+    while current and current != ".":
         try:
             sftp.stat(current)
             break
@@ -50,6 +50,7 @@ def transfer(methods=("StyleShot", "StyTr2", "AesPA")) -> dict:
             _mkdirs(sftp, REMOTE_ROOT)
             for method in methods:
                 directory, _, images, missing = manifest(method)
+                _mkdirs(sftp, posixpath.join(REMOTE_ROOT, METHODS[method]))
                 for item in images:
                     local = directory / item["file"]
                     data = local.read_bytes()
@@ -57,7 +58,6 @@ def transfer(methods=("StyleShot", "StyTr2", "AesPA")) -> dict:
                     if digest != item["sha256"]:
                         raise ValueError(f"Local archived image changed during transfer: {local}")
                     target = posixpath.join(REMOTE_ROOT, METHODS[method], item["file"])
-                    _mkdirs(sftp, posixpath.dirname(target))
                     try:
                         with sftp.open(target, "rb") as stream:
                             remote_digest = _digest(stream.read())
