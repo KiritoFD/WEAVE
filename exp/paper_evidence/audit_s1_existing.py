@@ -314,6 +314,10 @@ def _a3_same150(task_map: dict[str, dict]) -> dict:
     for suffix in ("35", "50", "65", "80"):
         path = ROOT / f"runs/paper_evidence_r3/s2/arm{suffix}_score.remote.json"
         if path.is_file():
+            registered = read(ROOT / "runs/paper_evidence_r3/s2/s2_validation.json")
+            expected_sha = registered["arms"][f"Matched_One_{suffix}"]["metrics_sha256"]
+            if sha(path) != expected_sha:
+                raise ValueError(f"S2 score export SHA mismatch: {path}")
             extra_paths[f"V36_Matched_One_{suffix}"] = path
     for arm, path in extra_paths.items():
         if path.is_file():
@@ -337,6 +341,12 @@ def _a3_same150(task_map: dict[str, dict]) -> dict:
             rows.append({"task_id": stored_row["task_id"], "src_stem": stored_row["src_stem"],
                          "is_cross": False, **block})
         if rows:
+            rows = _normalize_pack(rows, task_map)
+            # The original same150 scorer stored the target prototype score
+            # under inst_csd. It is not cosine to the actual reference image.
+            # Preserve the source JSON, but withdraw that mislabeled field here.
+            for row in rows:
+                row.pop("inst_csd", None)
             ids = [r["task_id"] for r in rows]
             if len(ids) != 150 or len(set(ids)) != 150 or set(ids) != expected_ids:
                 raise ValueError(f"{arm}: stored Same150 IDs do not match canonical task IDs")
@@ -383,7 +393,7 @@ def _a3_same150(task_map: dict[str, dict]) -> dict:
                               "cleave_rows": sha(BASE / "input_cache/cleave_rows.json"),
                               "tasks": sha(TASKS_PATH)},
             "arms": metrics, "paired_vs_reconstruction": paired,
-            "coverage_note": "Only existing scored rows are used. Missing P8/P9 LPIPS rows remain absent. Historical E/P rows have no SSIM or saved output RGB; those fields are not inferred.",
+            "coverage_note": "31 arms and controls have exact Same150 task coverage, not all metrics. Missing LPIPS/SSIM remain absent. bank_dino_s aliases dino_s. Stored identity/reconstruction/SG inst_csd is withdrawn: original scorer mislabeled the target prototype score as instance cosine; original JSON preserved. V36 instance cosine comes from verified S2 score exports.",
             "claim_scope": "Closed-set development test750 Same150 fidelity only; not Artist-Holdout."}
 
 

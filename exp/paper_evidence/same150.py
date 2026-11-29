@@ -128,7 +128,9 @@ def score():
             lp = stack.lpips_vs(u8, rgb01(u8[:1]).expand(len(u8),-1,-1,-1),batch=1).cpu().numpy()
         assert abs(float(lp[0])) < 1e-5, 'Identity LPIPS failed'
         dino = F.normalize(torch.as_tensor(feats['dino']).float(),dim=1).cpu().numpy()
-        csd = np.asarray(feats['csd']) @ np.asarray(stack.csd_prototypes).T
+        csd_features = np.asarray(feats['csd'])
+        csd = csd_features @ np.asarray(stack.csd_prototypes).T
+        csd_unit = csd_features / np.linalg.norm(csd_features, axis=1, keepdims=True).clip(1e-12)
         metrics = {}
         gray = np.array(images[0].convert('L'))
         for k,(arm,p) in enumerate(paths.items()):
@@ -144,7 +146,7 @@ def score():
                 target_top1=int(csd[k].argmax()==task['target_style_id']), output_sha256=sha(p))
             if ref_path is not None:
                 metrics[arm]['inst_dino_s']=float(dino[k]@dino[-1])
-                metrics[arm]['inst_csd']=float(csd[k,task['target_style_id']])
+                metrics[arm]['inst_csd']=float(csd_unit[k] @ csd_unit[-1])
         metrics['reference']=({'path':str(ref_path),'sha256':sha(ref_path),'id':ref_meta['stem'] if ref_meta else ref_path.stem,'status':ref_status}
                               if ref_path is not None else
                               {'path':str(style_path),'sha256':ref_sha,'id':None,'status':'original SG reference accessible' if ref_path is not None else 'original reference mapping unresolved'})

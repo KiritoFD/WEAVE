@@ -273,7 +273,7 @@ def run():
             b3lines.append(f"| {level[1:]} | {key} | {q['mean']:+.4f} | [{q['ci95'][0]:+.4f}, {q['ci95'][1]:+.4f}] |")
     b3lines+=['','这些区间只反映评测源图簇，不代表训练 seed 总体。固定强度不等于固定内容。原始 P8/P9c 同合同评分通过资产哈希和调度核验后复用；已启动的新任务保留。s=.85 是主检验，s=1.00 是复核。','',
       'B2 四档同原始参考的完整 750 任务结果见 `evidence/s2_matched_one_instance.json`。F1 原始艺术家隔离名单仍在定向恢复中；本表不冒充 F1。']
-    (DOC/'REVIEW_S2.md').write_text('\n'.join(b3lines)+'\n',encoding='utf-8')
+    (DOC/'evidence/b3_measurements.md').write_text('\n'.join(b3lines)+'\n',encoding='utf-8')
     s3lines=['# REVIEW_S3｜3060 部署与数值审计','',f'更新时间：{stamp}','',
        '| 工作点 | 控制 DINO-C/S/Top-1 | TRT DINO-C/S/Top-1 | 非劣 CI 门 |','|---|---|---|---|']
     for mode,tag in (('e','e_l075'),('p','p_s072')):
@@ -343,7 +343,7 @@ def run():
     s3lines+=['','Batch 1 TRT 测试使用 Linux/TRT 11.4 可加载的 batch 4 A0 引擎，并将单条输入填充到 4；上表保留填充数。这项 throughput 是含填充成本的保守实现读数，不能当作原生 batch 1 引擎性能。其余速度测量使用对应原生 batch。']
     if missing:s3lines+=['', '**状态：部分完成。** 以下门禁尚未取得完整实测结果：', *[f'- {item}' for item in missing]]
     s3lines+=['','F1 Artist-Holdout-750 未完成：原始 frozen spec、selected records 与 38-artist audit 未从本地、3060 或 4090 的定向位置恢复。未重抽替代集。核心 B3、E/P TRT 与 NS10 数值门均已完成，但这不能算作 S1/S2 全计划完成。']
-    (DOC/'REVIEW_S3.md').write_text('\n'.join(s3lines)+'\n',encoding='utf-8')
+    (DOC/'evidence/s3_measurements.md').write_text('\n'.join(s3lines)+'\n',encoding='utf-8')
     write(DOC/'evidence/paper_results_r3.json',result)
     write(ROOT/'docs/performance/data/r3_evidence_points.json',{'utc':stamp,'protocol':result['protocol'],'points':result['pareto_points']})
     if result['pareto_points']:

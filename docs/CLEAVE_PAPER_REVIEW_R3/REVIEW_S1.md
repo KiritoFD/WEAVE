@@ -6,7 +6,7 @@
 
 - A0 远端清单已生成于 WSL 的 `runs/paper_evidence_r3/s1/A0_manifest.json`；规范 test750 为 600 Cross + 150 Same。F7 只按指定产物目录盘点，不重跑。
 - Same150 Identity / A0→S10 / StyleGallery 输出已逐图评分。SG Same150 复用 150/150 输出。逐任务来源：`runs/paper_evidence_r3/s1/same150/per_task.json`。
-- Identity 是像素级 sanity control；A0→S10 是重建下界。A3 的 Same150 结果不是独立泛化。更完整统计现在在 `evidence/a3_same150_all_local_formal_arms.json`：31 个本地正式臂，逐指标覆盖单列，所有 66 个可配对对比使用精确 task ID 与源图簇 bootstrap。
+- Identity 是像素级 sanity control；A0→S10 是重建下界。A3 的 Same150 结果不是独立泛化。更完整统计现在在 `evidence/a3_same150_all_local_formal_arms.json`：31 个模型臂及控制项覆盖完整 Same150，逐指标覆盖单列，所有 94 个可配对对比使用精确 task ID 与源图簇 bootstrap。
 
 | Same150 臂 | n | DINO-C | LPIPS | 灰度 SSIM | Target Top-1 |
 |---|---:|---:|---:|---:|---:|
@@ -16,7 +16,7 @@
 
 ## 配对统计状态
 
-- 精确 task_id 配对比较 360 条；按源图聚类 bootstrap，2000 次。冻结 P8/P9 原始记录只有 DINO-C、DINO-S、Top-1，没有 LPIPS，因此 LPIPS 不在 P8/P9 跨行比较（源记录无该指标），缺项不按零处理；不从跨评测版本的汇总值补造。
+- 精确 task_id 配对比较 360 条；按源图聚类 bootstrap，2000 次。冻结 P8/P9 的 compact 行投影仅有 DINO-C、DINO-S、Top-1；已恢复的 P8 s=.85/1.00 原始评分包含逐任务 LPIPS，A2 等内容 P 分支与 A3 已使用并核对 SHA。其他缺项不按零处理，不从聚合均值补造。
 - 逐任务外部行来自 StyleGallery、Qwen、Hist2Style；StyTr2、AesPA、StyleShot 和 Seedream 仅保留聚合可用性，未构造逐任务对。
 - 详情见 `paired_test750.json`、`matched_content_ci.json`、`comparison_coverage.csv`。
 
@@ -87,7 +87,7 @@ P8/P9 历史臂除 P8 s=.85/1.00 外没有可核验逐任务 LPIPS，S3 评分�
 ## 结果解释边界
 
 - Same150的四档使用同一组SHA已核实的原始SG RGB参考。tau从.35到.80时DINO-C从.610升至.835，Bank-DINO-S约为.625，Instance-DINO-S从.506降至.449；内容保留增强时，指定实例相似度下降。
-- 四档相对SG的Instance-DINO-S source-cluster paired差均为负，95% CI不跨零。tau=.80的Target Top-1 paired CI跨零，不能称显著相同或更好。SG历史逐任务文件没有Instance-CSD，保持缺失。
+- 四档相对SG的Instance-DINO-S source-cluster paired差均为负，95% CI不跨零。tau=.80的Target Top-1 paired CI跨零，不能称显著相同或更好。本轮补统计撤回最初 Same150 scorer 错标为 Instance-CSD 的目标原型分数；正确实例余弦见 S2 的同参考输出重评分。
 - 这是开发用test750中的Same150，不代表Artist-Holdout泛化；Bank-DINO-S是画派bank指标，不是实例相似度。
 
 ## 明确未完成 / S2 接续
@@ -99,3 +99,7 @@ P8/P9 历史臂除 P8 s=.85/1.00 外没有可核验逐任务 LPIPS，S3 评分�
 - S2 B2 已补为四个同真实参考 V36 tau 臂的全 750 任务，B3 .85/1.00 四格也已核验；详见 [REVIEW_S2.md](REVIEW_S2.md)。
 
 
+
+## 最终指标覆盖复核
+
+31 个臂及控制项均覆盖规范 Same150 的 150 个任务和 150 个源簇。逐指标完整覆盖项数：DINO-C、Top-1、Bank-DINO-S 各 31；LPIPS 13；灰度 SSIM 3；Instance-DINO-S 7；有效 Instance-CSD 4（V36 同参考 S2 导出）。Identity/重建/SG 原始 scorer 将目标 CSD 原型分数错标为 inst_csd，本轮保留源 JSON 但撤下该字段，并修复后续评分实现；未额外生成图像。94 个相对重建的配对 CI 均用精确 Same150 IDs。

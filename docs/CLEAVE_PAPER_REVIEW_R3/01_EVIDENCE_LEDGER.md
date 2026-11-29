@@ -225,7 +225,7 @@ F1 源码的 `_summarize_arm` 对 `n=750` 直接汇总并在所有 task rows 上
 |---|---|---|
 | A0 指标/统一数据 | PARTIAL | 闭集行已核验；F1/F6 LPIPS 及 F1 合同不能从历史 summary 重建 |
 | A1 外部 paired CI | PARTIAL | 有行 baseline 已完成 fixed-point/等内容 paired CI；仅聚合的 StyTr2/AesPA/StyleShot/Seedream 无逐任务配对 CI |
-| A2 Same150 | COMPLETE for available rows | 31 个臂摘要/分位与 66 个有效配对；历史缺失指标、SSIM 保持为空 |
+| A2 Same150 | COMPLETE for available rows | 31 个臂摘要/分位与 94 个有效配对；历史缺失指标、SSIM 保持为空 |
 | A3 VLM | PARTIAL / separate 4090 line | 600 单图+213 单位置成对是历史探索；双位置及新合同 N1 尚未在本轮执行 |
 | A4 F4 | FAILED/PARTIAL | schema 错误后恢复受阻，无完整汇总；P9b 固定 latent 已成立 |
 | A5 F7 | COMPLETE for S3正文两点；其他组合未门控 | E .75/P .72 A0-only TRT 质量门通过；旧其他组合只有速度记录，不视为质量验收 |
