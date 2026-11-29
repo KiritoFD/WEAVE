@@ -526,6 +526,11 @@ def run(*, spec_path: Path, candidate_eval: Path, baseline_eval: Path, output: P
     spec = validate_spec(spec_path)
     candidate, candidate_manifest = load_scores(candidate_eval, spec)
     baseline, baseline_manifest = load_scores(baseline_eval, spec)
+    fresh_a = candidate_manifest["evaluation_schema"] == "f1_unified_eval_v1"
+    fresh_b = baseline_manifest["evaluation_schema"] == "f1_unified_eval_v1"
+    if fresh_a or fresh_b:
+        _require(fresh_a and fresh_b and candidate_manifest["evaluator_hash"] == baseline_manifest["evaluator_hash"],
+                 "Fresh comparisons require the same actual referee/input contract for both evaluations")
     candidate_contract = lpips_contract(candidate_eval.resolve(), candidate_manifest["sha256"], spec,
                                        candidate_provenance.resolve() if candidate_provenance else None)
     baseline_contract = lpips_contract(baseline_eval.resolve(), baseline_manifest["sha256"], spec,
