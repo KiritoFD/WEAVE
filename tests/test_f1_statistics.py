@@ -77,3 +77,114 @@ def test_lpips_requires_matching_complete_versioned_provenance(original_f1):
     fresh = repair.validate_spec(spec_path)
     rejected = stats.lpips_contract(output, repair.sha(output), fresh)
     assert rejected["status"] == "invalid" and "spec hash differs" in rejected["reason"]
+
+
+def test_fresh_lpips_requires_common_real_pixels_features_and_output_provenance(original_f1):
+    from pathlib import Path
+    from exp.paper_evidence import f1_shared_protocol as shared
+    from exp.paper_evidence.f1_score_unified import _pixel_sha
+
+    base, arm, spec_path, spec, _, evaluation = original_f1
+    unit = lambda n, d: torch.nn.functional.normalize(torch.ones(n, d), dim=-1)
+    features = {key: unit(150, dimension) for key, dimension in shared.DIMENSIONS.items()}
+    source_path = base / "original_source.jpg"
+    reference_path = base / "original_reference.jpg"
+    source_path.write_bytes(b"fresh source bytes")
+    reference_path.write_bytes(b"fresh reference bytes")
+    source_sha = repair.sha(source_path)
+    reference_sha = repair.sha(reference_path)
+    spec["rebuild_contract"] = {
+        "schema": "f1_fresh_rebuild_v1",
+        "sources": [{"path": str(source_path), "sha256": source_sha} for _ in range(150)],
+        "references": [{"stem": f"ref-{i}", "path": str(reference_path), "sha256": reference_sha}
+                       for i in range(150)],
+    }
+    spec.update(rebuild_contract={"schema": "f1_fresh_rebuild_v1"},
+                src_dino=features["dino"], src_csd=features["csd"],
+                ref_dino_original=features["dino"], ref_csd_original=features["csd"],
+                ref_clip_original=features["clip"], ref_clip=unit(5, 512), csd_proto=unit(5, 768))
+    spec["rebuild_contract"].update(sources=[{"path": str(source_path), "sha256": source_sha} for _ in range(150)],
+                                     references=[{"stem": f"ref-{i}", "path": str(reference_path),
+                                                  "sha256": reference_sha} for i in range(150)])
+    torch.save(spec, spec_path)
+    frozen = repair.validate_spec(spec_path)
+    common_inputs = {
+        "source_pixels": shared._tensor_record(spec["src_u8"]),
+        "source_features": {k: shared._tensor_record(features[k]) for k in ("dino", "csd")},
+        "original_reference_features": shared.validate_features(features, 150),
+        "original_reference_pixels": [{"index": i} for i in range(150)],
+        "style_order": list(shared.STYLES),
+        "movement_clip_bank": shared._tensor_record(spec["ref_clip"]),
+        "csd_prototypes": shared._tensor_record(spec["csd_proto"]),
+    }
+    payload = {"models": {name: {"source": "actual_loaded_state_dict", "n_tensors": 1,
+                                 "sha256": "a" * 64} for name in ("dino", "csd", "clip", "lpips")},
+               "code": {}, "packages": {}, "precision": {}, "preprocess": {}, "inputs": common_inputs}
+    envelope = {"schema": shared.SCHEMA, "contract": payload, "evaluator_hash": shared._json_hash(payload)}
+    raw = base / "raw" / arm / "batch_00000.pt"
+    raw_sha, pixel_sha = repair.sha(raw), _pixel_sha(spec["src_u8"][0])
+    manifest_rows = []
+    manifest_refs = spec["rebuild_contract"]["references"]
+    for index, task in enumerate(spec["tasks"]):
+        ref_index = task["target_style_id"] * 30 + index % 30
+        ref = manifest_refs[ref_index]
+        manifest_rows.append({"task_id": task["task_id"], "source_pos": task["source_pos"],
+                              "source_path": str(source_path), "source_sha256": source_sha,
+                              "output_path": str(raw), "output_sha256": raw_sha,
+                              "kind": "raw_u8", "batch_index": index, "pixel_sha256": pixel_sha,
+                              "source_pixel_sha256_CHW": pixel_sha,
+                              "ref_index": ref_index, "ref_id": ref["stem"],
+                              "ref_original_sha256": ref["sha256"]})
+    directory = base / "measured_unified" / "StyTr2"
+    directory.mkdir(parents=True)
+    manifest_path, path = directory / "output_manifest.json", directory / "eval.json"
+    repair.write(manifest_path, {"schema": "f1_unified_output_manifest_v1", "arm": "StyTr2",
+                                "spec_sha256": frozen.manifest["spec"]["sha256"], "n_tasks": 750,
+                                "pixel_hash_layout": "uint8 CHW RGB512", "rows": manifest_rows})
+    inputs = {"spec": frozen.manifest["spec"],
+              "output_manifest": {"path": str(manifest_path), "sha256": repair.sha(manifest_path)}}
+    fresh = copy.deepcopy(evaluation)
+    fresh.update(schema="f1_unified_eval_v1", evaluator_contract=envelope, inputs=inputs,
+                 arm="StyTr2", evaluator_hash=envelope["evaluator_hash"],
+                 lpips_contract={"schema": "f1_fresh_lpips_v1", "net": "alex",
+                                 "input_range": "RGB01 -> [-1,1]", "model_state_sha256": "a" * 64,
+                                 "identity_lpips": 0., "source_pixels": common_inputs["source_pixels"],
+                                 "n_tasks": 750, "raw_output_manifest_sha256": repair.sha(manifest_path)})
+    for row in fresh["rows"]:
+        index = int(row["task_id"].split("_")[1])
+        task = spec["tasks"][index]
+        ref_index = task["target_style_id"] * 30 + index % 30
+        ref = manifest_refs[ref_index]
+        row.update(lpips=.123, evaluator_hash=envelope["evaluator_hash"], output_pixel_sha256=pixel_sha,
+                   ref_index=ref_index, ref_id=ref["stem"], ref_original_sha256=ref["sha256"])
+    repair.write(path, fresh)
+    sidecar = directory / "eval.provenance.json"
+
+    def receipt():
+        repair.write(sidecar, {"status": "complete", "schema": "f1_unified_score_provenance_v1", "inputs": inputs,
+                               "evaluator_hash": envelope["evaluator_hash"],
+                               "output": {"path": str(path), "sha256": repair.sha(path), "n_tasks": 750},
+                               "code": [{"path": str(Path(stats.__file__).resolve()),
+                                         "sha256": repair.sha(stats.__file__)}]})
+
+    receipt()
+    valid = stats.lpips_contract(path, repair.sha(path), frozen)
+    assert valid["status"] == "valid", valid
+    rows, provenance = stats.load_scores(path, frozen)
+    assert len(rows) == 750 and provenance["evaluator_hash"] == envelope["evaluator_hash"]
+    bad = copy.deepcopy(fresh)
+    bad["rows"][0]["evaluator_hash"] = "b" * 64
+    repair.write(path, bad)
+    with pytest.raises(ValueError, match="row/common evaluator"):
+        stats.load_scores(path, frozen)
+    repair.write(path, fresh)
+    changed = copy.deepcopy(fresh)
+    changed["lpips_contract"]["source_pixels"]["sha256"] = "b" * 64
+    changed["evaluator_contract"]["contract"]["inputs"]["source_pixels"]["sha256"] = "b" * 64
+    changed["evaluator_contract"]["evaluator_hash"] = shared._json_hash(changed["evaluator_contract"]["contract"])
+    changed["evaluator_hash"] = changed["evaluator_contract"]["evaluator_hash"]
+    for row in changed["rows"]:
+        row["evaluator_hash"] = changed["evaluator_hash"]
+    repair.write(path, changed)
+    rejected = stats.lpips_contract(path, repair.sha(path), frozen)
+    assert rejected["status"] == "invalid" and "source pixels differ" in rejected["reason"]

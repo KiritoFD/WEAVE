@@ -2,7 +2,7 @@
 
 Requires the original frozen spec plus two explicitly selected complete 750-row
 evaluations. It never selects sources or loads generation/referee models. LPIPS
-is usable only with a matching eval_lpips_v2.json provenance sidecar. Missing
+requires legacy v2 repair provenance or a complete fresh unified contract. Missing
 instance scores remain missing; instance comparisons also require matching
 original-reference and evaluator hashes in the two input rows.
 """
@@ -56,8 +56,43 @@ def _number(value: Any) -> bool:
     return type(value) in (int, float) and math.isfinite(value)
 
 
+def _fresh_evaluator(evaluation: dict, spec: FrozenSpec) -> str:
+    """Bind actual fresh spec pixels/features to the common, model-hashed referee."""
+    import torch
+    from .f1_shared_protocol import (check_evaluation_contract, _tensor_record,
+                                     _feature_record, validate_features)
+    envelope = evaluation.get("evaluator_contract")
+    evaluator_hash = check_evaluation_contract(envelope)
+    _require("evaluator_hash" not in evaluation or evaluation["evaluator_hash"] == evaluator_hash,
+             "Fresh evaluator_hash differs from its common envelope")
+    inputs = evaluation.get("inputs", {})
+    record = inputs.get("spec", {})
+    _require(record.get("sha256") == spec.manifest["spec"]["sha256"]
+             and Path(record.get("path", "")).resolve() == spec.path,
+             "Fresh evaluation spec path/hash differs")
+    common = envelope["contract"]["inputs"]
+    _require(common["source_pixels"] == _tensor_record(spec.source_u8),
+             "Fresh common source pixels differ from actual spec.src_u8")
+    raw = torch.load(spec.path, map_location="cpu", weights_only=False)
+    _require(raw.get("rebuild_contract", {}).get("schema") == "f1_fresh_rebuild_v1",
+             "Fresh evaluation requires an original-RGB rebuilt spec")
+    source_features = {key: _feature_record(raw[f"src_{key}"], 150, width, key)
+                       for key, width in (("dino", 384), ("csd", 768))}
+    refs = validate_features({key: raw[f"ref_{key}_original"]
+                              for key in ("dino", "csd", "clip")}, 150)
+    _require(source_features == common["source_features"]
+             and refs == common["original_reference_features"],
+             "Fresh common source/reference feature tensors differ from actual spec")
+    _require(common["movement_clip_bank"] == _feature_record(raw["ref_clip"], 5, 512, "CLIP bank")
+             and common["csd_prototypes"] == _feature_record(raw["csd_proto"], 5, 768, "CSD prototypes"),
+             "Fresh common feature-bank tensors differ from actual spec")
+    _require(sha(spec.path) == record["sha256"], "Fresh spec changed while validating features")
+    return evaluator_hash
+
+
 def load_scores(path: Path | str, spec: FrozenSpec) -> tuple[dict[str, dict], dict]:
     """Validate identity independently of optional metric availability."""
+    import torch
     path = Path(path).resolve()
     if not path.is_file():
         raise FileNotFoundError(f"Missing existing F1 evaluation: {path}")
@@ -72,6 +107,9 @@ def load_scores(path: Path | str, spec: FrozenSpec) -> tuple[dict[str, dict], di
     by_id = {}
     evaluator_hash = evaluation.get("evaluator_hash")
     evaluator_code = evaluation.get("evaluator_code_sha256")
+    fresh = evaluation.get("schema") == "f1_unified_eval_v1"
+    if fresh:
+        evaluator_hash = _fresh_evaluator(evaluation, spec)
     for row in rows:
         _require(isinstance(row, dict), f"{path}: row dictionary required")
         task_id = row.get("task_id")
@@ -83,6 +121,23 @@ def load_scores(path: Path | str, spec: FrozenSpec) -> tuple[dict[str, dict], di
         _require(row.get("is_cross") is True, f"{path}/{task_id}: F1 requires all tasks to be cross")
         _require("source_pos" not in row or row["source_pos"] == task["source_pos"],
                  f"{path}/{task_id}: wrong source_pos")
+        if fresh:
+            _require(row.get("evaluator_hash") == evaluator_hash,
+                     f"{path}/{task_id}: row/common evaluator hash differs")
+            output_pixel = row.get("output_pixel_sha256")
+            _require(_is_sha(output_pixel), f"{path}/{task_id}: output pixel hash missing")
+            raw_spec = torch.load(spec.path, map_location="cpu", weights_only=False)
+            references = raw_spec["rebuild_contract"]["references"]
+            task_index = task["source_pos"] * 5 + task["target_style_id"]
+            ref_index = row.get("ref_index")
+            requested = row.get("run_target_style_id", task["target_style_id"])
+            expected_ref_index = int(requested) * 30 + task_index % 30
+            _require(ref_index == expected_ref_index and 0 <= ref_index < len(references),
+                     f"{path}/{task_id}: reference index differs from original task order")
+            ref = references[ref_index]
+            _require(row.get("ref_id") == ref["stem"]
+                     and row.get("ref_original_sha256") == ref["sha256"],
+                     f"{path}/{task_id}: original reference identity differs from fresh spec")
         normalized = dict(row)
         if "evaluator_hash" not in normalized and _is_sha(evaluator_hash):
             normalized["evaluator_hash"] = evaluator_hash
@@ -93,12 +148,126 @@ def load_scores(path: Path | str, spec: FrozenSpec) -> tuple[dict[str, dict], di
     _require(sha(path) == digest, f"Evaluation changed while being read: {path}")
     return by_id, {"path": str(path), "sha256": digest, "n_tasks": 750,
                    "task_ids_sha256": _hash_ids(sorted(by_id)),
+                   "evaluation_schema": evaluation.get("schema"),
+                   "evaluator_hash": evaluator_hash if fresh else None,
                    "summary_policy": "Only per-task rows are read; all input aggregate summaries are ignored"}
+
+
+def _fresh_lpips_contract(path: Path, digest: str, spec: FrozenSpec,
+                          evaluation: dict, provenance_path: Path | None) -> dict:
+    import torch
+    provenance_path = provenance_path or path.with_name("eval.provenance.json")
+    result = {"status": "invalid", "provenance_path": str(provenance_path), "reason": None}
+    try:
+        evaluator_hash = _fresh_evaluator(evaluation, spec)
+        lpips = evaluation.get("lpips_contract", {})
+        shared = evaluation["evaluator_contract"]["contract"]
+        _require(lpips.get("schema") == "f1_fresh_lpips_v1" and lpips.get("net") == "alex"
+                 and lpips.get("input_range") == "RGB01 -> [-1,1]"
+                 and lpips.get("n_tasks") == 750, "Fresh LPIPS metric contract differs")
+        _require(lpips.get("model_state_sha256") == shared["models"]["lpips"]["sha256"],
+                 "Fresh LPIPS model state differs from common referee")
+        identity = lpips.get("identity_lpips")
+        _require(_number(identity) and abs(identity) <= 1e-6, "Fresh LPIPS identity check invalid")
+        _require(lpips.get("source_pixels") == shared["inputs"]["source_pixels"],
+                 "Fresh LPIPS source pixels differ from common contract")
+        inputs = evaluation.get("inputs", {})
+        output_manifest = inputs.get("output_manifest", {})
+        manifest_path = Path(output_manifest.get("path", "")).resolve()
+        manifest_sha = output_manifest.get("sha256")
+        _require(_is_sha(manifest_sha) and manifest_path.is_file()
+                 and sha(manifest_path) == manifest_sha
+                 and lpips.get("raw_output_manifest_sha256") == manifest_sha,
+                 "Fresh LPIPS raw output manifest path/hash differs")
+        manifest = read(manifest_path)
+        _require(manifest.get("schema") == "f1_unified_output_manifest_v1"
+                 and manifest.get("arm") == evaluation.get("arm")
+                 and manifest.get("pixel_hash_layout") == "uint8 CHW RGB512"
+                 and manifest.get("n_tasks") == 750
+                 and manifest.get("spec_sha256") == spec.manifest["spec"]["sha256"],
+                 "Fresh output manifest spec hash differs")
+        entries = manifest.get("rows", [])
+        _require(len(entries) == 750 and len({r.get("task_id") for r in entries}) == 750
+                 and {r.get("task_id") for r in entries} == set(spec.tasks),
+                 "Fresh output manifest does not preserve exact 750 task IDs")
+        from .f1_score_unified import _reader, _pixel_sha
+        get_pixels = _reader()
+        checked = {}
+        checked_sources = {}
+        raw_spec = torch.load(spec.path, map_location="cpu", weights_only=False)
+        expected_sources = raw_spec["rebuild_contract"]["sources"]
+        expected_refs = raw_spec["rebuild_contract"]["references"]
+        source_pixels = {i: _pixel_sha(spec.source_u8[i]) for i in range(150)}
+        scored = {row["task_id"]: row for row in evaluation["rows"]}
+        for entry in entries:
+            task = spec.tasks[entry["task_id"]]
+            source_pos = task["source_pos"]
+            _require(entry.get("source_pos") == source_pos,
+                     "Fresh output manifest source mapping differs")
+            source = expected_sources[source_pos]
+            _require(entry.get("source_path") == source["path"]
+                     and entry.get("source_sha256") == source["sha256"],
+                     "Fresh output manifest source identity differs from spec")
+            if source["path"] not in checked_sources:
+                source_path = Path(source["path"])
+                checked_sources[source["path"]] = sha(source_path) if source_path.is_file() else None
+            _require(checked_sources[source["path"]] == source["sha256"],
+                     "Fresh original source file/hash differs from spec")
+            output_file = Path(entry.get("output_path", "")).resolve()
+            output_sha = entry.get("output_sha256")
+            _require(_is_sha(output_sha) and _is_sha(entry.get("pixel_sha256"))
+                     and output_file.is_file(), "Fresh output file/pixel hash missing")
+            if str(output_file) not in checked:
+                checked[str(output_file)] = sha(output_file)
+            _require(checked[str(output_file)] == output_sha, "Fresh output file/hash differs")
+            _require(entry.get("source_pixel_sha256_CHW") == source_pixels[task["source_pos"]],
+                     "Fresh output manifest source pixels differ from actual spec")
+            _require(_pixel_sha(get_pixels(entry)) == entry["pixel_sha256"]
+                     and scored[entry["task_id"]].get("output_pixel_sha256") == entry["pixel_sha256"],
+                     "Fresh output manifest/scored/actual pixel hashes differ")
+            row = scored[entry["task_id"]]
+            task_index = source_pos * 5 + task["target_style_id"]
+            requested = int(row.get("run_target_style_id", task["target_style_id"]))
+            ref_index = row.get("ref_index")
+            _require(ref_index == requested * 30 + task_index % 30,
+                     "Fresh row reference index differs from original task order")
+            ref = expected_refs[ref_index]
+            _require(row.get("ref_id") == ref["stem"]
+                     and row.get("ref_original_sha256") == ref["sha256"],
+                     "Fresh row reference identity differs from spec")
+        _require(provenance_path.is_file(), "Fresh LPIPS evaluation provenance is missing")
+        prov_sha = sha(provenance_path)
+        provenance = read(provenance_path)
+        output = provenance.get("output", {})
+        _require(provenance.get("status") == "complete"
+                 and provenance.get("schema") == "f1_unified_score_provenance_v1"
+                 and Path(output.get("path", "")).resolve() == path
+                 and output.get("sha256") == digest and output.get("n_tasks") == 750,
+                 "Fresh LPIPS provenance output path/hash/count differs")
+        _require(provenance.get("inputs") == inputs and provenance.get("evaluator_hash") == evaluator_hash,
+                 "Fresh LPIPS provenance inputs/evaluator hash differs")
+        code = provenance.get("code", {})
+        code_files = code if isinstance(code, list) else code.get("files", [])
+        _require(bool(code_files), "Fresh LPIPS code provenance is missing")
+        for code in code_files:
+            code_path = Path(code.get("path", ""))
+            _require(_is_sha(code.get("sha256")) and code_path.is_file()
+                     and sha(code_path) == code["sha256"], "Fresh LPIPS code file/hash differs")
+        _require(sha(provenance_path) == prov_sha and sha(path) == digest
+                 and sha(manifest_path) == manifest_sha, "Fresh LPIPS inputs changed while validating")
+        result.update(status="valid", schema="f1_fresh_lpips_v1", reason=None, sha256=prov_sha,
+                      model_state_sha256=lpips["model_state_sha256"], evaluator_hash=evaluator_hash)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
+        result["reason"] = str(error)
+    return result
 
 
 def lpips_contract(path: Path, digest: str, spec: FrozenSpec,
                    provenance_path: Path | None = None) -> dict:
     """Reject legacy LPIPS only; other metrics remain usable on the same rows."""
+    evaluation = read(path)
+    if evaluation.get("schema") == "f1_unified_eval_v1":
+        return _fresh_lpips_contract(path, digest, spec, evaluation, provenance_path)
     provenance_path = provenance_path or path.with_name(PROVENANCE_NAME)
     result = {"status": "invalid", "provenance_path": str(provenance_path), "reason": None}
     try:
@@ -213,6 +382,10 @@ def _instance_contract(a: dict, b: dict) -> str | None:
         return "missing_reference_id"
     if a["ref_id"] != b["ref_id"]:
         return "different_reference_id"
+    if "ref_canonical_rgb_sha256" in a or "ref_canonical_rgb_sha256" in b:
+        if not (_is_sha(a.get("ref_canonical_rgb_sha256"))
+                and a.get("ref_canonical_rgb_sha256") == b.get("ref_canonical_rgb_sha256")):
+            return "different_or_missing_canonical_reference_pixel_sha256"
     evaluator_a = _row_evaluator_hash(a)
     evaluator_b = _row_evaluator_hash(b)
     if not _is_sha(evaluator_a) or not _is_sha(evaluator_b):
@@ -294,8 +467,8 @@ def compare(spec: FrozenSpec, candidate: dict[str, dict], baseline: dict[str, di
         excluded = {}
         gate_reason = None
         if metric == "lpips" and (candidate_lpips.get("status") != "valid" or baseline_lpips.get("status") != "valid"):
-            gate_reason = "LPIPS requires valid v2 provenance for both evaluations"
-            excluded = {tid: "unverified_lpips_v2_provenance" for tid in paired}
+            gate_reason = "LPIPS requires valid legacy-v2 or fresh-unified provenance for both evaluations"
+            excluded = {tid: "unverified_lpips_provenance" for tid in paired}
         elif metric.startswith("inst_"):
             excluded = {tid: reason for tid in paired
                         if (reason := _instance_contract(candidate[tid], baseline[tid]))}
@@ -346,7 +519,9 @@ def run(*, spec_path: Path, candidate_eval: Path, baseline_eval: Path, output: P
         seed: int = SEED) -> dict:
     paths = [spec_path.resolve(), candidate_eval.resolve(), baseline_eval.resolve()]
     provenance_paths = [candidate_provenance or candidate_eval.with_name(PROVENANCE_NAME),
-                        baseline_provenance or baseline_eval.with_name(PROVENANCE_NAME)]
+                        baseline_provenance or baseline_eval.with_name(PROVENANCE_NAME),
+                        candidate_eval.with_name("eval.provenance.json"),
+                        baseline_eval.with_name("eval.provenance.json")]
     _require(output.resolve() not in paths + [p.resolve() for p in provenance_paths], "Output must not replace any input")
     spec = validate_spec(spec_path)
     candidate, candidate_manifest = load_scores(candidate_eval, spec)
@@ -355,7 +530,10 @@ def run(*, spec_path: Path, candidate_eval: Path, baseline_eval: Path, output: P
                                        candidate_provenance.resolve() if candidate_provenance else None)
     baseline_contract = lpips_contract(baseline_eval.resolve(), baseline_manifest["sha256"], spec,
                                       baseline_provenance.resolve() if baseline_provenance else None)
-    result = {"schema": "f1_paired_statistics_v1", "scope": "Original frozen F1 Artist-Holdout-750 only",
+    fresh = candidate_manifest["evaluation_schema"] == baseline_manifest["evaluation_schema"] == "f1_unified_eval_v1"
+    result = {"schema": "f1_paired_statistics_v1", "scope": (
+                  "Fresh deterministically rebuilt F1; new outputs, not historical reproduction" if fresh
+                  else "Original frozen F1 Artist-Holdout-750 only"),
               "status": "statistics_only", "created_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
               "bootstrap_draws": BOOT, "seed": seed,
               "inputs": {"spec": spec.manifest, "candidate": candidate_manifest, "baseline": baseline_manifest,
