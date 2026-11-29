@@ -14,9 +14,9 @@ WEAVE 最早探索低维 latent 的一步编辑和短程生成，随后以 PRISM
 | V36 | 131 个训练画派、单参考条件，核心五画派从生成器训练/统计拟合留出 | One-shot 有有效参考控制，但质量明显落后闭集与 StyleGallery 的部分指标 |
 | V37 | Reference E 原方续训、反向真实配对、条件反事实、独立 OOD | 两条具体方案均不采用；P 后训练未执行；不能推导所有训练或架构已达上限 |
 | 3060 部署 | PyTorch 优化、A0 TRT、Encoder/CFG 蒸馏、Full TRT 候选 | 原 A0 FP16 TRT 已验收；压缩/CFG 蒸馏未获全谱采用；新组合验收需核实 |
-| Paper audit | Artist-Holdout、VLM、参考交换、Photo-to-Art、部署审计 | 历史存在 F1 汇总；R3 新增 A2/A3、同参考 V36、B3 析因和 S3 门控。F1 原始身份合同仍缺，独立外部比较不能复核 |
+| Paper audit | Artist-Holdout、VLM、参考交换、Photo-to-Art、部署审计 | 历史存在 F1 汇总；R3 新增 A2/A3、同参考 V36、B3 析因和 S3 门控。F1历史原spec字节缺失；恢复输入的独立fresh核心9000已生成/原生评分，外部比较继续 |
 | Stage1 recipe | 16h 调参队列代码准备及部署尝试 | 负责人确认已因执行不顺停止；没有可作为完成训练的最终产物，不计成绩 |
-| R3 3060 S1–S3 | Same150/A2统计、同参考 V36、容量×起点、部署/NS10 审计 | 同参考四臂、2×2 析因及两个 TRT 点已完成；F1 外部基线因原始身份合同缺失而未执行 |
+| R3 3060 S1–S3 | Same150/A2统计、同参考 V36、容量×起点、部署/NS10 审计 | 同参考四臂、2×2 析因及两个 TRT 点已完成；F1已冻结fresh合同并执行，三外部750进入接续队列 |
 
 历史路线不是都要进入正文。正文以最终 V35、V36 为冻结模型，历史实验只在能支持一个受控科学问题时使用。
 
@@ -284,7 +284,7 @@ F1 源码的 `_summarize_arm` 对 `n=750` 直接汇总并在所有 task rows 上
 
 本轮补充统计均复用既有 3060 逐任务输出，没有新增 GPU 生成。B2 同参考与等内容配对结果、以及评分路径修正见 [REVIEW_S2](REVIEW_S2.md) 和 `evidence/b2_equal_content_instance.json`。比较统一采用 center-crop RGB512/bilinear 与同版裁判；旧 StyleGallery 汇总使用不同打分路径，不能与这批逐任务数混用。B3 八臂主效应、source-follow 与共同 C 支持范围见 `evidence/b3_effects_existing.json`：Cross600 四分支没有共同内容区间，因此未外推等内容析因。
 
-F1 的 LPIPS 修复、原参考合同导出、行级 source/artist 统计入口已实现，位于 `exp/paper_evidence/lpips_repair.py`、`f1_reference_contract.py`、`f1_statistics.py`。9 个针对性测试通过。后续定向找回 V36 eval-assets cache、同语义 I/F curation manifest 和原序4,400训练ID；原 F1 spec/audit/raw仍未找到，不能继续写“V36 cache缺失”。原选择脚本与Git `3df7fa01`字节一致，用原固定seed和两套输入分别得到相同150源顺序、38画家、29画派和零重叠audit。候选作品身份SHA（不含平台path）为 `f4ead8561aff7c95eb4c15600ef14f325cf1b942c8e53f4ca08fb7201fac422f`。因此正以独立 `rebuilt_v1` 目录准备确定性重建后的新F1评测；旧summary仍是未经原逐任务合同复核的历史数据，不与新结果混合。
+F1 的 LPIPS 修复、原参考合同导出、行级 source/artist 统计入口已实现，位于 `exp/paper_evidence/lpips_repair.py`、`f1_reference_contract.py`、`f1_statistics.py`。9 个针对性测试通过。后续定向找回 V36 eval-assets cache、同语义 I/F curation manifest 和原序4,400训练ID；原 F1 spec/audit/raw仍未找到，不能继续写“V36 cache缺失”。原选择脚本与Git `3df7fa01`字节一致，用原固定seed和两套输入分别得到相同150源顺序、38画家、29画派和零重叠audit。候选作品身份SHA（不含平台path）为 `f4ead8561aff7c95eb4c15600ef14f325cf1b942c8e53f4ca08fb7201fac422f`。因此已在独立 `rebuilt_v1` 目录完成确定性重建后的新F1 9,000生成和原生评分；旧summary仍是未经原逐任务合同复核的历史数据，不与新结果混合。
 
 新增归档基线评分保留2,245张原JPEG，StyleShot745、StyTr2/AesPA各750。P等内容相对StyTr2 ΔS+.08988 [.07965,.09979]、Top+15.30pp [10.46,19.99]；相对AesPA ΔS+.07350 [.06287,.08380]、Top+31.74pp [27.28,36.05]、LPIPS−.06153 [−.08073,−.03949]。StyleShot P只有1817/2000有效draw（90.85%），仅描述；E无括区。分母/CI/合同见 [S1报告](REVIEW_S1.md)、[归档比较](evidence/baseline_comparisons.json) 和 [等内容](evidence/baseline_equal_content.json)。统一Pareto仅加入完整StyTr2/AesPA点，重评分合同独立标记，不拼接旧前沿。
 

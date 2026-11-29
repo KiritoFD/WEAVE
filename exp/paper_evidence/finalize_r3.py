@@ -23,6 +23,106 @@ def record(path):
     return {'path':path.relative_to(ROOT).as_posix(),'sha256':sha(path),'data':read(path)}
 
 
+def _fresh_f1_status():
+    """Describe saved fresh evidence without presenting an old summary as new."""
+    from .f1_continuation import CORE_ARMS
+    base=BASE/'f1/rebuilt_v1'
+    provenance=record(base/'rebuild_provenance.json')
+    if provenance is None:
+        return {'status':'pending_recovered_input_rebuild',
+                'historical_spec':'Original artifact not recovered; historical summary remains unverified'}
+    data=provenance['data']
+    audit=data['contract']['audit']
+    if (data.get('status')!='fresh_spec_complete' or audit.get('n_sources')!=150
+            or audit.get('n_tasks')!=750 or audit.get('n_unique_source_artists')!=38):
+        raise ValueError('Fresh F1 rebuild receipt does not meet the 150/38/750 contract')
+    spec_sha=data['spec']['sha256']
+    result={'status':'running_fresh_evaluation',
+            'scope':'Fresh deterministic recovery of original selection; not historical artifact reproduction',
+            'historical_spec':'Original spec bytes/per-source historical hashes unavailable',
+            'base':base.relative_to(ROOT).as_posix(),'spec_sha256':spec_sha,
+            'rebuild_provenance_sha256':provenance['sha256'],'audit':audit,
+            'core_generation':{'status':'pending','n_images':0,'arms':{}},
+            'unified_scores':{},'paired_statistics':{}}
+    done=record(base/'generation_complete.json')
+    if done:
+        d=done['data']
+        if (d.get('status')!='complete' or d.get('spec_sha256')!=spec_sha
+                or d.get('n_images')!=9000 or d.get('arms')!=CORE_ARMS):
+            raise ValueError('Fresh F1 generation receipt changed or is incomplete')
+        arms={}
+        for arm in CORE_ARMS:
+            meta=record(base/'raw'/arm/'meta.json')
+            if meta is None:
+                raise ValueError(f'Fresh F1 generation metadata not recovered: {arm}')
+            ids=[tid for batch in meta['data']['batches'] for tid in batch['ids']]
+            if meta['data'].get('n_tasks')!=750 or len(ids)!=750 or len(set(ids))!=750:
+                raise ValueError(f'Fresh F1 generation metadata coverage mismatch: {arm}')
+            arms[arm]={'meta_sha256':meta['sha256'],'n_tasks':750}
+        result['core_generation']={'status':'complete','n_images':9000,'arms':arms,
+                                  'receipt_sha256':done['sha256']}
+    for name in ('queue_status','followthrough_status'):
+        item=record(base/(name+'.json'))
+        if item:result[name]={**item['data'],'snapshot_sha256':item['sha256']}
+    all_arms=CORE_ARMS+['F1_StyTr2','F1_AesPA','F1_StyleGallery']
+    for arm in all_arms:
+        item=record(base/'measured_unified'/arm/'eval.json')
+        if item is None:continue
+        q=item['data']
+        if (q.get('schema')!='f1_unified_eval_v1' or q['inputs']['spec']['sha256']!=spec_sha
+                or q.get('n_total')!=750 or len(q.get('rows',[]))!=750):
+            raise ValueError(f'Fresh F1 unified score contract mismatch: {arm}')
+        result['unified_scores'][arm]={'path':item['path'],'sha256':item['sha256'],
+                                     'n_tasks':750,'summary':q['summary']}
+    for path in sorted((base/'statistics').glob('*.json')):
+        item=record(path);q=item['data']
+        if q.get('schema')=='f1_paired_statistics_v1':
+            result['paired_statistics'][path.stem]={'path':item['path'],'sha256':item['sha256'],
+                'complete_metrics':[m for m,v in q.get('metrics',{}).items() if v.get('status')=='complete']}
+    # A process/status label alone never promotes this ledger to completion.
+    follow=result.get('followthrough_status',{})
+    if (follow.get('state')=='complete' and len(result['unified_scores'])==15
+            and len(result['paired_statistics'])==30
+            and all(len(v['complete_metrics'])>=6 for v in result['paired_statistics'].values())):
+        result['status']='complete'
+    return result
+
+
+def _apply_f1_status(result):
+    result['f1_fresh']=_fresh_f1_status()
+    result['f1_status']=result['f1_fresh']['status']
+    result['outstanding_plan_items']=[
+        'F1 fresh unified original-pixel scoring including LPIPS and instance metrics',
+        'F1 same-reference StyTr2/AesPA/StyleGallery full750 and source/artist paired statistics',
+        'F1 complete report, balanced190 and independent Pareto evidence'] if result['f1_status']!='complete' else []
+    result['f1_lpips_implementation']={'path':'exp/paper_evidence/lpips_repair.py',
+        'sha256':sha(ROOT/'exp/paper_evidence/lpips_repair.py'),
+        'status':'legacy versioned repair retained; fresh uniform scorer includes original RGB LPIPS and Identity control'}
+    result['f1_reference_exporter']={'path':'exp/paper_evidence/f1_reference_contract.py',
+        'sha256':sha(ROOT/'exp/paper_evidence/f1_reference_contract.py'),
+        'status':'fresh recovered spec exported and verified; original task indices preserved; actual 30 distinct references'}
+    result['f1_statistics_implementation']={'path':'exp/paper_evidence/f1_statistics.py',
+        'sha256':sha(ROOT/'exp/paper_evidence/f1_statistics.py'),
+        'status':'shared referee/output manifest validation; 150 source / 38 artist cluster and artist-macro bootstrap implemented'}
+    result['sync_3060_implementation']={'path':'exp/paper_evidence/sync_3060.py',
+        'sha256':sha(ROOT/'exp/paper_evidence/sync_3060.py'),
+        'status':'implemented; commit-scoped R3 whitelist copy with remote SHA verification'}
+    result['f1']='Original spec bytes remain unavailable. Original selector and ordered inputs reproduce one deterministic selection (150 sources/38 artists/zero audited overlaps). New spec, outputs and scores are isolated under rebuilt_v1; old aggregates are not reused as new results.'
+    result['measurement_complete']=result['core_measurement_complete'] and result['f1_status']=='complete'
+    result['status']='complete' if result['measurement_complete'] else 'partial'
+    return result
+
+
+def refresh_f1_status():
+    """Update the F1 snapshot without rescoring/rebuilding unrelated figures."""
+    path=DOC/'evidence/paper_results_r3.json'
+    result=_apply_f1_status(read(path))
+    result['f1_snapshot_utc']=dt.datetime.now(dt.timezone.utc).isoformat()
+    write(path,result)
+    print('F1_STATUS',result['f1_status'],flush=True)
+    return result
+
+
 def _ns10_fp32_record():
     path=ROOT/'runs/paper_audit/f7_3060/stiefel_ns10_full_fp32_audit.json'
     item=record(path)
@@ -341,7 +441,7 @@ def run():
         for key,q in block['interaction'].items():
             b3lines.append(f"| {level[1:]} | {key} | {q['mean']:+.4f} | [{q['ci95'][0]:+.4f}, {q['ci95'][1]:+.4f}] |")
     b3lines+=['','这些区间只反映评测源图簇，不代表训练 seed 总体。固定强度不等于固定内容。原始 P8/P9c 同合同评分通过资产哈希和调度核验后复用；已启动的新任务保留。s=.85 是主检验，s=1.00 是复核。','',
-      'B2 四档同原始参考的完整 750 任务结果见 `evidence/s2_matched_one_instance.json`。F1 原始艺术家隔离名单仍在定向恢复中；本表不冒充 F1。']
+      'B2 四档同原始参考的完整 750 任务结果见 `evidence/s2_matched_one_instance.json`。F1 已按恢复输入确定性重建并独立执行；本表仍仅为开发集。']
     (DOC/'evidence/b3_measurements.md').write_text('\n'.join(b3lines)+'\n',encoding='utf-8')
     s3lines=['# REVIEW_S3｜3060 部署与数值审计','',f'更新时间：{stamp}','',
        '| 工作点 | 控制 DINO-C/S/Top-1 | TRT DINO-C/S/Top-1 | 非劣 CI 门 |','|---|---|---|---|']
@@ -422,28 +522,9 @@ def run():
     result['core_measurement_complete']=b3_complete and deploy_complete and bool(
         audit and audit['data'].get('schema')=='r3_ns10_audit_v2'
         and audit_fp32 and audit_fp32['data'].get('schema')=='r3_ns10_full_fp32_v1')
-    result['f1_status']='blocked_missing_original_manifest'
-    result['outstanding_plan_items']=[
-        'F1 original frozen identity/source/reference contract recovery',
-        'F1 original-pixel LPIPS v2 execution and source/artist-cluster statistics',
-        'F1 complete same-reference StyleGallery/StyTr2 external comparisons and instance scoring']
-    result['f1_lpips_implementation']={'path':'exp/paper_evidence/lpips_repair.py',
-        'sha256':sha(ROOT/'exp/paper_evidence/lpips_repair.py'),
-        'status':'implemented; original spec preflight fails; no F1 metric was recomputed'}
-    result['f1_reference_exporter']={'path':'exp/paper_evidence/f1_reference_contract.py',
-        'sha256':sha(ROOT/'exp/paper_evidence/f1_reference_contract.py'),
-        'status':'implemented; frozen spec/audit preflight fails; V36 cache recovered; no reference manifest was written'}
-    result['f1_statistics_implementation']={'path':'exp/paper_evidence/f1_statistics.py',
-        'sha256':sha(ROOT/'exp/paper_evidence/f1_statistics.py'),
-        'status':'implemented; awaiting verified frozen spec and explicit complete candidate/baseline eval rows'}
-    result['sync_3060_implementation']={'path':'exp/paper_evidence/sync_3060.py',
-        'sha256':sha(ROOT/'exp/paper_evidence/sync_3060.py'),
-        'status':'implemented; commit-scoped R3 whitelist copy with remote SHA verification'}
-    result['f1']='Original frozen artist_holdout_750 spec, selected records and 38-artist audit were not recovered from local/3060/4090 targeted locations. No substitute split was generated. Historical aggregate is preserved in runs/paper_audit/f1_summary.json.'
-    result['measurement_complete']=result['core_measurement_complete'] and result['f1_status']=='complete'
-    result['status']='complete' if result['measurement_complete'] else 'partial'
+    _apply_f1_status(result)
     s3lines+=['','生成和裁判分进程，S10B 解码契约固定。TRT 引擎使用 WSL 当前版本独立构建；不覆盖 Windows 引擎。`pass` 要求所有预注册 95% CI 通过门槛；`inconclusive/reject` 均是完成的实测结论。','',
-               'B3、部署两点、NS10 的完成状态和完整来源 SHA 见 `evidence/paper_results_r3.json`。F1 未恢复原始名单，不能声称整个 R3 包的独立外部验证已完成。']
+               'B3、部署两点、NS10 的完成状态和完整来源 SHA 见 `evidence/paper_results_r3.json`。F1 的确定性重建评测在独立目录执行，未完成全部统一评分/外部比较前，不声称整个 R3 包完成。']
     s3lines+=['','## 3060 速度实测（RGB 输入到 RGB 输出）','',
       '| 点 | Variant | Batch | A0 引擎 Batch | 填充条数 | img/s |','|---|---|---:|---:|---:|---:|']
     speed=read(BASE/'s3/speed_3060_r3.json') if (BASE/'s3/speed_3060_r3.json').is_file() else {}
@@ -452,7 +533,7 @@ def run():
         s3lines.append(f"| {q.get('mode')} {q.get('knob')} | {q.get('variant')} | {q.get('batch')} | {q.get('a0_engine_batch') or q.get('batch')} | {q.get('a0_input_padding',0)} | {q.get('ips',0):.2f} |")
     s3lines+=['','Batch 1 TRT 测试使用 Linux/TRT 11.4 可加载的 batch 4 A0 引擎，并将单条输入填充到 4；上表保留填充数。这项 throughput 是含填充成本的保守实现读数，不能当作原生 batch 1 引擎性能。其余速度测量使用对应原生 batch。']
     if missing:s3lines+=['', '**状态：部分完成。** 以下门禁尚未取得完整实测结果：', *[f'- {item}' for item in missing]]
-    s3lines+=['','F1 Artist-Holdout-750 未完成：原始 frozen spec、selected records 与 38-artist audit 未从本地、3060 或 4090 的定向位置恢复。未重抽替代集。核心 B3、E/P TRT 与 NS10 数值门均已完成，但这不能算作 S1/S2 全计划完成。']
+    s3lines+=['',f"F1 Artist-Holdout-750 状态：`{result['f1_status']}`。原选择输入已确定性恢复，fresh 150源/38画家/750任务与旧汇总隔离。核心 B3、E/P TRT 与 NS10 数值门均已完成；F1 进展见 REVIEW_S1。"]
     (DOC/'evidence/s3_measurements.md').write_text('\n'.join(s3lines)+'\n',encoding='utf-8')
     write(DOC/'evidence/paper_results_r3.json',result)
     write(ROOT/'docs/performance/data/r3_evidence_points.json',{'utc':stamp,'protocol':result['protocol'],'points':result['pareto_points']})
@@ -465,4 +546,9 @@ def run():
     return result
 
 
-if __name__=='__main__':run()
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--f1-status-only',action='store_true')
+    args=parser.parse_args()
+    refresh_f1_status() if args.f1_status_only else run()

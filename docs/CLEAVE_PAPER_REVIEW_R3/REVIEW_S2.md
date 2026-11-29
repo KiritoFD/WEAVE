@@ -90,4 +90,4 @@ Same150 另算，括区 .50→.65，2,000/2,000 draw 有效：Inst-DINO-S −.06
 
 ## 完成边界与复现
 
-B2/B3 的生成和评分已完成。F1 原始 frozen spec、selected records、38-artist audit 与 task/reference contract 仍未恢复，B0/B1 独立外部比较未执行；旧 F1 汇总不替代本轮结果。CPU 分析入口为 `exp.paper_evidence.build_s2_summary`、`exp.paper_evidence.matched_content` 和 `exp.paper_evidence.factorial_analysis`。图见 [R3 诊断图](../performance/figures/r3_evidence_diagnostics.svg)；完整实测点已并入统一 Pareto，B2 与历史评分合同分别标识，未附造速度。
+B2/B3 的生成和评分已完成。F1已按恢复选择输入建立独立fresh合同，核心9,000生成/原生评分完成；B0/B1的StyTr2/AesPA/StyleGallery完整750正在串行队列接续，尚无外部比较结论。原spec历史字节仍缺，旧F1汇总不替代新逐任务结果。CPU 分析入口为 `exp.paper_evidence.build_s2_summary`、`exp.paper_evidence.matched_content` 和 `exp.paper_evidence.factorial_analysis`。图见 [R3 诊断图](../performance/figures/r3_evidence_diagnostics.svg)；完整实测点已并入统一 Pareto，B2 与历史评分合同分别标识，未附造速度。

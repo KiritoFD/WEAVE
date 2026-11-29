@@ -1,0 +1,497 @@
+{
+  "schema": "f1_external_baseline_assets_v1",
+  "recorded_utc": "2026-11-29T15:40:57.681327+00:00",
+  "scope": "Preparation and CPU validation only; no fresh 750 quality result is asserted",
+  "stytr2": {
+    "repo": "https://github.com/diyiiyiii/StyTR-2",
+    "repo_commit": "c11ea32913d16dbf2f9a1f82ac077dbf90f143c6",
+    "weights": {
+      "vgg_normalised.pth": {
+        "sha256": "804ca2835ecf7539f0cd2a7ac3c18ce81e6f8468969ae7117ac0c148d286bb4a",
+        "bytes": 80102481,
+        "official_url": "https://drive.google.com/file/d/1BinnwM5AmIcVubr16tPTqxMjUCE8iu5M/view"
+      },
+      "embedding_iter_160000.pth": {
+        "sha256": "f56cb10d331e980654469c80715da5d9eac5e8455f8ed1df41b7141e0612d53a",
+        "bytes": 396481,
+        "official_url": "https://drive.google.com/file/d/1C3xzTOWx8dUXXybxZwmjijZN8SrC3e4B/view"
+      },
+      "decoder_iter_160000.pth": {
+        "sha256": "57133e62081041cfc8c16d921071832837844f69a01b1705c7511faa2d2b9eee",
+        "bytes": 14027089,
+        "official_url": "https://drive.google.com/file/d/1fIIVMTA_tPuaAAFtqizr6sd1XV7CX6F9/view"
+      },
+      "transformer_iter_160000.pth": {
+        "sha256": "45316082fd7359864cb08bac63b7c8f278f881763ae6fd97416610c2cdca4e67",
+        "bytes": 127208897,
+        "official_url": "https://drive.google.com/file/d/1dnobsaLeE889T_LncCkAA2RkqzwsfHYy/view"
+      }
+    },
+    "recorded_utc": "2026-11-29T14:57:23.147776+00:00",
+    "download_origin": "Official README Google Drive links, downloaded locally because 3060 cannot route to Drive"
+  },
+  "aespa": {
+    "repo": "https://github.com/Kibeom-Hong/AesPA-Net",
+    "repo_commit": "6afd54ae2f71686071fc7c6ea1a1041d96485ac2",
+    "weights": {
+      "dec_model.pth": {
+        "bytes": 14027217,
+        "sha256": "1e0e84b837a88a3cafce07874d8bcc0fe8b4fe852bfbb5dd3cdfe87458165a31",
+        "official_url": "https://drive.google.com/file/d/1nb7dQwj7RcQpi8_cURvErSwA-BxyZTT5/view"
+      },
+      "transformer_model.pth": {
+        "bytes": 31002193,
+        "sha256": "3a6b3c7ce123413667fb4ae650cf2af521e77851a3441f27a454cbfc41b2c5af",
+        "official_url": "https://drive.google.com/file/d/1YII45EfR3mVbyvqQlzvfiYFIoTCgGG_R/view"
+      },
+      "vgg_normalised_conv5_1.pth": {
+        "bytes": 51784238,
+        "sha256": "64fa90f34b216088b6d3ac1f35a2d5b13b766c315ad05baa0b9ae6c6d6199a5b",
+        "source": "https://github.com/pietrocarbo/deep-transfer/tree/master/models/autoencoder_vgg19/vgg19_5",
+        "source_sha256": "64fa90f34b216088b6d3ac1f35a2d5b13b766c315ad05baa0b9ae6c6d6199a5b",
+        "upstream_recommendation": "https://github.com/Kibeom-Hong/AesPA-Net/issues/9"
+      }
+    },
+    "official_vgg_truncated_t7": {
+      "filename": "vgg_normalised_conv5_1.t7",
+      "bytes": 8388608,
+      "sha256": "87b546972de37edf7ad384b26266a5f9683822bc5297b08a73af69feceb0cb19",
+      "drive_file_id": "1h20a50kHmOkBT9Janv9OFY7oc3pWu7NW",
+      "status": "official link returns exactly 8MiB and torchfile reaches EOF; retained for provenance, not loaded"
+    },
+    "recorded_utc": "2026-11-29T23:50:00+08:00"
+  },
+  "aespa_encoder_equivalence": {
+    "selected_pth_source": "https://github.com/pietrocarbo/deep-transfer/tree/master/models/autoencoder_vgg19/vgg19_5",
+    "source_recommendation": "https://github.com/Kibeom-Hong/AesPA-Net/issues/9",
+    "source_author": "Issue #9 is a user-provided compatibility workaround, not an author promise of bitwise equivalence",
+    "official_t7_read_error": {
+      "exception": "error",
+      "message": "unpack requires a buffer of 4 bytes",
+      "offset": 8388608
+    },
+    "complete_readable_convolutions": 6,
+    "readable_prefix_comparison": [
+      {
+        "module_index": 0,
+        "weight_shape": [
+          3,
+          3,
+          1,
+          1
+        ],
+        "weight_original_dtype": "float64",
+        "bias_original_dtype": "float64",
+        "weight_equal_after_official_float32_cast": true,
+        "bias_equal_after_official_float32_cast": true
+      },
+      {
+        "module_index": 2,
+        "weight_shape": [
+          64,
+          3,
+          3,
+          3
+        ],
+        "weight_original_dtype": "float64",
+        "bias_original_dtype": "float64",
+        "weight_equal_after_official_float32_cast": true,
+        "bias_equal_after_official_float32_cast": true
+      },
+      {
+        "module_index": 5,
+        "weight_shape": [
+          64,
+          64,
+          3,
+          3
+        ],
+        "weight_original_dtype": "float64",
+        "bias_original_dtype": "float64",
+        "weight_equal_after_official_float32_cast": true,
+        "bias_equal_after_official_float32_cast": true
+      },
+      {
+        "module_index": 9,
+        "weight_shape": [
+          128,
+          64,
+          3,
+          3
+        ],
+        "weight_original_dtype": "float64",
+        "bias_original_dtype": "float64",
+        "weight_equal_after_official_float32_cast": true,
+        "bias_equal_after_official_float32_cast": true
+      },
+      {
+        "module_index": 12,
+        "weight_shape": [
+          128,
+          128,
+          3,
+          3
+        ],
+        "weight_original_dtype": "float64",
+        "bias_original_dtype": "float64",
+        "weight_equal_after_official_float32_cast": true,
+        "bias_equal_after_official_float32_cast": true
+      },
+      {
+        "module_index": 16,
+        "weight_shape": [
+          256,
+          128,
+          3,
+          3
+        ],
+        "weight_original_dtype": "float64",
+        "bias_original_dtype": "float64",
+        "weight_equal_after_official_float32_cast": true,
+        "bias_equal_after_official_float32_cast": true
+      }
+    ],
+    "all_28_pth_tensors_equal_stytr2_vgg": true,
+    "tensor_records": [
+      {
+        "name": "0.weight",
+        "shape": [
+          3,
+          3,
+          1,
+          1
+        ],
+        "dtype": "torch.float32",
+        "sha256": "0d7cb8dce18001a6116ad8b5727fed25de2f0cb336103e483ed3abcf054c8b50",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "0.bias",
+        "shape": [
+          3
+        ],
+        "dtype": "torch.float32",
+        "sha256": "59e02b1ca1c5220f5177d16af977a6a39736527eb2c32262633769053cb6b1b3",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "2.weight",
+        "shape": [
+          64,
+          3,
+          3,
+          3
+        ],
+        "dtype": "torch.float32",
+        "sha256": "f21059c9bd43232f8dcb2c1eacbb50ea68c16c7ca989f000113d92240b2e5638",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "2.bias",
+        "shape": [
+          64
+        ],
+        "dtype": "torch.float32",
+        "sha256": "7071f028080f62795d3b3627e445f6b3236d3513fd0377654494ce27ed6533e9",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "5.weight",
+        "shape": [
+          64,
+          64,
+          3,
+          3
+        ],
+        "dtype": "torch.float32",
+        "sha256": "7b627f3202fa5269e1fec4bafb2c57a217c53f1af47885fc6cca05e697f5da6d",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "5.bias",
+        "shape": [
+          64
+        ],
+        "dtype": "torch.float32",
+        "sha256": "71d449704d8fd7566dc169e4525583a2ce6c9a232fb8b1afa2aceeee0e572986",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "9.weight",
+        "shape": [
+          128,
+          64,
+          3,
+          3
+        ],
+        "dtype": "torch.float32",
+        "sha256": "adfb6d4063990ddf46a634051a2ceac1f4f7ca016ff3a2d9cc09b1eb92dc01cd",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "9.bias",
+        "shape": [
+          128
+        ],
+        "dtype": "torch.float32",
+        "sha256": "89a5b9b1e77f777acf038a43a6f247847715f4f25995d741dc159d01a85b2621",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "12.weight",
+        "shape": [
+          128,
+          128,
+          3,
+          3
+        ],
+        "dtype": "torch.float32",
+        "sha256": "b453c6086d5b33c1e306f7d5d94574915f3d8629f434021574671813e4a4f239",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "12.bias",
+        "shape": [
+          128
+        ],
+        "dtype": "torch.float32",
+        "sha256": "07c58680a98fc21a82e3b47311e9505d1221cfdaa91e85afcc557aa12cdaa5d0",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "16.weight",
+        "shape": [
+          256,
+          128,
+          3,
+          3
+        ],
+        "dtype": "torch.float32",
+        "sha256": "668780f50516924760bc569a91bb70217cbd93b9142b9965f536e5de14a6fb16",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "16.bias",
+        "shape": [
+          256
+        ],
+        "dtype": "torch.float32",
+        "sha256": "10ae7161ac8dda730efd9355cc7768d36fd572d5a1ecc620e766293c564c97a9",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "19.weight",
+        "shape": [
+          256,
+          256,
+          3,
+          3
+        ],
+        "dtype": "torch.float32",
+        "sha256": "3989d3dfef3b9cd9f4faad6d4b00b7d1c1f11cb427431e63ca363fae060a5bfe",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "19.bias",
+        "shape": [
+          256
+        ],
+        "dtype": "torch.float32",
+        "sha256": "44230c8c483d197cd9b7e5d3bb037991f2f5f3dee67cfe533cab293ec9c26e41",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "22.weight",
+        "shape": [
+          256,
+          256,
+          3,
+          3
+        ],
+        "dtype": "torch.float32",
+        "sha256": "9238ec0e20576cdceea12c2d0d97b39190b17d161ba7eaa56ea601798dd8e78b",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "22.bias",
+        "shape": [
+          256
+        ],
+        "dtype": "torch.float32",
+        "sha256": "a749ea8c71a12b9f6922233a3757fac71123442024c679cdcdfc433fdacc2afa",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "25.weight",
+        "shape": [
+          256,
+          256,
+          3,
+          3
+        ],
+        "dtype": "torch.float32",
+        "sha256": "79bb0b6bf88046ee8d13fa856a98b5c5eb02ce7bc142a831b601693892829e84",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "25.bias",
+        "shape": [
+          256
+        ],
+        "dtype": "torch.float32",
+        "sha256": "a75035e1ef1f08230e9b70e3a46b58906925443a5288d87f5f07a5c44284a9d6",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "29.weight",
+        "shape": [
+          512,
+          256,
+          3,
+          3
+        ],
+        "dtype": "torch.float32",
+        "sha256": "c30ec8b3a12c402b5ab7f7040b3c538683f7185af3eb59f29a64005ddfed86d7",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "29.bias",
+        "shape": [
+          512
+        ],
+        "dtype": "torch.float32",
+        "sha256": "644320780b12cfbe865922aa556328a6312ad8452b2ce4be40197821b6790957",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "32.weight",
+        "shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "dtype": "torch.float32",
+        "sha256": "2fccbab776d55ae82510f2900dfde2f8b0449519ce1d3358c80af7aa77d54371",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "32.bias",
+        "shape": [
+          512
+        ],
+        "dtype": "torch.float32",
+        "sha256": "664a8c2044f3e43b8b2e43259d3217655b6c49f74880f99da0cc90ce3d3e3502",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "35.weight",
+        "shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "dtype": "torch.float32",
+        "sha256": "b0340e1423615e736990363c2a7b0ebc8a7f38e379704178bcf765201806543a",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "35.bias",
+        "shape": [
+          512
+        ],
+        "dtype": "torch.float32",
+        "sha256": "6655eeb9963729db8f94986ddb1ccc081d602d8b32494ed6d73260cdfe4e4f52",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "38.weight",
+        "shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "dtype": "torch.float32",
+        "sha256": "2c69d4316c1c4578c29d96d19b116eda1529b55ca6aeb68bd08f6c5b5421ee12",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "38.bias",
+        "shape": [
+          512
+        ],
+        "dtype": "torch.float32",
+        "sha256": "13dbb5b1e824bad3c218fefe8e0effd17043c90f02b3fa8e89280eaa47b1c38e",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "42.weight",
+        "shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "dtype": "torch.float32",
+        "sha256": "2ce72610fd40d4a6b879c864e1cbcc7269db396b4aeff454ddf12afebdc8076a",
+        "equal_stytr2_vgg_tensor": true
+      },
+      {
+        "name": "42.bias",
+        "shape": [
+          512
+        ],
+        "dtype": "torch.float32",
+        "sha256": "df5b7c675b6a5d436cc7b75ac8d0b252e4fff82638e003aad41f407ab1b9836f",
+        "equal_stytr2_vgg_tensor": true
+      }
+    ],
+    "limitation": "The truncated official t7 has only six completely readable convolutions. Equality of unread layers to the broken official asset cannot be checked. The replacement source is disclosed and does not claim to recover the original complete t7."
+  },
+  "verified_3060_cpu": {
+    "environment": "Ubuntu-22.04 WSL; python3; torch2.10.0+cu128; I:/Latent_Style/WEAVE",
+    "stytr2": {
+      "strict_state_load": true,
+      "parameters": 35394115,
+      "all_four_weights_sha_finite_checked": true,
+      "gpu_inference_started_by_this_worker": false
+    },
+    "aespa": {
+      "strict_state_load": true,
+      "parameters": 24199055,
+      "finite_cpu_forward_shape": [
+        1,
+        3,
+        64,
+        64
+      ],
+      "finite_alpha": true,
+      "gpu_inference_started_by_this_worker": false,
+      "formal_512_gpu_inference_status": "pending serial queue; not measured here"
+    }
+  },
+  "generation_contract": {
+    "tasks": 750,
+    "sources": 150,
+    "source_artists": 38,
+    "input_manifest": "sg_fresh_manifest.csv",
+    "input_preprocess_manifest": "sg_fresh_preprocess_manifest.json",
+    "reference_contract": "f1_reference_contract.jsonl",
+    "reference_index": "target_style_id*30+original_task_index%30",
+    "precision": "FP32 eval, batch1",
+    "outputs": "RawWriter uint8 RGB512 lossless raw in original 750 ID order",
+    "stytr2_arm": "F1_StyTr2",
+    "aespa_arm": "F1_AesPA",
+    "aespa_alpha_rng": "Python random.seed(42+ref_index) per image; original 5% patch pair sampling"
+  },
+  "scoring_compatibility_review": {
+    "entrypoint": "python -m exp.paper_evidence.f1_score_unified --base BASE --arm F1_AesPA",
+    "fresh_scorer_raw_u8_path_accepts_custom_decoder": true,
+    "records_actual_decoder": "AesPA",
+    "fresh_statistics_uses_unified_manifest_not_legacy_S10_only_path": true,
+    "comparative_evaluator": "Shared FeatureStack envelope, exact same fresh sources and original reference mapping",
+    "static_512_review": "No dimension mismatch found: RGB512 -> conv4_1 64x64 / conv5_1 32x32; local attention has 4096x4096 and 1024x1024 matrices. Actual peak GPU memory and throughput are unmeasured; first formal images will establish them."
+  }
+}

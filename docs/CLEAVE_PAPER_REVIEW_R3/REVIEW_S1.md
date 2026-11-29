@@ -2,9 +2,32 @@
 
 更新时间：2026-11-29。S1 的 3060 GPU 队列已结束；S1 主结果仍来自开发用 `tasks_750`，不称独立盲测。2026-11-29 补充的 CPU 分析只复用已保存逐任务行，没有重新生成图像。F1 旧汇总仅作为历史摘要保留，原始冻结合同缺失时不作当前复核结果。
 
-**后续独立 F1 进展（2026-11-29 22:35，UTC+8）：** 恢复输入后按原选择函数和固定种子构造独立 deterministic-rebuilt fresh 评测。新spec覆盖150源、38画家、29源画派、750全跨任务，参考合同导出已完成；spec SHA `fba7759f419357254c03180279f66ef9ff9c6429f8b2f6bbb0d678514a1ea71f`。所有新产物在 `runs/paper_evidence_r3/f1/rebuilt_v1/`，历史spec/汇总不覆盖、不混用。第一次执行在3个E臂后因缺少活动P8报告路径中断；已从归档现有报告建立相同SHA的I盘路径链接续跑，3个E臂的完成时间、raw meta SHA保留不变。当前生成真实覆盖：E .50/.75/1.00各750；P s=.60为750；P s=.85为32/750（共3,032/9,000）。同一P s=.60臂最近320张/272.68秒，约1.174秒/图；剩110张约129秒。worker3145、GPU 80%/11.96GiB、48℃为现场快照。resume后的全局progress ETA包含此前已完成E臂且不可信，本文只报本臂新增吞吐；后续强P与One须分别实测。评分/实例/LPIPS和外部强基线尚未完成；启动代码与队列路径见commit `2386c09`，输入/状态恢复回执见`runs/paper_evidence_r3/f1/rebuilt_v1/resume_receipt.json`。
+**后续独立 F1 进展（2026-11-29 23:51，UTC+8）：** 按恢复的原选择函数、原序输入和固定种子确定性重建了150源、38画家、29源画派、750全跨任务；各已审计训练/参考/test画家与作品重叠为0。新spec SHA `fba7759f419357254c03180279f66ef9ff9c6429f8b2f6bbb0d678514a1ea71f`。新产物统一位于 `runs/paper_evidence_r3/f1/rebuilt_v1/`，不覆盖历史汇总。原spec字节及历史逐源hash仍不能逐件验真，因此这是新的独立评测，不称历史结果复现。
 
-原spec字节与历史150源身份无法逐件校验的边界保留。新spec与manifest只是输入完成，尚无新F1质量结论：核心剩余9臂、完整裁判评分、实例指标、LPIPS v2、SG/StyTr2/AesPA及source/artist簇统计均继续推进。SG所需SD15的13文件约3.97GiB已补至I盘，原link恢复；CPU上完整组件加载成功，GPU正式生成尚未开始。实现/证据提交为 `cd2cead`（归档基线与NS10结论）、`3f4cc6f`（确定性重建输入）、`2386c09`（3060独占续跑队列），均已同步并回读远端SHA。
+**生成已完成12/12臂，共9,000/9,000张。** 23:41:13生成exit0；12个raw meta各750唯一任务已回收本地，完成回执SHA `bd7e824db5d6f334526fae76579a82c4ade0c86bb8e917616efa4ac1a4c2ade6`。23:50:55原生裁判评分也已完成9,000行，12个eval的SHA与完成回执逐一相符。当前core parent3144已自动进入实例评分worker5855；随后LPIPS v2和统一referee评分继续。生成恢复复用已完成的3个E臂，没有重生成；4601秒为续跑进程单调墙钟，不能除9000冒充完整生成吞吐。
+
+| Fresh F1原生评分（每臂750） | DINO-C | Bank-DINO-S | 目标Top-1 |
+|---|---:|---:|---:|
+| E l=.50 | .86400 | .45637 | 47.20% |
+| E l=.75 | .79455 | .49524 | 54.93% |
+| E l=1.00 | .63040 | .53271 | 73.07% |
+| P s=.60 | .82096 | .49417 | 54.13% |
+| P s=.85 | .70711 | .55217 | 63.07% |
+| P s=1.00 | .59746 | .59316 | 72.13% |
+| P s=1.50 | .39871 | .61825 | 93.87% |
+| P s=1.00，错目标 | .60046 | .51671 | 11.33% |
+| One tau=.35 | .39757 | .53558 | 66.00% |
+| One tau=.50 | .51815 | .51822 | 56.93% |
+| One tau=.65 | .72542 | .49613 | 42.27% |
+| One tau=.50，错参考 | .52822 | .44141 | 11.60% |
+
+这是新生成输出的完整原生评分，尚非最终跨方法表：正式比较使用接续的 `measured_unified/`，绑定实际载入裁判状态、真实源/参考及输出像素hash。此处不提供未完成的source/artist CI，也不沿用历史LPIPS。Bank-DINO-S是画派bank指标，不是指定实例相似度。
+
+后续已实现并接入tmux `cleave-r3-f1-followthrough`：统一core12臂评分 → StyTr2 750/统一评分/10组配对 → AesPA 750/统一评分/10组配对 → StyleGallery 750/统一评分/10组配对。跟进PID5701等待core独占锁，不持CUDA；不同GPU阶段分别起进程。38画家簇/150源簇/artist-macro各2000次bootstrap保持完整750。参考按原 `target*30 + original_index%30` 解析，实际使用30个不同原始参考，而非150个。
+
+三种外部方法资产与CPU验证已就绪，尚无fresh GPU质量结果。StyTr2严格加载35,394,115参数；AesPA严格加载24,199,055参数及64² CPU前向通过；其官方损坏t7由issue #9推荐完整VGG `.pth`替代，最终SHA `64fa90f34b216088b6d3ac1f35a2d5b13b766c315ad05baa0b9ae6c6d6199a5b`，逐tensor比对与不可证明范围见 [外部资产证据](evidence/f1_external_baseline_assets.json)。SG完整六组件CPU加载及750任务manifest已验证，固定512²/LCM28步×3次/noise15/seed42，正式首25题用于实测ETA，不降质量。权重和热输入均在I盘，现有路径用link解决。
+
+代码已本地提交并逐文件同步3060/回读SHA：`b851926`统一评分、`359eb23`严格统计、`6d1bfec`串行续队列、`a21bff5` StyTr2、`5393b52` AesPA、`aa54499`最终VGG原字节SHA及AesPA队列接入。GitHub push此前受网络失败影响；本地提交和3060同步已完成，不将其写成已推送远端Git仓库。
 
 ## 已完成证据
 
@@ -121,13 +144,9 @@ StyleShot P 的 90.85% 有效 draw 低于预设 95% 门槛，不作主推断。A
 
 ## 明确未完成 / S2 接续
 
-- **F1 原始身份合同缺失。** 本地只有旧 `runs/paper_audit/f1_summary.json`，记录过 150 源、38 位画家及 12 臂聚合数；没有 `artist_holdout_750_spec.pt`、selected records、原始 RGB/latent、逐任务行或参考 manifest。按 `f1_artist_holdout.py`，spec 的名单由训练集、V36 curation manifest、test750 和 reference 集合的交叉排除及固定 seed 选择生成；只靠汇总无法重建同一名单。定向检查的本地、3060 `/mnt/i` 与 `/mnt/f`、4090 `/root/Workspace` 均未找到 spec/audit/raw。不得重抽或把旧汇总说成已复核的外部结果。
-- 3060 使用本地 Git 管理后同步的代码副本；是否含 `.git` 不能证明 F1 数据可否恢复。定向位置尚未恢复原始 F1 身份合同；旧检查另记录过 StyleGallery SD1.5/LCM 权重缺项，这属于模型部署问题，与冻结名单缺失分别记录。SG 原始闭集 750 图像和评分可用于已有开发集统计。
-- F1 的完成时间与源图画家身份均不成立为本轮新增证据；旧摘要数字应标注为未经当前原始合同复核的历史报告，LPIPS 也不能补写新 CI。
-- A2/A3 已用可复用逐任务行补算，但仅限开发用 test750。不能据此声称独立 Artist-Holdout 泛化。
-- S2 B2 已补为四个同真实参考 V36 tau 臂的全 750 任务，B3 .85/1.00 四格也已核验；详见 [REVIEW_S2.md](REVIEW_S2.md)。
-
-
+- F1核心生成与原生评分完成；统一完整评分、LPIPS/实例合同、三种外部同参考750和配对CI、190均衡子集及独立Pareto报告继续执行。
+- 原历史spec字节未恢复；恢复输入重建的fresh合同与旧summary分开保存。已取得新的150源/38画家审计，不能再将“没有原spec”写成当前没有可运行输入。
+- S2 B2已完成四个同真实参考V36 tau臂×750，B3 .85/1.00四格已核验；详见 [REVIEW_S2.md](REVIEW_S2.md)。
 
 ## 最终指标覆盖复核
 
@@ -137,7 +156,7 @@ StyleShot P 的 90.85% 有效 draw 低于预设 95% 门槛，不作主推断。A
 
 独立 F1 修复入口 `python -m exp.paper_evidence.lpips_repair --dry-run` 已实现，严格验证原 spec、150 源/38 画家/750 任务、raw 与旧 eval。真实预检在缺少原 spec 处退出，没有构造替代集；因此仍无新的 F1 LPIPS 结果。修复执行后仅另写版本化 eval 和 provenance，旧汇总保留旧分数。报告生成器现写 runs 内的 queue snapshot，避免续跑覆盖人工审阅的 REVIEW 文档。
 
-F1 的 CPU 同参考身份清单导出器 `exp.paper_evidence.f1_reference_contract`、F1 行级统计入口 `exp.paper_evidence.f1_statistics` 也已准备好。前者只接受原始 frozen spec、audit 与 V36 有序参考 cache，逐条校验原始 RGB/索引/hash；后者只接受明确的完整候选/基线 eval，输出 source-150、artist-38 cluster CI 与 artist-macro。2026-11-29 后续定向核查确认 V36 cache 实际位于 3060 I 盘，SHA 与 A0 manifest 相符，原先“cache 缺失”记录已撤回；原始 F1 spec/audit 仍未恢复，工具可用不代表已有 F1 实测结果。
+F1 的 CPU 同参考身份清单导出器 `exp.paper_evidence.f1_reference_contract`、F1 行级统计入口 `exp.paper_evidence.f1_statistics` 也已准备好。前者只接受原始 frozen spec、audit 与 V36 有序参考 cache，逐条校验原始 RGB/索引/hash；后者只接受明确的完整候选/基线 eval，输出 source-150、artist-38 cluster CI 与 artist-macro。2026-11-29 后续定向核查确认 V36 cache 实际位于 3060 I 盘，SHA 与 A0 manifest 相符，原先“cache 缺失”记录已撤回；原始 F1 spec/audit 字节仍未恢复；后续已在独立rebuilt_v1内生成fresh输入与9,000输出，实际阶段见页首。
 
 ### F1 上游输入恢复进展
 

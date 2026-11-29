@@ -1,17 +1,17 @@
 # 07｜机动预算与全局执行合同（R3）
 
-**后续执行覆盖（2026-11-29 22:27 UTC+8）：** 已定向恢复原选择脚本、ordered train IDs、curation、tasks/references及源图；I/F两套相同语义输入依原seed产出同一150源顺序与38画家/29画派/零重叠audit。原始spec仍不可逐件验真，故不冒称历史artifact恢复；独立`runs/paper_evidence_r3/f1/rebuilt_v1`已写新spec、参考合同和provenance并启动fresh评测。3个E臂完成2250张，P首臂运行中。此为既有F1缺口的确定性重建接续，不重新挑选有利样本，不改变750分母，不与历史summary混合。SG/StyTr2/AesPA及source/artist统计仍待完成；已完成基线和NS10结果不重跑。细节及现场快照见 [S1进展](REVIEW_S1.md)。
+**后续执行覆盖（2026-11-29 23:51 UTC+8）：** 原选择脚本、ordered train IDs、curation、tasks/references及源图已经定向恢复；I/F两套输入按原seed产出同一150源顺序、38画家/29画派、零审计重叠。独立`runs/paper_evidence_r3/f1/rebuilt_v1`的新spec、参考合同及provenance已冻结；12臂×750生成与原生评分完成，统一评分/实例/LPIPS和三外部基线仍在串行推进。旧summary不参与新质量统计。原历史spec字节不可验真仍披露，不能把它误写成当前无可用输入。详见 [S1进展](REVIEW_S1.md)。
 
 **原授权预算为48–72 GPU·h；本轮 3060 S1/S2/S3 队列已结束。** 原排程估算 3060 21–25h（上限26h）+4090 N1 后置9–10h（上限12h），这是预算，不是本轮验证的精确占卡总时长。机动预算不是默认任务包；各机器按真实日志独立核算，CPU 统计不重复计入 GPU 时间。此次仅处理 3060 线，4090/N1 不在任务范围。F1 原始冻结身份合同仍缺，是本轮遗留的明确证据缺口；不因允许机时自动重抽名单。
 
-本轮后续已补三种归档基线2245图评分（固定点总744项、A3 36臂/127配对），及同原650名单的新鲜full-FP32 ConvNeXt/SVD数值对照。F1上游V36 eval-assets cache、I/F curation manifest和原序4400训练ID已找回，正在核对确定性选择输入；这些资产不等于原spec，候选名单不记为历史原名单或F1正式完成。
+本轮后续已补三种归档基线2245图评分（固定点总744项、A3 36臂/127配对），及同原650名单的新鲜full-FP32 ConvNeXt/SVD数值对照。F1上游V36 eval-assets cache、I/F curation manifest和原序4400训练ID已找回，已完成确定性选择审计并启动fresh评测；这些资产不等于历史原spec，生成完成亦不等于正式外部比较完成。
 
 ## 1. 可开启的机动任务（按价值排序）
 
 | 触发条件 | 行动 | 单次追加上限 | 是否默认 |
 |---|---|---:|---|
 | S2同参考V36四档任一覆盖不完整 | 同任务 ID 续剩余生成/评分，保持参考 hash 与 750 | 3060 2–6h，按实测缺口 | B2 已 complete，无需追加 |
-| 原始 F1 spec/selected records/audit/reference contract 恢复且 SG 权重可用 | 先验证 150 源/38 画家/750 task 合同，然后按原 F1 固定任务执行；未恢复前禁止重抽 | 3060 2–6h，按实测吞吐 | V36 cache/curation/train IDs 已恢复；spec、selected records、audit 和参考身份合同仍待核验 |
+| 原始 F1 spec/selected records/audit/reference contract 恢复且 SG 权重可用 | 先验证 150 源/38 画家/750 task 合同，然后按原 F1 固定任务执行；未恢复前禁止重抽 | 3060 2–6h，按实测吞吐 | 已基于恢复输入冻结fresh合同；core9000完成，外部750排队 |
 | B3 .85/1.00 四格的逐任务行缺失/损坏，或复核发现合同错配 | 只补确实不可恢复的臂；保持 750 与完整四格，不恢复 E-only 中间起点 | 3060 1–4h | 两层四格已完成且行级校验通过 |
 | N1完整60题双位置不足 | 先保证每对40题完整层级，再补预注册20题、失败请求 | 4090 2–4h | 必要时补，不能按胜负决定 |
 | B3交互是正文主要科学主张，且需要训练seed独立复核；或C0/C2历史合同无法建立 | N2-A：同配方22M/44M第二seed，2×2×2复核（下节） | 4090 8–12h | 需伙伴批准 |
@@ -36,7 +36,7 @@
 
 ## 3. 全局执行与数据合同
 
-F1 恢复后的入口已准备：`python -m exp.paper_evidence.f1_reference_contract --dry-run` 只核验原 frozen spec/audit、V36 `refs150.records` 顺序、原始 RGB 与哈希；校验完成后才能写 SG manifest。`python -m exp.paper_evidence.lpips_repair --dry-run` 核验原始像素/raw/eval；`python -m exp.paper_evidence.f1_statistics --help` 提供显式候选/基线评分统计参数。V36 cache已恢复，frozen spec/audit身份仍未核验；可定向审计已恢复选择输入，但不得将候选写入原spec路径、冒称历史spec已恢复或另抽替代样本。LPIPS只写versioned eval与provenance；artist bootstrap的簇数是实际38位画家，不能当成150个独立画家。
+F1 恢复后的入口已准备：`python -m exp.paper_evidence.f1_reference_contract --dry-run` 只核验原 frozen spec/audit、V36 `refs150.records` 顺序、原始 RGB 与哈希；校验完成后才能写 SG manifest。`python -m exp.paper_evidence.lpips_repair --dry-run` 核验原始像素/raw/eval；`python -m exp.paper_evidence.f1_statistics --help` 提供显式候选/基线评分统计参数。V36 cache已恢复，fresh spec/audit与原参考合同已冻结在rebuilt_v1；旧artifact路径只读，不冒称历史spec已恢复。LPIPS只写versioned eval与provenance；artist bootstrap的簇数是实际38位画家，不能当成150个独立画家。
 
 代码已在本地按 R3 文件提交。使用 `python -m exp.paper_evidence.sync_3060 --revision <commit>` 可把该提交中经白名单检查的 R3 文档、统计/恢复代码、证据和测试同步到既有 `I:\Latent_Style\WEAVE`，逐文件回读 SHA 并写本地同步回执；该入口不传输权重/cache，也不启动 GPU。
 
@@ -53,7 +53,7 @@ F1 恢复后的入口已准备：`python -m exp.paper_evidence.f1_reference_cont
 ### 3.2 统计与评价合同
 
 - test750=Cross600+Same150，All750仅完整同权重时为.8/.2；F1 750全跨、150源/38画家独立数据域，不套此公式。主图Cross600，Same150单列真实C/LPIPS/Top，All750补充。
-- 当前本地 `runs/paper_audit/f1_summary.json` 不能单独满足 F1 合同：其源码汇总在全部 750 task 上按 source cluster bootstrap，且没有原 task rows/source artist/reference mapping；不得称为 38-artist bootstrap 或本轮复核。V36 cache、两份 curation manifest、I侧tasks/references及原序V18训练ID已按定向路径恢复；只有原始spec/selected records/audit身份完成核验、并建立参考合同后，才能补算 artist-cluster/macro 与外部 paired CI。
+- 当前本地 `runs/paper_audit/f1_summary.json` 不能单独满足 F1 合同：其源码汇总在全部 750 task 上按 source cluster bootstrap，且没有原 task rows/source artist/reference mapping；不得称为 38-artist bootstrap 或本轮复核。V36 cache、两份 curation manifest、I侧tasks/references及原序V18训练ID已按定向路径恢复；新的fresh spec/selected records/audit及参考合同已经冻结；只用完整新逐任务行补算artist-cluster/macro和外部paired CI。
 - 各外部方法共同有效task集合逐对计算，缺项披露（StyleShot745/Seedream720等）。固定工作点与匹配内容分开，按source簇2000–4000次bootstrap，重复簇保留重复权重；F1另artist簇CI与artist-macro，不挑最有利CI。
 - **等C禁止跨核/跨参考合同/跨起点/跨容量插值。** 各分支沿锁定旋钮序列搜索真实相邻括区；不按C排序来制造跨非相邻旋钮连接。每次draw重算baseline C和各点指标，统一插值系数；多交点按事先规则报告，禁止外推、夹端点、拼最佳S与Top。记录有效draw数和比例；主推断建议≥95%有效。
 - 实例主指标Inst-CSD、Inst-DINO-S必须与每任务实际指定原始参考计算，另报C/LPIPS与Bank-S/CSD Top-1，不称特征余弦为纯笔触真值。Class montage与实例ref分轨；类级montage预先从输入参考排除后的原始作品集合选取，不用生成图或S10解码图。VLM双位置先按题合并，再源簇bootstrap，TIE=.5；自动裁判不是人评。

@@ -33,7 +33,7 @@ P9B 方向有限差分（S10B − D0，Cross600）：
 
 生成和裁判分进程，S10B 解码契约固定。TRT 引擎使用 WSL 当前版本独立构建；不覆盖 Windows 引擎。`pass` 要求所有预注册 95% CI 通过门槛；`inconclusive/reject` 均是完成的实测结论。
 
-B3、部署两点、NS10 的完成状态和完整来源 SHA 见 `evidence/paper_results_r3.json`。F1 未恢复原始名单，不能声称整个 R3 包的独立外部验证已完成。
+B3、部署两点、NS10 的完成状态和完整来源 SHA 见 `evidence/paper_results_r3.json`。F1恢复输入的fresh合同已冻结、9000生成和原生评分完成，统一评分与外部750仍在接续；整体独立外部验证尚未完成。
 
 ## 3060 速度实测（RGB 输入到 RGB 输出）
 
@@ -50,7 +50,7 @@ B3、部署两点、NS10 的完成状态和完整来源 SHA 见 `evidence/paper_
 
 Batch 1 TRT 测试使用 Linux/TRT 11.4 可加载的 batch 4 A0 引擎，并将单条输入填充到 4；上表保留填充数。这项 throughput 是含填充成本的保守实现读数，不能当作原生 batch 1 引擎性能。其余速度测量使用对应原生 batch。
 
-F1 Artist-Holdout-750 未完成：原始 frozen spec、selected records 与 38-artist audit 未从本地、3060 或 4090 的定向位置恢复。未重抽替代集。核心 B3、E/P TRT 与 NS10 数值门均已完成，但这不能算作 S1/S2 全计划完成。
+F1 Artist-Holdout-750正在独立rebuilt_v1目录执行：原输入已确定性恢复，150源/38画家审计和参考合同完成，原spec历史字节仍不可验真。新9000生成/原生评分完成；外部750、统一referee统计尚未全部完成。B3、E/P TRT与NS10数值门维持已完成结论。
 
 ## enc20 六点敏感性与执行边界
 

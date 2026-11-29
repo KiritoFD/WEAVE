@@ -14763,33 +14763,178 @@
   },
   "missing_gates": [],
   "core_measurement_complete": true,
-  "f1_status": "blocked_missing_original_manifest",
+  "f1_status": "running_fresh_evaluation",
   "outstanding_plan_items": [
-    "F1 original frozen identity/source/reference contract recovery",
-    "F1 original-pixel LPIPS v2 execution and source/artist-cluster statistics",
-    "F1 complete same-reference StyleGallery/StyTr2 external comparisons and instance scoring"
+    "F1 fresh unified original-pixel scoring including LPIPS and instance metrics",
+    "F1 same-reference StyTr2/AesPA/StyleGallery full750 and source/artist paired statistics",
+    "F1 complete report, balanced190 and independent Pareto evidence"
   ],
   "f1_lpips_implementation": {
     "path": "exp/paper_evidence/lpips_repair.py",
     "sha256": "c2d228772ec3b9cbb46dc5005ec988a692e2ca6219fc99e6d579873d0a47259b",
-    "status": "implemented; original spec preflight fails; no F1 metric was recomputed"
+    "status": "legacy versioned repair retained; fresh uniform scorer includes original RGB LPIPS and Identity control"
   },
   "f1_reference_exporter": {
     "path": "exp/paper_evidence/f1_reference_contract.py",
-    "sha256": "cd47e1b64959ec608e128b857113f1981a81bc61e206440b4541fc497200c231",
-    "status": "implemented; frozen spec/audit preflight fails; V36 cache recovered; no reference manifest was written"
+    "sha256": "ea0d58182a2bf635fd654e9222cdd6873208804ad2cbe41df3590ee4e0827878",
+    "status": "fresh recovered spec exported and verified; original task indices preserved; actual 30 distinct references"
   },
   "f1_statistics_implementation": {
     "path": "exp/paper_evidence/f1_statistics.py",
-    "sha256": "9b93e40418c1d099fa502bd5450bdcac409d5530b3be7bf865bbd3755b138443",
-    "status": "implemented; awaiting verified frozen spec and explicit complete candidate/baseline eval rows"
+    "sha256": "f6319550ae6c6fd1c4de2bdbe620d6b9fc985ee349e3cce1ecc67a3854246dca",
+    "status": "shared referee/output manifest validation; 150 source / 38 artist cluster and artist-macro bootstrap implemented"
   },
   "sync_3060_implementation": {
     "path": "exp/paper_evidence/sync_3060.py",
-    "sha256": "b9f4bfcfc336c4a0dd7611f4f296504f9bfee989bc1bd326c870cc74f539f8cf",
+    "sha256": "939bbfc25a64052d082d022c8693e618affd9b7ee4860e2a38d0c0cb31beb4ce",
     "status": "implemented; commit-scoped R3 whitelist copy with remote SHA verification"
   },
-  "f1": "Original frozen artist_holdout_750 spec, selected records and 38-artist audit were not recovered from local/3060/4090 targeted locations. No substitute split was generated. Historical aggregate is preserved in runs/paper_audit/f1_summary.json.",
+  "f1": "Original spec bytes remain unavailable. Original selector and ordered inputs reproduce one deterministic selection (150 sources/38 artists/zero audited overlaps). New spec, outputs and scores are isolated under rebuilt_v1; old aggregates are not reused as new results.",
   "measurement_complete": false,
-  "status": "partial"
+  "status": "partial",
+  "f1_fresh": {
+    "status": "running_fresh_evaluation",
+    "scope": "Fresh deterministic recovery of original selection; not historical artifact reproduction",
+    "historical_spec": "Original spec bytes/per-source historical hashes unavailable",
+    "base": "runs/paper_evidence_r3/f1/rebuilt_v1",
+    "spec_sha256": "fba7759f419357254c03180279f66ef9ff9c6429f8b2f6bbb0d678514a1ea71f",
+    "rebuild_provenance_sha256": "b71b458650837385c2576a531982e9956220b72c2ffe642f530b986df44c2966",
+    "audit": {
+      "n_sources": 150,
+      "n_tasks": 750,
+      "n_unique_source_artists": 38,
+      "unique_source_movements": [
+        "Abstract Art",
+        "Abstract Expressionism",
+        "Art Informel",
+        "Art Nouveau (Modern)",
+        "Baroque",
+        "Cloisonnism",
+        "Concretism",
+        "Costumbrismo",
+        "Cubism",
+        "Cubo-Expressionism",
+        "Expressionism",
+        "Ink and wash painting",
+        "Japonism",
+        "Lyrical Abstraction",
+        "Magic Realism",
+        "Mannerism (Late Renaissance)",
+        "Naïve Art (Primitivism)",
+        "Neo-Expressionism",
+        "Northern Renaissance",
+        "Op Art",
+        "Pop Art",
+        "Post-Impressionism",
+        "Proto Renaissance",
+        "Realism",
+        "Romanticism",
+        "Surrealism",
+        "Symbolism",
+        "Synthetism",
+        "Sōsaku hanga"
+      ],
+      "overlap_train4400_artists": 0,
+      "overlap_v36_seen_artists": 0,
+      "overlap_test750_artists": 0,
+      "overlap_refs_artists": 0,
+      "overlap_pids": 0
+    },
+    "core_generation": {
+      "status": "complete",
+      "n_images": 9000,
+      "arms": {
+        "F1_CLEAVE_E_l050": {
+          "meta_sha256": "9b863346469640c577861437da00f5feb5aa7e1af40165ebc02fef3fa4d2fb84",
+          "n_tasks": 750
+        },
+        "F1_CLEAVE_E_l075": {
+          "meta_sha256": "353bf242d9856f8b865b88f74f3c2f9cf01e52dfec60a66aeb4554d92c3173e1",
+          "n_tasks": 750
+        },
+        "F1_CLEAVE_E_l100": {
+          "meta_sha256": "a1f68292c8f7cd27dffc4da47167fcaff796f679a98a92b99e7fa70128636114",
+          "n_tasks": 750
+        },
+        "F1_CLEAVE_PE_s060": {
+          "meta_sha256": "3c01554283bc07150f1b73e11e61690aacfef3b24262ac0df5d1b216981f9cae",
+          "n_tasks": 750
+        },
+        "F1_CLEAVE_PE_s085": {
+          "meta_sha256": "d0f470a1bce2bddd12a01b4f9db2de8480f7b653d378550f6d0428582a99a398",
+          "n_tasks": 750
+        },
+        "F1_CLEAVE_PE_s100": {
+          "meta_sha256": "35d9bfa2cb536366c0b8865ec8eadc29a0f511ac75b6407477e425f278d8abbd",
+          "n_tasks": 750
+        },
+        "F1_CLEAVE_PE_s150": {
+          "meta_sha256": "390e8dbe5a3aa743f7bfbc806c20b83c11fb2a8ccbb97c24c02e287905f592e9",
+          "n_tasks": 750
+        },
+        "F1_CLEAVE_PE_s100_wrong": {
+          "meta_sha256": "6d5148959ac4d0531e3d08a4889f2a5eddd94a2862345550ff5cc478d2745ddf",
+          "n_tasks": 750
+        },
+        "F1_CLEAVE_One_t35": {
+          "meta_sha256": "1ff15717f53bc4e2c005f8171bd4b635eae8024ec8896dabf40ef4f4fdb718a0",
+          "n_tasks": 750
+        },
+        "F1_CLEAVE_One_t50": {
+          "meta_sha256": "a1f39f16348e3e7ed752bb4eea9366ef036ea5a37a69a65a855d6fbc119c03dd",
+          "n_tasks": 750
+        },
+        "F1_CLEAVE_One_t65": {
+          "meta_sha256": "965cd4ee8cbd5b48b7b7862223989d715a69ce93d51947fa98bb0915a163fa3a",
+          "n_tasks": 750
+        },
+        "F1_CLEAVE_One_t50_wrong": {
+          "meta_sha256": "5d6c9a52c91ebf5c4df732831e53f0b250d81b967a319b386e54c0cb7abac5c2",
+          "n_tasks": 750
+        }
+      },
+      "receipt_sha256": "bd7e824db5d6f334526fae76579a82c4ade0c86bb8e917616efa4ac1a4c2ade6"
+    },
+    "unified_scores": {},
+    "paired_statistics": {},
+    "queue_status": {
+      "state": "running",
+      "scope": "reconstructed fresh F1; independent from historical F1 summary",
+      "pid": 3144,
+      "stages": {
+        "generate": {
+          "status": "complete",
+          "started_utc": "2026-11-29T14:23:54.374309+00:00",
+          "pid": 3145,
+          "exit_code": 0,
+          "finished_utc": "2026-11-29T15:41:13.610525+00:00"
+        },
+        "measure": {
+          "status": "complete",
+          "started_utc": "2026-11-29T15:41:13.649933+00:00",
+          "pid": 5629,
+          "exit_code": 0,
+          "finished_utc": "2026-11-29T15:50:55.624884+00:00"
+        },
+        "instances": {
+          "status": "running",
+          "started_utc": "2026-11-29T15:50:55.632924+00:00",
+          "pid": 5855
+        }
+      },
+      "current": "instances",
+      "updated_utc": "2026-11-29T15:50:55.632882+00:00",
+      "snapshot_sha256": "a35ee8de9a37cdd432d24ad73b9a26f03257767dc845fe31ec726e08d8963f14"
+    },
+    "followthrough_status": {
+      "scope": "Fresh deterministic-rebuilt F1 only",
+      "pid": 5701,
+      "state": "waiting_for_core_lock",
+      "current": null,
+      "stages": {},
+      "updated_utc": "2026-11-29T15:43:19.051610+00:00",
+      "snapshot_sha256": "ce216341de3f0d7a162285dd65b58a0780bd6168dc0418ea3be1b007e5b7622a"
+    }
+  },
+  "f1_snapshot_utc": "2026-11-29T15:55:11.112628+00:00"
 }
