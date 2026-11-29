@@ -88,3 +88,29 @@ def test_upload_creates_missing_image_root_before_method_directory():
     transfer._mkdirs(remote, transfer.REMOTE_ROOT)
     transfer._mkdirs(remote, transfer.REMOTE_ROOT + "/styleshot")
     assert transfer.REMOTE_ROOT + "/styleshot" in remote.paths
+
+
+def test_resume_accepts_only_exact_manifest_expansion_and_scorer_only_change(tmp_path):
+    import hashlib
+    from PIL import Image
+
+    old_image = tmp_path / "old.jpg"
+    current_image = tmp_path / "new.jpg"
+    Image.new("RGB", (512, 512), (20, 40, 60)).save(old_image)
+    Image.new("RGB", (512, 512), (50, 60, 70)).save(current_image)
+    old = {"schema": "r3", "images": [{"task_id": "a", "file": "old.jpg",
+             "sha256": baseline_rescore.sha(old_image)}], "missing_task_ids": ["b"],
+           "code_sha256": {"exp/paper_evidence/baseline_rescore.py": "old",
+                           "src/utils/scorer.py": "same"}}
+    new = {"schema": "r3", "images": [*old["images"], {"task_id": "b", "file": "new.jpg",
+             "sha256": baseline_rescore.sha(current_image)}], "missing_task_ids": [],
+           "code_sha256": {"exp/paper_evidence/baseline_rescore.py": "new",
+                           "src/utils/scorer.py": "same"}}
+    rows = [{"task_id": "a", "output_sha256": old["images"][0]["sha256"]}]
+    migration = baseline_rescore._validate_resume_contract(
+        old, new, rows, {item["task_id"]: item for item in new["images"]}, tmp_path)
+    assert migration["preserved_rows"] == 1 and migration["new_image_count"] == 2
+    bad = [{"task_id": "a", "output_sha256": "0" * 64}]
+    with pytest.raises(ValueError, match="does not match image manifests"):
+        baseline_rescore._validate_resume_contract(
+            old, new, bad, {item["task_id"]: item for item in new["images"]}, tmp_path)

@@ -98,6 +98,39 @@ def summarize(rows):
                                  ("Same150", [r for r in rows if not r["is_cross"]])) if group}
 
 
+def _validate_resume_contract(old, new, rows, expected, directory):
+    """Permit an exact archive-manifest expansion and scorer-only code update."""
+    old_base, new_base = dict(old), dict(new)
+    old_images, new_images = old_base.pop("images"), new_base.pop("images")
+    old_missing, new_missing = old_base.pop("missing_task_ids"), new_base.pop("missing_task_ids")
+    old_code, new_code = old_base.pop("code_sha256"), new_base.pop("code_sha256")
+    if old_base != new_base:
+        raise ValueError("Contract changed outside task coverage or scorer source")
+    old_by_id = {item["task_id"]: item for item in old_images}
+    new_by_id = {item["task_id"]: item for item in new_images}
+    if not set(old_by_id).issubset(new_by_id) or any(new_by_id[tid] != item for tid, item in old_by_id.items()):
+        raise ValueError("Previous image manifest is not an exact subset of current files")
+    if set(new_missing) - set(old_missing):
+        raise ValueError("Current input lost previously available images")
+    changed = [key for key in old_code if old_code.get(key) != new_code.get(key)]
+    if set(changed) != {"exp/paper_evidence/baseline_rescore.py"}:
+        raise ValueError(f"Unexpected scorer/code changes while resuming: {changed}")
+    from PIL import Image
+    for row in rows:
+        tid = row["task_id"]
+        if tid not in old_by_id or tid not in expected or row["output_sha256"] != expected[tid]["sha256"]:
+            raise ValueError(f"Previously scored row does not match image manifests: {tid}")
+        with Image.open(directory / expected[tid]["file"]) as im:
+            if im.size != (512, 512):
+                raise ValueError(f"Previously scored image was not canonical 512: {tid}/{im.size}")
+    return {"kind": "verified_manifest_expansion_and_scorer_only_change",
+            "old_code_sha256": old_code["exp/paper_evidence/baseline_rescore.py"],
+            "new_code_sha256": new_code["exp/paper_evidence/baseline_rescore.py"],
+            "old_image_count": len(old_by_id), "new_image_count": len(new_by_id),
+            "preserved_rows": len(rows), "preserved_shas_match": True,
+            "preserved_images_already_canonical_512": True}
+
+
 def run(methods, *, batch_size=4, image_root=IMAGES):
     import fcntl
     import torch
@@ -119,12 +152,17 @@ def run(methods, *, batch_size=4, image_root=IMAGES):
         rows = read(output)["rows"] if output.is_file() else []
         by_id = {r["task_id"]: r for r in rows}
         expected = {r["task_id"]: r for r in images}
+        migration = None
         if config.is_file() and read(config) != frozen:
-            if rows:
-                raise ValueError(f"{method}: input/model/code contract changed; preserve scored rows")
-            config.unlink()
-            if output.is_file():
-                output.unlink()
+            if not rows:
+                config.unlink()
+                if output.is_file():
+                    output.unlink()
+            else:
+                migration = _validate_resume_contract(read(config), frozen, rows, expected, directory)
+                write(dest / "contract.json.previous", read(config))
+                with (dest / "contract_history.jsonl").open("a", encoding="utf-8") as stream:
+                    stream.write(json.dumps(migration, ensure_ascii=False) + "\n")
         write(config, frozen)
         if len(rows) != len(by_id) or not set(by_id).issubset(expected):
             raise ValueError(f"{method}: invalid resume task IDs")
@@ -206,7 +244,8 @@ def run(methods, *, batch_size=4, image_root=IMAGES):
             raise ValueError(f"{method}: score coverage incomplete")
         write(dest / "summary.json", {"method": method, "contract_sha256": sha(config),
                                       "eval_sha256": sha(output), "n_total": final["n_total"],
-                                      "missing_task_ids": missing, "metrics": summarize(final["rows"])})
+                                      "missing_task_ids": missing, "metrics": summarize(final["rows"]),
+                                      "resume_contract_migration": migration})
         print(f"COMPLETE {method}: {final['n_total']} existing images; {len(missing)} missing", flush=True)
     write(BASE / "status.json", {"status": "complete", "methods": methods,
                                 "utc": dt.datetime.now(dt.timezone.utc).isoformat()})
