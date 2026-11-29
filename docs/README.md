@@ -4,6 +4,8 @@
 
 **2026-11-28 整体报告**：[CLEAVE / WEAVE 整体实验报告](system/OVERALL_REPORT.md)，汇总闭集19档、Cross600/All750、One-shot、外部基线、独立审计与3060部署，并标明未完成项和无效指标。
 
+**2026-11-29 专家交接**：[论文采纳模型的完整训练配方](performance-final/README.md)，包括E/P、Conditioning/A3、S10训练链、全部超参数、决策历史、资产核查与下一轮调参建议。
+
 | 组件 | 解决的问题 | 文档 |
 |---|---|---|
 | E-Core | 1-NFE 高保真编辑；把 P 的起点推向目标画法 | [e-core](e-core/README.md) |
