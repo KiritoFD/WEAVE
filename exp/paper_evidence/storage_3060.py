@@ -4,12 +4,17 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
-COLD = Path('/mnt/f/WEAVE')
+# Keep the reviewed WSL cold/hot drives as defaults; other machines must
+# explicitly configure both roots rather than silently moving assets.
+COLD = Path(os.environ.get('WEAVE_COLD_ROOT') or Path('/', 'mnt', 'f', 'WEAVE'))
+HOT_ROOT = Path(os.environ.get('WEAVE_3060_HOT_ROOT') or
+                Path('/', 'mnt', 'i', 'Latent_Style', 'WEAVE'))
 REPORT = ROOT / 'runs/paper_evidence_r3/storage_manifest_3060.json'
 
 
@@ -40,9 +45,9 @@ def verified_copy(source, target, records):
     print('HOT', target.relative_to(ROOT), source.stat().st_size, flush=True)
 
 
-def restore_directory(relative, records, hot_names=None):
+def restore_directory(relative, records, hot_names=None, *, cold_root=None):
     target = ROOT / relative
-    source = COLD / relative
+    source = (COLD if cold_root is None else Path(cold_root)) / relative
     if not source.is_dir():
         raise FileNotFoundError(source)
     if target.is_symlink():
@@ -68,14 +73,17 @@ def restore_directory(relative, records, hot_names=None):
         row['path'] = row['path'].replace(relative + '.hotcopy/', relative + '/')
 
 
-def run():
-    if str(ROOT) != '/mnt/i/Latent_Style/WEAVE':
-        raise RuntimeError(f'This operation is limited to the existing 3060 I-drive repository: {ROOT}')
+def run(*, cold_root=None, hot_root=None):
+    cold_root = COLD if cold_root is None else Path(cold_root)
+    hot_root = HOT_ROOT if hot_root is None else Path(hot_root)
+    if ROOT.resolve() != hot_root.expanduser().resolve():
+        raise RuntimeError(f'This operation is limited to the configured 3060 hot repository '
+                           f'{hot_root}; current repository: {ROOT}')
     records = []
-    restore_directory('runs/deploy_bundle_v35', records)
+    restore_directory('runs/deploy_bundle_v35', records, cold_root=cold_root)
     engines = {f'{module}_b{batch}_fp16.plan'
                for module in ('a0', 's10', 'ecore', 'pcore') for batch in (1, 4)}
-    restore_directory('runs/v35_3060_opt/trt_engines', records, engines)
+    restore_directory('runs/v35_3060_opt/trt_engines', records, engines, cold_root=cold_root)
     explicit = [
         'runs/v34_frontier/stage_c/C2_44m_q32/C2_44m_q32_final.pt',
         'runs/v32_nodino/cache/k8_cnx417_bank.pt',
@@ -87,7 +95,7 @@ def run():
         'docs/baseline/StyleGallery/eval_stylegallery.json',
     ]
     for relative in explicit:
-        source, target = COLD / relative, ROOT / relative
+        source, target = cold_root / relative, ROOT / relative
         if source.is_file():
             verified_copy(source, target, records)
         elif target.is_file():
@@ -104,7 +112,8 @@ def run():
                     'tier': 'hot_I_existing_link'})
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text(json.dumps({'utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
-        'policy': 'Active code, checkpoints, engines, caches and current outputs on I; F retains cold originals and old exports. No checkpoint deleted.',
+        'policy': f'Active code, checkpoints, engines, caches and current outputs on {ROOT}; '
+                  f'{cold_root} retains cold originals and old exports. No checkpoint deleted.',
         'assets': records}, indent=2), encoding='utf-8')
     print('MANIFEST', REPORT, flush=True)
 
@@ -169,5 +178,9 @@ def install_b3_reuse():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--install-b3-reuse',action='store_true')
+    parser.add_argument('--cold-root', type=Path, default=COLD,
+                        help='Cold asset checkout (WEAVE_COLD_ROOT; default: original F-drive WSL checkout)')
+    parser.add_argument('--hot-root', type=Path, default=HOT_ROOT,
+                        help='Required active checkout (WEAVE_3060_HOT_ROOT; default: original I-drive WSL checkout)')
     args=parser.parse_args()
-    install_b3_reuse() if args.install_b3_reuse else run()
+    install_b3_reuse() if args.install_b3_reuse else run(cold_root=args.cold_root, hot_root=args.hot_root)

@@ -20,7 +20,8 @@ from .scoring import _cluster_ci, _features, _load_referee
 DEST = ROOT / 'runs/paper_evidence_r3/s2/matched_one'
 SG_IMAGES = ROOT / 'docs/baseline/StyleGallery/images'
 SG_OUTPUT_ROOT = ROOT.parent / 'StyleGallery_src/StyleGallery-main/sg750_run'
-COLD_ROOT = Path(os.environ.get('WEAVE_COLD_ROOT', '/mnt/f/WEAVE'))
+# Match storage_3060's original F-drive WSL cold checkout by default.
+COLD_ROOT = Path(os.environ.get('WEAVE_COLD_ROOT') or Path('/', 'mnt', 'f', 'WEAVE'))
 
 def _sg_file(name: str) -> Path:
     for path in (ROOT / 'docs/baseline/StyleGallery' / name, COLD_ROOT / 'docs/baseline/StyleGallery' / name):

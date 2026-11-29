@@ -4,16 +4,20 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import posixpath
 import subprocess
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import paramiko
 
 ROOT = Path(__file__).resolve().parents[2]
-REMOTE = "I:/Latent_Style/WEAVE"
+# SFTP uses Windows paths even when this client runs on another platform.
+REMOTE = os.environ.get('WEAVE_3060_REMOTE_ROOT') or PureWindowsPath(
+    'I:', '/', 'Latent_Style', 'WEAVE').as_posix()
 ALLOWED = ("docs/CLEAVE_PAPER_REVIEW_R3/", "docs/performance/", "exp/paper_evidence/",
-           "tests/test_lpips_repair.py", "tests/test_f1_statistics.py", "tests/test_r3_recovery_tools.py")
+           "tests/test_lpips_repair.py", "tests/test_f1_statistics.py", "tests/test_r3_recovery_tools.py",
+           "tests/test_stiefel_fp32_audit.py")
 
 
 def _sha(data: bytes) -> str:
@@ -39,7 +43,8 @@ def _committed_bytes(commit: str, rel: str) -> bytes:
     return subprocess.check_output(["git", "show", f"{commit}:{rel}"], cwd=ROOT)
 
 
-def sync(revision: str) -> dict:
+def sync(revision: str, *, remote_root: str | None = None) -> dict:
+    remote_root = posixpath.normpath(str(remote_root or REMOTE).replace('\\', '/'))
     commit = subprocess.check_output(["git", "rev-parse", revision], cwd=ROOT, text=True).strip()
     files = _commit_files(commit)
     client = paramiko.SSHClient()
@@ -52,10 +57,10 @@ def sync(revision: str) -> dict:
         with client.open_sftp() as sftp:
             for rel in files:
                 data = _committed_bytes(commit, rel)
-                remote = posixpath.join(REMOTE, rel)
+                remote = posixpath.join(remote_root, rel)
                 parent = posixpath.dirname(remote)
                 missing = []
-                while parent and parent not in (".", REMOTE):
+                while parent and parent not in (".", remote_root):
                     try:
                         sftp.stat(parent)
                         break
@@ -73,7 +78,7 @@ def sync(revision: str) -> dict:
                 records.append({"path": rel, "bytes": len(data), "sha256": actual})
     finally:
         client.close()
-    receipt = {"commit": commit, "remote_root": REMOTE, "files": records}
+    receipt = {"commit": commit, "remote_root": remote_root, "files": records}
     out = ROOT / "runs/paper_evidence_r3/r3_sync_verified.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
@@ -83,8 +88,10 @@ def sync(revision: str) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--revision", default="HEAD")
+    parser.add_argument('--remote-root', default=REMOTE,
+                        help='Windows SFTP checkout (WEAVE_3060_REMOTE_ROOT; default: original I-drive checkout)')
     args = parser.parse_args()
-    result = sync(args.revision)
+    result = sync(args.revision, remote_root=args.remote_root)
     print(f"REMOTE VERIFIED {len(result['files'])} files from {result['commit']}")
 
 
