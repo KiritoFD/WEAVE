@@ -133,15 +133,27 @@ def _a0_runner(pipe, batch):
         model.to(dtype=pipe.a0_dtype)
     logger = trt.Logger(trt.Logger.ERROR)
     builder = trt.Builder(logger)
-    # TensorRT 10 ONNX networks are explicit-batch by default; some 10.x builds
-    # remove the legacy EXPLICIT_BATCH enum entirely.
+    # TRT 11 uses graph tensor types instead of the removed FP16 builder flag.
+    # Preserve the original FP32 ONNX and convert a separately named graph.
+    fp16_flag = getattr(trt.BuilderFlag, 'FP16', None)
+    if fp16_flag is None:
+        import onnx
+        from onnxconverter_common import float16
+        typed_onnx = trt_dir / f'a0_b{batch}_typed_fp16.onnx'
+        if not typed_onnx.exists():
+            model = float16.convert_float_to_float16(onnx.load(str(onnx_path)), keep_io_types=True)
+            onnx.checker.check_model(model)
+            onnx.save(model, str(typed_onnx))
+        onnx_path = typed_onnx
+    # Explicit batch is the default in current TRT releases.
     flag = getattr(trt.NetworkDefinitionCreationFlag, 'EXPLICIT_BATCH', None)
     network = builder.create_network(0 if flag is None else 1 << int(flag))
     parser = trt.OnnxParser(network, logger)
     if not parser.parse_from_file(str(onnx_path)):
         raise RuntimeError([str(parser.get_error(i)) for i in range(parser.num_errors)])
     config = builder.create_builder_config()
-    config.set_flag(trt.BuilderFlag.FP16)
+    if fp16_flag is not None:
+        config.set_flag(fp16_flag)
     config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, int(2.5 * 2**30))
     serialized = builder.build_serialized_network(network, config)
     if serialized is None:
