@@ -142,9 +142,11 @@ def run():
         and result['deployment'][mode].get('paired_bootstrap')
         and set(result['deployment'][mode].get('variants',{}))=={'optimized','a0trt'}
         for mode in ('e','p')))
-    result['measurement_complete']=b3_complete and deploy_complete and bool(audit and audit['data'].get('schema')=='r3_ns10_audit_v2')
+    result['core_measurement_complete']=b3_complete and deploy_complete and bool(audit and audit['data'].get('schema')=='r3_ns10_audit_v2')
+    result['f1_status']='blocked_missing_original_manifest'
+    result['f1']='Original frozen artist_holdout_750 spec, selected records and 38-artist audit were not recovered from local/3060/4090 targeted locations. No substitute split was generated. Historical aggregate is preserved in runs/paper_audit/f1_summary.json.'
+    result['measurement_complete']=result['core_measurement_complete'] and result['f1_status']=='complete'
     result['status']='complete' if result['measurement_complete'] else 'partial'
-    result['f1']='Original frozen source/artist/reference manifest not yet recovered; no substitute split generated. Historical aggregate preserved in runs/paper_audit/f1_summary.json.'
     s3lines+=['','生成和裁判分进程，S10B 解码契约固定。TRT 引擎使用 WSL 当前版本独立构建；不覆盖 Windows 引擎。`pass` 要求所有预注册 95% CI 通过门槛；`inconclusive/reject` 均是完成的实测结论。','',
                'B3、部署两点、NS10 的完成状态和完整来源 SHA 见 `evidence/paper_results_r3.json`。F1 未恢复原始名单，不能声称整个 R3 包的独立外部验证已完成。']
     s3lines+=['','## 3060 速度实测（RGB 输入到 RGB 输出）','',
@@ -155,6 +157,7 @@ def run():
         s3lines.append(f"| {q.get('mode')} {q.get('knob')} | {q.get('variant')} | {q.get('batch')} | {q.get('a0_engine_batch') or q.get('batch')} | {q.get('a0_input_padding',0)} | {q.get('ips',0):.2f} |")
     s3lines+=['','Batch 1 TRT 测试使用 Linux/TRT 11.4 可加载的 batch 4 A0 引擎，并将单条输入填充到 4；上表保留填充数。这项 throughput 是含填充成本的保守实现读数，不能当作原生 batch 1 引擎性能。其余速度测量使用对应原生 batch。']
     if missing:s3lines+=['', '**状态：部分完成。** 以下门禁尚未取得完整实测结果：', *[f'- {item}' for item in missing]]
+    s3lines+=['','F1 Artist-Holdout-750 未完成：原始 frozen spec、selected records 与 38-artist audit 未从本地、3060 或 4090 的定向位置恢复。未重抽替代集。核心 B3、E/P TRT 与 NS10 数值门均已完成，但这不能算作 S1/S2 全计划完成。']
     (DOC/'REVIEW_S3.md').write_text('\n'.join(s3lines)+'\n',encoding='utf-8')
     write(DOC/'evidence/paper_results_r3.json',result)
     write(ROOT/'docs/performance/data/r3_evidence_points.json',{'utc':stamp,'protocol':result['protocol'],'points':result['pareto_points']})

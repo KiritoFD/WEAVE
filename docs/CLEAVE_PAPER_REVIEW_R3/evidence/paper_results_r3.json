@@ -1,6 +1,6 @@
 {
   "schema": "r3_verified_results_v2",
-  "utc": "2026-11-29T07:00:01.348293+00:00",
+  "utc": "2026-11-29T07:03:20.694621+00:00",
   "scope": "3060",
   "protocol": "Canonical test750 development set; Cross600 primary; Same150 separate. Full task-ID coverage verified.",
   "b3": {
@@ -6163,7 +6163,9 @@
     }
   },
   "missing_gates": [],
-  "measurement_complete": true,
-  "status": "complete",
-  "f1": "Original frozen source/artist/reference manifest not yet recovered; no substitute split generated. Historical aggregate preserved in runs/paper_audit/f1_summary.json."
+  "core_measurement_complete": true,
+  "f1_status": "blocked_missing_original_manifest",
+  "f1": "Original frozen artist_holdout_750 spec, selected records and 38-artist audit were not recovered from local/3060/4090 targeted locations. No substitute split was generated. Historical aggregate is preserved in runs/paper_audit/f1_summary.json.",
+  "measurement_complete": false,
+  "status": "partial"
 }

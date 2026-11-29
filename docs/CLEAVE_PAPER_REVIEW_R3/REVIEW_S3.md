@@ -1,6 +1,6 @@
 # REVIEW_S3｜3060 部署与数值审计
 
-更新时间：2026-11-29T07:00:01.348293+00:00
+更新时间：2026-11-29T07:03:20.694621+00:00
 
 | 工作点 | 控制 DINO-C/S/Top-1 | TRT DINO-C/S/Top-1 | 非劣 CI 门 |
 |---|---|---|---|
@@ -32,3 +32,5 @@ B3、部署两点、NS10 的完成状态和完整来源 SHA 见 `evidence/paper_
 | p 0.72 | optimized | 4 | 4 | 0 | 3.07 |
 
 Batch 1 TRT 测试使用 Linux/TRT 11.4 可加载的 batch 4 A0 引擎，并将单条输入填充到 4；上表保留填充数。这项 throughput 是含填充成本的保守实现读数，不能当作原生 batch 1 引擎性能。其余速度测量使用对应原生 batch。
+
+F1 Artist-Holdout-750 未完成：原始 frozen spec、selected records 与 38-artist audit 未从本地、3060 或 4090 的定向位置恢复。未重抽替代集。核心 B3、E/P TRT 与 NS10 数值门均已完成，但这不能算作 S1/S2 全计划完成。
