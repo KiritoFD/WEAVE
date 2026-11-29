@@ -1,0 +1,166 @@
+{
+  "schema": "cleave-paper-review-r3",
+  "status": "partial_with_explicit_blockers",
+  "scope": "3060_only",
+  "protocol": "Canonical test750 is a development set; Cross600 primary, Same150 separate; source-cluster paired bootstrap.",
+  "S1": {
+    "status": "complete",
+    "report": "docs/CLEAVE_PAPER_REVIEW_R3/REVIEW_S1.md",
+    "artist_holdout": "blocked: original spec, selected records, 38-artist audit and manifest unavailable."
+  },
+  "S2": {
+    "status": "B2_complete_B3_blocked",
+    "report": "docs/CLEAVE_PAPER_REVIEW_R3/REVIEW_S2.md",
+    "B2": {
+      "arms": 4,
+      "tasks_per_arm": 750,
+      "cross600": 600,
+      "same150": 150,
+      "bootstrap_draws": 2000,
+      "SG_outputs_byte_hash_verified": 750,
+      "all_task_ID_joins": 750,
+      "instance_CI_source": "runs/paper_evidence_r3/s2/matched_one_instance_comparison.json",
+      "tau35": {
+        "instance_dino_s_delta": -0.07386255621910096,
+        "instance_dino_s_ci": [
+          -0.08486195452914884,
+          -0.06323979159444572
+        ],
+        "instance_csd_delta": -0.08354438312196483,
+        "instance_csd_ci": [
+          -0.09327291470746665,
+          -0.07284588354360312
+        ]
+      },
+      "tau50": {
+        "instance_dino_s_delta": -0.10024047810584306,
+        "instance_dino_s_ci": [
+          -0.11157770446796592,
+          -0.08942525916950159
+        ],
+        "instance_csd_delta": -0.12151020938685785,
+        "instance_csd_ci": [
+          -0.13105761989590284,
+          -0.11131987685097071
+        ]
+      },
+      "tau65": {
+        "instance_dino_s_delta": -0.1403758734371513,
+        "instance_dino_s_ci": [
+          -0.15230890982078077,
+          -0.12931561233033426
+        ],
+        "instance_csd_delta": -0.15323708021237203,
+        "instance_csd_ci": [
+          -0.16332503434813891,
+          -0.14268059723180096
+        ]
+      },
+      "tau80": {
+        "instance_dino_s_delta": -0.18016092794171223,
+        "instance_dino_s_ci": [
+          -0.19243156470191508,
+          -0.16829663019250923
+        ],
+        "instance_csd_delta": -0.17881419569874804,
+        "instance_csd_ci": [
+          -0.18955411894894983,
+          -0.1681507551159399
+        ]
+      }
+    },
+    "B3": {
+      "status": "blocked",
+      "reason": "Remote P8 final report and C0 22M checkpoint are missing; C2 44M checkpoint and source/latent/eval assets are missing on 3060; no mismatched proxy was used."
+    }
+  },
+  "S3": {
+    "status": "summary_only_partially_gated",
+    "report": "docs/CLEAVE_PAPER_REVIEW_R3/REVIEW_S3.md",
+    "decoder": {
+      "source": "docs/archive/historical/v35/data/p9_paper_audit_report.json",
+      "raw_task_rows_available": false,
+      "paired_endpoint_summary_available": true,
+      "delta_top1_s085": 0.0733333333333333,
+      "ci_top1_s085": [
+        0.0466666666666667,
+        0.101666666666667
+      ],
+      "delta_top1_s100": 0.121666666666667,
+      "ci_top1_s100": [
+        0.0933333333333333,
+        0.151666666666667
+      ],
+      "delta_top1_s150": 0.0833333333333333,
+      "ci_top1_s150": [
+        0.06,
+        0.108333333333333
+      ]
+    },
+    "encoder": {
+      "source": "docs/performance/data/3060_distillation_summary.json",
+      "e_l050": "reject",
+      "e_l060": "reject",
+      "p_s060": "reject",
+      "p_s085": "reject",
+      "p_s100": "inconclusive",
+      "p_s150": "pass",
+      "raw_task_rows_present": false
+    },
+    "stiefel": {
+      "status": "blocked",
+      "audit_file_missing": true,
+      "remote_bundle_missing": true
+    },
+    "quality_gate_E075_P072": {
+      "status": "blocked",
+      "requested_workpoints": 2,
+      "completed": 0,
+      "historical_trt_6_of_6_knobs": "pass, but not E .75 or P .72"
+    },
+    "speed": {
+      "new_quality_binding": false,
+      "f7_quality_summary_missing": true,
+      "f7_speed_files": 16
+    },
+    "pareto": {
+      "reason": "No independent holdout or eligible completed new point.",
+      "updated": false
+    }
+  },
+  "sources": {
+    "p9b_sha256": "a1604d13b2b8e64c6b39682152626df8f2b2577a0c7a25b2507cbdf931c88693",
+    "encoder_sha256": "932854690bdd94cd8b200cc477897f3a7c695b328645d705768808bceb46abf3",
+    "profile_sha256": "00ae2ea9bf6cb2147f7f26c485a715806463542e64ef5babc654f8f6f743ed2b"
+  },
+  "P9B_directional": {
+    "status": "recomputed_from_recovered_task_rows",
+    "source": "runs\\paper_evidence_r3\\s3\\p9b_directional_existing.json",
+    "source_sha256": "c54c51ee918b1cf45a3cf7e554b6205d75a920a37f6d0e19d8195bb3761e4bfb",
+    "cross_tasks": 600,
+    "source_clusters": 150,
+    "s100_csd_target_score_delta_D2_minus_D0": {
+      "mean": -0.014786220048554241,
+      "ci95": [
+        -0.01752950034511741,
+        -0.011815111346251796
+      ],
+      "n": 600,
+      "n_source_clusters": 150,
+      "bootstrap_draws": 2000,
+      "seed": 20261129
+    },
+    "s100_dino_s_target_score_delta_D2_minus_D0": {
+      "mean": 0.0032873757431904475,
+      "ci95": [
+        -0.0001536976806819439,
+        0.006558202762156725
+      ],
+      "n": 600,
+      "n_source_clusters": 150,
+      "bootstrap_draws": 2000,
+      "seed": 20261129
+    },
+    "interpretation": "Endpoint finite contrast; does not support an unconditional target-direction improvement claim for D2 over D0."
+  }
+}
