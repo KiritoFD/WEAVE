@@ -127,7 +127,8 @@ def _a0_runner(pipe, batch):
     onnx_path = trt_dir / f'a0_b{batch}.onnx'
     if not onnx_path.exists():
         model = pipe.fast_a0.float().eval()
-        sample = torch.zeros(batch, 3, 512, 512, device='cuda')
+        export_batch = 4 if batch == 1 and fp16_flag is None else batch
+        sample = torch.zeros(export_batch, 3, 512, 512, device='cuda')
         torch.onnx.export(model, (sample,), str(onnx_path), input_names=['rgb'],
                           output_names=['z_s'], opset_version=17, dynamo=False)
         model.to(dtype=pipe.a0_dtype)
@@ -141,6 +142,7 @@ def _a0_runner(pipe, batch):
     if fp16_flag is None:
         import onnx
         from onnxconverter_common import float16
+        onnx_path = trt_dir / f'a0_b{batch}.onnx'
         typed_onnx = trt_dir / f'a0_b{batch}_input_fp16.onnx'
         if not typed_onnx.exists():
             graph = onnx.load(str(onnx_path))
@@ -167,12 +169,12 @@ def _a0_runner(pipe, batch):
     return A0Runner(native), native
 
 
-def _pipeline(mode, variant, batch):
+def _pipeline(mode, variant, batch, a0_batch=None):
     from exp.deploy_v35.pipeline import make_optimized_pipeline
     pipe = make_optimized_pipeline(BUNDLE, load_pcore=(mode == 'p'), compile_mode='', compile_batches=(batch,))
     engine = None
     if variant == 'a0trt':
-        runner, engine = _a0_runner(pipe, batch)
+        runner, engine = _a0_runner(pipe, a0_batch or batch)
         def encode(rgb):
             pipe.stats.a0_calls += 1
             return runner(rgb)
@@ -219,7 +221,10 @@ def benchmark(mode, variant, batch):
     from exp.deploy_v35.eval_gate import _eval_eps_750
     from exp.deploy_v35.parity import load_rgb01_from_rel
     start = time.perf_counter()
-    pipe, engine = _pipeline(mode, variant, batch)
+    # Windows B1 engines cannot be loaded by Linux TRT 11.4. Use the verified
+    # Linux B4 plan and let A0Runner pad B1 requests; record this explicitly.
+    a0_engine_batch = 4 if variant == 'a0trt' and batch == 1 else batch
+    pipe, engine = _pipeline(mode, variant, batch, a0_batch=a0_engine_batch)
     init_ms = (time.perf_counter() - start) * 1000
     tasks = read(ROOT / 'eval_protocol/tasks_750.json')['tasks'][:batch]
     rgb = torch.stack([load_rgb01_from_rel(t['source_rel_path']) for t in tasks])
@@ -243,6 +248,10 @@ def benchmark(mode, variant, batch):
             t0 = time.perf_counter(); step(); torch.cuda.synchronize()
             times.append((time.perf_counter() - t0) * 1000)
     result = {'mode': mode, 'knob': POINTS[mode][2], 'variant': variant, 'batch': batch,
+              'a0_engine_batch': a0_engine_batch if variant == 'a0trt' else None,
+              'a0_input_padding': (a0_engine_batch - batch) if variant == 'a0trt' else 0,
+              'a0_engine_batch': a0_engine_batch if variant == 'a0trt' else None,
+              'a0_input_padding': (a0_engine_batch - batch) if variant == 'a0trt' else 0,
               'scope': 'resident host float32 RGB->host float32 RGB; includes H2D/D2H; no disk IO',
               'source_cache': 'warm in-memory per-source cache, matching canonical generation behavior',
               'warmup': 6, 'repetitions': 20, 'init_ms': init_ms, 'first_call_ms': first_ms,
