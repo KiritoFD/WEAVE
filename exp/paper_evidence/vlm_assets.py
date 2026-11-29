@@ -24,7 +24,13 @@ from .common import ROOT, read, sha, write
 REPO_ID = "Qwen/Qwen3-VL-8B-Instruct-GGUF"
 REVISION = "f982a07559d4a2f6c8744d840bf6fccab30eea96"
 ASSET_DIR = Path("/mnt/i/Latent_Style/weights/qwen3-vl-8b-instruct-gguf")
-LLAMA_DIR = Path("/mnt/i/Latent_Style/llama.cpp")
+LLAMA_DIR = Path("/mnt/i/Latent_Style/llama-b12847/llama-b12847")
+LLAMA_PREFIX = Path("/mnt/i/Latent_Style/llama-b12847")
+LLAMA_CUDART = Path("/mnt/i/Latent_Style/weights/llama-b12847-cuda12.8/cudart-llama-b12847-bin-ubuntu-cuda-12.8-x64/lib")
+RUNTIME = ROOT / "runs/paper_evidence_r3/n1_3060/runtime.json"
+HELP_SHA = "d56492216fc0c9d191325276436941a8e2e19345f655f37698f7b8a1c74498bf"
+SERVER_SHA = "242062f13bdbf3497bd4aed66b61cdba774b677a756f13e8edc71bccca4f3dd9"
+LOADER_SHA = "1d7133d7b9f94465978b2ae8d2d21ca3751c8dfaaecaa0e462aeaf1ec50e5c3a90"
 LLAMA_RELEASE = "b12847"
 LLAMA_REVISION = "e18d1b21505423004e48b85403e3c699407e97c1"
 FILES = {
@@ -229,6 +235,100 @@ def download_bundle(directory, *, kind="model"):
     return result
 
 
+def runtime_draft(*, model_dir=ASSET_DIR, output=RUNTIME):
+    """Write the frozen single-slot server settings without claiming model bytes exist."""
+    model_dir = Path(model_dir)
+    loader = LLAMA_PREFIX / "noble-libs/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
+    library_dirs = (LLAMA_PREFIX / "noble-libs/usr/lib/x86_64-linux-gnu",
+                    LLAMA_DIR, LLAMA_CUDART)
+    library_path = ":".join(str(path) for path in library_dirs)
+    binary = LLAMA_DIR / "llama-server"
+    image_model = model_dir / "Qwen3VL-8B-Instruct-Q4_K_M.gguf"
+    mmproj = model_dir / "mmproj-Qwen3VL-8B-Instruct-F16.gguf"
+    prefix_receipt = LLAMA_PREFIX / "n1_preflight_receipt.json"
+    preflight = read(prefix_receipt) if prefix_receipt.is_file() else {}
+    server_hashes = preflight.get("server", {})
+    payload = {
+        "schema": "n1_vlm_runtime_v1", "model_id": REPO_ID,
+        "model_revision": REVISION, "model_ready": False,
+        "files": [
+            {"role": "language_model_q4_k_m", "path": str(image_model),
+             "expected_sha256": FILES[image_model.name]["sha256"],
+             "actual_sha256": None, "verified": False},
+            {"role": "vision_projector_fp16", "path": str(mmproj),
+             "expected_sha256": FILES[mmproj.name]["sha256"],
+             "actual_sha256": None, "verified": False},
+        ],
+        "server": {
+            "command": [str(loader), "--library-path", library_path, str(binary),
+                        "-m", str(image_model), "--mmproj", str(mmproj),
+                        "--host", "127.0.0.1", "--port", "8091", "--ctx-size", "8192",
+                        "--parallel", "1", "--gpu-layers", "auto", "--flash-attn", "on",
+                        "--batch-size", "1024", "--ubatch-size", "256"],
+            "env": {"LD_LIBRARY_PATH": library_path},
+            "url": "http://127.0.0.1:8091", "binary_sha256": SERVER_SHA,
+            "binary_sha256_verified": server_hashes.get("binary_sha256") == SERVER_SHA,
+            "help_sha256": HELP_SHA, "help_sha256_verified": server_hashes.get("help_sha256") == HELP_SHA,
+            "llama_revision": LLAMA_REVISION, "release": LLAMA_RELEASE,
+            "loader_path": str(loader), "loader_sha256": LOADER_SHA,
+            "isolated_runtime": "Ubuntu Noble libc/libstdc++ extracted under I-drive prefix; system libraries unchanged",
+            "launch_policy": "N0/N1 serial runner only; not launched during asset preparation",
+        },
+        "generation": {"temperature": 0, "seed": 20261130, "max_tokens": 384,
+                       "ctx_size": 8192, "image_side": 512, "timeout_seconds": 180,
+                       "parallel_requests": 1, "request_schema": "OpenAI chat.completions with image_url data URI"},
+        "precision": "Q4_K_M language weights + FP16 vision projector",
+        "calibration": {"status": "pending N0", "formal_results_must_not_start_until_pass": True},
+        "drafted_utc": _utc(),
+    }
+    payload["server_ready"] = payload["server"]["binary_sha256_verified"] and payload["server"]["help_sha256_verified"]
+    Path(output).parent.mkdir(parents=True, exist_ok=True)
+    write(output, payload)
+    return payload
+
+
+def server_preflight(output=None):
+    """CPU-only preflight: verify pinned ELF hashes, isolated loader, version and flags."""
+    loader = LLAMA_PREFIX / "noble-libs/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
+    binary = LLAMA_DIR / "llama-server"
+    libraries = (LLAMA_PREFIX / "noble-libs/usr/lib/x86_64-linux-gnu", LLAMA_DIR, LLAMA_CUDART)
+    library_path = ":".join(map(str, libraries))
+    report = {"schema": "n1_llama_cpu_preflight_v1", "utc": _utc(), "gpu_used": False,
+              "runtime": {"loader": str(loader), "loader_sha256": sha(loader) if loader.is_file() else None,
+                          "library_path": library_path, "binary": str(binary),
+                          "binary_sha256": sha(binary) if binary.is_file() else None},
+              "status": "failed"}
+    if not loader.is_file() or not binary.is_file():
+        report["error"] = "Isolated loader or pinned server binary is missing"
+    else:
+        def invoke(*args):
+            return subprocess.run([str(loader), "--library-path", library_path, str(binary), *args],
+                                  capture_output=True, text=True, timeout=60)
+        version = invoke("--version")
+        help_result = invoke("--help")
+        help_text = help_result.stdout + help_result.stderr
+        required = ("--ctx-size", "--flash-attn", "--gpu-layers", "--parallel",
+                    "--batch-size", "--ubatch-size", "--mmproj", "--mmproj-offload",
+                    "--image-max-tokens", "--jinja", "--temp", "--seed")
+        report["version"] = {"exit_code": version.returncode,
+                             "text": (version.stdout + version.stderr).strip()}
+        report["help"] = {"exit_code": help_result.returncode,
+                          "sha256": hashlib.sha256(help_text.encode()).hexdigest(),
+                          "required_flags": {flag: flag in help_text for flag in required}}
+        report["status"] = "complete" if version.returncode == 0 and help_result.returncode == 0 \
+            and all(report["help"]["required_flags"].values()) else "failed"
+        if output is not None:
+            Path(output).write_text(help_text, encoding="utf-8")
+    receipt_path = LLAMA_PREFIX / "n1_preflight_receipt.json"
+    write(receipt_path, report)
+    if report["status"] == "failed":
+        report["receipt_path"] = str(receipt_path)
+        return report
+    runtime_draft(output=RUNTIME)
+    report["receipt_path"] = str(receipt_path)
+    return report
+
+
 def _utc() -> str:
     return dt.datetime.now(dt.timezone.utc).isoformat()
 
@@ -283,9 +383,21 @@ def main() -> None:
     parser.add_argument("--receipt", type=Path, default=RECEIPT)
     parser.add_argument("--range-download", choices=("model", "binary"),
                         help="Download only the pinned bundle, without any server or CUDA operation")
+    parser.add_argument("--runtime-draft", action="store_true",
+                        help="Write frozen N1 server/request settings; asset files may still be pending")
+    parser.add_argument("--server-preflight", action="store_true",
+                        help="Run pinned llama-server --version/--help through the isolated loader; no server/model")
+    parser.add_argument("--help-output", type=Path,
+                        default=ROOT / "runs/paper_evidence_r3/n1_3060/llama_server_help.txt")
     args = parser.parse_args()
     if args.range_download:
         print(json.dumps(download_bundle(args.asset_dir, kind=args.range_download), indent=2), flush=True)
+        return
+    if args.runtime_draft:
+        print(json.dumps(runtime_draft(model_dir=args.asset_dir), indent=2), flush=True)
+        return
+    if args.server_preflight:
+        print(json.dumps(server_preflight(args.help_output), indent=2), flush=True)
         return
     result = audit(args.asset_dir, prepare=args.prepare)
     args.receipt.parent.mkdir(parents=True, exist_ok=True)
