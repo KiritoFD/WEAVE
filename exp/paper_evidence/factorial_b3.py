@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import time
 from pathlib import Path
 
@@ -134,7 +135,7 @@ def run(device='cuda'):
         meta=read(raw)
         if meta.get('startpoint_mode')!=startpoint or int(meta.get('steps',-1))!=6:raise ValueError(f'{full_tag}: final raw contract mismatch')
         result_rows=read_json(V35_OUT/'measured'/full_tag/'eval.json')['rows']
-        if len(result_rows)!=750:raise ValueError(f'{arm}: expected 750 measured rows')
+        if len(result_rows)!=750:raise ValueError(f'{full_tag}: expected 750 measured rows')
         arms[cell]=result_rows
         write(work/'partial.json',{'completed_cells':list(arms),'remaining_cells':[k for k in ARMS if k not in arms],
             'contract':contract,'last_cell_summary':out})
