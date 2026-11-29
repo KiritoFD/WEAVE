@@ -51,6 +51,20 @@ def run():
                     'wrong': str(wrong_path.relative_to(ROOT)), 'wrong_sha256': sha(wrong_path),
                     'cross_tasks': len(diffs), 'source_clusters': len(set(source))}
                 out['contrasts'][f'{level}_{metric}'][decoder] = _cluster_ci(diffs, source)
+                out['contrasts'][f'{level}_{metric}'][decoder]['_task_differences'] = dict(zip(crows, diffs))
+        for metric in METRICS:
+            key = f'{level}_{metric}'
+            decoder_rows = out['contrasts'][key]
+            for base, candidate in (('D0_sdvae', 'D2_s10b'), ('D1_wikiart_ft', 'D2_s10b')):
+                a = decoder_rows[base]['_task_differences']
+                b = decoder_rows[candidate]['_task_differences']
+                ids = sorted(a.keys() & b.keys())
+                task_meta = tasks
+                decoder_rows[f'{candidate}_minus_{base}'] = _cluster_ci(
+                    [b[tid] - a[tid] for tid in ids],
+                    [task_meta[tid]['source_stem'] for tid in ids])
+            for decoder in ARMS:
+                del decoder_rows[decoder]['_task_differences']
     out['interpretation'] = ('Finite endpoint contrast for the originally requested target score; this is not a local derivative. '
                              'CSD and DINO style use their target-class component. Wrong-run target-follow is a separate statistic.')
     write(OUT, out)
