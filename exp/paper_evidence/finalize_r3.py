@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
+import json
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +17,20 @@ DOC = ROOT/'docs/CLEAVE_PAPER_REVIEW_R3'
 def record(path):
     if not path.is_file():return None
     return {'path':path.relative_to(ROOT).as_posix(),'sha256':sha(path),'data':read(path)}
+
+
+def _contract_summary(contract):
+    canonical=json.dumps(contract,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()
+    source_rows=sorted(contract.get('source_rgb_sha256',{}).items())
+    source_manifest=json.dumps(source_rows,separators=(',',':'),ensure_ascii=True).encode()
+    return {'sha256':hashlib.sha256(canonical).hexdigest(),
+            'schema':contract.get('schema'),'mode':contract.get('mode'),'knob':contract.get('knob'),
+            'tasks_sha256':contract.get('tasks_sha256'),
+            'bundle_manifest_sha256':contract.get('bundle_manifest_sha256'),
+            'weights_sha256':contract.get('weights_sha256'),
+            'source_rgb_count':len(source_rows),
+            'source_rgb_manifest_sha256':hashlib.sha256(source_manifest).hexdigest(),
+            'solver':contract.get('solver'),'decoder':contract.get('decoder')}
 
 
 def _scores(path):
@@ -67,7 +83,7 @@ def run():
     for level,block in result['b3'].items():
         for key,q in block['interaction'].items():
             b3lines.append(f"| {level[1:]} | {key} | {q['mean']:+.4f} | [{q['ci95'][0]:+.4f}, {q['ci95'][1]:+.4f}] |")
-    b3lines+=['','这些区间只反映评测源图簇，不代表训练 seed 总体。固定强度不等于固定内容。原始 P8/P9c 同合同评分通过资产哈希和调度核验后复用；已启动的新任务保留。','',
+    b3lines+=['','这些区间只反映评测源图簇，不代表训练 seed 总体。固定强度不等于固定内容。原始 P8/P9c 同合同评分通过资产哈希和调度核验后复用；已启动的新任务保留。s=.85 是主检验，s=1.00 是复核。','',
       'B2 四档同原始参考的完整 750 任务结果见 `evidence/s2_matched_one_instance.json`。F1 原始艺术家隔离名单仍在定向恢复中；本表不冒充 F1。']
     (DOC/'REVIEW_S2.md').write_text('\n'.join(b3lines)+'\n',encoding='utf-8')
     s3lines=['# REVIEW_S3｜3060 部署与数值审计','',f'更新时间：{stamp}','',
@@ -75,7 +91,9 @@ def run():
     for mode,tag in (('e','e_l075'),('p','p_s072')):
         path=BASE/'s3'/f'deploy_{mode}_{tag}.json';rep=record(path)
         if not rep:continue
-        data=rep['data'];block={'report':{k:v for k,v in rep.items() if k!='data'},'gate':data['gate'],'paired_bootstrap':data['paired_bootstrap'],'variants':{}}
+        data=rep['data'];block={'report':{'path':rep['path'],'sha256':rep['sha256'],
+            'contract':_contract_summary(data['generation_contract'])},
+            'gate':data['gate'],'paired_bootstrap':data['paired_bootstrap'],'variants':{}}
         for variant in ('optimized','a0trt'):
             path=BASE/'s3/measured'/f'{variant}_{tag}'/'eval.json';scores=_scores(path)
             block['variants'][variant]={'path':path.relative_to(ROOT).as_posix(),'sha256':sha(path),**scores}
@@ -129,6 +147,13 @@ def run():
     result['f1']='Original frozen source/artist/reference manifest not yet recovered; no substitute split generated. Historical aggregate preserved in runs/paper_audit/f1_summary.json.'
     s3lines+=['','生成和裁判分进程，S10B 解码契约固定。TRT 引擎使用 WSL 当前版本独立构建；不覆盖 Windows 引擎。`pass` 要求所有预注册 95% CI 通过门槛；`inconclusive/reject` 均是完成的实测结论。','',
                'B3、部署两点、NS10 的完成状态和完整来源 SHA 见 `evidence/paper_results_r3.json`。F1 未恢复原始名单，不能声称整个 R3 包的独立外部验证已完成。']
+    s3lines+=['','## 3060 速度实测（RGB 输入到 RGB 输出）','',
+      '| 点 | Variant | Batch | A0 引擎 Batch | 填充条数 | img/s |','|---|---|---:|---:|---:|---:|']
+    speed=read(BASE/'s3/speed_3060_r3.json') if (BASE/'s3/speed_3060_r3.json').is_file() else {}
+    for key in sorted(speed):
+        q=speed[key]
+        s3lines.append(f"| {q.get('mode')} {q.get('knob')} | {q.get('variant')} | {q.get('batch')} | {q.get('a0_engine_batch') or q.get('batch')} | {q.get('a0_input_padding',0)} | {q.get('ips',0):.2f} |")
+    s3lines+=['','Batch 1 TRT 测试使用 Linux/TRT 11.4 可加载的 batch 4 A0 引擎，并将单条输入填充到 4；上表保留填充数。这项 throughput 是含填充成本的保守实现读数，不能当作原生 batch 1 引擎性能。其余速度测量使用对应原生 batch。']
     if missing:s3lines+=['', '**状态：部分完成。** 以下门禁尚未取得完整实测结果：', *[f'- {item}' for item in missing]]
     (DOC/'REVIEW_S3.md').write_text('\n'.join(s3lines)+'\n',encoding='utf-8')
     write(DOC/'evidence/paper_results_r3.json',result)

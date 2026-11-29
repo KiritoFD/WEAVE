@@ -61,6 +61,8 @@ def _deploy_complete(mode):
                 data = json.loads(speed.read_text(encoding='utf-8'))
                 if (data.get('mode') != mode or data.get('variant') != variant
                         or data.get('batch') != batch or data.get('generation_contract') != contract
+                        or (variant == 'a0trt' and batch == 1 and data.get('a0_engine_batch') != 4)
+                        or (variant == 'a0trt' and batch == 1 and data.get('a0_input_padding') != 3)
                         or float(data.get('ips', 0)) <= 0):
                     return False
         return True
