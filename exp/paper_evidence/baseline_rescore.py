@@ -70,10 +70,15 @@ def contract(method, images, missing):
               ROOT / "eval_protocol/references_v1.json",
               paths.asset_root() / "pseudo_gt_24h/csd_proto.pt",
               refs.csd_model.weights_path())
+    def input_label(path):
+        try:
+            return path.relative_to(ROOT).as_posix()
+        except ValueError:
+            return str(path)
+
     return {"schema": "r3_archived_baseline_rgb_v1", "method": method,
             "dataset": "canonical development test750; Cross600 primary, Same150 separate",
-            "inputs": {str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(p): sha(p)
-                       for p in inputs},
+            "inputs": {input_label(p): sha(p) for p in inputs},
             "images": images, "missing_task_ids": missing,
             "evaluation": "Preserved RGB512 JPEG pixels; C/LPIPS vs frozen raw source cache; frozen DINO bank max excluding identical source stem; CSD class prototypes; Alex LPIPS RGB01 to [-1,1]; grayscale SSIM data_range255",
             "code_sha256": {str(p.relative_to(ROOT)): sha(p) for p in (
@@ -162,6 +167,8 @@ def run(methods, *, batch_size=4, image_root=IMAGES):
                        "src_style_id": sid, "tgt_style_id": target, "is_cross": task["is_cross"],
                        "original_task_index": record["original_task_index"],
                        "output_sha256": record["sha256"], "output_file": record["file"],
+                       "scoring_source_tensor_sha256": hashlib.sha256(
+                           raw_rgb[i].contiguous().numpy().tobytes()).hexdigest(),
                        "pred_class": pred, "csd_scores_5": scores[i].astype(float).tolist(),
                        "dino_c": float(dino[i] @ source["raw_dino"][task["source_stem"]]),
                        "dino_s": float(np.max(dino[i] @ bank[keep].T)),
@@ -196,7 +203,7 @@ def run(methods, *, batch_size=4, image_root=IMAGES):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--method", nargs="+", choices=list(METHODS), default=list(METHODS))
+    parser.add_argument("--method", nargs="+", choices=list(METHODS), default=["StyleShot", "StyTr2", "AesPA"])
     parser.add_argument("--batch", type=int, default=4)
     parser.add_argument("--images", type=Path, default=IMAGES)
     parser.add_argument("--preflight", action="store_true")

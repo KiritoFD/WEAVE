@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from exp.paper_evidence import f1_reference_contract as exporter
+from exp.paper_evidence import baseline_rescore
 from exp.paper_evidence import sync_3060
 
 
@@ -52,3 +53,19 @@ def test_sync_reads_revision_bytes_despite_dirty_worktree(tmp_path, monkeypatch)
     monkeypatch.setattr(sync_3060, "ROOT", tmp_path)
     assert sync_3060._commit_files(commit) == [rel]
     assert sync_3060._committed_bytes(commit, rel) == original
+
+
+def test_archived_baseline_filename_rules_match_all_saved_outputs():
+    import json
+    from pathlib import Path
+
+    tasks = json.loads(baseline_rescore.TASKS_PATH.read_text(encoding="utf-8-sig"))["tasks"]
+    counts = {"StyleShot": 745, "StyTr2": 750, "AesPA": 750}
+    for method, expected in counts.items():
+        directory, rows, missing = baseline_rescore.manifest(method)
+        assert len(rows) == expected
+        assert len(missing) == 750 - expected
+        assert all((directory / baseline_rescore.image_path(directory, task).name).is_file()
+                   for task in tasks if task["task_id"] not in set(missing))
+        if method == "StyleShot":
+            assert len({task["source_stem"] for task in tasks if task["task_id"] in set(missing)}) == 1
