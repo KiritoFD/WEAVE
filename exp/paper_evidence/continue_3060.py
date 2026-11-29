@@ -54,6 +54,15 @@ def _deploy_complete(mode):
         return False
 
 
+def _b3_complete():
+    path = ROOT / 'runs/paper_evidence_r3/s1/capacity_factorial/capacity_anchor_factorial.json'
+    if not path.is_file():
+        return False
+    from .common import read
+    data = read(path)
+    return data.get('n_tasks') == 750 and set(data.get('matrix', {})) == {'22_raw', '22_ea3', '44_raw', '44_ea3'}
+
+
 def run():
     import fcntl
     OUT.mkdir(parents=True, exist_ok=True)
@@ -80,6 +89,11 @@ def run():
             done[stage] = {'status': 'complete', 'reused': True}
         else:
             done.pop(stage, None)
+    if _b3_complete():
+        done['factorial_b3'] = {'status': 'complete', 'reused': True}
+    else:
+        done.pop('factorial_b3', None)
+    done = {name: info for name, info in done.items() if info.get('status') == 'complete'}
     state = {'pid': os.getpid(), 'root': str(ROOT), 'python': sys.executable, 'state': 'running', 'stages': done}
     for name, args in STAGES:
         if name in done:
