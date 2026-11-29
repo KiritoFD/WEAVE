@@ -145,7 +145,7 @@ def run(methods, *, batch_size=4, image_root=IMAGES):
         for start in range(0, len(pending), batch_size):
             records = pending[start:start + batch_size]
             group = [task_map[r["task_id"]] for r in records]
-        pils = []
+            pils = []
             for record in records:
                 with Image.open(directory / record["file"]) as im:
                     rgb = im.convert("RGB")
