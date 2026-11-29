@@ -74,7 +74,7 @@ def _f1_source_rgb(path: Path):
         return np.asarray(im.convert('RGB').resize((512, 512), Image.Resampling.BICUBIC), dtype=np.uint8)
 
 
-def _load_original_spec(path: Path):
+def _load_original_spec(path: Path, audit_path: Path = AUDIT_PATH):
     if not path.is_file():
         raise FileNotFoundError(f'Original frozen F1 spec missing: {path}; refusing to rebuild or resample')
     import torch
@@ -88,9 +88,9 @@ def _load_original_spec(path: Path):
         raise ValueError('Frozen F1 spec must contain exactly 750 original tasks')
     if not isinstance(pixels, torch.Tensor) or tuple(pixels.shape) != (150, 3, 512, 512) or pixels.dtype != torch.uint8:
         raise ValueError('Frozen F1 source RGB must be uint8 (150,3,512,512)')
-    if not AUDIT_PATH.is_file():
-        raise FileNotFoundError(f'Original frozen F1 audit missing: {AUDIT_PATH}')
-    audit = read(AUDIT_PATH)
+    if not audit_path.is_file():
+        raise FileNotFoundError(f'Frozen F1 audit missing: {audit_path}')
+    audit = read(audit_path)
     if audit != blob.get('audit'):
         raise ValueError('F1 audit JSON differs from the embedded audit in the frozen spec')
     expected_audit = {'n_sources': 150, 'n_tasks': 750, 'n_unique_source_artists': 38,
@@ -178,8 +178,9 @@ def validate_frozen_reference_tensors(spec, refs150):
     return checked
 
 
-def preflight(spec_path: Path = SPEC_PATH, cache_path: Path = V36_CACHE):
-    required = (spec_path, AUDIT_PATH, cache_path, REFS_PATH, TASKS_PATH)
+def preflight(spec_path: Path = SPEC_PATH, cache_path: Path = V36_CACHE,
+              audit_path: Path = AUDIT_PATH):
+    required = (spec_path, audit_path, cache_path, REFS_PATH, TASKS_PATH)
     missing = [str(path) for path in required if not path.is_file()]
     if missing:
         raise FileNotFoundError('Required original frozen assets missing; no reconstruction/resampling allowed: '
@@ -190,11 +191,12 @@ def preflight(spec_path: Path = SPEC_PATH, cache_path: Path = V36_CACHE):
     return {'required_paths': [str(p.resolve()) for p in required], 'status': 'assets_present'}
 
 
-def build_contract(spec_path: Path = SPEC_PATH, cache_path: Path = V36_CACHE):
+def build_contract(spec_path: Path = SPEC_PATH, cache_path: Path = V36_CACHE,
+                   audit_path: Path = AUDIT_PATH):
     """Validate all source/reference identities and return rows without writing."""
-    preflight(spec_path, cache_path)
+    preflight(spec_path, cache_path, audit_path)
     import torch
-    spec, src_u8 = _load_original_spec(spec_path)
+    spec, src_u8 = _load_original_spec(spec_path, audit_path)
     refs_doc = read(REFS_PATH)
     refs_v1 = refs_doc['references']
     tasks, indexed = _validate_spec_tasks(spec, refs_v1)
@@ -261,7 +263,7 @@ def build_contract(spec_path: Path = SPEC_PATH, cache_path: Path = V36_CACHE):
     if len(rows) != 750 or len({r['task_id'] for r in rows}) != 750:
         raise ValueError('F1 reference contract did not produce exact frozen 750 unique task rows')
     return rows, {'spec_path': str(spec_path.resolve()), 'spec_sha256': sha(spec_path),
-                  'audit_path': str(AUDIT_PATH.resolve()), 'audit_sha256': sha(AUDIT_PATH),
+                  'audit_path': str(audit_path.resolve()), 'audit_sha256': sha(audit_path),
                   'v36_eval_assets_path': str(cache_path.resolve()),
                   'v36_eval_assets_sha256': sha(cache_path),
                   'references_v1_path': str(REFS_PATH.resolve()), 'references_v1_sha256': sha(REFS_PATH),
@@ -276,8 +278,8 @@ def build_contract(spec_path: Path = SPEC_PATH, cache_path: Path = V36_CACHE):
 
 
 def export(out_dir: Path = DEFAULT_OUT, spec_path: Path = SPEC_PATH, cache_path: Path = V36_CACHE,
-           *, dry_run: bool = False):
-    rows, provenance = build_contract(spec_path, cache_path)
+           *, audit_path: Path = AUDIT_PATH, dry_run: bool = False):
+    rows, provenance = build_contract(spec_path, cache_path, audit_path)
     if dry_run:
         return {'status': 'identity_contract_verified_no_files_written',
                 'n_tasks': len(rows), 'provenance': provenance}
@@ -314,11 +316,13 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--spec', type=Path, default=SPEC_PATH)
     parser.add_argument('--v36-cache', type=Path, default=V36_CACHE)
+    parser.add_argument('--audit', type=Path, default=AUDIT_PATH,
+                        help='Matching audit JSON; default is the original historical F1 audit')
     parser.add_argument('--out-dir', type=Path, default=DEFAULT_OUT)
     parser.add_argument('--dry-run', action='store_true', help='Validate identity assets but write no manifest files')
     args = parser.parse_args(argv)
     try:
-        result = export(args.out_dir, args.spec, args.v36_cache, dry_run=args.dry_run)
+        result = export(args.out_dir, args.spec, args.v36_cache, audit_path=args.audit, dry_run=args.dry_run)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(json.dumps({'status': 'failed_no_manifest_written', 'reason': str(exc)}, ensure_ascii=False))
         return 2
