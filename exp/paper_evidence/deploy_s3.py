@@ -271,12 +271,13 @@ def run(mode, batch=4, speed=True):
             _spawn('--mode', mode, '--stage', 'generate', '--variant', variant, '--batch', str(batch))
         if not _valid_raw(raw, contract):
             raise RuntimeError(f'{tag}: generation did not produce complete raw results')
+        measured.mkdir(parents=True, exist_ok=True)
         items.append((raw, measured, tag))
     # Generation process exits before the isolated referee loads its models.
     force_measure = any(
         not (measured / 'eval.json').is_file()
         or (measured / 'eval.json').stat().st_mtime < (raw / 'meta.json').stat().st_mtime
-        for _, raw, measured in items
+        for raw, measured, _ in items
     )
     run_measure_batch_subprocess(items, write_png=False, micro_batch=batch, force=force_measure)
     control = items[0][1] / 'eval.json'

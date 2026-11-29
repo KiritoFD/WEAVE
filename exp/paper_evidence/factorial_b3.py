@@ -41,7 +41,7 @@ def summarize_factorial(arms, tasks, *, metric=METRICS, knob=KNOB):
     if set(arms)!=set(ARMS):raise ValueError(f'Expected factorial cells {sorted(ARMS)}, got {sorted(arms)}')
     by_task={t['task_id']:t for t in tasks}
     if len(by_task)!=750:raise ValueError('Canonical task definition must contain 750 unique task IDs')
-    result={'protocol':'Canonical test750, common exact task IDs; fixed knob s=.85; source-cluster paired bootstrap.',
+    result={'protocol':f'Canonical test750, common exact task IDs; fixed knob s={knob:.2f}; source-cluster paired bootstrap.',
       'matrix':{k:{'capacity':v[0],'startpoint':v[1]} for k,v in ARMS.items()},
       'knob':knob,'n_tasks':750,'n_cross':600,'n_same':150,'bootstrap':{'draws':BOOT,'seed':SEED},'metrics':{}}
     for m in metric:
@@ -62,7 +62,7 @@ def summarize_factorial(arms, tasks, *, metric=METRICS, knob=KNOB):
             block['by_split'][split]={'n':len(keep),'interaction':_cluster_ci(interaction[keep],[source_ids[i] for i in keep]),
                 'cell_means':{k:float(v[keep].mean()) for k,v in vals.items()}}
         result['metrics'][m]=block
-    result['interpretation_rule']='Positive interaction means capacity gain is larger with E+A3 than with raw start at fixed s=.85. CI crossing zero is inconclusive.'
+    result['interpretation_rule']=f'Positive interaction means capacity gain is larger with E+A3 than with raw start at fixed s={knob:.2f}. CI crossing zero is inconclusive.'
     return result
 
 

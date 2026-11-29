@@ -134,22 +134,10 @@ def run():
     write(DOC/'evidence/paper_results_r3.json',result)
     write(ROOT/'docs/performance/data/r3_evidence_points.json',{'utc':stamp,'protocol':result['protocol'],'points':result['pareto_points']})
     if result['pareto_points']:
-        # Feed only fully validated Cross600 points into the existing report
-        # renderer. Preserve the independent holdout points already there.
-        from exp.stage1_recipe.evaluation.final import render
-        stage1_path=ROOT/'docs/performance/data/stage1_recipe_points.json'
-        stage1=read(stage1_path) if stage1_path.is_file() else {'points':[]}
-        points=[p for p in stage1.get('points',[]) if p.get('split')!='core750']
-        for p in stage1.get('points',[]):
-            if p.get('split')=='core750':points.append(p)
-        for p in result['pareto_points']:
-            if p.get('ips') is None:
-                continue
-            points.append({'route':p['label'],'split':'core750','dc':p['dc'],'ds':p['ds'],
-                           't1':p['t1'],'n':p['n_cross'],'source':p['source']})
-        plot_input=BASE/'pareto_points_stage1.json'
-        write(plot_input,{'points':points,'source_index':str(DOC/'evidence/paper_results_r3.json')})
-        render(plot_input)
+        # The canonical renderer merges Cross600 quality points into all three
+        # panels while omitting speed marks for arms without a verified bench.
+        from docs.performance.plot_cleave_pareto import main as render_pareto
+        render_pareto()
     print('FINALIZED',result['measurement_complete'],len(result['pareto_points']),'full-test750 points',flush=True)
     return result
 

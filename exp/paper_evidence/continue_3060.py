@@ -43,14 +43,27 @@ def _ns10_complete():
 
 def _deploy_complete(mode):
     try:
-        from .deploy_s3 import POINTS, VARIANTS, _contract, _paths, _valid_raw
-        tag, _, _ = _paths(mode, VARIANTS[1])
+        from .deploy_s3 import POINTS, VARIANTS, _contract, _paths, _valid_raw, _validate_eval
         report = OUT.parent / 's3' / f'deploy_{mode}_{POINTS[mode][0]}.json'
         result = json.loads(report.read_text(encoding='utf-8'))
         contract = _contract(mode)
-        if result.get('generation_contract') != contract:
+        if (result.get('generation_contract') != contract
+                or result.get('gate') not in ('pass', 'inconclusive', 'reject')
+                or not result.get('paired_bootstrap')):
             return False
-        return all(_valid_raw(_paths(mode, variant)[1], contract) for variant in VARIANTS)
+        for variant in VARIANTS:
+            _, raw, measured = _paths(mode, variant)
+            if not _valid_raw(raw, contract):
+                return False
+            _validate_eval(measured / 'eval.json')
+            for batch in (1, 4):
+                speed = OUT.parent / 's3' / 'speed' / f'{variant}_{POINTS[mode][0]}_b{batch}.json'
+                data = json.loads(speed.read_text(encoding='utf-8'))
+                if (data.get('mode') != mode or data.get('variant') != variant
+                        or data.get('batch') != batch or data.get('generation_contract') != contract
+                        or float(data.get('ips', 0)) <= 0):
+                    return False
+        return True
     except (OSError, ValueError, KeyError, TypeError, FileNotFoundError):
         return False
 
