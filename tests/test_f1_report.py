@@ -40,3 +40,14 @@ def test_completion_never_calls_partial_queue_complete():
     status, gaps = report.completion(coverage, fixed, matched, controls, "partial")
     assert status == "partial" and any("queue state" in gap for gap in gaps)
 
+
+def test_no_bracket_matched_content_can_be_complete_when_coverage_is_accounted():
+    coverage = {f"arm{i}": {"status": "complete"} for i in range(15)}
+    fixed = [{"status": "complete"} for _ in range(30)]
+    matched = {f"m{i}": {"status": "complete"} for i in range(8)}
+    matched["m8"] = {"status": "descriptive_or_no_bracket", "no_bracket_or_ambiguity_recorded": True,
+                     "coverage_complete": True, "no_bracket_draws": 2000}
+    controls = {"a": {"status": "complete"}, "b": {"status": "complete"}}
+    status, gaps = report.completion(coverage, fixed, matched, controls, "complete")
+    assert status == "complete" and not gaps
+
