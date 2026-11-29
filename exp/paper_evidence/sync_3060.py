@@ -18,7 +18,7 @@ REMOTE = os.environ.get('WEAVE_3060_REMOTE_ROOT') or PureWindowsPath(
 ALLOWED = ("docs/CLEAVE_PAPER_REVIEW_R3/", "docs/performance/", "docs/README.md", "exp/paper_evidence/",
            "tests/test_lpips_repair.py", "tests/test_f1_statistics.py", "tests/test_r3_recovery_tools.py",
            "tests/test_stiefel_fp32_audit.py", "tests/test_f1_shared_protocol.py",
-           "tests/test_f1_report.py")
+           "tests/test_f1_report.py", "tests/test_n1_vlm.py")
 
 
 def _sha(data: bytes) -> str:
