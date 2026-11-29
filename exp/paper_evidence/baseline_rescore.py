@@ -15,6 +15,7 @@ import subprocess
 import sys
 import time
 import shlex
+import shutil
 
 import numpy as np
 
@@ -144,13 +145,17 @@ def run(methods, *, batch_size=4, image_root=IMAGES):
         for start in range(0, len(pending), batch_size):
             records = pending[start:start + batch_size]
             group = [task_map[r["task_id"]] for r in records]
-            pils = []
+        pils = []
             for record in records:
                 with Image.open(directory / record["file"]) as im:
                     rgb = im.convert("RGB")
-                    if rgb.size != (512, 512):
-                        raise ValueError(f"{method}: non-512 archive image: {record['file']}")
-                    pils.append(rgb.copy())
+                    original_size = rgb.size
+                    # Evaluator V2 canonicalizes every D5-512 output and source
+                    # with direct PIL BICUBIC resize; preserve the source JPEG.
+                    rgb = rgb.resize((512, 512), Image.Resampling.BICUBIC)
+                    pils.append((rgb.copy(), original_size))
+            original_sizes = [size for _, size in pils]
+            pils = [im for im, _ in pils]
             dino, csd, scores = _features(pils, state, batch=batch_size)
             generated = torch.stack([torch.from_numpy(np.array(im, copy=True)).permute(2, 0, 1)
                                      for im in pils]).float().div(255).cuda()
@@ -172,6 +177,7 @@ def run(methods, *, batch_size=4, image_root=IMAGES):
                        "src_style_id": sid, "tgt_style_id": target, "is_cross": task["is_cross"],
                        "original_task_index": record["original_task_index"],
                        "output_sha256": record["sha256"], "output_file": record["file"],
+                       "original_size": list(original_sizes[i]), "scored_size": [512, 512],
                        "scoring_source_tensor_sha256": hashlib.sha256(
                            raw_rgb[i].contiguous().numpy().tobytes()).hexdigest(),
                        "pred_class": pred, "csd_scores_5": scores[i].astype(float).tolist(),
@@ -241,6 +247,8 @@ def main():
             "if tmux has-session -t \"$SESSION\" 2>/dev/null; then echo 'Existing baseline rescore session' >&2; exit 2; fi\n"
             "mapfile -t PIDS < <(nvidia-smi --query-compute-apps=pid --format=csv,noheader | sed '/^$/d')\n"
             "if ((${#PIDS[@]})); then printf 'GPU has compute PIDs: %s\\n' \"${PIDS[*]}\" >&2; exit 3; fi\n"
+            "mapfile -t WORKERS < <(pgrep -af 'exp\\.paper_evidence\\.baseline_rescore' | grep -v grep || true)\n"
+            "if ((${#WORKERS[@]})); then printf 'Existing baseline worker: %s\\n' \"${WORKERS[*]}\" >&2; exit 4; fi\n"
             f"tmux new-session -d -s \"$SESSION\" -c \"$PWD\" {shlex.quote(worker)}\n"
             "tmux list-sessions\n")
         remote_posix = "/mnt/i/Latent_Style/WEAVE/runs/paper_evidence_r3/s1/baseline_rescore/start_worker.sh"
