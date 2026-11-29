@@ -14,8 +14,9 @@ SESSION = 'cleave-r3-continue'
 STAGES = [
     ('sg_score', ['exp.paper_evidence.score_sg_instances', '--expected-sg-sha256', '5d9c748c646ddcae2d66ac71f9b38eb99019e9adbe70a8adda524348e434dda3']),
     ('validate_s2', ['exp.paper_evidence.validate_s2']),
-    ('ns10', ['exp.paper_audit.stiefel_wikiart_audit']),
-    ('deploy_f7_audit', ['exp.paper_audit.f7_3060_audit', '--stage', 'stiefel']),
+    ('ns10', ['exp.paper_evidence.stiefel_s3']),
+    ('deploy_e', ['exp.paper_evidence.deploy_s3', '--mode', 'e']),
+    ('deploy_p', ['exp.paper_evidence.deploy_s3', '--mode', 'p']),
 ]
 
 
