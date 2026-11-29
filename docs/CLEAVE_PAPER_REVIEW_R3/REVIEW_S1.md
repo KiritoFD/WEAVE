@@ -1,12 +1,12 @@
 # REVIEW_S1｜3060 第一片状态与结果
 
-更新时间以本报告文件时间为准。测试集 `tasks_750` 曾参与开发，因此本片配对统计不能称独立盲测。所有数字来自保存的逐任务数据；缺失项明确保留。
+更新时间：2026-11-29。S1 的 3060 GPU 队列已结束；S1 主结果仍来自开发用 `tasks_750`，不称独立盲测。2026-11-29 补充的 CPU 分析只复用已保存逐任务行，没有重新生成图像。F1 旧汇总仅作为历史摘要保留，原始冻结合同缺失时不作当前复核结果。
 
 ## 已完成证据
 
 - A0 远端清单已生成于 WSL 的 `runs/paper_evidence_r3/s1/A0_manifest.json`；规范 test750 为 600 Cross + 150 Same。F7 只按指定产物目录盘点，不重跑。
 - Same150 Identity / A0→S10 / StyleGallery 输出已逐图评分。SG Same150 复用 150/150 输出。逐任务来源：`runs/paper_evidence_r3/s1/same150/per_task.json`。
-- Identity 是像素级 sanity control；A0→S10 是重建下界。A3 的 Same150 结果不是独立泛化。
+- Identity 是像素级 sanity control；A0→S10 是重建下界。A3 的 Same150 结果不是独立泛化。更完整统计现在在 `evidence/a3_same150_all_local_formal_arms.json`：31 个本地正式臂，逐指标覆盖单列，所有 66 个可配对对比使用精确 task ID 与源图簇 bootstrap。
 
 | Same150 臂 | n | DINO-C | LPIPS | 灰度 SSIM | Target Top-1 |
 |---|---:|---:|---:|---:|---:|
@@ -19,6 +19,38 @@
 - 精确 task_id 配对比较 360 条；按源图聚类 bootstrap，2000 次。冻结 P8/P9 原始记录只有 DINO-C、DINO-S、Top-1，没有 LPIPS，因此 LPIPS 不在 P8/P9 跨行比较（源记录无该指标），缺项不按零处理；不从跨评测版本的汇总值补造。
 - 逐任务外部行来自 StyleGallery、Qwen、Hist2Style；StyTr2、AesPA、StyleShot 和 Seedream 仅保留聚合可用性，未构造逐任务对。
 - 详情见 `paired_test750.json`、`matched_content_ci.json`、`comparison_coverage.csv`。
+
+### A2 固定内容 bootstrap（2026-11-29 补算）
+
+新增逐 draw 分析见 [`evidence/a2_matched_content_drawwise_existing.json`](evidence/a2_matched_content_drawwise_existing.json)。E/P 分支各自按旋钮顺序只检验实际相邻工作点；每次按 150 个源图簇重采样，重复簇保留重复权重，C 锚插值权重在 DINO-S / Top-1 / LPIPS 间共享。不得把插值当成真实运行模型点。
+
+| 分支 | 实测括区 | 指标 | 相对 StyleGallery 的等内容差 | 95% CI | 有效 draw |
+|---|---|---|---:|---|---:|
+| P | s=.85→1.00 | DINO-C | 0.0000 | [-0.0000, 0.0000] | 2000/2000 |
+| P | s=.85→1.00 | DINO-S | -0.0211 | [-0.0288, -0.0136] | 2000/2000 |
+| P | s=.85→1.00 | Top-1 | +10.05pp | [+7.08pp, +13.01pp] | 2000/2000 |
+| P | s=.85→1.00 | LPIPS | +0.0092 | [-0.0046, +0.0234] | 2000/2000 |
+| E | l=.90→1.00 | DINO-C | 0.0000 | [-0.0000, 0.0000] | 2000/2000 |
+| E | l=.90→1.00 | DINO-S | -0.0628 | [-0.0702, -0.0558] | 2000/2000 |
+| E | l=.90→1.00 | Top-1 | +8.96pp | [+5.64pp, +12.25pp] | 2000/2000 |
+| E | l=.90→1.00 | LPIPS | — | — | 0/2000 |
+
+LPIPS 保持缺失，因为该 E 分支可用原始逐任务行不含 LPIPS；没有用汇总数补造。所有固定点 paired rows 仍是开发集比较。Qwen 的固定点结果不是三个指标都显著：P s=.72 的 DINO-C CI 跨零，E l=.75 的 DINO-S 和 Top-1 CI 跨零，因此不宣称联合三指标支配。
+
+### A3 Same150 全臂摘要
+
+| 正式臂 | DINO-C | C P10 | LPIPS | LPIPS P90 | Top-1 | 灰度 SSIM |
+|---|---:|---:|---:|---:|---:|---:|
+| Identity | 1.0000 | 1.0000 | 0.0000 | 0.0000 | 98.00% | 1.0000 |
+| A0→S10 重建 | 0.9614 | 0.9406 | 0.0843 | 0.1345 | 96.67% | 0.7482 |
+| StyleGallery | 0.7065 | 0.4549 | 0.4812 | 0.6299 | 96.00% | 0.4712 |
+| P8 s=.85 | 0.8293 | 0.7393 | 0.3286 | 0.4753 | 96.00% | — |
+| P8 s=1.00 | 0.7218 | 0.5911 | 0.4030 | 0.5613 | 94.67% | — |
+| P8 s=1.50 | 0.5372 | 0.3098 | — | — | 97.33% | — |
+| S3 Optimized E .75 | 0.9387 | 0.8834 | 0.1302 | 0.2352 | 98.00% | — |
+| S3 Optimized P .72 | 0.8690 | 0.7872 | 0.2931 | 0.4395 | 97.33% | — |
+
+P8/P9 历史臂除 P8 s=.85/1.00 外没有可核验逐任务 LPIPS，S3 评分文件也未保存灰度 SSIM；表中留空。31 臂全表、各自可用指标和对真实 A0→S10 重建的源簇配对 CI 见 A3 JSON。
 
 ## 同原始参考 V36 Same150
 
@@ -60,10 +92,10 @@
 
 ## 明确未完成 / S2 接续
 
-- F1 原始 `artist_holdout_750_spec.pt`、38 艺术家审计和有效 manifest 不在本机仓库或指定 F7 资产目录。不能在未验证原始名单/顺序前构造替代F1，也不能将闭集 SG750 改称 Artist-Holdout。
-- StyleGallery 本地存在闭集 test750 输出与逐任务评分；其 checkpoint 目录中的 SD1.5 基座曾核验为断链，因此不能恢复独立 F1 生成。
-- A4 Artist-Holdout SG 750 和 A5 实例分数未开始。要恢复 F1，需取得原spec与selected_records；spec 不存在时不得重抽。
-- A2 的主集是开发中 test750；本轮报告效应量及CI，不据此声称对独立 holdout 泛化。
-- S2候选只在原F1 spec恢复后进入独立SG 750；否则将F1记为缺项。B2同参考V36全750仅有Same150部分已完成，Cross600须在S2复用已锁定合同续接。S2另按 `04_3060_S2_10H.md` 复核容量×起点因子四格的checkpoint与完整逐任务覆盖。
+- **F1 原始身份合同缺失。** 本地只有旧 `runs/paper_audit/f1_summary.json`，记录过 150 源、38 位画家及 12 臂聚合数；没有 `artist_holdout_750_spec.pt`、selected records、原始 RGB/latent、逐任务行或参考 manifest。按 `f1_artist_holdout.py`，spec 的名单由训练集、V36 curation manifest、test750 和 reference 集合的交叉排除及固定 seed 选择生成；只靠汇总无法重建同一名单。定向检查的本地、3060 `/mnt/i` 与 `/mnt/f`、4090 `/root/Workspace` 均未找到 spec/audit/raw。不得重抽或把旧汇总说成已复核的外部结果。
+- 3060 本机原仓库 Git checkout 缺失，故无法从远端 Git 取回该资产。StyleGallery 运行目录也缺 SD1.5 与 LCM 权重；SG 原始闭集 750 图像和评分仍可用于已有开发集统计，但不能直接生成新 F1。
+- F1 的完成时间与源图画家身份均不成立为本轮新增证据；旧摘要数字应标注为未经当前原始合同复核的历史报告，LPIPS 也不能补写新 CI。
+- A2/A3 已用可复用逐任务行补算，但仅限开发用 test750。不能据此声称独立 Artist-Holdout 泛化。
+- S2 B2 已补为四个同真实参考 V36 tau 臂的全 750 任务，B3 .85/1.00 四格也已核验；详见 [REVIEW_S2.md](REVIEW_S2.md)。
 
 

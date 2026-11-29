@@ -1,0 +1,26 @@
+{
+  "schema": "r3_b3_summary_reconciliation_v1",
+  "utc": "2026-11-29T08:16:23.748646+00:00",
+  "reason": "Strict evidence audit found one summary-to-row mismatch in s=.85 44_raw; all metrics were recomputed from saved task rows without GPU inference.",
+  "changes": [
+    {
+      "level": "s085",
+      "old_sha256": "bdb7cdc283662ab8d56c6e4ea60f2a709d82877463618374c226ce289c4de230",
+      "new_sha256": "601874be1f498f66593abe83844487eebe7dd6a9bde343afb51744c45c0988bd",
+      "differences": {
+        "dino_c/Cross600/44_raw": -0.00020369529724117985,
+        "dino_c/Same150/44_raw": -0.00032163778940841325,
+        "dino_s/Cross600/44_raw": -0.00020838040237625144,
+        "dino_s/Same150/44_raw": -0.0007996335874002058,
+        "lpips/Cross600/44_raw": -2.3830682038816775e-07,
+        "lpips/Same150/44_raw": 7.458155353856633e-07
+      }
+    },
+    {
+      "level": "s100",
+      "old_sha256": "6145a40c07d204e149c248f44b82db33a32627881a59d9dbc645d91889ecc4b0",
+      "new_sha256": "407b872779b44b1e52bda8d54164929ab75e64268c496663bda58c475bd68564",
+      "differences": {}
+    }
+  ]
+}

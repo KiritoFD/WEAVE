@@ -4,6 +4,8 @@ R3 审查稿。进展、已有性能与来源见[01](01_EVIDENCE_LEDGER.md)。�
 
 ## 1. 最强立意：从容量悖论到阶段非对称控制
 
+**3060 S1–S3 执行后校正（2026-11-29）：** S1 的固定点/等内容统计、Same150 和 S2 的同参考 V36 / B3 析因现已有逐任务证据；S3 两个部署点也完成质量门。B3 的主检验 s=.85 四指标交互 CI 均跨零，s=1.00 仅 Top-1 与 LPIPS 交互 CI 为正，因此论文不得把“容量收益依赖目标定向起点”写作跨强度机制。Artist-Holdout F1 外部基线因原始冻结源名单合同缺失未执行；不得使用历史汇总替代本轮独立泛化证据。详见 [REVIEW_S1](REVIEW_S1.md)、[REVIEW_S2](REVIEW_S2.md)、[REVIEW_S3](REVIEW_S3.md)。
+
 建议标题：**CLEAVE: Real-Time Quotient-Guided P/E-Core Transport for Full-Spectrum Style Transfer**。
 
 建议中心句：*Real-time style transfer is governed by stage-asymmetric information control: preserve geometry at encoding, suppress source-style correlations in conditioning, establish a target-directed draft before stronger transport, and decode stylized latents with a compact, editing-compatible decoder.*
@@ -14,7 +16,7 @@ R3 审查稿。进展、已有性能与来源见[01](01_EVIDENCE_LEDGER.md)。�
 |---|---|---|
 | Encoding | enc20相对A0在E l050/l060 ΔC −.0082/−.0092，LPIPS +.0108/+.0104；强s150仅ΔC−.0009 | 编码近似误差主要损害高内容区；该候选失败不证明全部压缩不可能。S3复用六档enc20敏感性曲线及CI，不造人工latent剂量 |
 | Conditioning | Raw Gram probe 91.33%，Whiten95.67%，Stiefel20.67%；P3/P4同构重训、空间探针与Q32置零/打乱 | 选择性消除二阶相关，不删除全部源风格。已有证据充分，不重复重训 |
-| Transport | P1正确/错误草稿干预；A3贡献；V34 C0/C2同配方22M/44M强档76→91.17%；P9e近等参单流 | 目标草稿与容量是两种不同控制。S2交叉这两种因素，直接检验“先定方向，再释放生成容量”，而不把不同历史实验强行拼成定理 |
+| Transport | P1正确/错误草稿干预；A3贡献；V34 C0/C2同配方22M/44M强档76→91.17%；R3 S2 在 s=.85/.1.00 完成 2×2 容量×起点；P9e近等参单流 | R3 主强度 .85 的 DINO-C/S/Top-1/LPIPS 交互 CI 均跨零；s=1.00 Top-1 交互 +4.83pp [2.33,7.50]，LPIPS +.0017 [.00025,.00327]，其余指标跨零。报告为强度相关观测，不写成稳健必要条件或普适交互律 |
 | Decoding | D0→S10B 49.49→10.66M；固定latent P9b +7.33–12.17pp Top-1，CI全正；3.43×模块提速 | 紧凑解码器可以增强编辑方向响应；S3复用P9b端点方向差及原CI，不重跑中间α；不强称Taylor单因果或HH即源纹理 |
 
 **独立任务边界：** 闭集 V35 使用Core-5类别条件与已学目标画法；V36使用单图参考，Core-5从生成器训练及统计拟合留出；冻结S10和通用特征网络的预训练血缘需披露。外部任意参考模型与闭集是不同监督设置，主图可以同任务比较质量效率，但不能称全部方法处于等信息训练条件。
@@ -23,7 +25,7 @@ R3 审查稿。进展、已有性能与来源见[01](01_EVIDENCE_LEDGER.md)。�
 
 - 11M单步E到44M重绘P覆盖实测的内容—画法前沿；不是把每一请求都送入多步模型。展示高内容/中段优势及强风格91.17%分类点，不把该点称高保真。
 - 闭集与StyleGallery在C=.6113处 S=.5394 vs .5604，Top-1=62.52% vs 52.50%；两者是不同指标的可复核结果。统计成立时直接写分类优势，同时展示S差距，而不是用长免责声明淹没发现。
-- Qwen同任务实测均值：E λ=.75、P s=.72三指标均高于Qwen；S1补CI，达到预设主张门即可写入摘要/主表。未达门的指标保留点估计，不强称统计全面支配。
+- Qwen 同任务实测点估计：E λ=.75、P s=.72 三指标均高于 Qwen；S1 paired CI 仅支持 P s=.72 的 Cross600 DINO-S（+.0342，[+.0109,+.0554]）和 Top-1（+9.17pp，[+.50,+17.50pp]）。P 的 DINO-C CI、E 的三项 CI 均跨零，不写联合三指标显著支配。
 - Real-Time定义为交互级已加载RGB→RGB运行。3060 A0-only TRT的E B4 16.35img/s、P B4 6.22img/s，及4090最终模型在同一设备与口径的新测速；不以旧33.1 E或批量吞吐替代B1延迟，不用跨设备严格倍率。
 
 ## 2. 6页正文资源分配（按实际LaTeX编译再调）
@@ -34,7 +36,7 @@ R3 审查稿。进展、已有性能与来源见[01](01_EVIDENCE_LEDGER.md)。�
 | Method | ~1.6页 | Fig2架构、Q32数学性质、E→A3→P和S10B；编码保真与解码紧凑对比 |
 | Results | ~1.4页 | Table1 Cross600及Same150保真列，主要外部方法、关键工作点及速度；不展开All750大表 |
 | Ablation | ~1.0页 | Fig3或紧凑Table2：Gram、草稿×容量、Decoder与encoder反向证据 |
-| Generalization+Qualitative+Conclusion | ~1.0页 | Fig4预注册图组，Artist-Holdout外部对比与One-shot半栏，必要失败边界 |
+| Generalization+Qualitative+Conclusion | ~1.0页 | Fig4预注册图组；Artist-Holdout外部对比仅在原始冻结合同恢复并完成实测后写入；否则披露缺项；One-shot半栏与必要失败边界 |
 
 这只是版面比例，不是保证页数；提交前按会议正式模板及参考文献要求编译。所有原始CI、完整曲线、F1全表、VLM五轴、负结果、Full TRT细项、模型hash放补充材料或仓库。不要主文重复描述每一历史版本。
 
@@ -47,7 +49,7 @@ R3 审查稿。进展、已有性能与来源见[01](01_EVIDENCE_LEDGER.md)。�
 | Method III | 78.5%减少是参数而非通道；原版/微调/紧凑decoder需同坐标系才能固定latent比较 |
 | Fig1/结果表 | Cross600主图；Same150报告C、LPIPS（和Top-1）；All750作为补充，标缺失StyleShot 745及Seedream720；Qwen完整750纳入 |
 | Fig2/3/4 | 删除旧V32、旧调度和“所有档位平滑”；新图使用固定案例、正确原始参考及实际最终模型 |
-| Generalization | F1留出源画家，V36参考条件，V37负例两句；明示类别留出与画家留出不同 |
+| Generalization | 历史 F1 summary 仅作未经本轮原始合同复核的观察，不冒充本轮外部实测；V36参考条件、V37负例两句；明示类别留出与画家留出不同 |
 | Speed | 新3060/4090已验收路径；B1/B4/B16、暖机、缓存、进程首次/加载分别披露 |
 
 ### 3.1 两处理论修正
@@ -61,18 +63,18 @@ R3 审查稿。进展、已有性能与来源见[01](01_EVIDENCE_LEDGER.md)。�
 | ID | 缺口及必要性 | 具体补法 | 优先级/位置 |
 |---|---|---|---|
 | G0 | 数据合同：F1/F6 LPIPS旧值无效、ref不一致、旧模型参数漂移 | S1-A0/A1导出哈希/真实参考，仅F1 LPIPS-only重算；F6撤无效LPIPS、不重跑 | P0，所有数据 |
-| G1 | 外部均值缺配对不确定性，尤其Qwen、SG | S1-A2同任务固定点/等C bootstrap | P0，主结果 |
-| G2 | Same分类不能替代真保真 | S1-A3 identity/recon+LPIPS/灰度SSIM/C/低分位 | P0，主表一列 |
-| G3 | test750经研发，F1缺外部对照 | S1/S2完整F1 750，SG+StyTr2+AesPA，同任务paired、画家聚类 | P0，泛化 |
-| G4 | V36/SG参考不一致，F2用解码参考 | S2同原始参考完整test750，F1精确映射；Inst-CSD/Inst-DINO-S主实例指标；N1视觉双轨 | P0，开放域合同 |
-| G5 | 新叙事“草稿解耦与容量的交互”未直接验证 | S2-B3冻结C0/C2同配方，2容量×{raw,E+A3}×2强度，第三强度有余量才补；严格复用P9c/P8同合同臂；必要时第二seed | P0科学强化，消融 |
+| G1 | 外部均值缺配对不确定性，尤其 Qwen、SG | S1 固定点和逐 draw 分支内等 C bootstrap 已完成；外部聚合-only 方法仍不伪造配对行 | 已完成可用行；外部缺行继续披露 |
+| G2 | Same分类不能替代真保真 | S1 A3 汇总 Identity、A0→S10、SG、闭集强度、V36、S3 4 臂，含低/高分位和重建配对 CI | 已完成可用评分行；无历史像素臂 SSIM/LPIPS 留空 |
+| G3 | test750 经研发，F1 缺外部对照 | 曾有 F1 历史摘要，但原始 750 spec/selected records/audit/逐任务数据缺失；不重抽 | 未完成，独立泛化主张受限 |
+| G4 | V36/SG参考不一致，旧 F2 用解码参考 | S2 同原始 SG RGB 的 V36 四档全 test750，带 Inst-CSD/Inst-DINO-S；F1 合同仍缺 | B2 已完成；F1/N1 实例视觉仍待条件具备 |
+| G5 | 新叙事“草稿解耦与容量的交互”未直接验证 | S2 B3 冻结 C0/C2 × {raw,E+A3} × s=.85/1.00 完成；不续第三强度/新 seed | 已完成两强度；主强度交互不显著，论文主张收窄 |
 | G6 | 图像真实视觉质量存在分歧，旧F2单位置且合同错误 | N1 Qwen 27B同参考/画派两轨双向盲评，类级示例排除SG实际输入参考及可识别其他输入参考，固定定性组 | P1，定性及补充 |
 | G7 | Decoder是否改变正确方向区分，enc20高内容损伤是否随工作点变化 | S3-C1/C2仅用P9b端点与enc20六档原始数据/CI；绝对重建响应才补150唯一源/decoder | P1，支持阶段非对称 |
 | G8 | 工程效率：NS10、正文实际部署点及公平计时 | S3只补E .75/P .72 A0-only TRT质量门、NS10；F7核查不重跑；N1统一4090测速 | P0已用速度合同 |
 | G9 | 照片/难画派/多参考泛化 | 逐类和预注册失败图必做CPU；F6退出主线，撤无效LPIPS，不新增照片域实验 | P1/P2 |
 | G10 | 等参共享主干是否本质劣于双核 | 现有58M对照支持已测配方；不重训共享主干，主张限定为已测配方 | P2，条件性 |
 
-G5是R3唯一新增的大型核心机制析因；最多6个新臂（需旧产物严格匹配），优先完整.85/1.00四格。G7直接复用端点与六档编码结果；G8仅补正文部署点，不恢复F4/F7大矩阵。G4对One-shot重要，不能用重新统计不同参考的旧结果替代。
+G5 的 8 个正式格（.85/.1.00 两层）均已完成。无需为获得正交互而扩展强度或重训；当前证据支持起点对测得系统有大主效应，但“交互”只在 s=1.00 Top-1/LPIPS 显示正 CI，其他强度/指标不统一。G7 复用 P9b 端点与 enc20 六档；G8 完成 E .75/P .72 质量门与速度，不恢复 Full TRT 矩阵。G4 的 test750 同参考对照已完成，F1 Artist-Holdout 仍缺冻结合同。
 
 ## 5. 投稿证据门与审查问题
 

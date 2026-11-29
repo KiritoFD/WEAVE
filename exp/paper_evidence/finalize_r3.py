@@ -12,6 +12,10 @@ from .common import ROOT, read, sha, write
 
 BASE = ROOT/'runs/paper_evidence_r3'
 DOC = ROOT/'docs/CLEAVE_PAPER_REVIEW_R3'
+TASKS_PATH = ROOT/'eval_protocol/tasks_750.json'
+EXPECTED_CELLS = {'22_raw','22_ea3','44_raw','44_ea3'}
+DEPLOY_CHECKS = {'dino_c','dino_s','csd_top1','same150','lpips'}
+SPEED_SCOPE = 'resident host float32 RGB->host float32 RGB; includes H2D/D2H; no disk IO'
 
 
 def record(path):
@@ -33,18 +37,42 @@ def _contract_summary(contract):
             'solver':contract.get('solver'),'decoder':contract.get('decoder')}
 
 
-def _scores(path):
-    rows=read(path)['rows']
-    tasks=read(ROOT/'eval_protocol/tasks_750.json')['tasks']
+def _canonical_tasks():
+    tasks=read(TASKS_PATH)['tasks']
     task_map={t['task_id']:t for t in tasks}
-    if len(task_map)!=750 or len(rows)!=750 or {r['task_id'] for r in rows}!=set(task_map):
+    if len(tasks)!=750 or len(task_map)!=750:
+        raise ValueError(f'Canonical task manifest must contain 750 unique IDs: {TASKS_PATH}')
+    if sum(bool(t['is_cross']) for t in tasks)!=600:
+        raise ValueError(f'Canonical Cross/Same split is not 600/150: {TASKS_PATH}')
+    return tasks,task_map
+
+
+def _verified_rows(path, task_map):
+    rows=read(path)['rows']
+    ids=[r.get('task_id') for r in rows]
+    if len(rows)!=750 or len(set(ids))!=750 or set(ids)!=set(task_map):
         raise ValueError(f'Incomplete test750 scores: {path}')
     for row in rows:
         task=task_map[row['task_id']]
-        if bool(row['is_cross'])!=bool(task['is_cross']):
+        if 'is_cross' not in row or bool(row['is_cross'])!=bool(task['is_cross']):
             raise ValueError(f'Wrong Cross/Same label for {row["task_id"]}: {path}')
-        if row.get('src_stem') not in (None,task['source_stem']):
+        if row.get('src_stem')!=task['source_stem']:
             raise ValueError(f'Wrong source cluster for {row["task_id"]}: {path}')
+        if row.get('src_style')!=task['source_style'] or row.get('tgt_style')!=task['target_style']:
+            raise ValueError(f'Wrong source/target style mapping for {row["task_id"]}: {path}')
+        if ('src_style_id' in row and row['src_style_id']!=task['source_style_id']) or (
+                'tgt_style_id' in row and row['tgt_style_id']!=task['target_style_id']):
+            raise ValueError(f'Wrong source/target style ID mapping for {row["task_id"]}: {path}')
+        for key in ('dino_c','dino_s','lpips','target_top1'):
+            if key not in row or not np.isfinite(float(row[key])):
+                raise ValueError(f'Missing or non-finite {key} for {row["task_id"]}: {path}')
+    return rows
+
+
+def _scores(path, task_map=None):
+    if task_map is None:
+        _,task_map=_canonical_tasks()
+    rows=_verified_rows(path,task_map)
     cross=[r for r in rows if r['is_cross']];same=[r for r in rows if not r['is_cross']]
     if len(cross)!=600 or len(same)!=150:raise ValueError(path)
     def stats(group):
@@ -52,8 +80,167 @@ def _scores(path):
     return {'n_total':750,'cross600':stats(cross),'same150':stats(same)}
 
 
+def _verify_b3_summary(data, level, task_map):
+    knob=.85 if level=='s085' else 1.0
+    if (data.get('knob')!=knob or data.get('n_tasks')!=750
+            or data.get('n_cross')!=600 or data.get('n_same')!=150):
+        raise ValueError(f'B3 {level}: summary has wrong knob or task counts')
+    matrix=data.get('matrix',{})
+    expected_matrix={'22_raw':('C0_22m_q32','raw_src'),'22_ea3':('C0_22m_q32','ecore_a3'),
+                     '44_raw':('C2_44m_q32','raw_src'),'44_ea3':('C2_44m_q32','ecore_a3')}
+    actual_matrix={k:(v.get('capacity'),v.get('startpoint')) for k,v in matrix.items()}
+    if actual_matrix!=expected_matrix:
+        raise ValueError(f'B3 {level}: 2x2 matrix differs from registered cells')
+    bootstrap=data.get('bootstrap',{})
+    if bootstrap.get('draws')!=2000 or not isinstance(bootstrap.get('seed'),int):
+        raise ValueError(f'B3 {level}: missing registered source-cluster bootstrap contract')
+    metrics=data.get('metrics',{})
+    if set(metrics)!={'dino_c','dino_s','target_top1','lpips'}:
+        raise ValueError(f'B3 {level}: summary metric set is incomplete')
+    raw_sources=data.get('raw_sources',{})
+    if set(raw_sources)!=EXPECTED_CELLS:
+        raise ValueError(f'B3 {level}: raw source map does not cover all four cells')
+    expected_rows={}
+    for cell in sorted(EXPECTED_CELLS):
+        source=str(raw_sources[cell]).replace('\\','/')
+        suffix=f'/R3B3_{cell}_{level}/eval.json'
+        if not source.endswith(suffix):
+            raise ValueError(f'B3 {level}: {cell} points at an unexpected raw source: {source}')
+        path=ROOT/'runs/v35_final/measured'/f'R3B3_{cell}_{level}'/'eval.json'
+        rows=_verified_rows(path,task_map)
+        expected_rows[cell]=rows
+    for metric in ('dino_c','dino_s','target_top1','lpips'):
+        split_data=metrics[metric].get('by_split',{})
+        for split,predicate,count in (
+            ('Cross600',lambda r:bool(r['is_cross']),600),
+            ('Same150',lambda r:not bool(r['is_cross']),150)):
+            observed=split_data.get(split,{})
+            if observed.get('n')!=count:
+                raise ValueError(f'B3 {level}: {metric} {split} count mismatch')
+            cell_means=observed.get('cell_means',{})
+            if set(cell_means)!=EXPECTED_CELLS:
+                raise ValueError(f'B3 {level}: {metric} {split} summary omits cells')
+            for cell,rows in expected_rows.items():
+                values=[float(r[metric]) for r in rows if predicate(r)]
+                actual=float(np.mean(values))
+                if not np.isclose(actual,float(cell_means[cell]),rtol=1e-5,atol=2e-6):
+                    raise ValueError(f'B3 {level}: {metric} {split} cell mean mismatch for {cell}')
+        interaction_record=metrics[metric]['by_split']['Cross600'].get('interaction',{})
+        ci=interaction_record.get('ci95',[])
+        if (len(ci)!=2 or not np.isfinite(float(interaction_record.get('mean',float('nan'))))
+                or not np.isfinite(float(ci[0])) or not np.isfinite(float(ci[1]))
+                or float(ci[0])>float(ci[1])
+                or interaction_record.get('n_source_clusters')!=150
+                or interaction_record.get('bootstrap_draws')!=2000):
+            raise ValueError(f'B3 {level}: {metric} Cross600 interaction CI incomplete')
+        cross_means=split_data['Cross600']['cell_means']
+        interaction=float(cross_means['44_ea3']-cross_means['22_ea3']-
+                          cross_means['44_raw']+cross_means['22_raw'])
+        reported=metrics[metric]['by_split']['Cross600'].get('interaction',{}).get('mean')
+        if reported is None or not np.isclose(interaction,float(reported),rtol=1e-5,atol=2e-6):
+            raise ValueError(f'B3 {level}: {metric} interaction does not match cell scores')
+    return True
+
+
+def _verify_deployment(data, mode, tag, task_map):
+    expected_mode='e_only' if mode=='e' else 'e_to_p'
+    expected_knob=.75 if mode=='e' else .72
+    if data.get('mode')!=mode or data.get('tag')!=tag or data.get('variant')!='a0trt':
+        raise ValueError(f'Deployment {mode}: report identity mismatch')
+    contract=data.get('generation_contract',{})
+    if (contract.get('schema')!='r3_a0_only_test750_v1'
+            or contract.get('mode')!=expected_mode
+            or contract.get('knob')!=expected_knob
+            or contract.get('tasks_sha256')!=sha(TASKS_PATH)):
+        raise ValueError(f'Deployment {mode}: generation contract mismatch')
+    paired=data.get('paired_bootstrap',{})
+    gate=data.get('gate')
+    if (gate not in ('pass','inconclusive','reject')
+            or paired.get('status')!=gate
+            or paired.get('n_sources')!=150 or paired.get('n_boot')!=2000
+            or not isinstance(paired.get('non_inferiority_pass'),bool)):
+        raise ValueError(f'Deployment {mode}: paired gate schema/contract incomplete')
+    for field in ('checks','point_checks'):
+        checks=paired.get(field)
+        if not isinstance(checks,dict) or set(checks)!=DEPLOY_CHECKS or not all(isinstance(v,bool) for v in checks.values()):
+            raise ValueError(f'Deployment {mode}: invalid paired {field}')
+    checks=data.get('checks')
+    if not isinstance(checks,dict) or set(checks)!=DEPLOY_CHECKS or checks!=paired['checks']:
+        raise ValueError(f'Deployment {mode}: top-level gate checks do not match bootstrap checks')
+    checks_pass=all(paired['checks'].values())
+    point_pass=all(paired['point_checks'].values())
+    expected_status='pass' if checks_pass else ('inconclusive' if point_pass else 'reject')
+    if paired['non_inferiority_pass']!=checks_pass or gate!=expected_status:
+        raise ValueError(f'Deployment {mode}: gate verdict disagrees with registered checks')
+    expected_cross={'csd_top1_pp','dino_s','dino_c','lpips','affinity'}
+    for split,expected in (('cross600',expected_cross),('same150',{'csd_top1_pp'})):
+        metrics=paired.get(split)
+        if not isinstance(metrics,dict) or set(metrics)!=expected:
+            raise ValueError(f'Deployment {mode}: paired {split} metrics incomplete')
+        for metric,interval in metrics.items():
+            lo=interval.get('ci95_lo');hi=interval.get('ci95_hi')
+            if (not np.isfinite(float(interval.get('delta',float('nan'))))
+                    or not np.isfinite(float(lo if lo is not None else float('nan')))
+                    or not np.isfinite(float(hi if hi is not None else float('nan')))
+                    or float(lo)>float(hi)):
+                raise ValueError(f'Deployment {mode}: invalid CI for {split}/{metric}')
+    from exp.deploy_v35 import NON_INFERIORITY_LIMITS as limits
+    ci_checks={
+        'dino_c':paired['cross600']['dino_c']['ci95_lo']>=limits['dino_c_min_delta'],
+        'dino_s':paired['cross600']['dino_s']['ci95_lo']>=limits['dino_s_min_delta'],
+        'csd_top1':paired['cross600']['csd_top1_pp']['ci95_lo']>=limits['csd_top1_pp_min_delta'],
+        'same150':paired['same150']['csd_top1_pp']['ci95_lo']>=limits['same150_pp_min_delta'],
+        'lpips':paired['cross600']['lpips']['ci95_hi']<=limits['lpips_max_delta'],
+    }
+    if paired['checks']!=ci_checks:
+        raise ValueError(f'Deployment {mode}: CI checks disagree with registered non-inferiority margins')
+    if set(data.get('source_sha256',{}))!={'candidate','control'}:
+        raise ValueError(f'Deployment {mode}: source SHA map incomplete')
+    candidate=BASE/'s3/measured'/f'a0trt_{tag}'/'eval.json'
+    control=BASE/'s3/measured'/f'optimized_{tag}'/'eval.json'
+    if data['source_sha256']['candidate']!=sha(candidate) or data['source_sha256']['control']!=sha(control):
+        raise ValueError(f'Deployment {mode}: gate report source hashes do not match measured rows')
+    if (not str(data.get('candidate','')).replace('\\','/').endswith(f'/a0trt_{tag}/eval.json')
+            or not str(data.get('control','')).replace('\\','/').endswith(f'/optimized_{tag}/eval.json')):
+        raise ValueError(f'Deployment {mode}: candidate/control paths do not match registered variants')
+    candidate_scores=_scores(candidate,task_map)['cross600']
+    control_scores=_scores(control,task_map)['cross600']
+    same_candidate=_scores(candidate,task_map)['same150']
+    same_control=_scores(control,task_map)['same150']
+    observed={
+        'dino_c':candidate_scores['dino_c']-control_scores['dino_c']>=limits['dino_c_min_delta'],
+        'dino_s':candidate_scores['dino_s']-control_scores['dino_s']>=limits['dino_s_min_delta'],
+        'csd_top1':100*(candidate_scores['target_top1']-control_scores['target_top1'])>=limits['csd_top1_pp_min_delta'],
+        'same150':100*(same_candidate['target_top1']-same_control['target_top1'])>=limits['same150_pp_min_delta'],
+        'lpips':candidate_scores['lpips']-control_scores['lpips']<=limits['lpips_max_delta'],
+    }
+    if any(paired['point_checks'].get(k)!=v for k,v in observed.items()):
+        raise ValueError(f'Deployment {mode}: point checks disagree with paired score rows')
+    return contract,paired
+
+
+def _verified_speed(speed, contract, mode, variant, knob):
+    if not isinstance(speed,dict):
+        return None
+    try:
+        ips=float(speed['ips']);ms_img=float(speed['ms_img'])
+    except (KeyError,TypeError,ValueError):
+        return None
+    if (speed.get('mode')!=mode or speed.get('knob')!=knob
+            or speed.get('variant')!=variant or speed.get('batch')!=4
+            or speed.get('generation_contract')!=contract
+            or speed.get('scope')!=SPEED_SCOPE
+            or not speed.get('hardware')
+            or not np.isfinite(ips) or ips<=0
+            or not np.isfinite(ms_img) or ms_img<=0
+            or not np.isclose(ips,1000.0/ms_img,rtol=.03,atol=.03)):
+        return None
+    return speed
+
+
 def run():
     stamp=dt.datetime.now(dt.timezone.utc).isoformat()
+    _,task_map=_canonical_tasks()
     result={'schema':'r3_verified_results_v2','utc':stamp,'scope':'3060',
       'protocol':'Canonical test750 development set; Cross600 primary; Same150 separate. Full task-ID coverage verified.',
       'b3':{},'deployment':{},'pareto_points':[]}
@@ -66,12 +253,13 @@ def run():
         if not rep:
             result['b3'][level]={'status':'incomplete','missing_summary':str((folder/'capacity_anchor_factorial.json').relative_to(ROOT)),'cells':{}}
             continue
+        _verify_b3_summary(rep['data'],level,task_map)
         block={'summary':{k:v for k,v in rep.items() if k!='data'},'interaction':{},'cells':{}}
         for key,value in rep['data']['metrics'].items():
             block['interaction'][key]=value['by_split']['Cross600']['interaction']
         for cell in ('22_raw','22_ea3','44_raw','44_ea3'):
             path=ROOT/'runs/v35_final/measured'/f'R3B3_{cell}_{level}'/'eval.json'
-            scores=_scores(path);block['cells'][cell]={'path':path.relative_to(ROOT).as_posix(),'sha256':sha(path),**scores}
+            scores=_scores(path,task_map);block['cells'][cell]={'path':path.relative_to(ROOT).as_posix(),'sha256':sha(path),**scores}
             q=scores['cross600'];b3lines.append(f"| {level[1:]} | {cell} | {q['dino_c']:.4f} | {q['dino_s']:.4f} | {q['target_top1']*100:.2f}% | {q['lpips']:.4f} |")
             result['pareto_points'].append({'label':f'B3 {cell} {level}','branch':'r3_factorial',
               'dc':q['dino_c'],'ds':q['dino_s'],'t1':q['target_top1']*100,'lpips':q['lpips'],
@@ -91,22 +279,17 @@ def run():
     for mode,tag in (('e','e_l075'),('p','p_s072')):
         path=BASE/'s3'/f'deploy_{mode}_{tag}.json';rep=record(path)
         if not rep:continue
-        data=rep['data'];block={'report':{'path':rep['path'],'sha256':rep['sha256'],
-            'contract':_contract_summary(data['generation_contract'])},
-            'gate':data['gate'],'paired_bootstrap':data['paired_bootstrap'],'variants':{}}
+        data=rep['data'];contract,paired=_verify_deployment(data,mode,tag,task_map)
+        block={'report':{'path':rep['path'],'sha256':rep['sha256'],
+            'contract':_contract_summary(contract)},
+            'gate':data['gate'],'paired_bootstrap':paired,'variants':{}}
         for variant in ('optimized','a0trt'):
-            path=BASE/'s3/measured'/f'{variant}_{tag}'/'eval.json';scores=_scores(path)
+            path=BASE/'s3/measured'/f'{variant}_{tag}'/'eval.json';scores=_scores(path,task_map)
             block['variants'][variant]={'path':path.relative_to(ROOT).as_posix(),'sha256':sha(path),**scores}
             q=scores['cross600']
             speedpath=BASE/'s3/speed'/f'{variant}_{tag}_b4.json'
-            speed=read(speedpath) if speedpath.is_file() else None
-            if speed and (speed.get('mode') != mode or speed.get('variant') != variant
-                          or speed.get('batch') != 4
-                          or speed.get('generation_contract') != data['generation_contract']
-                          or speed.get('scope') != 'resident host float32 RGB->host float32 RGB; includes H2D/D2H; no disk IO'
-                          or not np.isfinite(float(speed.get('ips', float('nan'))))
-                          or float(speed.get('ips', 0)) <= 0):
-                speed=None
+            speed_raw=read(speedpath) if speedpath.is_file() else None
+            speed=_verified_speed(speed_raw,contract,mode,variant,.75 if mode=='e' else .72)
             result['pareto_points'].append({'label':f'R3 {variant} {tag}','branch':'r3_deployment',
                'dc':q['dino_c'],'ds':q['dino_s'],'t1':q['target_top1']*100,'lpips':q['lpips'],
                'ips':speed['ips'] if speed else None,'hardware':'3060','batch':4,
@@ -135,7 +318,9 @@ def run():
             q=d[key]['D2_s10b_minus_D0_sdvae'];s3lines.append(f"- {key}：{q['mean']:+.4f}，95% CI [{q['ci95'][0]:+.4f}, {q['ci95'][1]:+.4f}]。")
     expected_cells={'22_raw','22_ea3','44_raw','44_ea3'}
     b3_complete=(set(result['b3'])=={'s085','s100'} and all(
-        result['b3'][level].get('summary') and set(result['b3'][level].get('cells',{}))==expected_cells
+        result['b3'][level].get('status')=='complete'
+        and result['b3'][level].get('summary')
+        and set(result['b3'][level].get('cells',{}))==expected_cells
         for level in ('s085','s100')))
     deploy_complete=(set(result['deployment'])=={'e','p'} and all(
         result['deployment'][mode].get('gate') in ('pass','inconclusive','reject')

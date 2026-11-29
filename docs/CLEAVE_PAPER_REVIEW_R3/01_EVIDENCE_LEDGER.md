@@ -1,6 +1,6 @@
 # 01｜CLEAVE 项目进展与科学证据总账
 
-**审查状态：R3 证据总账 / 2026-11-29。** 完整保留 R2 既有实测证据；执行以 R3 的00、02–07为准。历史计划不构成完成产物。 本文依据仓库快照 `3df7fa01bf7a3e9b76c1232d54fb872bdc1c2bd4` 中的最终实验报告、JSON、代码和论文源码，以及负责人最新实报。以下数字是既有实测汇总，并非本次重新运行；各协议的读数不能任意拼接。
+**审查状态：R3 证据总账 / 2026-11-29 执行后更新。** 保留 R2 既有实测证据，并加入 3060 S1/S2/S3 的当前逐任务验证。历史计划不构成完成产物。新增结果来自 3060 WSL 同步的原始行、摘要、合同和 hash；A2/A3 统计在本地从保存的逐任务行重算，没有启动模型推理。各协议读数不能任意拼接。
 
 ## 1. 项目当前处于什么阶段
 
@@ -14,8 +14,9 @@ WEAVE 最早探索低维 latent 的一步编辑和短程生成，随后以 PRISM
 | V36 | 131 个训练画派、单参考条件，核心五画派从生成器训练/统计拟合留出 | One-shot 有有效参考控制，但质量明显落后闭集与 StyleGallery 的部分指标 |
 | V37 | Reference E 原方续训、反向真实配对、条件反事实、独立 OOD | 两条具体方案均不采用；P 后训练未执行；不能推导所有训练或架构已达上限 |
 | 3060 部署 | PyTorch 优化、A0 TRT、Encoder/CFG 蒸馏、Full TRT 候选 | 原 A0 FP16 TRT 已验收；压缩/CFG 蒸馏未获全谱采用；新组合验收需核实 |
-| Paper audit | Artist-Holdout、VLM、参考交换、Photo-to-Art、部署审计 | 已有新证据，但评测修复、外部配对统计、视觉参考合同与机制补强未全部完成 |
+| Paper audit | Artist-Holdout、VLM、参考交换、Photo-to-Art、部署审计 | 历史存在 F1 汇总；R3 新增 A2/A3、同参考 V36、B3 析因和 S3 门控。F1 原始身份合同仍缺，独立外部比较不能复核 |
 | Stage1 recipe | 16h 调参队列代码准备及部署尝试 | 负责人确认已因执行不顺停止；没有可作为完成训练的最终产物，不计成绩 |
+| R3 3060 S1–S3 | Same150/A2统计、同参考 V36、容量×起点、部署/NS10 审计 | 同参考四臂、2×2 析因及两个 TRT 点已完成；F1 外部基线因原始身份合同缺失而未执行 |
 
 历史路线不是都要进入正文。正文以最终 V35、V36 为冻结模型，历史实验只在能支持一个受控科学问题时使用。
 
@@ -64,7 +65,7 @@ WEAVE 最早探索低维 latent 的一步编辑和短程生成，随后以 PRISM
 | StyTr2 | .7023 / .4074 / 39.50% | .7985 / 94.67% | .7215 / .4482 / 50.53% |
 | AesPA | .6075 / .4661 / 31.00% | .7131 / 92.67% | .6286 / .4983 / 43.33% |
 
-**实测均值判断：** E λ=.75 与 P/E s=.72 的 C、S、Top-1 在两个口径均高于 Qwen。E λ=.75 的 S 优势非常小（Cross 约 +.0011，All 约 +.0024），尚不应称为统计显著的三指标支配。P/E s=1.25 在 All750 的 C/S 双轴优于 StyleShot，但 Top-1 更低；两者有效任务数不同，需共同样本重算。强风格 s=1.50 并非纯噪声（单独 tau0=0 的 Cross C=.4295、S=.5883、Top-1=70.33%）。高 Same Top-1 在 s=1.50 仍伴随 Same C=.5372，说明分类正确不是恒等/保真。
+**实测均值判断：** E λ=.75 与 P/E s=.72 的 C、S、Top-1 点估计在两个口径均高于 Qwen；S1 paired CI 后，Cross600 中 P s=.72 的 DINO-S +.0342 [+.0109,+.0554]、Top-1 +9.17pp [+0.50,+17.50pp]，但 DINO-C +.0118 [−.0182,+.0420]；E λ=.75 的 DINO-C +.0188 [−.0122,+.0514]、DINO-S +.0011 [−.0232,+.0241]、Top-1 +3.17pp [−5.50,+11.67pp] 均跨零。只能说点估计高，不能称三指标配对显著支配。P/E s=1.25 在 All750 的 C/S 双轴优于 StyleShot，但 Top-1 更低；两者有效任务数不同，需共同样本重算。强风格 s=1.50 并非纯噪声（单独 tau0=0 的 Cross C=.4295、S=.5883、Top-1=70.33%）。高 Same Top-1 在 s=1.50 仍伴随 Same C=.5372，说明分类正确不是恒等/保真。
 
 ### 3.2 与 StyleGallery 的等内容比较
 
@@ -181,9 +182,9 @@ RTX4090 历史闭集 P/E 已加载 RGB→RGB B1=108.7ms，B16=69.82ms/img（14.3
 
 ### 7.1 数据域与指标
 
-F1 Artist-Holdout-750 = 150 张非 Core-5 源图、38 位未见源画家、5 核心目标；全部是跨画派，不是原 test750 的 Same/Cross 划分。与闭集训练、V36 Seen-Train、原 test750、参考画家按现有 slug 审计无重叠；需披露别名、重复作品及公共模型训练来源的局限。F1 P/E s085 C=.7069/S=.5563/Top=63.07%，s100 .5971/.5941/72.40%；One t50 .5186/.5334/56.27%，相对错参考净增44.80pp（CI[40.80,48.80]）。这证明未见源画家上的条件控制，不证明相对外部方法优势。旧 Work-Holdout-750 多数画家已见（源146/150、参考143/150），不应称 artist-disjoint。
+历史 `runs/paper_audit/f1_summary.json` 报告过 F1 Artist-Holdout-750 的 150 源、38 位未见画家、750 全跨画派任务以及 12 臂汇总。其摘要报告 P/E s=.85 C=.7069/S=.5563/Top=63.07%，s=1.00 .5971/.5941/72.40%；One t=.50 .5186/.5334/56.27%，相对错参考 Top-1 差 +44.80pp [40.80,48.80]。但本轮无法取回原始 `artist_holdout_750_spec.pt`、selected records、audit、逐任务评分行、source RGB/raw 和参考 mapping；本地、3060 `/mnt/i` 与 `/mnt/f`、4090 `/root/Workspace` 的定向位置均未找到。故这些只能作为**历史汇总、未以原始冻结合同重新核验**，不得说成本轮完成的独立泛化实测或与外部基线配对结果。若恢复原合同，仍需核验 38 位画家、作品与参考血缘、LPIPS 输入、参考逐任务 SHA，并重算逐任务统计。旧 Work-Holdout-750 多数画家已见（源146/150、参考143/150），不应称 artist-disjoint。
 
-F6 只有照片子集：Part A 30×5=150/臂，Part B 30×4=120/臂（Seedream118有效）；不是完整 P2A-256。One t50 Part A C=.2431/S=.5091/Top=59.33%，内容损伤明显。F1/F6 存量 LPIPS 因参考 uint8 未归一化不可信；代码已改 `/255`，但已有 JSON 会被跳过、旧 F6 缓存可能不存在。F6 Identity LPIPS=.6702 是异常证据。仅撤下/重算受影响指标，不将该错误推广到走不同代码路径的 V37 或3060结果。
+F6 只有照片子集：Part A 30×5=150/臂，Part B 30×4=120/臂（Seedream118有效）；不是完整 P2A-256。One t50 Part A C=.2431/S=.5091/Top=59.33%，内容损伤明显。F1/F6 历史 LPIPS 是否确由修正后的 `/255` 代码生成无法从聚合 summary 判定；在 raw 行和版本化执行记录恢复前将该 LPIPS 标为待验证，不混入新 CI。F6 Identity LPIPS=.6702 是异常证据。仅撤下/核验受影响指标，不将该不确定性推广到走不同代码路径的 V37 或3060结果。
 
 ### 7.2 现有 VLM（负责人已核实实际产物）
 
@@ -208,14 +209,26 @@ s085 对 SG 20:15，对 One t50 35:2，对 Seedream 9:27，对 E l075 11:23，�
 
 ### 7.4 未完成事项（按实际产物，不按计划）
 
+**R3 3060 已完成项（S1/S2/S3）：**
+
+- S1 A2 fixed-point paired comparison：360 条 comparison（20 个 P/E 工作点 × 三个有逐任务行的 baseline × 两个 split × 三指标），source-cluster bootstrap 2000 次。补充等内容逐 draw bootstrap：P 分支 s=.85→1.00、E 分支 l=.90→1.00 均以 StyleGallery Cross600 DINO-C 为锚、独立分支、不外推；2000/2000 draws 有效。等内容 ΔTop-1 分别 +10.05pp [+7.08,+13.01]、+8.96pp [+5.64,+12.25]；ΔDINO-S 分别 −.0211 [−.0288,−.0136]、−.0628 [−.0702,−.0558]。E 分支 LPIPS 逐行输入缺失，未用汇总值补造。证据：`evidence/a2_matched_content_drawwise_existing.json`、`runs/paper_evidence_r3/s1/paired_test750.json`。
+- S1 A3 Same150：31 个本地正式臂或控制臂；仅对真实存在且 150 个 canonical Same task ID 完整、逐指标 finite 的字段出统计。Identity / A0→S10 / StyleGallery 提供灰度 SSIM；冻结历史臂没有影像的 SSIM/LPIPS 保持空值。已对可比指标与实际重建控制算 source-cluster 配对 CI。证据：`evidence/a3_same150_all_local_formal_arms.json`。
+- S2 B2：四个 V36 tau 臂各 750 行，逐 task-ID 配对 StyleGallery；原始 SG 750 输出本地/远端 hash 一致，固定 reference RGB SHA 已核验。Cross600 中 tau=.35/.50/.65/.80 的 Instance-DINO-S 相对 SG 分别 −.0739/−.1002/−.1404/−.1802，四个 95% CI 均低于零；等内容提升不代表指定参考实例更像。证据：`evidence/s2_matched_one_instance.json` 和 `runs/paper_evidence_r3/s2/s2_validation.json`。
+- S2 B3：.85/1.00 两层四格×750，summary 已按四格原始 `eval.json` 重新计算。s=.85 Top-1 交互 +2.00pp CI [−.17,+4.17]，四指标 CI 均跨零；s=1.00 Top-1 +4.83pp [+2.33,+7.50]、LPIPS +.00173 [+0.00025,+0.00327]，DINO-C/S 跨零。不是跨强度的稳健交互。重算 provenance：`evidence/b3_summary_reconciliation.json`。
+- S3：NS10 650 样本、E .75/P .72 A0-only TRT paired quality gate 均 pass；完整 B1/B4 RGB→RGB 速度合同、engine SHA 和质量行见 `evidence/paper_results_r3.json` 与 `runs/paper_evidence_r3/s3/speed_3060_r3.json`。
+
+**F1 约束：** 历史 summary 的 12 臂指标不具备原始身份、逐任务及 reference 合同；本轮没有把它改写成 S1/S2 新结果。原始 F1 资产恢复前，F1 强基线和画家聚类 CI 仍是独立泛化缺口。
+
+F1 源码的 `_summarize_arm` 对 `n=750` 直接汇总并在所有 task rows 上做 source-cluster bootstrap；这不是 38 个画家簇 bootstrap、不是 artist-macro，也没有 canonical 600/150 split。摘要只保留 `n_unique_source_artists=38` 和聚合指标，没有逐任务艺术家/任务/reference hash。故历史数字可作为带边界的背景报告，不支持“本轮已验证 F1 独立外部强基线”或“已完成 38 画家簇推断”。
+
 | 项目 | 状态 | 证据缺口 |
 |---|---|---|
-| A0 指标/统一数据 | PARTIAL | LPIPS 修复代码存在；旧 F1/F6 逐项重算未确认；部分 P8/P9 原逐任务数据在本地而非 Git |
-| A1 外部 paired CI | PARTIAL | 聚合图与数值存在；匹配内容配对 CI 未完成 |
-| A2 Same150 | NOT STARTED（统一专项） | 有各方法分散读数，无同任务保真/重建控制统计 |
-| A3 VLM | PARTIAL | 600 单图+213 成对；双位置不完整，且参考合同需修复；4090 暂不可用 |
+| A0 指标/统一数据 | PARTIAL | 闭集行已核验；F1/F6 LPIPS 及 F1 合同不能从历史 summary 重建 |
+| A1 外部 paired CI | PARTIAL | 有行 baseline 已完成 fixed-point/等内容 paired CI；仅聚合的 StyTr2/AesPA/StyleShot/Seedream 无逐任务配对 CI |
+| A2 Same150 | COMPLETE for available rows | 31 个臂摘要/分位与 66 个有效配对；历史缺失指标、SSIM 保持为空 |
+| A3 VLM | PARTIAL / separate 4090 line | 600 单图+213 单位置成对是历史探索；双位置及新合同 N1 尚未在本轮执行 |
 | A4 F4 | FAILED/PARTIAL | schema 错误后恢复受阻，无完整汇总；P9b 固定 latent 已成立 |
-| A5 F7 | UNKNOWN/PARTIAL | A0-only TRT 已通过；新组合 16 份速度 JSON 已取回，最终质量未核实；不能仅凭 PID 认为完成 |
+| A5 F7 | COMPLETE for S3正文两点；其他组合未门控 | E .75/P .72 A0-only TRT 质量门通过；旧其他组合只有速度记录，不视为质量验收 |
 | F5 连续性 | CANCELLED | 不恢复，撤下 seamless 主张 |
 | Stage1 16h 训练 | STOPPED | 没有新模型通过正式验收，不记为完成 |
 

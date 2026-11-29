@@ -1,0 +1,727 @@
+{
+  "schema": "r3_s1_a2_drawwise_matched_content_v1",
+  "protocol": "Per-draw source-cluster bootstrap over canonical Cross600 tasks; E and P kept separate; exact task IDs; adjacent measured knob brackets only; no extrapolation.",
+  "bootstrap": {
+    "draws": 2000,
+    "seed": 20261129,
+    "source_clusters": 150,
+    "cross_tasks": 600
+  },
+  "source_sha256": {
+    "paired_test750": "0d8d704d5d3314acc9009362eba64619abad26088e91527c42f24d0c875beb8b",
+    "cleave_rows": "cfe6d2f375b6bd190b5a5d7423402dd45f7892d5292072ca3a94ef9aee57a2f2",
+    "stylegallery_eval": "7f528084c9d342eb0a12d288e611a450be0ced7109ffb23edbd338c92bb6a83d",
+    "tasks": "8b578c2bc421f954fba2d76c64ed763d1a91c01522c29181d88f1231b83bbb12"
+  },
+  "anchor": {
+    "method": "StyleGallery",
+    "metric": "dino_c",
+    "mean": 0.6113354295181731,
+    "dino_s_mean": 0.5604385674496491
+  },
+  "branches": [
+    {
+      "branch": "P",
+      "knob": "s",
+      "measured_arms": [
+        "P8_CLEAVE_Final_s060",
+        "P8_CLEAVE_Final_s065",
+        "P8_CLEAVE_Final_s068",
+        "P8_CLEAVE_Final_s070",
+        "P8_CLEAVE_Final_s072",
+        "P8_CLEAVE_Final_s075",
+        "P8_CLEAVE_Final_s085",
+        "P8_CLEAVE_Final_s100",
+        "P8_CLEAVE_Final_s125",
+        "P8_CLEAVE_Final_s150"
+      ],
+      "measured_adjacent_brackets": [
+        {
+          "left_arm": "P8_CLEAVE_Final_s060",
+          "right_arm": "P8_CLEAVE_Final_s065",
+          "left_knob": 0.6,
+          "right_knob": 0.65,
+          "common_task_count": 600,
+          "common_source_clusters": 150,
+          "point_means": {
+            "P8_CLEAVE_Final_s060": {
+              "dino_c": 0.7813025954862436,
+              "dino_s": 0.4635694274896135,
+              "target_top1": 0.3883333333333333
+            },
+            "P8_CLEAVE_Final_s065": {
+              "dino_c": 0.7442999410629273,
+              "dino_s": 0.4831304080535968,
+              "target_top1": 0.47833333333333333
+            },
+            "StyleGallery": {
+              "dino_c": 0.6113354295181731,
+              "dino_s": 0.5604385674496491,
+              "target_top1": 0.525,
+              "lpips": 0.5575790324807167
+            }
+          },
+          "dino_c_target": 0.6113354295181731
+        },
+        {
+          "left_arm": "P8_CLEAVE_Final_s065",
+          "right_arm": "P8_CLEAVE_Final_s068",
+          "left_knob": 0.65,
+          "right_knob": 0.68,
+          "common_task_count": 600,
+          "common_source_clusters": 150,
+          "point_means": {
+            "P8_CLEAVE_Final_s065": {
+              "dino_c": 0.7442999410629273,
+              "dino_s": 0.4831304080535968,
+              "target_top1": 0.47833333333333333
+            },
+            "P8_CLEAVE_Final_s068": {
+              "dino_c": 0.7328191348910331,
+              "dino_s": 0.49027938207611443,
+              "target_top1": 0.48333333333333334
+            },
+            "StyleGallery": {
+              "dino_c": 0.6113354295181731,
+              "dino_s": 0.5604385674496491,
+              "target_top1": 0.525,
+              "lpips": 0.5575790324807167
+            }
+          },
+          "dino_c_target": 0.6113354295181731
+        },
+        {
+          "left_arm": "P8_CLEAVE_Final_s068",
+          "right_arm": "P8_CLEAVE_Final_s070",
+          "left_knob": 0.68,
+          "right_knob": 0.7,
+          "common_task_count": 600,
+          "common_source_clusters": 150,
+          "point_means": {
+            "P8_CLEAVE_Final_s068": {
+              "dino_c": 0.7328191348910331,
+              "dino_s": 0.49027938207611443,
+              "target_top1": 0.48333333333333334
+            },
+            "P8_CLEAVE_Final_s070": {
+              "dino_c": 0.7275668880840143,
+              "dino_s": 0.49242621457825103,
+              "target_top1": 0.49
+            },
+            "StyleGallery": {
+              "dino_c": 0.6113354295181731,
+              "dino_s": 0.5604385674496491,
+              "target_top1": 0.525,
+              "lpips": 0.5575790324807167
+            }
+          },
+          "dino_c_target": 0.6113354295181731
+        },
+        {
+          "left_arm": "P8_CLEAVE_Final_s070",
+          "right_arm": "P8_CLEAVE_Final_s072",
+          "left_knob": 0.7,
+          "right_knob": 0.72,
+          "common_task_count": 600,
+          "common_source_clusters": 150,
+          "point_means": {
+            "P8_CLEAVE_Final_s070": {
+              "dino_c": 0.7275668880840143,
+              "dino_s": 0.49242621457825103,
+              "target_top1": 0.49
+            },
+            "P8_CLEAVE_Final_s072": {
+              "dino_c": 0.7133185508350531,
+              "dino_s": 0.5001800369905929,
+              "target_top1": 0.5133333333333333
+            },
+            "StyleGallery": {
+              "dino_c": 0.6113354295181731,
+              "dino_s": 0.5604385674496491,
+              "target_top1": 0.525,
+              "lpips": 0.5575790324807167
+            }
+          },
+          "dino_c_target": 0.6113354295181731
+        },
+        {
+          "left_arm": "P8_CLEAVE_Final_s072",
+          "right_arm": "P8_CLEAVE_Final_s075",
+          "left_knob": 0.72,
+          "right_knob": 0.75,
+          "common_task_count": 600,
+          "common_source_clusters": 150,
+          "point_means": {
+            "P8_CLEAVE_Final_s072": {
+              "dino_c": 0.7133185508350531,
+              "dino_s": 0.5001800369905929,
+              "target_top1": 0.5133333333333333
+            },
+            "P8_CLEAVE_Final_s075": {
+              "dino_c": 0.6874573465188344,
+              "dino_s": 0.5100681805113951,
+              "target_top1": 0.5566666666666666
+            },
+            "StyleGallery": {
+              "dino_c": 0.6113354295181731,
+              "dino_s": 0.5604385674496491,
+              "target_top1": 0.525,
+              "lpips": 0.5575790324807167
+            }
+          },
+          "dino_c_target": 0.6113354295181731
+        },
+        {
+          "left_arm": "P8_CLEAVE_Final_s075",
+          "right_arm": "P8_CLEAVE_Final_s085",
+          "left_knob": 0.75,
+          "right_knob": 0.85,
+          "common_task_count": 600,
+          "common_source_clusters": 150,
+          "point_means": {
+            "P8_CLEAVE_Final_s075": {
+              "dino_c": 0.6874573465188344,
+              "dino_s": 0.5100681805113951,
+              "target_top1": 0.5566666666666666
+            },
+            "P8_CLEAVE_Final_s085": {
+              "dino_c": 0.6514164488017559,
+              "dino_s": 0.5261483613401652,
+              "target_top1": 0.5783333333333334,
+              "lpips": 0.5472624492396911
+            },
+            "StyleGallery": {
+              "dino_c": 0.6113354295181731,
+              "dino_s": 0.5604385674496491,
+              "target_top1": 0.525,
+              "lpips": 0.5575790324807167
+            }
+          },
+          "dino_c_target": 0.6113354295181731
+        },
+        {
+          "left_arm": "P8_CLEAVE_Final_s085",
+          "right_arm": "P8_CLEAVE_Final_s100",
+          "left_knob": 0.85,
+          "right_knob": 1.0,
+          "common_task_count": 600,
+          "common_source_clusters": 150,
+          "point_means": {
+            "P8_CLEAVE_Final_s085": {
+              "dino_c": 0.6514164488017559,
+              "dino_s": 0.5261483613401652,
+              "target_top1": 0.5783333333333334,
+              "lpips": 0.5472624492396911
+            },
+            "P8_CLEAVE_Final_s100": {
+              "dino_c": 0.550234533958137,
+              "dino_s": 0.559666866188248,
+              "target_top1": 0.6966666666666667,
+              "lpips": 0.5960214678943158
+            },
+            "StyleGallery": {
+              "dino_c": 0.6113354295181731,
+              "dino_s": 0.5604385674496491,
+              "target_top1": 0.525,
+              "lpips": 0.5575790324807167
+            }
+          },
+          "dino_c_target": 0.6113354295181731
+        },
+        {
+          "left_arm": "P8_CLEAVE_Final_s100",
+          "right_arm": "P8_CLEAVE_Final_s125",
+          "left_knob": 1.0,
+          "right_knob": 1.25,
+          "common_task_count": 600,
+          "common_source_clusters": 150,
+          "point_means": {
+            "P8_CLEAVE_Final_s100": {
+              "dino_c": 0.550234533958137,
+              "dino_s": 0.559666866188248,
+              "target_top1": 0.6966666666666667,
+              "lpips": 0.5960214678943158
+            },
+            "P8_CLEAVE_Final_s125": {
+              "dino_c": 0.46784516972800094,
+              "dino_s": 0.5749453068027893,
+              "target_top1": 0.8083333333333333
+            },
+            "StyleGallery": {
+              "dino_c": 0.6113354295181731,
+              "dino_s": 0.5604385674496491,
+              "target_top1": 0.525,
+              "lpips": 0.5575790324807167
+            }
+          },
+          "dino_c_target": 0.6113354295181731
+        },
+        {
+          "left_arm": "P8_CLEAVE_Final_s125",
+          "right_arm": "P8_CLEAVE_Final_s150",
+          "left_knob": 1.25,
+          "right_knob": 1.5,
+          "common_task_count": 600,
+          "common_source_clusters": 150,
+          "point_means": {
+            "P8_CLEAVE_Final_s125": {
+              "dino_c": 0.46784516972800094,
+              "dino_s": 0.5749453068027893,
+              "target_top1": 0.8083333333333333
+            },
+            "P8_CLEAVE_Final_s150": {
+              "dino_c": 0.3434567021656161,
+              "dino_s": 0.5918965874363978,
+              "target_top1": 0.9116666666666666
+            },
+            "StyleGallery": {
+              "dino_c": 0.6113354295181731,
+              "dino_s": 0.5604385674496491,
+              "target_top1": 0.525,
+              "lpips": 0.5575790324807167
+            }
+          },
+          "dino_c_target": 0.6113354295181731
+        }
+      ],
+      "metrics": {
+        "dino_c": {
+          "valid_draw_count": 2000,
+          "valid_draw_ratio": 1.0,
+          "ambiguous_multi_bracket_draws": 0,
+          "delta_mean": 4.440892098500626e-19,
+          "ci95": [
+            -1.1102230246251565e-16,
+            1.1102230246251565e-16
+          ],
+          "per_bracket": [
+            {
+              "left_arm": "P8_CLEAVE_Final_s085",
+              "right_arm": "P8_CLEAVE_Final_s100",
+              "valid_draw_count": 2000,
+              "valid_draw_ratio": 1.0,
+              "delta_mean": 4.440892098500626e-19,
+              "ci95": [
+                -1.1102230246251565e-16,
+                1.1102230246251565e-16
+              ]
+            }
+          ]
+        },
+        "dino_s": {
+          "valid_draw_count": 2000,
+          "valid_draw_ratio": 1.0,
+          "ambiguous_multi_bracket_draws": 0,
+          "delta_mean": -0.021099626578698735,
+          "ci95": [
+            -0.02880309105713901,
+            -0.013609818952161509
+          ],
+          "per_bracket": [
+            {
+              "left_arm": "P8_CLEAVE_Final_s085",
+              "right_arm": "P8_CLEAVE_Final_s100",
+              "valid_draw_count": 2000,
+              "valid_draw_ratio": 1.0,
+              "delta_mean": -0.021099626578698735,
+              "ci95": [
+                -0.02880309105713901,
+                -0.013609818952161509
+              ]
+            }
+          ]
+        },
+        "target_top1": {
+          "valid_draw_count": 2000,
+          "valid_draw_ratio": 1.0,
+          "ambiguous_multi_bracket_draws": 0,
+          "delta_mean": 0.10053565599640828,
+          "ci95": [
+            0.07079017649482618,
+            0.1300920677311132
+          ],
+          "per_bracket": [
+            {
+              "left_arm": "P8_CLEAVE_Final_s085",
+              "right_arm": "P8_CLEAVE_Final_s100",
+              "valid_draw_count": 2000,
+              "valid_draw_ratio": 1.0,
+              "delta_mean": 0.10053565599640828,
+              "ci95": [
+                0.07079017649482618,
+                0.1300920677311132
+              ]
+            }
+          ]
+        },
+        "lpips": {
+          "valid_draw_count": 2000,
+          "valid_draw_ratio": 1.0,
+          "ambiguous_multi_bracket_draws": 0,
+          "delta_mean": 0.00918778710095538,
+          "ci95": [
+            -0.004648678470958326,
+            0.023376595533661847
+          ],
+          "per_bracket": [
+            {
+              "left_arm": "P8_CLEAVE_Final_s085",
+              "right_arm": "P8_CLEAVE_Final_s100",
+              "valid_draw_count": 2000,
+              "valid_draw_ratio": 1.0,
+              "delta_mean": 0.00918778710095538,
+              "ci95": [
+                -0.004648678470958326,
+                0.023376595533661847
+              ]
+            }
+          ]
+        }
+      },
+      "note": "Each bootstrap draw resamples source clusters with duplicate draws preserved. For each draw, only adjacent measured points on this branch are tested; no extrapolation. A bracket's DINO-C weight is shared by all metrics, and each metric is summarized on its actual paired finite rows. No LPIPS value is imputed."
+    },
+    {
+      "branch": "E",
+      "knob": "l",
+      "measured_arms": [
+        "P9_E_A0_l000",
+        "P9_E_A0_l025",
+        "P9_E_A0_l040",
+        "P9_E_A0_l050",
+        "P9_E_A0_l055",
+        "P9_E_A0_l060",
+        "P9_E_A0_l065",
+        "P9_E_A0_l075",
+        "P9_E_A0_l090",
+        "P9_E_A0_l100"
+      ],
+      "measured_adjacent_brackets": [
+        {
+          "left_arm": "P9_E_A0_l000",
+          "right_arm": "P9_E_A0_l025",
+          "left_knob": 0.0,
+          "right_knob": 0.25,
+          "common_task_count": 600,
+          "common_source_clusters": 150,
+          "point_means": {
+            "P9_E_A0_l000": {
+              "dino_c": 0.9590702958901723,
+              "dino_s": 0.3735858431023856,
+              "target_top1": 0.008333333333333333
+            },
+            "P9_E_A0_l025": {
+              "dino_c": 0.9165853839119276,
+              "dino_s": 0.3907365016825497,
+              "target_top1": 0.023333333333333334
+            },
+            "StyleGallery": {
+              "dino_c": 0.6113354295181731,
+              "dino_s": 0.5604385674496491,
+              "target_top1": 0.525,
+              "lpips": 0.5575790324807167
+            }
+          },
+          "dino_c_target": 0.6113354295181731
+        },
+        {
+          "left_arm": "P9_E_A0_l025",
+          "right_arm": "P9_E_A0_l040",
+          "left_knob": 0.25,
+          "right_knob": 0.4,
+          "common_task_count": 600,
+          "common_source_clusters": 150,
+          "point_means": {
+            "P9_E_A0_l025": {
+              "dino_c": 0.9165853839119276,
+              "dino_s": 0.3907365016825497,
+              "target_top1": 0.023333333333333334
+            },
+            "P9_E_A0_l040": {
+              "dino_c": 0.8560144340991974,
+              "dino_s": 0.4077479488775134,
+              "target_top1": 0.20333333333333334
+            },
+            "StyleGallery": {
+              "dino_c": 0.6113354295181731,
+              "dino_s": 0.5604385674496491,
+              "target_top1": 0.525,
+              "lpips": 0.5575790324807167
+            }
+          },
+          "dino_c_target": 0.6113354295181731
+        },
+        {
+          "left_arm": "P9_E_A0_l040",
+          "right_arm": "P9_E_A0_l050",
+          "left_knob": 0.4,
+          "right_knob": 0.5,
+          "common_task_count": 600,
+          "common_source_clusters": 150,
+          "point_means": {
+            "P9_E_A0_l040": {
+              "dino_c": 0.8560144340991974,
+              "dino_s": 0.4077479488775134,
+              "target_top1": 0.20333333333333334
+            },
+            "P9_E_A0_l050": {
+              "dino_c": 0.8140673763553301,
+              "dino_s": 0.4210408516973257,
+              "target_top1": 0.31666666666666665
+            },
+            "StyleGallery": {
+              "dino_c": 0.6113354295181731,
+              "dino_s": 0.5604385674496491,
+              "target_top1": 0.525,
+              "lpips": 0.5575790324807167
+            }
+          },
+          "dino_c_target": 0.6113354295181731
+        },
+        {
+          "left_arm": "P9_E_A0_l050",
+          "right_arm": "P9_E_A0_l055",
+          "left_knob": 0.5,
+          "right_knob": 0.55,
+          "common_task_count": 600,
+          "common_source_clusters": 150,
+          "point_means": {
+            "P9_E_A0_l050": {
+              "dino_c": 0.8140673763553301,
+              "dino_s": 0.4210408516973257,
+              "target_top1": 0.31666666666666665
+            },
+            "P9_E_A0_l055": {
+              "dino_c": 0.7818006098270416,
+              "dino_s": 0.4349625282796721,
+              "target_top1": 0.4
+            },
+            "StyleGallery": {
+              "dino_c": 0.6113354295181731,
+              "dino_s": 0.5604385674496491,
+              "target_top1": 0.525,
+              "lpips": 0.5575790324807167
+            }
+          },
+          "dino_c_target": 0.6113354295181731
+        },
+        {
+          "left_arm": "P9_E_A0_l055",
+          "right_arm": "P9_E_A0_l060",
+          "left_knob": 0.55,
+          "right_knob": 0.6,
+          "common_task_count": 600,
+          "common_source_clusters": 150,
+          "point_means": {
+            "P9_E_A0_l055": {
+              "dino_c": 0.7818006098270416,
+              "dino_s": 0.4349625282796721,
+              "target_top1": 0.4
+            },
+            "P9_E_A0_l060": {
+              "dino_c": 0.7780474023520947,
+              "dino_s": 0.44079094026237725,
+              "target_top1": 0.38666666666666666
+            },
+            "StyleGallery": {
+              "dino_c": 0.6113354295181731,
+              "dino_s": 0.5604385674496491,
+              "target_top1": 0.525,
+              "lpips": 0.5575790324807167
+            }
+          },
+          "dino_c_target": 0.6113354295181731
+        },
+        {
+          "left_arm": "P9_E_A0_l060",
+          "right_arm": "P9_E_A0_l065",
+          "left_knob": 0.6,
+          "right_knob": 0.65,
+          "common_task_count": 600,
+          "common_source_clusters": 150,
+          "point_means": {
+            "P9_E_A0_l060": {
+              "dino_c": 0.7780474023520947,
+              "dino_s": 0.44079094026237725,
+              "target_top1": 0.38666666666666666
+            },
+            "P9_E_A0_l065": {
+              "dino_c": 0.7377219528456529,
+              "dino_s": 0.45825726478050155,
+              "target_top1": 0.4633333333333333
+            },
+            "StyleGallery": {
+              "dino_c": 0.6113354295181731,
+              "dino_s": 0.5604385674496491,
+              "target_top1": 0.525,
+              "lpips": 0.5575790324807167
+            }
+          },
+          "dino_c_target": 0.6113354295181731
+        },
+        {
+          "left_arm": "P9_E_A0_l065",
+          "right_arm": "P9_E_A0_l075",
+          "left_knob": 0.65,
+          "right_knob": 0.75,
+          "common_task_count": 600,
+          "common_source_clusters": 150,
+          "point_means": {
+            "P9_E_A0_l065": {
+              "dino_c": 0.7377219528456529,
+              "dino_s": 0.45825726478050155,
+              "target_top1": 0.4633333333333333
+            },
+            "P9_E_A0_l075": {
+              "dino_c": 0.7203723864754041,
+              "dino_s": 0.4670603195515772,
+              "target_top1": 0.4533333333333333
+            },
+            "StyleGallery": {
+              "dino_c": 0.6113354295181731,
+              "dino_s": 0.5604385674496491,
+              "target_top1": 0.525,
+              "lpips": 0.5575790324807167
+            }
+          },
+          "dino_c_target": 0.6113354295181731
+        },
+        {
+          "left_arm": "P9_E_A0_l075",
+          "right_arm": "P9_E_A0_l090",
+          "left_knob": 0.75,
+          "right_knob": 0.9,
+          "common_task_count": 600,
+          "common_source_clusters": 150,
+          "point_means": {
+            "P9_E_A0_l075": {
+              "dino_c": 0.7203723864754041,
+              "dino_s": 0.4670603195515772,
+              "target_top1": 0.4533333333333333
+            },
+            "P9_E_A0_l090": {
+              "dino_c": 0.6579088520258665,
+              "dino_s": 0.48696090824902055,
+              "target_top1": 0.5566666666666666
+            },
+            "StyleGallery": {
+              "dino_c": 0.6113354295181731,
+              "dino_s": 0.5604385674496491,
+              "target_top1": 0.525,
+              "lpips": 0.5575790324807167
+            }
+          },
+          "dino_c_target": 0.6113354295181731
+        },
+        {
+          "left_arm": "P9_E_A0_l090",
+          "right_arm": "P9_E_A0_l100",
+          "left_knob": 0.9,
+          "right_knob": 1.0,
+          "common_task_count": 600,
+          "common_source_clusters": 150,
+          "point_means": {
+            "P9_E_A0_l090": {
+              "dino_c": 0.6579088520258665,
+              "dino_s": 0.48696090824902055,
+              "target_top1": 0.5566666666666666
+            },
+            "P9_E_A0_l100": {
+              "dino_c": 0.5674517142275969,
+              "dino_s": 0.5076996383070945,
+              "target_top1": 0.6683333333333333
+            },
+            "StyleGallery": {
+              "dino_c": 0.6113354295181731,
+              "dino_s": 0.5604385674496491,
+              "target_top1": 0.525,
+              "lpips": 0.5575790324807167
+            }
+          },
+          "dino_c_target": 0.6113354295181731
+        }
+      ],
+      "metrics": {
+        "dino_c": {
+          "valid_draw_count": 2000,
+          "valid_draw_ratio": 1.0,
+          "ambiguous_multi_bracket_draws": 0,
+          "delta_mean": 1.7208456881689926e-18,
+          "ci95": [
+            -1.1102230246251565e-16,
+            1.1102230246251565e-16
+          ],
+          "per_bracket": [
+            {
+              "left_arm": "P9_E_A0_l090",
+              "right_arm": "P9_E_A0_l100",
+              "valid_draw_count": 2000,
+              "valid_draw_ratio": 1.0,
+              "delta_mean": 1.7208456881689926e-18,
+              "ci95": [
+                -1.1102230246251565e-16,
+                1.1102230246251565e-16
+              ]
+            }
+          ]
+        },
+        "dino_s": {
+          "valid_draw_count": 2000,
+          "valid_draw_ratio": 1.0,
+          "ambiguous_multi_bracket_draws": 0,
+          "delta_mean": -0.06280371790038336,
+          "ci95": [
+            -0.07022303274049371,
+            -0.055801789141981674
+          ],
+          "per_bracket": [
+            {
+              "left_arm": "P9_E_A0_l090",
+              "right_arm": "P9_E_A0_l100",
+              "valid_draw_count": 2000,
+              "valid_draw_ratio": 1.0,
+              "delta_mean": -0.06280371790038336,
+              "ci95": [
+                -0.07022303274049371,
+                -0.055801789141981674
+              ]
+            }
+          ]
+        },
+        "target_top1": {
+          "valid_draw_count": 2000,
+          "valid_draw_ratio": 1.0,
+          "ambiguous_multi_bracket_draws": 0,
+          "delta_mean": 0.08960612696290247,
+          "ci95": [
+            0.05644380258396819,
+            0.12246305385200089
+          ],
+          "per_bracket": [
+            {
+              "left_arm": "P9_E_A0_l090",
+              "right_arm": "P9_E_A0_l100",
+              "valid_draw_count": 2000,
+              "valid_draw_ratio": 1.0,
+              "delta_mean": 0.08960612696290247,
+              "ci95": [
+                0.05644380258396819,
+                0.12246305385200089
+              ]
+            }
+          ]
+        },
+        "lpips": {
+          "valid_draw_count": 0,
+          "valid_draw_ratio": 0.0,
+          "ambiguous_multi_bracket_draws": 0,
+          "delta_mean": null,
+          "ci95": null,
+          "per_bracket": []
+        }
+      },
+      "note": "Each bootstrap draw resamples source clusters with duplicate draws preserved. For each draw, only adjacent measured points on this branch are tested; no extrapolation. A bracket's DINO-C weight is shared by all metrics, and each metric is summarized on its actual paired finite rows. No LPIPS value is imputed."
+    }
+  ],
+  "validity_rule": "A branch-metric draw set is suitable for primary inference only if valid_draw_ratio >= 0.95; bracket-specific ratios are reported.",
+  "claim_scope": "Descriptive equal-content interpolation over frozen development test750 rows; not a generated operating point and not independent holdout evidence."
+}
