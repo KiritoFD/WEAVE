@@ -134,16 +134,19 @@ def _a0_runner(pipe, batch):
     logger = trt.Logger(trt.Logger.ERROR)
     builder = trt.Builder(logger)
     # TRT 11 uses graph tensor types instead of the removed FP16 builder flag.
-    # Preserve the original FP32 ONNX and convert a separately named graph.
+    # Convert the entire FP32 graph, including scalar constants and IO, to
+    # FP16; converting only weights or preserving FP32 IO leaves mixed-type
+    # arithmetic that TRT 11 rejects.
     fp16_flag = getattr(trt.BuilderFlag, 'FP16', None)
     if fp16_flag is None:
         import onnx
         from onnxconverter_common import float16
-        typed_onnx = trt_dir / f'a0_b{batch}_typed_fp16.onnx'
+        typed_onnx = trt_dir / f'a0_b{batch}_input_fp16.onnx'
         if not typed_onnx.exists():
-            model = float16.convert_float_to_float16(onnx.load(str(onnx_path)), keep_io_types=True)
-            onnx.checker.check_model(model)
-            onnx.save(model, str(typed_onnx))
+            graph = onnx.load(str(onnx_path))
+            graph = float16.convert_float_to_float16(graph, keep_io_types=False)
+            onnx.checker.check_model(graph)
+            onnx.save(graph, str(typed_onnx))
         onnx_path = typed_onnx
     # Explicit batch is the default in current TRT releases.
     flag = getattr(trt.NetworkDefinitionCreationFlag, 'EXPLICIT_BATCH', None)

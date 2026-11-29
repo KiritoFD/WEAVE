@@ -405,6 +405,10 @@ def collect_triptych_data() -> dict[str, Any]:
     v35_o3 = sorted([r for r in v35_all if r["group"] == "O3"], key=lambda p: p["dc"])
     v35_o1 = sorted([r for r in v35_all if r["group"] == "O1"], key=lambda p: p["dc"])
     v36 = _collect_v36_reports()
+    r3_data = _load_json(REPO / "docs/performance/data/r3_evidence_points.json") or {}
+    r3_points = [p for p in r3_data.get("points", [])
+                 if p.get("n_total") == 750 and p.get("n_cross") == 600
+                 and p.get("ips") is not None and float(p["ips"]) > 0]
 
     s3060_raw = _load_json(REPO / "docs/performance/data/3060_profile_summary.json")
     rtx3060: dict[str, Any] = {}
@@ -519,6 +523,7 @@ def collect_triptych_data() -> dict[str, Any]:
         "stage_b": stage_b_curves,
         "holdout": holdout_pts,
         "rtx3060": rtx3060,
+        "r3_points": r3_points,
     }
 
 
@@ -623,6 +628,14 @@ def save_matplotlib_triptych(data: dict[str, Any]) -> None:
             if not speed_panel and key != "v36_ecore_ablation":
                 ax.plot([point[x_key] for point in points], [point[y_key] for point in points], ":", color=color, lw=1.5, zorder=8)
             ax.scatter([point[x_key] for point in points], [point[y_key] for point in points], marker=marker, s=34, color=color, zorder=10)
+        r3_points = data.get("r3_points", [])
+        if r3_points:
+            ax.scatter([point[x_key] for point in r3_points], [point[y_key] for point in r3_points],
+                       marker="X", s=58, c="#c026d3", edgecolors="#701a75", linewidths=0.8, zorder=13)
+            if speed_panel:
+                for point in r3_points:
+                    _ann(ax, point["label"].replace("R3 ", ""), (point[x_key], point[y_key]),
+                         (5, 6), ha="left", col="#86198f", bold=True, fs=6.5, leader=True)
 
     # Panel (a): DINO-C vs DINO-S
     ax_a.axvspan(0.65, 0.95, color="#ecfdf5", alpha=0.45, zorder=0)
@@ -1029,6 +1042,7 @@ function renderTriptych() {{
     <span class="lg-item"><span class="swatch" style="background:#f43f5e"></span>V36 Open-Ref E+P (crosses: ablations)</span>
     <span class="lg-item"><span class="swatch" style="background:#7c3aed"></span><b>StyleGallery / Heavy (&gt;1B)</b></span>
     <span class="lg-item"><span class="swatch" style="background:#0284c7"></span><b>Light Baselines (0.2–3.0s)</b></span>
+    <span class="lg-item"><span class="swatch" style="background:#c026d3"></span>R3 3060 verified test750 points</span>
     <span class="lg-item"><span class="swatch" style="background:#64748b"></span>External Pareto</span>
   `;
   const panels = [
@@ -1070,6 +1084,15 @@ function renderTriptych() {{
     }}
 
     drawV36ECore({{...sp, ...p}});
+
+    // Complete R3 deployment measurements; incomplete or unbenchmarked arms
+    // are excluded by collect_triptych_data and the verification manifest.
+    for (const d of (DATA.r3_points || [])) {{
+      const cx = sx(d[sp.isSpeed ? "ips" : xKey]), cy = sy(d[yKey]);
+      const mark = el("path", {{d:`M${{cx-5}},${{cy-5}}L${{cx+5}},${{cy+5}}M${{cx+5}},${{cy-5}}L${{cx-5}},${{cy+5}}`, stroke:"#c026d3", "stroke-width":2.1}});
+      mark.onmouseenter = () => {{ info.textContent = `[R3 3060 verified Cross600] ${{d.label}} C=${{d.dc.toFixed(4)}} S=${{d.ds.toFixed(4)}} Top1=${{d.t1.toFixed(2)}}% Speed=${{d.ips.toFixed(2)}} img/s`; }};
+      svg.appendChild(mark);
+    }}
 
     // External frontier dashed
     svg.appendChild(el("path", {{d: sp.extFront.map((b, i) => `${{i ? "L" : "M"}}${{sx(b[xKey]).toFixed(1)}},${{sy(b[yKey]).toFixed(1)}}`).join(" "), fill: "none", stroke: "#64748b", "stroke-width": 1.5, "stroke-dasharray": "4,3", opacity: 0.88}}));
