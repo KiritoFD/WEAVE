@@ -6,6 +6,16 @@
 
 **2026-11-29 专家交接**：[论文采纳模型的完整训练配方](performance-final/README.md)，包括E/P、Conditioning/A3、S10训练链、全部超参数、决策历史、资产核查与下一轮调参建议。
 
+## 当前工作与复现入口
+
+| 要查的内容 | 权威入口 |
+|---|---|
+| 3060 已测工程性能、质量门控及严格 CI 更正 | [优化结果](system/optimization/RESULTS.md) · [部署包](system/optimization/DEPLOYMENT.md) |
+| 4090 R4.1 配方队列、时间快照、恢复与阻塞项 | [执行 runbook](system/optimization/training/R4_1_IMPLEMENTATION.md)；调参结束后再选最佳点更新图 |
+| 本地代码重构、仓库探查及提交记录 | [唯一维护计划](system/maintenance/PLAN.md) · [代码包索引](../exp/README.md) |
+
+运行快照保留在对应 runbook，维护待办保留在维护计划；本页负责导航，不重复复制运行计数或 ETA。
+
 | 组件 | 解决的问题 | 文档 |
 |---|---|---|
 | E-Core | 1-NFE 高保真编辑；把 P 的起点推向目标画法 | [e-core](e-core/README.md) |

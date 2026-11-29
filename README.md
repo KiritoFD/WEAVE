@@ -2,7 +2,7 @@
 
 **More capacity can preserve the wrong information.** 风格迁移不是单纯的重建或纹理匹配：生成器必须删除源画法，同时保留对象关系。CLEAVE 用选择性信息过滤、非对称 E/P 传输和轻量解码实现完整质量—效率谱。
 
-[文档首页](docs/README.md) · [系统总览](docs/system/README.md) · [E-Core](docs/e-core/README.md) · [P-Core](docs/p-core/README.md) · [Conditioning](docs/conditioning/README.md) · [Decoder](docs/decoder/README.md) · [论文](docs/icme2027/) · [性能前沿](docs/performance/figures/cleave_pareto_triptych.svg) · [3060 优化](docs/system/3060_PROFILE_OPTIMIZATION.md) · [资产清理](cleanup.md)
+[文档首页](docs/README.md) · [系统总览](docs/system/README.md) · [E-Core](docs/e-core/README.md) · [P-Core](docs/p-core/README.md) · [Conditioning](docs/conditioning/README.md) · [Decoder](docs/decoder/README.md) · [论文](docs/icme2027/) · [性能前沿](docs/performance/figures/cleave_pareto_triptych.svg) · [3060 实测与门控](docs/system/optimization/RESULTS.md) · [仓库维护计划](docs/system/maintenance/PLAN.md) · [资产清理](cleanup.md)
 
 ## 当前系统（V35 P0–P9，2026-11-27）
 
@@ -26,7 +26,12 @@ E 独立路径不调用 P；E→A3→P 为高质量重绘路径。当前 P9 补�
 | E→P s100 | .5502 | .5597 | 69.67% |
 | E→P s150 | .3435 | .5919 | 91.17% |
 
-来源：[V35 P7–P9](docs/archive/historical/v35/V35_FINAL_REPORT.md)，E-only 与 E+A3 配置不同。4090 B16 P 路径已加载 RGB→RGB 报告 14.3 img/s，3060 最终权重尚待统一实测。StyleGallery 在 C≈.61 处 S=.5604，CLEAVE 插值 S=.5398、Top-1=62.67%；质量取舍与计时协议见报告，闭集画派条件不是任意参考。
+来源：[V35 P7–P9](docs/archive/historical/v35/V35_FINAL_REPORT.md)，E-only 与 E+A3 配置不同。4090 B16 P 路径已加载 RGB→RGB 报告 14.3 img/s；3060 双路径工程优化、端到端测速及完整 test750 门控已经完成，见 [3060 实测报告](docs/system/optimization/RESULTS.md)。其中 `Optimized` 六档通过非劣性门控；可选 `Fast-5 s100` 的严格 Same150 CI 仍为不确定，不能写成全档通过。StyleGallery 在 C≈.61 处 S=.5604，CLEAVE 插值 S=.5398、Top-1=62.67%；质量取舍与计时协议见报告，闭集画派条件不是任意参考。
+
+## 当前工作入口
+
+- 闭集配方探索：[4090 R4.1 执行与恢复](docs/system/optimization/training/R4_1_IMPLEMENTATION.md)，运行状态与实现阻塞项在该页集中说明；新候选不自动替换当前权重。调参结束前不更新论文图。
+- 代码与文档：[仓库维护与探查计划](docs/system/maintenance/PLAN.md) 记录任务、验证和分批提交；[实验代码索引](exp/README.md) 区分现役实现、独立研究与历史谱系。
 
 ## 证据与复现
 
