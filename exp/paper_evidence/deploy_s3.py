@@ -133,7 +133,10 @@ def _a0_runner(pipe, batch):
         model.to(dtype=pipe.a0_dtype)
     logger = trt.Logger(trt.Logger.ERROR)
     builder = trt.Builder(logger)
-    network = builder.create_network(1 << int(trt.NetworkDefinitionCreationFlag.EXPLICIT_BATCH))
+    # TensorRT 10 ONNX networks are explicit-batch by default; some 10.x builds
+    # remove the legacy EXPLICIT_BATCH enum entirely.
+    flag = getattr(trt.NetworkDefinitionCreationFlag, 'EXPLICIT_BATCH', None)
+    network = builder.create_network(0 if flag is None else 1 << int(flag))
     parser = trt.OnnxParser(network, logger)
     if not parser.parse_from_file(str(onnx_path)):
         raise RuntimeError([str(parser.get_error(i)) for i in range(parser.num_errors)])
