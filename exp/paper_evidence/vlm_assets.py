@@ -247,17 +247,20 @@ def runtime_draft(*, model_dir=ASSET_DIR, output=RUNTIME):
     mmproj = model_dir / "mmproj-Qwen3VL-8B-Instruct-F16.gguf"
     prefix_receipt = LLAMA_PREFIX / "n1_preflight_receipt.json"
     preflight = read(prefix_receipt) if prefix_receipt.is_file() else {}
-    server_hashes = preflight.get("server", {})
+    preflight_hashes = preflight.get("runtime", {})
+    help_hashes = preflight.get("help", {})
     payload = {
         "schema": "n1_vlm_runtime_v1", "model_id": REPO_ID,
         "model_revision": REVISION, "model_ready": False,
         "files": [
             {"role": "language_model_q4_k_m", "path": str(image_model),
              "expected_sha256": FILES[image_model.name]["sha256"],
-             "actual_sha256": None, "verified": False},
+             "actual_sha256": sha(image_model) if image_model.is_file() else None,
+             "verified": bool(image_model.is_file() and _verified(image_model, FILES[image_model.name]).get("verified"))},
             {"role": "vision_projector_fp16", "path": str(mmproj),
              "expected_sha256": FILES[mmproj.name]["sha256"],
-             "actual_sha256": None, "verified": False},
+             "actual_sha256": sha(mmproj) if mmproj.is_file() else None,
+             "verified": bool(mmproj.is_file() and _verified(mmproj, FILES[mmproj.name]).get("verified"))},
         ],
         "server": {
             "command": [str(loader), "--library-path", library_path, str(binary),
@@ -267,8 +270,8 @@ def runtime_draft(*, model_dir=ASSET_DIR, output=RUNTIME):
                         "--batch-size", "1024", "--ubatch-size", "256"],
             "env": {"LD_LIBRARY_PATH": library_path},
             "url": "http://127.0.0.1:8091", "binary_sha256": SERVER_SHA,
-            "binary_sha256_verified": server_hashes.get("binary_sha256") == SERVER_SHA,
-            "help_sha256": HELP_SHA, "help_sha256_verified": server_hashes.get("help_sha256") == HELP_SHA,
+            "binary_sha256_verified": preflight_hashes.get("binary_sha256") == SERVER_SHA,
+            "help_sha256": HELP_SHA, "help_sha256_verified": help_hashes.get("sha256") == HELP_SHA,
             "llama_revision": LLAMA_REVISION, "release": LLAMA_RELEASE,
             "loader_path": str(loader), "loader_sha256": LOADER_SHA,
             "isolated_runtime": "Ubuntu Noble libc/libstdc++ extracted under I-drive prefix; system libraries unchanged",
@@ -281,7 +284,10 @@ def runtime_draft(*, model_dir=ASSET_DIR, output=RUNTIME):
         "calibration": {"status": "pending N0", "formal_results_must_not_start_until_pass": True},
         "drafted_utc": _utc(),
     }
-    payload["server_ready"] = payload["server"]["binary_sha256_verified"] and payload["server"]["help_sha256_verified"]
+    payload["all_assets_ready"] = all(item["verified"] for item in payload["files"])
+    payload["server_ready"] = (payload["server"]["binary_sha256_verified"]
+                                and payload["server"]["help_sha256_verified"]
+                                and sha(loader) == LOADER_SHA if loader.is_file() else False)
     Path(output).parent.mkdir(parents=True, exist_ok=True)
     write(output, payload)
     return payload
