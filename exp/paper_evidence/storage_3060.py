@@ -1,0 +1,116 @@
+"""Restore explicitly named R3 hot assets to the existing I-drive workspace."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+COLD = Path('/mnt/f/WEAVE')
+REPORT = ROOT / 'runs/paper_evidence_r3/storage_manifest_3060.json'
+
+
+def digest(path):
+    h = hashlib.sha256()
+    with path.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(8 * 1024**2), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def verified_copy(source, target, records):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    expected = digest(source)
+    if target.exists() and not target.is_symlink():
+        if digest(target) != expected:
+            raise ValueError(f'Existing different asset; preserve both and investigate: {target}')
+    else:
+        temp = target.with_name(target.name + '.hotcopy')
+        shutil.copy2(source, temp)
+        if temp.stat().st_size != source.stat().st_size or digest(temp) != expected:
+            raise ValueError(f'Copy verification failed: {source}')
+        if target.is_symlink():
+            target.unlink()
+        temp.replace(target)
+    records.append({'path': str(target.relative_to(ROOT)), 'source': str(source),
+                    'bytes': source.stat().st_size, 'sha256': expected, 'tier': 'hot_I'})
+    print('HOT', target.relative_to(ROOT), source.stat().st_size, flush=True)
+
+
+def restore_directory(relative, records, hot_names=None):
+    target = ROOT / relative
+    source = COLD / relative
+    if not source.is_dir():
+        raise FileNotFoundError(source)
+    if target.is_symlink():
+        if target.resolve() != source.resolve():
+            raise ValueError(f'Unexpected link target: {target}')
+        staging = target.with_name(target.name + '.hotcopy')
+        staging.mkdir(exist_ok=True)
+        for item in source.iterdir():
+            destination = staging / item.name
+            if item.is_file() and (hot_names is None or item.name in hot_names):
+                verified_copy(item, destination, records)
+            elif not destination.exists():
+                destination.symlink_to(item, target_is_directory=item.is_dir())
+        target.unlink()
+        staging.replace(target)
+    else:
+        target.mkdir(parents=True, exist_ok=True)
+        for item in source.iterdir():
+            if item.is_file() and (hot_names is None or item.name in hot_names):
+                verified_copy(item, target / item.name, records)
+    # Record final paths, rather than the transient staging directory.
+    for row in records:
+        row['path'] = row['path'].replace(relative + '.hotcopy/', relative + '/')
+
+
+def run():
+    if str(ROOT) != '/mnt/i/Latent_Style/WEAVE':
+        raise RuntimeError(f'This operation is limited to the existing 3060 I-drive repository: {ROOT}')
+    records = []
+    restore_directory('runs/deploy_bundle_v35', records)
+    engines = {f'{module}_b{batch}_fp16.plan'
+               for module in ('a0', 's10', 'ecore', 'pcore') for batch in (1, 4)}
+    restore_directory('runs/v35_3060_opt/trt_engines', records, engines)
+    explicit = [
+        'runs/v34_frontier/stage_c/C2_44m_q32/C2_44m_q32_final.pt',
+        'runs/v32_nodino/cache/cnx_stiefel_cache.pt',
+        'runs/v32_nodino/cache/k8_cnx417_bank.pt',
+        'runs/v34_frontier/cache/v34_analytic_priors.pt',
+        'runs/v35_final/p8_final_report.json',
+        'docs/archive/historical/v35/data/p8_final_report.json',
+        'docs/baseline/StyleGallery/execution.jsonl',
+        'docs/baseline/StyleGallery/sg750_manifest.csv',
+        'docs/baseline/StyleGallery/eval_stylegallery.json',
+    ]
+    for relative in explicit:
+        source, target = COLD / relative, ROOT / relative
+        if source.is_file():
+            verified_copy(source, target, records)
+        elif target.is_file():
+            records.append({'path': relative, 'tier': 'hot_I_existing',
+                            'bytes': target.stat().st_size, 'sha256': digest(target)})
+        else:
+            records.append({'path': relative, 'status': 'check_local_or_4090_not_yet_resolved'})
+    images = ROOT / 'docs/baseline/StyleGallery/images'
+    existing = ROOT.parent / 'StyleGallery_src/StyleGallery-main/sg750_run'
+    if not images.exists() and existing.is_dir():
+        images.parent.mkdir(parents=True, exist_ok=True)
+        images.symlink_to(existing, target_is_directory=True)
+    records.append({'path': str(images.relative_to(ROOT)), 'target': str(images.resolve()),
+                    'tier': 'hot_I_existing_link'})
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT.write_text(json.dumps({'utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+        'policy': 'Active code, checkpoints, engines, caches and current outputs on I; F retains cold originals and old exports. No checkpoint deleted.',
+        'assets': records}, indent=2), encoding='utf-8')
+    print('MANIFEST', REPORT, flush=True)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.parse_args()
+    run()
