@@ -109,8 +109,9 @@ def equal_content(arms, baseline, tasks, *, order, metrics=METRICS):
             if len(valid) == len(ids):
                 values = np.asarray([rows_by_id[tid][metric] for tid in ids], dtype=float)
                 grouped[name][metric] = np.asarray([values[by_source[n]].mean() for n in names])
-    available = [m for m in metrics if all(m in grouped[n] for n in (*order, "baseline"))]
-    if "dino_c" not in available:
+    available = [m for m in metrics if m in grouped['baseline']
+                 and any(m in grouped[n] for n in order)]
+    if not all('dino_c' in grouped[name] for name in (*order,'baseline')):
         raise ValueError("Complete DINO-C required to establish measured brackets")
     draws = np.random.default_rng(SEED).integers(0, len(names), size=(BOOT, len(names)))
     # Draw zero is the exact point estimate; all subsequent draws are bootstrap.
@@ -137,14 +138,14 @@ def equal_content(arms, baseline, tasks, *, order, metrics=METRICS):
             continue
         left, right, weight = hits[0]
         values = {m: (1-weight)*means[left][m] + weight*means[right][m]
-                  for m in available}
-        delta = {m: values[m]-means["baseline"][m] for m in available}
+                  for m in available if m in means[left] and m in means[right]}
+        delta = {m: value-means["baseline"][m] for m,value in values.items()}
         if not draw_idx:
             point = {"left": left, "right": right, "weight_on_right": weight,
                      "baseline": means["baseline"], "interpolated": values, "delta": delta}
             continue
         bracket_counts[(left, right)] += 1
-        for metric in available:
+        for metric in values:
             differences[metric].append(delta[metric])
     valid = sum(bracket_counts.values())
     return {
@@ -155,7 +156,7 @@ def equal_content(arms, baseline, tasks, *, order, metrics=METRICS):
                      for (a, b), n in sorted(bracket_counts.items())],
         "coverage": coverage,
         "metrics": {metric: {
-            "delta_point": point["delta"][metric] if point else None,
+            "delta_point": point["delta"].get(metric) if point else None,
             "bootstrap_mean": float(np.mean(vals)) if vals else None,
             "ci95": np.percentile(vals, [2.5, 97.5]).tolist() if vals else None,
             "valid_draws": len(vals),

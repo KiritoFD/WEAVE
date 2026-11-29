@@ -1,5 +1,5 @@
 {
-  "utc": "2026-11-29T10:06:47.581466+00:00",
+  "utc": "2026-11-29T13:14:00.858973+00:00",
   "protocol": "Canonical test750 development set; Cross600 primary; Same150 separate. Full task-ID coverage verified.",
   "points": [
     {
@@ -218,6 +218,34 @@
       "n_cross": 600,
       "source": "runs/paper_evidence_r3/s2/matched_one_instance_comparison.remote.json",
       "evaluation_contract": "S2 shared center-crop RGB512 bilinear; original SG reference RGB; preserved SG outputs rescored. Separate from historical RGB scoring."
+    },
+    {
+      "label": "R3 archived RGB StyTr2",
+      "branch": "r3_baseline_rescore",
+      "dc": 0.702564503873388,
+      "ds": 0.41440966036791604,
+      "t1": 37.833333333333336,
+      "lpips": 0.7390417129794756,
+      "ips": null,
+      "n_total": 750,
+      "n_cross": 600,
+      "source": "runs/paper_evidence_r3/s1/baseline_rescore/StyTr2/eval.json",
+      "hardware": null,
+      "evaluation_contract": "Archived D5-512 JPEG; direct BICUBIC 512; same frozen referee and source cache. Separate historical scoring contract."
+    },
+    {
+      "label": "R3 archived RGB AesPA",
+      "branch": "r3_baseline_rescore",
+      "dc": 0.6051603442508107,
+      "ds": 0.4679680517533173,
+      "t1": 31.5,
+      "lpips": 0.6310869553685188,
+      "ips": null,
+      "n_total": 750,
+      "n_cross": 600,
+      "source": "runs/paper_evidence_r3/s1/baseline_rescore/AesPA/eval.json",
+      "hardware": null,
+      "evaluation_contract": "Archived D5-512 JPEG; direct BICUBIC 512; same frozen referee and source cache. Separate historical scoring contract."
     }
   ]
 }

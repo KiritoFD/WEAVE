@@ -211,11 +211,11 @@ s085 对 SG 20:15，对 One t50 35:2，对 Seedream 9:27，对 E l075 11:23，�
 
 **R3 3060 已完成项（S1/S2/S3）：**
 
-- S1 A2 fixed-point paired comparison：360 条 comparison（20 个 P/E 工作点 × 三个有逐任务行的 baseline × 两个 split × 三指标），source-cluster bootstrap 2000 次。补充等内容逐 draw bootstrap：P 分支 s=.85→1.00、E 分支 l=.90→1.00 均以 StyleGallery Cross600 DINO-C 为锚、独立分支、不外推；2000/2000 draws 有效。等内容 ΔTop-1 分别 +10.05pp [+7.08,+13.01]、+8.96pp [+5.64,+12.25]；ΔDINO-S 分别 −.0211 [−.0288,−.0136]、−.0628 [−.0702,−.0558]。E 分支 LPIPS 逐行输入缺失，未用汇总值补造。证据：`evidence/a2_matched_content_drawwise_existing.json`、`runs/paper_evidence_r3/s1/paired_test750.json`。
-- S1 A3 Same150：31 个本地正式臂或控制臂；仅对真实存在且 150 个 canonical Same task ID 完整、逐指标 finite 的字段出统计。Identity / A0→S10 / StyleGallery 提供灰度 SSIM；冻结历史臂没有影像的 SSIM/LPIPS 保持空值。已对可比指标与实际重建控制算 source-cluster 配对 CI。证据：`evidence/a3_same150_all_local_formal_arms.json`。
+- S1 A2 fixed-point paired comparison：744 项（六种有逐任务行的 baseline 各124项，包含可用 LPIPS），source-cluster bootstrap 2000 次。补充等内容逐 draw bootstrap：P 分支 s=.85→1.00、E 分支 l=.90→1.00 均以 StyleGallery Cross600 DINO-C 为锚、独立分支、不外推；2000/2000 draws 有效。等内容 ΔTop-1 分别 +10.05pp [+7.08,+13.01]、+8.96pp [+5.64,+12.25]；ΔDINO-S 分别 −.0211 [−.0288,−.0136]、−.0628 [−.0702,−.0558]。E 分支 LPIPS 逐行输入缺失，未用汇总值补造。证据：`evidence/a2_matched_content_drawwise_existing.json`、`runs/paper_evidence_r3/s1/paired_test750.json`。
+- S1 A3 Same150：36 个本地正式臂或控制臂、127 项相对重建配对；35 臂完整覆盖150源，StyleShot仅149源、严格共有ID配对。DINO-C/S/Top各36臂、LPIPS18臂、灰度SSIM6臂；各自分母明确，冻结历史臂缺失指标保持空值。证据：`evidence/a3_same150_all_local_formal_arms.json`。
 - S2 B2：四个 V36 tau 臂各 750 行，逐 task-ID 配对 StyleGallery；原始 SG 750 输出本地/远端 hash 一致，固定 reference RGB SHA 已核验。Cross600 中 tau=.35/.50/.65/.80 的 Instance-DINO-S 相对 SG 分别 −.0739/−.1002/−.1404/−.1802，四个 95% CI 均低于零；等内容提升不代表指定参考实例更像。证据：`evidence/s2_matched_one_instance.json` 和 `runs/paper_evidence_r3/s2/s2_validation.json`。
 - S2 B3：.85/1.00 两层四格×750，summary 已按四格原始 `eval.json` 重新计算。s=.85 Top-1 交互 +2.00pp CI [−.17,+4.17]，四指标 CI 均跨零；s=1.00 Top-1 +4.83pp [+2.33,+7.50]、LPIPS +.00173 [+0.00025,+0.00327]，DINO-C/S 跨零。不是跨强度的稳健交互。重算 provenance：`evidence/b3_summary_reconciliation.json`。
-- S3：NS10 650 样本、E .75/P .72 A0-only TRT paired quality gate 均 pass；完整 B1/B4 RGB→RGB 速度合同、engine SHA 和质量行见 `evidence/paper_results_r3.json` 与 `runs/paper_evidence_r3/s3/speed_3060_r3.json`。
+- S3：E .75/P .72 A0-only TRT paired quality gate 均 pass；NS10 同原650样本的 FP16特征输入审计和新鲜 full-FP32 ConvNeXt/SVD 对照均已完成，不能把数值审计称为图像质量非劣门。完整 B1/B4 RGB→RGB 速度合同、engine SHA 和质量行见 `evidence/paper_results_r3.json` 与 `runs/paper_evidence_r3/s3/speed_3060_r3.json`。
 
 **F1 约束：** 历史 summary 的 12 臂指标不具备原始身份、逐任务及 reference 合同；本轮没有把它改写成 S1/S2 新结果。原始 F1 资产恢复前，F1 强基线和画家聚类 CI 仍是独立泛化缺口。
 
@@ -224,8 +224,8 @@ F1 源码的 `_summarize_arm` 对 `n=750` 直接汇总并在所有 task rows 上
 | 项目 | 状态 | 证据缺口 |
 |---|---|---|
 | A0 指标/统一数据 | PARTIAL | 闭集行已核验；F1/F6 LPIPS 及 F1 合同不能从历史 summary 重建 |
-| A1 外部 paired CI | PARTIAL | 有行 baseline 已完成 fixed-point/等内容 paired CI；仅聚合的 StyTr2/AesPA/StyleShot/Seedream 无逐任务配对 CI |
-| A2 Same150 | COMPLETE for available rows | 31 个臂摘要/分位与 94 个有效配对；历史缺失指标、SSIM 保持为空 |
+| A1 外部 paired CI | COMPLETE for six available baselines | SG/Qwen/Hist2Style/StyleShot/StyTr2/AesPA有逐任务固定点；后三种归档合同独立保存；Seedream仍仅聚合 |
+| A2 Same150 | COMPLETE for available rows | 36 个臂摘要/分位与127个有效配对；StyleShot149源；历史缺失指标保持为空 |
 | A3 VLM | PARTIAL / separate 4090 line | 600 单图+213 单位置成对是历史探索；双位置及新合同 N1 尚未在本轮执行 |
 | A4 F4 | FAILED/PARTIAL | schema 错误后恢复受阻，无完整汇总；P9b 固定 latent 已成立 |
 | A5 F7 | COMPLETE for S3正文两点；其他组合未门控 | E .75/P .72 A0-only TRT 质量门通过；旧其他组合只有速度记录，不视为质量验收 |
@@ -284,4 +284,8 @@ F1 源码的 `_summarize_arm` 对 `n=750` 直接汇总并在所有 task rows 上
 
 本轮补充统计均复用既有 3060 逐任务输出，没有新增 GPU 生成。B2 同参考与等内容配对结果、以及评分路径修正见 [REVIEW_S2](REVIEW_S2.md) 和 `evidence/b2_equal_content_instance.json`。比较统一采用 center-crop RGB512/bilinear 与同版裁判；旧 StyleGallery 汇总使用不同打分路径，不能与这批逐任务数混用。B3 八臂主效应、source-follow 与共同 C 支持范围见 `evidence/b3_effects_existing.json`：Cross600 四分支没有共同内容区间，因此未外推等内容析因。
 
-F1 的 LPIPS 修复、原参考合同导出、行级 source/artist 统计入口已实现，位于 `exp/paper_evidence/lpips_repair.py`、`f1_reference_contract.py`、`f1_statistics.py`。9 个针对性测试通过。实际原始 spec、audit 和 V36 eval-assets cache 仍缺，所有 F1 输出都尚未生成；旧 summary 仍是未复核历史数据，不替代独立外部验证。诊断图位于 `docs/performance/figures/r3_evidence_diagnostics.svg`，完整 Cross600 点已加入 Pareto，B2 另标同参考评分合同且没有伪造速度。
+F1 的 LPIPS 修复、原参考合同导出、行级 source/artist 统计入口已实现，位于 `exp/paper_evidence/lpips_repair.py`、`f1_reference_contract.py`、`f1_statistics.py`。9 个针对性测试通过。后续定向找回 V36 eval-assets cache、同语义 I/F curation manifest 和原序4,400训练ID；原 F1 spec/audit/raw仍未找到，不能继续写“V36 cache缺失”。原选择脚本与Git `3df7fa01`字节一致，用原固定seed和两套输入分别得到相同150源顺序、38画家、29画派和零重叠audit。候选作品身份SHA（不含平台path）为 `f4ead8561aff7c95eb4c15600ef14f325cf1b942c8e53f4ca08fb7201fac422f`。因此正以独立 `rebuilt_v1` 目录准备确定性重建后的新F1评测；旧summary仍是未经原逐任务合同复核的历史数据，不与新结果混合。
+
+新增归档基线评分保留2,245张原JPEG，StyleShot745、StyTr2/AesPA各750。P等内容相对StyTr2 ΔS+.08988 [.07965,.09979]、Top+15.30pp [10.46,19.99]；相对AesPA ΔS+.07350 [.06287,.08380]、Top+31.74pp [27.28,36.05]、LPIPS−.06153 [−.08073,−.03949]。StyleShot P只有1817/2000有效draw（90.85%），仅描述；E无括区。分母/CI/合同见 [S1报告](REVIEW_S1.md)、[归档比较](evidence/baseline_comparisons.json) 和 [等内容](evidence/baseline_equal_content.json)。统一Pareto仅加入完整StyTr2/AesPA点，重评分合同独立标记，不拼接旧前沿。
+
+S3 full-FP32数值对照完成650/650：相同FP32输入NS10−SVD极因子RMSE均值5.118e−5/P95 9.135e−5；部署FP16+NS10对full-FP32精确路径均值.004296/P95 .009276/max .063106，650均满秩，无nonfinite。原650身份及SHA一致；C64/Y16零latent控制不能当真实latent质量。87.46秒单次运行、峰值分配0.476GiB。详见 [S3报告](REVIEW_S3.md) 与 [数值摘要](evidence/ns10_full_fp32_summary.json)。P9b方向差不支持“目标区分增强”，只保留固定latent目标Top-1收益。

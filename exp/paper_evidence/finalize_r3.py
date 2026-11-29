@@ -23,6 +23,26 @@ def record(path):
     return {'path':path.relative_to(ROOT).as_posix(),'sha256':sha(path),'data':read(path)}
 
 
+def _ns10_fp32_record():
+    path=ROOT/'runs/paper_audit/f7_3060/stiefel_ns10_full_fp32_audit.json'
+    item=record(path)
+    if item is None:
+        return None
+    d=item['data']
+    old=read(ROOT/'runs/paper_audit/f7_3060/stiefel_ns10_audit.json')
+    if (d.get('schema')!='r3_ns10_full_fp32_v1' or d.get('n_total')!=650
+            or d.get('sample_manifest')!=old.get('sample_manifest')
+            or len(d.get('rows',[]))!=650):
+        raise ValueError('Full-FP32 NS10 audit does not preserve the original 650 sample identities')
+    if [(r['id'],r['path'],r['sha256']) for r in d['rows']] != [
+            (r['id'],r['path'],r['sha256']) for r in d['sample_manifest']]:
+        raise ValueError('Full-FP32 NS10 per-sample rows mismatch frozen sample manifest')
+    item['data']={k:v for k,v in d.items() if k not in ('rows','sample_manifest','timings')}
+    item['data']['n_batches']=len(d['timings'])
+    item['data']['sample_identity_verified_against_v2']=True
+    return item
+
+
 def _contract_summary(contract):
     canonical=json.dumps(contract,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()
     source_rows=sorted(contract.get('source_rgb_sha256',{}).items())
@@ -261,6 +281,32 @@ def _add_b2(result):
             'evaluation_contract':'S2 shared center-crop RGB512 bilinear; original SG reference RGB; preserved SG outputs rescored. Separate from historical RGB scoring.'})
 
 
+def _add_archived_baselines(result):
+    summary_path=DOC/'evidence/baseline_comparisons.json'
+    if not summary_path.is_file():
+        return
+    data=read(summary_path)
+    expected={"StyleShot":(745,596,149),"StyTr2":(750,600,150),"AesPA":(750,600,150)}
+    for method,counts in expected.items():
+        block=data['baselines'][method]
+        if (block['n_total'],block['n_cross'],block['n_same'])!=counts:
+            raise ValueError(f'{method}: archived scorer coverage changed: {counts}/{block["n_total"],block["n_cross"],block["n_same"]}')
+        row={'method':method,'coverage':counts,'missing_task_ids':block['missing_task_ids'],
+             'evaluation_scope':data['protocol'],'input_contract_sha256':block['contract_sha256']}
+        result.setdefault('archived_baseline_rescores',{})[method]=row
+        if counts[0]!=750:
+            continue
+        c=block['metrics']['Cross600']
+        result['pareto_points'].append({'label':f'R3 archived RGB {method}','branch':'r3_baseline_rescore',
+            'dc':c['dino_c']['mean'],'ds':c['dino_s']['mean'],'t1':c['target_top1']['mean']*100,
+            'lpips':c['lpips']['mean'],'ips':None,'n_total':750,'n_cross':600,
+            'source':block['eval_path'],'hardware':None,'evaluation_contract':'Archived D5-512 JPEG; direct BICUBIC 512; same frozen referee and source cache. Separate historical scoring contract.'})
+    equal_path=DOC/'evidence/baseline_equal_content.json'
+    result['archived_baseline_comparisons']={'path':summary_path.relative_to(ROOT).as_posix(),
+        'sha256':sha(summary_path),'status':'complete_rows_with_paired_CIs',
+        'equal_content':record(equal_path)}
+
+
 def run():
     stamp=dt.datetime.now(dt.timezone.utc).isoformat()
     _,task_map=_canonical_tasks()
@@ -321,24 +367,42 @@ def run():
         s3lines.append(f"| {tag} | {a['dino_c']:.4f}/{a['dino_s']:.4f}/{a['target_top1']*100:.2f}% | {b['dino_c']:.4f}/{b['dino_s']:.4f}/{b['target_top1']*100:.2f}% | {data['gate']} |")
         result['deployment'][mode]=block
     audit=record(ROOT/'runs/paper_audit/f7_3060/stiefel_ns10_audit.json')
+    audit_fp32=_ns10_fp32_record()
     result['ns10']=audit
+    result['ns10_full_fp32']=audit_fp32
     result['decoder_directional']=record(BASE/'s3/p9b_directional_existing.json')
     result['encoder_existing']=record(BASE/'s3/encoder_sensitivity_existing.json')
     result['speed']=record(BASE/'s3/speed_3060_r3.json')
     _add_b2(result)
-    result['s1_audits']={name:record(DOC/'evidence'/filename) for name,filename in (
-        ('equal_content','a2_matched_content_drawwise_existing.json'),
-        ('same150','a3_same150_all_local_formal_arms.json'))}
+    _add_archived_baselines(result)
+    a2_path=DOC/'evidence/a2_matched_content_drawwise_existing.json'
+    a3_path=DOC/'evidence/a3_same150_all_local_formal_arms.json'
+    a2_data,a3_data=read(a2_path),read(a3_path)
+    result['s1_audits']={
+        'equal_content':{'path':a2_path.relative_to(ROOT).as_posix(),'sha256':sha(a2_path),
+                         'branch_count':len(a2_data.get('branches',[]))},
+        'same150':{'path':a3_path.relative_to(ROOT).as_posix(),'sha256':sha(a3_path),
+                   'arm_count':len(a3_data.get('arms',{})),
+                   'paired_reconstruction_count':len(a3_data.get('paired_vs_reconstruction',[])),
+                   'sample_rows_sha256':hashlib.sha256(json.dumps(a3_data.get('sample_rows',{}),
+                        ensure_ascii=False,sort_keys=True,separators=(',',':')).encode('utf-8')).hexdigest()}}
     result['b3_effects']=record(DOC/'evidence/b3_effects_existing.json')
     if audit:
         q=audit['data'];s3lines+=['',f"NS10：{q['n_total']} 张真实样本，{q['inputs']['n_test_sources']} 张 test 源图与 {q['inputs']['n_wikiart_sample']} 张 WikiArt；非有限项 {q.get('nonfinite_count','旧审计未单列')}。",
         f"NS10 对 exact SVD 的 Q 余弦均值 {q['q16_cosine_vs_svd']['mean']:.7f}。病态矩阵的结果及具体采样 SHA 见审计 JSON；NS10 没有自动回退，不能将良好自然图均值推广到所有矩阵。"]
+    if audit_fp32:
+        q=audit_fp32['data']['comparisons'];same=q['same_fp32_input_ns10_vs_svd']['polar_rmse'];deployed=q['deployment_fp16_ns10_vs_full_fp32_exact']['polar_rmse']
+        s3lines += ['', '完整 FP32 对照复用完全相同的 150 test + 500 WikiArt 样本与 SHA，不覆盖 v2。新鲜加载 ConvNeXt FP32 权重，精确路径关闭 autocast/TF32。',
+            f"- 同 FP32 特征输入 NS10 vs SVD：极因子 RMSE 均值 {same['mean']:.6g}，P95 {same['p95']:.6g}，P99 {same['p99']:.6g}，最大 {same['max']:.6g}。",
+            f"- 部署 FP16 特征 + NS10 vs 完整 FP32 精确路径：均值 {deployed['mean']:.6g}，P95 {deployed['p95']:.6g}，P99 {deployed['p99']:.6g}，最大 {deployed['max']:.6g}。",
+            f"- 650 样本均满秩，nonfinite={q['deployment_fp16_ns10_vs_full_fp32_exact']['nonfinite_count']}。C64/Y16 在此实验使用零 latent，不能据此解释为真实 latent 的端到端误差。CUDA batch8 单轮墙钟 {audit_fp32['data']['elapsed_monotonic_seconds']:.2f}s；不是稳态速度承诺。"]
     missing=[]
     for level in ('s085','s100'):
         if result['b3'].get(level,{}).get('status')!='complete':missing.append(f'B3 {level}: summary or four verified cells incomplete')
     for mode in ('e','p'):
         if mode not in result['deployment']:missing.append(f'deployment {mode}: complete paired gate missing')
     if not audit or audit['data'].get('schema')!='r3_ns10_audit_v2':missing.append('NS10 v2 audit missing')
+    if not audit_fp32 or audit_fp32['data'].get('schema')!='r3_ns10_full_fp32_v1':missing.append('NS10 fresh full-FP32 ConvNeXt/SVD comparison missing')
     result['missing_gates']=missing
     if result['decoder_directional']:
         d=result['decoder_directional']['data']['contrasts'];s3lines+=['','P9B 方向有限差分（S10B − D0，Cross600）：']
@@ -355,7 +419,9 @@ def run():
         and result['deployment'][mode].get('paired_bootstrap')
         and set(result['deployment'][mode].get('variants',{}))=={'optimized','a0trt'}
         for mode in ('e','p')))
-    result['core_measurement_complete']=b3_complete and deploy_complete and bool(audit and audit['data'].get('schema')=='r3_ns10_audit_v2')
+    result['core_measurement_complete']=b3_complete and deploy_complete and bool(
+        audit and audit['data'].get('schema')=='r3_ns10_audit_v2'
+        and audit_fp32 and audit_fp32['data'].get('schema')=='r3_ns10_full_fp32_v1')
     result['f1_status']='blocked_missing_original_manifest'
     result['outstanding_plan_items']=[
         'F1 original frozen identity/source/reference contract recovery',
@@ -366,7 +432,7 @@ def run():
         'status':'implemented; original spec preflight fails; no F1 metric was recomputed'}
     result['f1_reference_exporter']={'path':'exp/paper_evidence/f1_reference_contract.py',
         'sha256':sha(ROOT/'exp/paper_evidence/f1_reference_contract.py'),
-        'status':'implemented; frozen spec/audit/V36 cache preflight fails; no reference manifest was written'}
+        'status':'implemented; frozen spec/audit preflight fails; V36 cache recovered; no reference manifest was written'}
     result['f1_statistics_implementation']={'path':'exp/paper_evidence/f1_statistics.py',
         'sha256':sha(ROOT/'exp/paper_evidence/f1_statistics.py'),
         'status':'implemented; awaiting verified frozen spec and explicit complete candidate/baseline eval rows'}

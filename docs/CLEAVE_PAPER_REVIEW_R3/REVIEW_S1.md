@@ -6,7 +6,7 @@
 
 - A0 远端清单已生成于 WSL 的 `runs/paper_evidence_r3/s1/A0_manifest.json`；规范 test750 为 600 Cross + 150 Same。F7 只按指定产物目录盘点，不重跑。
 - Same150 Identity / A0→S10 / StyleGallery 输出已逐图评分。SG Same150 复用 150/150 输出。逐任务来源：`runs/paper_evidence_r3/s1/same150/per_task.json`。
-- Identity 是像素级 sanity control；A0→S10 是重建下界。A3 的 Same150 结果不是独立泛化。更完整统计现在在 `evidence/a3_same150_all_local_formal_arms.json`：31 个模型臂及控制项覆盖完整 Same150，逐指标覆盖单列，所有 94 个可配对对比使用精确 task ID 与源图簇 bootstrap。
+- Identity 是像素级 sanity control；A0→S10 是重建下界。A3 的 Same150 结果不是独立泛化。更完整统计现在在 `evidence/a3_same150_all_local_formal_arms.json`：36 个模型臂及控制项，其中 35 个覆盖完整 Same150，StyleShot 覆盖 149 个任务；127 个可配对对比使用精确 task ID 与源图簇 bootstrap。
 
 | Same150 臂 | n | DINO-C | LPIPS | 灰度 SSIM | Target Top-1 |
 |---|---:|---:|---:|---:|---:|
@@ -16,8 +16,8 @@
 
 ## 配对统计状态
 
-- 精确 task_id 配对比较 360 条；按源图聚类 bootstrap，2000 次。冻结 P8/P9 的 compact 行投影仅有 DINO-C、DINO-S、Top-1；已恢复的 P8 s=.85/1.00 原始评分包含逐任务 LPIPS，A2 等内容 P 分支与 A3 已使用并核对 SHA。其他缺项不按零处理，不从聚合均值补造。
-- 逐任务外部行来自 StyleGallery、Qwen、Hist2Style；StyTr2、AesPA、StyleShot 和 Seedream 仅保留聚合可用性，未构造逐任务对。
+- 精确 task_id 配对比较现为 744 条；按源图聚类 bootstrap，2000 次。六种有逐任务行的外部方法各 124 项，涵盖可用 DINO-C/S、Top-1 及部分 LPIPS。冻结 P8/P9 的 compact 行投影仅有 DINO-C、DINO-S、Top-1；已恢复的 P8 s=.85/1.00 原始评分包含逐任务 LPIPS，A2 等内容 P 分支与 A3 已使用并核对 SHA。其他缺项不按零处理，不从聚合均值补造。
+- 逐任务外部行来自 StyleGallery、Qwen、Hist2Style，以及本轮归档 RGB 重评分的 StyleShot、StyTr2、AesPA。后三种共 2,245 张归档输出逐图 SHA 同步至 3060 后评分，没有重生成；StyleShot 为 745=596 Cross+149 Same，缺失的 5 个任务属于同一源簇。Seedream 仍只有聚合可用性。
 - 详情见 `paired_test750.json`、`matched_content_ci.json`、`comparison_coverage.csv`。
 
 ### A2 固定内容 bootstrap（2026-11-29 补算）
@@ -50,7 +50,32 @@ LPIPS 保持缺失，因为该 E 分支可用原始逐任务行不含 LPIPS；�
 | S3 Optimized E .75 | 0.9387 | 0.8834 | 0.1302 | 0.2352 | 98.00% | — |
 | S3 Optimized P .72 | 0.8690 | 0.7872 | 0.2931 | 0.4395 | 97.33% | — |
 
-P8/P9 历史臂除 P8 s=.85/1.00 外没有可核验逐任务 LPIPS，S3 评分文件也未保存灰度 SSIM；表中留空。31 臂全表、各自可用指标和对真实 A0→S10 重建的源簇配对 CI 见 A3 JSON。
+P8/P9 历史臂除 P8 s=.85/1.00 外没有可核验逐任务 LPIPS，S3 评分文件也未保存灰度 SSIM；表中留空。36 臂全表、各自可用指标和对真实 A0→S10 重建的源簇配对 CI 见 A3 JSON。
+
+### 归档基线重评分与等内容补充
+
+输入为保存的 D5-512 JPEG，源图与输出沿 Evaluator V2 直接 BICUBIC resize 到 512²，并使用冻结裁判。StyleShot 的 23 张输出原尺寸不是 512²，原尺寸和 resize 状态已逐行记录。该合同独立保存，不与旧汇总、S2 center-crop/bilinear 合同拼接。以下比较使用双方共有的规范任务 ID；这是开发集分析，不是独立 Artist-Holdout。
+
+| Cross 归档重评分 | n | DINO-C | DINO-S | Top-1 | LPIPS |
+|---|---:|---:|---:|---:|---:|
+| StyleShot | 596 | .35908 | .57824 | 93.46% | .77131 |
+| StyTr2 | 600 | .70256 | .41441 | 37.83% | .73904 |
+| AesPA | 600 | .60516 | .46797 | 31.50% | .63109 |
+
+P/E 各自沿实测旋钮相邻括区逐 draw 插值，同一内容权重用于全部指标。差值均为 CLEAVE−baseline，95% CI 为源簇 bootstrap 边际区间。
+
+| 等内容对比 | 分支 | ΔDINO-S [95% CI] | ΔTop-1 [95% CI] | 有效 draw |
+|---|---|---|---|---:|
+| StyleShot | P | +.01150 [−.00170,+.02481] | −3.69pp [−6.76,−.83pp] | 1817/2000；仅描述 |
+| StyleShot | E | 无相邻实测括区 | 无括区 | 0/2000 |
+| StyTr2 | P | +.08988 [+.07965,+.09979] | +15.30pp [+10.46,+19.99pp] | 2000/2000 |
+| StyTr2 | E | +.05832 [+.04909,+.06772] | +10.45pp [+5.58,+15.22pp] | 2000/2000 |
+| AesPA | P | +.07350 [+.06287,+.08380] | +31.74pp [+27.28,+36.05pp] | 2000/2000 |
+| AesPA | E | +.03109 [+.02131,+.04127] | +30.68pp [+26.75,+34.54pp] | 2000/2000 |
+
+StyleShot P 的 90.85% 有效 draw 低于预设 95% 门槛，不作主推断。AesPA P 的等内容 ΔLPIPS 为 −.06153 [−.08073,−.03949]；其余表中比较无共同逐行 LPIPS，保持缺失。固定 P s=1.25 对 StyleShot 的 ΔC +.10872 [.08651,.13069]、ΔS −.00303 [−.01791,.01190]、ΔTop-1 −12.75pp [−16.78,−8.56pp]，不能称双轴风格优势或全面支配。
+
+新增 Same 统计：Qwen、Hist2Style、StyTr2、AesPA 各 n=150，StyleShot n=149。DINO-C/LPIPS 分别为 .85080/.49400、.93638/.32307、.79876/.60350、.71077/.53996、.53612/.71748。全部逐行 ECDF 与强度扫描见 [Same150 保真图](../performance/figures/r3_same150_fidelity.svg)。完整固定点与等内容 CI、SHA 和缺失任务见 [归档比较](evidence/baseline_comparisons.json)、[归档等内容](evidence/baseline_equal_content.json)。完整 StyTr2/AesPA 750 点已纳入统一 Pareto；StyleShot 的 745 点不作为完整 Cross600 点纳入。
 
 ## 同原始参考 V36 Same150
 
@@ -102,12 +127,18 @@ P8/P9 历史臂除 P8 s=.85/1.00 外没有可核验逐任务 LPIPS，S3 评分�
 
 ## 最终指标覆盖复核
 
-31 个臂及控制项均覆盖规范 Same150 的 150 个任务和 150 个源簇。逐指标完整覆盖项数：DINO-C、Top-1、Bank-DINO-S 各 31；LPIPS 13；灰度 SSIM 3；Instance-DINO-S 7；有效 Instance-CSD 4（V36 同参考 S2 导出）。Identity/重建/SG 原始 scorer 将目标 CSD 原型分数错标为 inst_csd，本轮保留源 JSON 但撤下该字段，并修复后续评分实现；未额外生成图像。94 个相对重建的配对 CI 均用精确 Same150 IDs。
+36 个臂及控制项中 35 个覆盖规范 Same150 的 150 个任务和源簇，StyleShot 保留 149 个实际 Same 任务。可用指标臂数：DINO-C、Top-1、Bank-DINO-S 各 36；LPIPS 18；灰度 SSIM 6；Instance-DINO-S 7；有效 Instance-CSD 4（V36 同参考 S2 导出）。其中 StyleShot 的各指标分母为 149，其余为 150。Identity/重建/SG 原始 scorer 将目标 CSD 原型分数错标为 inst_csd，本轮保留源 JSON 但撤下该字段，并修复后续评分实现；未额外生成图像。127 个相对重建的配对 CI 均用精确共有 Same task IDs。
 
 ## 本次补齐实现与图表
 
 独立 F1 修复入口 `python -m exp.paper_evidence.lpips_repair --dry-run` 已实现，严格验证原 spec、150 源/38 画家/750 任务、raw 与旧 eval。真实预检在缺少原 spec 处退出，没有构造替代集；因此仍无新的 F1 LPIPS 结果。修复执行后仅另写版本化 eval 和 provenance，旧汇总保留旧分数。报告生成器现写 runs 内的 queue snapshot，避免续跑覆盖人工审阅的 REVIEW 文档。
 
-F1 的 CPU 同参考身份清单导出器 `exp.paper_evidence.f1_reference_contract`、F1 行级统计入口 `exp.paper_evidence.f1_statistics` 也已准备好。前者只接受原始 frozen spec、audit 与 V36 有序参考 cache，逐条校验原始 RGB/索引/hash；后者只接受明确的完整候选/基线 eval，输出 source-150、artist-38 cluster CI 与 artist-macro。当前原始 spec、audit、V36 cache 仍不可用；工具通过源码合同和人工合同测试，不代表已有 F1 实测结果。
+F1 的 CPU 同参考身份清单导出器 `exp.paper_evidence.f1_reference_contract`、F1 行级统计入口 `exp.paper_evidence.f1_statistics` 也已准备好。前者只接受原始 frozen spec、audit 与 V36 有序参考 cache，逐条校验原始 RGB/索引/hash；后者只接受明确的完整候选/基线 eval，输出 source-150、artist-38 cluster CI 与 artist-macro。2026-11-29 后续定向核查确认 V36 cache 实际位于 3060 I 盘，SHA 与 A0 manifest 相符，原先“cache 缺失”记录已撤回；原始 F1 spec/audit 仍未恢复，工具可用不代表已有 F1 实测结果。
+
+### F1 上游输入恢复进展
+
+从原有 I 盘 cache 和 F 盘冷归档定向取回 V36 `v36_eval_assets.pt`（19,756,161 B，SHA `850e214a99cc9ad34ba2e0365568825893d1f959af502db9b5aea4ae90ce8439`）和两份 `curation_manifest.json`。两份 manifest 的四个 split 在排除平台绝对路径后记录顺序及元数据完全相同，seed=20263600、created_utc 相同；artist_ood 1000 条在 I 盘均可找到原图。I/F 的任务与参考 JSON 虽字节 SHA 不同，但 150 source/750 task 行及每画派30个 reference 行逐字段完全相等。
+
+F1 选择脚本与 Git `3df7fa01` 版本字节一致（SHA `761ff356ced1f905850c74baf4444472416132963cfcba818460191a0e1f0594`）。训练 cache 仅在远端 CPU 只读提取 4,400 个原序训练 ID，没有回传 1.4GB cache；源 cache SHA `1da54ebb4f084818487aebe894430808aba74766c7fb16943ed3aa0f1ad1fdd2`。恢复清单位于 `runs/paper_evidence_r3/recovery/f1_original_inputs_20261129/`。这是确定性选择复现的上游证据，不能直接等同于找回旧 spec/selected records/raw；只有人数和画派计数吻合也不足以证明原150作品身份。
 
 S1 等内容 CI、Same150 可用 C/LPIPS 与 enc20 敏感性合并于 [R3 诊断矢量图](../performance/figures/r3_evidence_diagnostics.svg)。本节与前文 Same150 SG 表沿用 S1 原合同；S2 对 SG 原输出采用与 V36 相同的 center-crop/bilinear 输入重新评分，数值见 [REVIEW_S2](REVIEW_S2.md)，两个评分合同不混用。

@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections import defaultdict
+from pathlib import Path
 
 import numpy as np
 
@@ -279,7 +280,70 @@ def _summarize(rows: list[dict], metric: str, *, n_boot: int = BOOT, seed: int =
             "n": int(len(values)), "n_source_clusters": int(len(names)), "bootstrap_draws": n_boot, "seed": seed}
 
 
-def _a3_same150(task_map: dict[str, dict]) -> dict:
+def _checked_a3_eval(path: Path, task_map: dict[str, dict], *, expected_sha: str | None = None,
+                     allow_partial: bool = False) -> tuple[list[dict], str]:
+    """Validate canonical row identities before selecting a complete Same150."""
+    digest = sha(path)
+    if expected_sha is not None and digest != expected_sha:
+        raise ValueError(f"A3 baseline eval SHA mismatch: {path}")
+    pack = read(path)
+    rows = pack.get("rows", [])
+    ids = [r.get("task_id") for r in rows]
+    if len(ids) != len(set(ids)) or not set(ids).issubset(task_map):
+        raise ValueError(f"A3 baseline contains duplicate/noncanonical task IDs: {path}")
+    required_identity = ("src_stem", "src_style", "tgt_style", "src_style_id", "tgt_style_id")
+    for row in rows:
+        task = task_map[row["task_id"]]
+        missing_identity = [field for field in required_identity if field not in row]
+        if missing_identity:
+            raise ValueError(f"A3 baseline lacks identity fields {missing_identity} at {row['task_id']}: {path}")
+        for field, canonical in (("src_stem", "source_stem"), ("src_style_id", "source_style_id"),
+                                 ("tgt_style_id", "target_style_id"), ("src_style", "source_style"),
+                                 ("tgt_style", "target_style")):
+            if field in row and row[field] != task[canonical]:
+                raise ValueError(f"A3 baseline {field} mismatch at {row['task_id']}: {path}")
+        if not isinstance(row.get("is_cross"), bool) or row["is_cross"] != task["is_cross"]:
+            raise ValueError(f"A3 baseline split mismatch at {row['task_id']}: {path}")
+        for metric in ("dino_c", "dino_s", "target_top1", "lpips", "gray_ssim"):
+            if metric in row and not np.isfinite(float(row[metric])):
+                raise ValueError(f"A3 baseline nonfinite {metric} at {row['task_id']}: {path}")
+        if not all(metric in row for metric in ("dino_c", "dino_s", "target_top1", "lpips")):
+            raise ValueError(f"A3 baseline requires C/S/Top/LPIPS at {row['task_id']}: {path}")
+        if float(row["target_top1"]) not in (0., 1.):
+            raise ValueError(f"A3 baseline Top-1 must be binary at {row['task_id']}: {path}")
+    for field, expected in (("n_total", len(rows)),
+                            ("n_cross", sum(r["is_cross"] for r in rows)),
+                            ("n_same", sum(not r["is_cross"] for r in rows))):
+        if field in pack and pack[field] != expected:
+            raise ValueError(f"A3 baseline {field} differs from observed rows: {path}")
+    normalized = _normalize_pack(rows, task_map)
+    same = [r for r in normalized if not r["is_cross"]]
+    expected_ids = {tid for tid, t in task_map.items() if not t["is_cross"]}
+    same_ids = {r["task_id"] for r in same}
+    if not same_ids or not same_ids.issubset(expected_ids):
+        raise ValueError(f"A3 baseline contains no valid canonical Same tasks: {path}")
+    if not allow_partial and (len(same) != 150 or same_ids != expected_ids):
+        raise ValueError(f"A3 baseline must contain the exact complete Same150: {path}")
+    if allow_partial:
+        present_ids = set(ids)
+        missing_ids = set(task_map) - present_ids
+        missing_sources = {task_map[tid]["source_stem"] for tid in missing_ids}
+        expected_missing = {tid for tid, task in task_map.items()
+                            if task["source_stem"] in missing_sources}
+        if (len(rows) != 745 or len(same) != 149 or
+                sum(r["is_cross"] for r in rows) != 596 or
+                sum(not r["is_cross"] for r in rows) != 149 or
+                len(missing_sources) != 1 or missing_ids != expected_missing or
+                len(missing_ids) != 5 or
+                sum(not task_map[tid]["is_cross"] for tid in missing_ids) != 1 or
+                sum(task_map[tid]["is_cross"] for tid in missing_ids) != 4):
+            raise ValueError(f"Partial StyleShot must be exact 745-task coverage with one whole source cluster missing: {path}")
+    if sha(path) != digest:
+        raise ValueError(f"A3 baseline changed while reading: {path}")
+    return normalized, digest
+
+
+def _a3_same150(task_map: dict[str, dict], baseline_paths: dict | None = None) -> dict:
     expected_ids = {tid for tid, task in task_map.items() if not task["is_cross"]}
     if len(expected_ids) != 150:
         raise ValueError(f"Canonical manifest must contain exactly 150 Same150 task IDs, got {len(expected_ids)}")
@@ -308,6 +372,32 @@ def _a3_same150(task_map: dict[str, dict]) -> dict:
         "S3_A0TRT_E_l075": ROOT / "runs/paper_evidence_r3/s3/measured/a0trt_e_l075/eval.json",
         "S3_A0TRT_P_s072": ROOT / "runs/paper_evidence_r3/s3/measured/a0trt_p_s072/eval.json",
     }
+    baseline_registry = {
+        "Qwen-Image-2.1-Turbo": BASE / "input_cache/qwen_eval.json",
+        "Hist2Style": ROOT / "docs/baseline/Hist2Style/eval/eval.json",
+    }
+    baseline_registry.update(baseline_paths or {})
+    for arm in ("StyleShot", "StyTr2", "AesPA"):
+        path = BASE / "baseline_rescore" / arm / "eval.json"
+        if path.is_file() and arm not in baseline_registry:
+            baseline_registry[arm] = {"path": path, "allow_partial": arm == "StyleShot"}
+    registered_baselines = {}
+    for arm, item in baseline_registry.items():
+        # Explicit registration supports later baseline_eval files without a scan.
+        path = Path(item["path"] if isinstance(item, dict) else item)
+        if not path.is_absolute():
+            path = ROOT / path
+        expected_sha = item.get("sha256") if isinstance(item, dict) else None
+        allow_partial = bool(item.get("allow_partial", False)) if isinstance(item, dict) else False
+        rows, digest = _checked_a3_eval(path, task_map, expected_sha=expected_sha, allow_partial=allow_partial)
+        source = path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)
+        arm_sources[arm] = {"rows": rows, "source": source, "sha256": digest,
+                            "allow_partial": allow_partial}
+        same_ids = {r["task_id"] for r in rows if not r["is_cross"]}
+        registered_baselines[arm] = {"path": source, "sha256": digest,
+                                     "same150_complete": same_ids == expected_ids, "n_rows": len(rows),
+                                     "n_same": len(same_ids), "n_expected_same": len(expected_ids),
+                                     "missing_same_task_ids": sorted(expected_ids - same_ids)}
     # Remote S2 score exports preserve exact rows and metric schemas. Locally
     # copied exports are authoritative because their source hashes/task IDs are
     # recorded in s2_validation.json; they are not confused with test pixels.
@@ -328,7 +418,10 @@ def _a3_same150(task_map: dict[str, dict]) -> dict:
     for arm, item in arm_sources.items():
         rows = [r for r in item["rows"] if not r["is_cross"]]
         ids = [r["task_id"] for r in rows]
-        if len(ids) != 150 or len(set(ids)) != 150 or set(ids) != expected_ids:
+        if item.get("allow_partial"):
+            if not ids or len(ids) != len(set(ids)) or not set(ids).issubset(expected_ids):
+                raise ValueError(f"{arm}: partial baseline has duplicate or noncanonical Same task IDs")
+        elif len(ids) != 150 or len(set(ids)) != 150 or set(ids) != expected_ids:
             continue
         methods[arm] = rows
     # Include already scored original-reference V36 and external baseline rows when stored.
@@ -373,27 +466,42 @@ def _a3_same150(task_map: dict[str, dict]) -> dict:
             available[metric] = _summarize(valid, metric)
         metrics[arm] = {"source": arm_sources.get(arm, {}).get("source", "runs/paper_evidence_r3/s1/same150/per_task.json"),
                         "source_sha256": arm_sources.get(arm, {}).get("sha256", sha(BASE / "same150/per_task.json")),
-                        "row_count": len(rows), "metrics": available}
-        if arm in {"identity", "reconstruction", "StyleGallery"}:
+                        "row_count": len(rows), "metrics": available,
+                        "expected_same_tasks": 150, "complete_same150": len(rows) == 150,
+                        "missing_same_task_ids": sorted(expected_ids - {r["task_id"] for r in rows})}
+        if arm == "reconstruction":
             continue
-        for metric in ("dino_c", "dino_s", "target_top1", "lpips"):
+        for metric in ("dino_c", "dino_s", "target_top1", "lpips", "gray_ssim"):
             if not all(metric in r and np.isfinite(float(r[metric])) for r in rows):
                 continue
             if not all(metric in r and np.isfinite(float(r[metric])) for r in methods.get("reconstruction", [])):
                 continue
             result = _paired(rows, methods["reconstruction"], metric)
-            if result.get("n") != 150:
+            if result.get("n") != len(rows):
                 raise ValueError(f"{arm}/{metric}: paired comparison did not cover exact Same150 IDs")
             paired.append({"arm": arm, "baseline": "reconstruction", "metric": metric, **result})
 
-    return {"schema": "r3_s1_a3_same150_all_local_formal_arms_v1",
+    # Compact tuple schema keeps only identifiers and the two A3 plot measures.
+    # ECDFs must use observed rows, never summary quantiles or a reconstructed shape.
+    sample_fields = ["task_id", "src_stem", "dino_c", "lpips"]
+    sample_rows = {
+        arm: [[r["task_id"], r["src_stem"],
+               float(r["dino_c"]) if "dino_c" in r and np.isfinite(float(r["dino_c"])) else None,
+               float(r["lpips"]) if "lpips" in r and np.isfinite(float(r["lpips"])) else None]
+              for r in sorted(rows, key=lambda r: r["task_id"])]
+        for arm, rows in methods.items()
+    }
+    return {"schema": "r3_s1_a3_same150_all_local_formal_arms_v2",
             "protocol": "Canonical Same150 exact task IDs; source-cluster bootstrap; summarize all locally available formal score rows; no SSIM reconstruction for arms without saved RGB or SSIM rows.",
             "bootstrap": {"draws": BOOT, "seed": SEED, "clusters": 150},
             "source_sha256": {"same150_rows": sha(BASE / "same150/per_task.json"),
                               "cleave_rows": sha(BASE / "input_cache/cleave_rows.json"),
                               "tasks": sha(TASKS_PATH)},
             "arms": metrics, "paired_vs_reconstruction": paired,
-            "coverage_note": "31 arms and controls have exact Same150 task coverage, not all metrics. Missing LPIPS/SSIM remain absent. bank_dino_s aliases dino_s. Stored identity/reconstruction/SG inst_csd is withdrawn: original scorer mislabeled the target prototype score as instance cosine; original JSON preserved. V36 instance cosine comes from verified S2 score exports.",
+            "registered_baselines": registered_baselines,
+            "sample_rows": {"fields": sample_fields, "arms": sample_rows},
+            "sample_rows_note": "Observed task-level values retained from the registered source rows for ECDF; no samples inferred from quantiles or CI endpoints.",
+            "coverage_note": f"{len(metrics)} arms and controls use canonical Same task IDs; partial baselines retain exact common IDs and explicit missing-task lists. Missing LPIPS/SSIM remain absent. bank_dino_s aliases dino_s. Stored identity/reconstruction/SG inst_csd is withdrawn: original scorer mislabeled the target prototype score as instance cosine; original JSON preserved. V36 instance cosine comes from verified S2 score exports.",
             "claim_scope": "Closed-set development test750 Same150 fidelity only; not Artist-Holdout."}
 
 

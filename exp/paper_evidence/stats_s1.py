@@ -61,6 +61,11 @@ def main():
     ours=[]
     for arm in read(source):
         rows=_normalize_rows(arm['rows'])
+        original=ROOT/arm['source']
+        if original.is_file():
+            if sha(original)!=arm.get('sha256'):
+                raise ValueError(f'{arm["arm"]}: original score SHA differs from frozen projection')
+            rows=_normalize_rows(read(original)['rows'])
         rows=[dict(r,src_stem=tid[r['task_id']]['source_stem'],is_cross=tid[r['task_id']]['is_cross']) for r in rows if r['task_id'] in tid]
         methods[arm['arm']]={'rows':rows,'source':arm['source'],'source_file_sha256':arm.get('sha256'),'n':len(rows)}
         ours.append(arm['arm'])
@@ -68,12 +73,24 @@ def main():
       'StyleGallery':ROOT/'docs/baseline/StyleGallery/eval_stylegallery.json',
       'Qwen-Image-2.1-Turbo':(OUT/'input_cache/qwen_eval.json' if (OUT/'input_cache/qwen_eval.json').exists() else ROOT/'docs/baseline/QwenImage21Turbo/eval/eval.json'),
       'Hist2Style':ROOT/'docs/baseline/Hist2Style/eval/eval.json',
+      'StyleShot':OUT/'baseline_rescore/StyleShot/eval.json',
+      'StyTr2':OUT/'baseline_rescore/StyTr2/eval.json',
+      'AesPA':OUT/'baseline_rescore/AesPA/eval.json',
     }
     cache_baselines={'Qwen-Image-2.1-Turbo':OUT/'input_cache/qwen_eval.json'}
     for name,path in baseline_files.items():
         if not path.is_file() and name in cache_baselines:path=cache_baselines[name]
         if not path.is_file():continue
         pack=read(path);rows=_normalize_rows(pack.get('rows',[]))
+        if len({r.get('task_id') for r in rows}) != len(rows):
+            raise ValueError(f'{name}: duplicate task IDs in preserved baseline rows')
+        if any(r.get('task_id') not in tid for r in rows):
+            raise ValueError(f'{name}: noncanonical task IDs in preserved baseline rows')
+        for r in rows:
+            task=tid[r['task_id']]
+            if r.get('src_stem', task['source_stem']) != task['source_stem'] or (
+                    'is_cross' in r and bool(r['is_cross']) != bool(task['is_cross'])):
+                raise ValueError(f'{name}: source/split mismatch at {r["task_id"]}')
         rows=[dict(r,src_stem=tid[r['task_id']]['source_stem'],is_cross=tid[r['task_id']]['is_cross']) for r in rows if r['task_id'] in tid]
         methods[name]={'rows':rows,'source':path.relative_to(ROOT).as_posix(),'source_file_sha256':sha(path),'n':len(rows)}
     all_methods={'P8_P':sorted(x for x in ours if x.startswith('P8_')),'P9_E':sorted(x for x in ours if x.startswith('P9_'))}
@@ -92,8 +109,12 @@ def main():
     inventory=[]
     comp_path=OUT/'input_cache/comparison.json' if (OUT/'input_cache/comparison.json').exists() else ROOT/'docs/performance/protocol_comparison/comparison.json'
     for item in ('StyleShot','StyTr2','AesPA','Seedream 4.5','AdaIN','SaMST','SaMAM','CUT','SD-Turbo'):
+        available_rows=methods.get(item,{}).get('rows',[])
         inventory.append({'method':item,'aggregated_available':any(x['name']==item for x in read(comp_path)['baselines']),
-                           'per_task_rows_available':item in methods})
+                           'per_task_rows_available':item in methods,
+                           'archived_scored_rows':len(available_rows),
+                           'canonical_ids_sha256':hashlib.sha256('\n'.join(sorted(r['task_id'] for r in available_rows)).encode()).hexdigest() if available_rows else None,
+                           'rescore_input_contract':methods.get(item,{}).get('source_file_sha256')})
     result={'protocol':'Fixed test750 tasks; Cross600 primary, Same150 separate; all paired by exact task_id; cluster bootstrap resamples 150 source images preserving their rows.',
       'bootstrap':{'draws':BOOT,'seed':SEED},'source_hash':sha(source),'methods':{k:{'source':v['source'],'source_file_sha256':v.get('source_file_sha256'),'n_rows':v['n'],
         'metric_coverage':{m:sum(1 for r in v['rows'] if m in r and np.isfinite(float(r[m]))) for m in METRICS},

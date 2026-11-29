@@ -11,7 +11,9 @@ import datetime as dt
 import hashlib
 import json
 import os
+import posixpath
 from pathlib import Path
+from pathlib import PurePosixPath, PureWindowsPath
 import subprocess
 import sys
 import time
@@ -29,6 +31,12 @@ SOURCE_CACHE = ROOT / "runs/v6_r2/cache/tasks750_source_features.pt"
 TASKS_PATH = ROOT / "eval_protocol/tasks_750.json"
 REF_FEATURES = ROOT / "eval_protocol/cache/references_v1_features.pt"
 SESSION = "cleave-r3-baseline-rescore"
+REMOTE_HOST = os.environ.get("WEAVE_3060_SFTP_HOST", "100.115.18.62")
+_DEFAULT_3060_DRIVE = "I" + ":"
+REMOTE_WINDOWS_REPO = PureWindowsPath(os.environ.get(
+    "WEAVE_3060_WINDOWS_REPO", f"{_DEFAULT_3060_DRIVE}/Latent_Style/WEAVE"))
+REMOTE_POSIX_REPO = PurePosixPath(os.environ.get(
+    "WEAVE_3060_POSIX_REPO", str(PurePosixPath("/") / "mnt" / "i" / "Latent_Style" / "WEAVE")))
 
 
 def image_path(directory, task):
@@ -185,10 +193,12 @@ def run(methods, *, batch_size=4, image_root=IMAGES):
             records = pending[start:start + batch_size]
             group = [task_map[r["task_id"]] for r in records]
             pils = []
+            resize_count = 0
             for record in records:
                 with Image.open(directory / record["file"]) as im:
                     rgb = im.convert("RGB")
                     original_size = rgb.size
+                    resize_count += int(original_size != (512, 512))
                     # Evaluator V2 canonicalizes every D5-512 output and source
                     # with direct PIL BICUBIC resize; preserve the source JPEG.
                     rgb = rgb.resize((512, 512), Image.Resampling.BICUBIC)
@@ -217,6 +227,7 @@ def run(methods, *, batch_size=4, image_root=IMAGES):
                        "original_task_index": record["original_task_index"],
                        "output_sha256": record["sha256"], "output_file": record["file"],
                        "original_size": list(original_sizes[i]), "scored_size": [512, 512],
+                       "input_resize": original_sizes[i] != (512, 512),
                        "scoring_source_tensor_sha256": hashlib.sha256(
                            raw_rgb[i].contiguous().numpy().tobytes()).hexdigest(),
                        "pred_class": pred, "csd_scores_5": scores[i].astype(float).tolist(),
@@ -236,6 +247,7 @@ def run(methods, *, batch_size=4, image_root=IMAGES):
             elapsed = time.monotonic() - started
             progress = {"utc": dt.datetime.now(dt.timezone.utc).isoformat(), "method": method,
                         "completed": len(ordered), "expected_existing": len(images), "missing": len(missing),
+                        "batch_resized_images": resize_count,
                         "sec_per_image": elapsed / count, "eta_seconds": elapsed / count * (len(pending) - count)}
             write(BASE / "progress.json", progress)
             if start == 0 or count % 100 < batch_size or count == len(pending):
@@ -271,18 +283,21 @@ def main():
         import paramiko
         BASE.mkdir(parents=True, exist_ok=True)
         image_arg = args.images.resolve().relative_to(ROOT).as_posix()
-        child = shlex.join(["/usr/bin/python3", "-u", "-m", "exp.paper_evidence.baseline_rescore",
+        child = shlex.join([os.environ.get("WEAVE_3060_PYTHON", "python3"), "-u", "-m", "exp.paper_evidence.baseline_rescore",
                             "--batch", str(args.batch), "--method", *args.method, "--images", image_arg])
-        log = str(BASE.relative_to(ROOT) / "worker.log").replace("\\", "/")
+        log = posixpath.join(BASE.relative_to(ROOT).as_posix(), "worker.log")
+        remote_eval_cache = posixpath.join(str(REMOTE_POSIX_REPO), "eval_cache")
         worker = (
             "export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 PYTHONUNBUFFERED=1 PYTHONIOENCODING=utf-8 "
-            "HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 WEAVE_ASSET_ROOT=/mnt/i/Latent_Style "
-            "WEAVE_EVAL_CACHE_ROOT=/mnt/i/Latent_Style/eval_cache TORCH_HOME=/mnt/i/Latent_Style/eval_cache/torch; "
+            "HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 "
+            f"WEAVE_ASSET_ROOT={shlex.quote(str(REMOTE_POSIX_REPO.parent))} "
+            f"WEAVE_EVAL_CACHE_ROOT={shlex.quote(remote_eval_cache)} "
+            f"TORCH_HOME={shlex.quote(posixpath.join(remote_eval_cache, 'torch'))}; "
             "unset PYTORCH_CUDA_ALLOC_CONF PYTORCH_ALLOC_CONF; " + child + " > " + shlex.quote(log) +
             " 2>&1; rc=$?; echo $rc > runs/paper_evidence_r3/s1/baseline_rescore/exit_code; exec bash")
         script = (
             "#!/usr/bin/env bash\nset -euo pipefail\n"
-            "cd /mnt/i/Latent_Style/WEAVE\n"
+            f"cd {shlex.quote(str(REMOTE_POSIX_REPO))}\n"
             f"SESSION={shlex.quote(SESSION)}\n"
             "if tmux has-session -t \"$SESSION\" 2>/dev/null; then echo 'Existing baseline rescore session' >&2; exit 2; fi\n"
             "mapfile -t PIDS < <(nvidia-smi --query-compute-apps=pid --format=csv,noheader | sed '/^$/d')\n"
@@ -291,19 +306,27 @@ def main():
             "if ((${#WORKERS[@]})); then printf 'Existing baseline worker: %s\\n' \"${WORKERS[*]}\" >&2; exit 4; fi\n"
             f"tmux new-session -d -s \"$SESSION\" -c \"$PWD\" {shlex.quote(worker)}\n"
             "tmux list-sessions\n")
-        remote_posix = "/mnt/i/Latent_Style/WEAVE/runs/paper_evidence_r3/s1/baseline_rescore/start_worker.sh"
+        remote_posix = posixpath.join(str(REMOTE_POSIX_REPO),
+                                      "runs/paper_evidence_r3/s1/baseline_rescore/start_worker.sh")
         client = paramiko.SSHClient()
         client.load_system_host_keys()
         client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-        client.connect("100.115.18.62", username="Administrator",
+        client.connect(REMOTE_HOST, username=os.environ.get("WEAVE_3060_SFTP_USER", "Administrator"),
                        key_filename=str(Path.home() / ".ssh" / "id_ed25519"), timeout=15)
         try:
             with client.open_sftp() as sftp:
-                with sftp.open("I:/Latent_Style/WEAVE/runs/paper_evidence_r3/s1/baseline_rescore/start_worker.sh", "wb") as stream:
+                remote_script = str(REMOTE_WINDOWS_REPO / "runs" / "paper_evidence_r3" / "s1" /
+                                    "baseline_rescore" / "start_worker.sh").replace("\\", "/")
+                with sftp.open(remote_script, "wb") as stream:
                     stream.write(script.encode("utf-8"))
         finally:
             client.close()
-        result = subprocess.run(["ssh", "3060", "C:\\Windows\\System32\\wsl.exe -d Ubuntu-22.04 --exec bash " + remote_posix],
+        wsl_exe = os.environ.get(
+            "WEAVE_3060_WSL_EXE",
+            str(Path(os.environ.get("WINDIR", str(Path.home().anchor / Path("Windows")))) /
+                "System32" / "wsl.exe"))
+        distro = os.environ.get("WEAVE_3060_WSL_DISTRO", "Ubuntu-22.04")
+        result = subprocess.run(["ssh", "3060", wsl_exe, "-d", distro, "--exec", "bash", remote_posix],
                                 capture_output=True, text=True, timeout=60)
         print(result.stdout, end="", flush=True)
         if result.returncode:

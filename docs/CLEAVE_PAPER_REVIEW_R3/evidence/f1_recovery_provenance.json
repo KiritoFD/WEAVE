@@ -1,0 +1,120 @@
+{
+  "historical_F1_attempt": {
+    "status": "4090 audit returncode 1 after 699.84s",
+    "as_of": "audit_4090_status.json mtime 2026-11-28T07:15:55Z",
+    "original_spec_present_at_4090_known_path": false,
+    "original_summary_present_at_4090_known_path": false
+  },
+  "git_history": {
+    "HEAD": "947a51f36c58629ffe90aa3fd35e659244423401",
+    "selection_commit": "3df7fa01bf7a3e9b76c1232d54fb872bdc1c2bd4",
+    "code_sha256": "761ff356ced1f905850c74baf4444472416132963cfcba818460191a0e1f0594",
+    "selection_ast_sha256": "c4e71ba319883f2070981d5ce89928d2c6c0a8e6528ffdacb48ea1112b6120bf",
+    "selection_code_byte_equal_to_commit": true,
+    "spec_audit_raw_reachable_git_objects": false
+  },
+  "selection_inputs": {
+    "v18_cache_sha256": "1da54ebb4f084818487aebe894430808aba74766c7fb16943ed3aa0f1ad1fdd2",
+    "v18_ordered_train_ids_sha256": "2d89c9561c04a4ca956eb6e434f5e7fe0ea599888b43458779416c3613a28866",
+    "n_v18_ids": 4400,
+    "curation_I_sha256": "355757288ae50c3aa155b52f704b94fcd95b421dc48d2944455a39122b5522b8",
+    "curation_F_sha256": "59ac195bfb5669c8267f8e96566b1be43ff1a584777fc7245e82f983bdbcc20b",
+    "curation_record_fields_identical_except_paths": true,
+    "tasks_I_sha256": "8b578c2bc421f954fba2d76c64ed763d1a91c01522c29181d88f1231b83bbb12",
+    "tasks_F_sha256": "f0e2c861a25b9f7af3527722cadde938fdf8266844317b0e87a013d2b3d71003",
+    "references_I_sha256": "e1666131c4e8b51fa62419e48b18ee057ccf19fbeee8805ed529f3220dbedff6",
+    "references_F_sha256": "7dbc1694b7f47c291aecf365361a3005ed5a43b58fc120280251cadafa7604d2",
+    "selection_json_semantics_I_equals_F": true
+  },
+  "candidate_equivalence": {
+    "I_output_sha256": "9b1b930ae3ff5e4b258a57b54d50618f761b0ac981e89925d30ec55fc696dea7",
+    "F_output_sha256": "d176e2b6040ba96af1a0cbd9da541ab89855e6ef71247f6fa14fd0d728e0ec66",
+    "source_record_identity_without_absolute_path_sha256_I": "f4ead8561aff7c95eb4c15600ef14f325cf1b942c8e53f4ca08fb7201fac422f",
+    "source_record_identity_without_absolute_path_sha256_F": "f4ead8561aff7c95eb4c15600ef14f325cf1b942c8e53f4ca08fb7201fac422f",
+    "ordered_filenames_sha256": "178f7df50618046bc07a6158bef19635a5cb09a3b0375a4669ba17b72e2cf125",
+    "I_F_ordered_selected_records_equal": true,
+    "n_sources": 150,
+    "unique_artists": 38,
+    "source_movements": 29,
+    "artist_ood_file_exists": {
+      "I": 1000,
+      "F": 1000
+    },
+    "manifest_size_matches": {
+      "I": 982,
+      "F": 982
+    }
+  },
+  "historical_summary": {
+    "sha256": "edf397fab6a90cef4811b0db3a25b7a3a3b4a7095607845ed970efbe01a59e6f",
+    "audit": {
+      "n_sources": 150,
+      "n_tasks": 750,
+      "n_unique_source_artists": 38,
+      "unique_source_movements": [
+        "Abstract Art",
+        "Abstract Expressionism",
+        "Art Informel",
+        "Art Nouveau (Modern)",
+        "Baroque",
+        "Cloisonnism",
+        "Concretism",
+        "Costumbrismo",
+        "Cubism",
+        "Cubo-Expressionism",
+        "Expressionism",
+        "Ink and wash painting",
+        "Japonism",
+        "Lyrical Abstraction",
+        "Magic Realism",
+        "Mannerism (Late Renaissance)",
+        "Naïve Art (Primitivism)",
+        "Neo-Expressionism",
+        "Northern Renaissance",
+        "Op Art",
+        "Pop Art",
+        "Post-Impressionism",
+        "Proto Renaissance",
+        "Realism",
+        "Romanticism",
+        "Surrealism",
+        "Symbolism",
+        "Synthetism",
+        "Sōsaku hanga"
+      ],
+      "overlap_train4400_artists": 0,
+      "overlap_v36_seen_artists": 0,
+      "overlap_test750_artists": 0,
+      "overlap_refs_artists": 0,
+      "overlap_pids": 0
+    },
+    "candidate_audit_exact_match": true,
+    "per_arm_aggregate_metrics_not_identity_proof": true,
+    "no_source_rows_artist_list_or_pixel_hashes": true
+  },
+  "evidence_boundary": "The candidate is an exact deterministic replay of original selection statements from commit 3df7fa01 using byte-identical source code and recovered frozen input files. It is not the original artifact. Exact match to historical ordered sources/artist-to-file mapping is not proven because original spec/selected_records/audit/raw task rows are absent, summary is aggregate only, and no identity-bearing hash was stored there. New manifest files are recovered from 3060 and identical on all non-path row data, but existence/size metadata and past environment do not prove the exact path/content versions observed during the Nov 28 F1 run.",
+  "formal_spec_created": false,
+  "current_original_source_byte_verification": {
+    "n_existing_I": 150,
+    "n_existing_4090_original_paths": 150,
+    "n_selected": 150,
+    "I_4090_ordered_source_file_hashes_equal": true,
+    "ordered_original_file_sha256": "0da8e112d44399965f4a4b4487c218ded394754deff7d7f997a65c3ce03bc586",
+    "manifest_size_matches": 146,
+    "manifest_size_drift_filenames": [
+      "28734.jpg",
+      "41221.jpg",
+      "15905.jpg",
+      "20803.jpg"
+    ],
+    "limit": "File bytes match current 3060 and current 4090 originals; no historical Nov28 per-file fingerprint exists in F1 summary."
+  },
+  "recovered_assets": {
+    "v36_eval_assets_sha256": "850e214a99cc9ad34ba2e0365568825893d1f959af502db9b5aea4ae90ce8439",
+    "download_receipt": {
+      "path": "runs/paper_evidence_r3/recovery/f1_original_inputs_20261129/download_receipt.json",
+      "sha256": "16fdacc240b8c329dedcca12fe0695a74cdae06b1ebadb192a85780d450ecd51"
+    }
+  },
+  "next_action": "Fresh evaluation on the deterministic rebuilt list under runs/paper_evidence_r3/f1/rebuilt_v1; preserve old aggregate and do not claim the original spec bytes were recovered."
+}
