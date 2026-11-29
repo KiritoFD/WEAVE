@@ -15,7 +15,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-import tempfile
+import time
 import urllib.error
 import urllib.request
 
@@ -25,8 +25,8 @@ REPO_ID = "Qwen/Qwen3-VL-8B-Instruct-GGUF"
 REVISION = "f982a07559d4a2f6c8744d840bf6fccab30eea96"
 ASSET_DIR = Path("/mnt/i/Latent_Style/weights/qwen3-vl-8b-instruct-gguf")
 LLAMA_DIR = Path("/mnt/i/Latent_Style/llama.cpp")
-LLAMA_RELEASE = "b6907"
-LLAMA_REVISION = "bea04522ff1a0d8559ccfd353aa018dcfbb608cc"
+LLAMA_RELEASE = "b12847"
+LLAMA_REVISION = "e18d1b21505423004e48b85403e3c699407e97c1"
 FILES = {
     "Qwen3VL-8B-Instruct-Q4_K_M.gguf": {
         "bytes": 5_027_784_800,
@@ -42,6 +42,16 @@ FILES = {
 ASSET_BYTES = sum(row["bytes"] for row in FILES.values())
 BUFFER_BYTES = 1_000_000_000
 RECEIPT = ROOT / "runs/paper_evidence_r3/vlm_asset_receipt.json"
+BINARY_FILES = {
+    "llama-b12847-bin-ubuntu-cuda-12.8-x64.tar.gz": {
+        "bytes": 227_462_811,
+        "sha256": "c6c776bc19f6e1e4d1265837e12d47e4392bcf7e8f5b2d764fe6b2285677e90d",
+    },
+    "cudart-llama-b12847-bin-ubuntu-cuda-12.8-x64.tar.gz": {
+        "bytes": 594_379_368,
+        "sha256": "faf5e3738c681e401d7cdf801bd1711e4127d1f05508a2f1d883ce135063d50c",
+    },
+}
 
 
 def _url(name: str) -> str:
@@ -149,6 +159,76 @@ def _download(name: str, contract: dict, directory: Path, timeout: int = 180) ->
     return _verified(destination, contract)
 
 
+def _range_download(name, contract, directory, url):
+    """Bounded HTTP ranges avoid a stalled Xet full-file session on Windows."""
+    import requests
+    destination = directory / name
+    current = _verified(destination, contract)
+    if current.get("verified"):
+        return current
+    partial = destination.with_name(name + ".part")
+    offset = partial.stat().st_size if partial.is_file() else 0
+    if offset > contract["bytes"]:
+        raise ValueError("Partial file exceeds pinned byte count: " + str(partial))
+    initial, started, failures = offset, time.monotonic(), 0
+    session = requests.Session()
+    session.headers.update({"User-Agent": "WEAVE-R3-pinned-assets/1"})
+    with partial.open("ab" if offset else "wb") as output:
+        while offset < contract["bytes"]:
+            end = min(offset + 32 * 1024 * 1024 - 1, contract["bytes"] - 1)
+            beginning = offset
+            try:
+                with session.get(url, headers={"Range": f"bytes={offset}-{end}"},
+                                 stream=True, timeout=(30, 180)) as response:
+                    expected = f"bytes {offset}-{end}/{contract['bytes']}"
+                    if response.status_code != 206 or response.headers.get("Content-Range") != expected:
+                        raise RuntimeError(f"Unexpected range response {response.status_code}: "
+                                           f"{response.headers.get('Content-Range')}")
+                    for block in response.iter_content(1024 * 1024):
+                        if block:
+                            output.write(block)
+                            offset += len(block)
+                if offset != end + 1:
+                    raise RuntimeError(f"Incomplete range: {beginning}-{end}, received through {offset}")
+                failures = 0
+            except (requests.RequestException, OSError, RuntimeError) as error:
+                output.flush()
+                failures += 1
+                print(json.dumps({"event": "retry", "file": name, "bytes": offset,
+                                  "attempt": failures, "error": str(error)[:200]}), flush=True)
+                if failures >= 5:
+                    raise RuntimeError("Five consecutive download failures; partial preserved") from error
+                time.sleep(min(30, failures * 5))
+                continue
+            output.flush()
+            elapsed = max(time.monotonic() - started, .01)
+            speed = (offset - initial) / elapsed
+            print(json.dumps({"file": name, "bytes": offset, "total": contract["bytes"],
+                              "mib_s": round(speed / 1024**2, 3),
+                              "eta_seconds": round((contract["bytes"] - offset) / max(speed, .01)),
+                              "utc": _utc()}), flush=True)
+    digest = _hash_file(partial)
+    if digest != contract["sha256"]:
+        raise RuntimeError(f"Final SHA mismatch for {name}: {digest}")
+    os.replace(partial, destination)
+    print("VERIFIED", name, contract["bytes"], digest, flush=True)
+    return _verified(destination, contract)
+
+
+def download_bundle(directory, *, kind="model"):
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    contracts = FILES if kind == "model" else BINARY_FILES
+    records = {}
+    for name, contract in contracts.items():
+        url = _url(name) if kind == "model" else (
+            f"https://github.com/ggml-org/llama.cpp/releases/download/{LLAMA_RELEASE}/{name}")
+        records[name] = _range_download(name, contract, directory, url)
+    result = {"kind": kind, "files": records, "complete": True, "utc": _utc()}
+    write(directory / "download_verified.json", result)
+    return result
+
+
 def _utc() -> str:
     return dt.datetime.now(dt.timezone.utc).isoformat()
 
@@ -201,7 +281,12 @@ def main() -> None:
     parser.add_argument("--prepare", action="store_true", help="Download exactly the two pinned files")
     parser.add_argument("--asset-dir", type=Path, default=ASSET_DIR)
     parser.add_argument("--receipt", type=Path, default=RECEIPT)
+    parser.add_argument("--range-download", choices=("model", "binary"),
+                        help="Download only the pinned bundle, without any server or CUDA operation")
     args = parser.parse_args()
+    if args.range_download:
+        print(json.dumps(download_bundle(args.asset_dir, kind=args.range_download), indent=2), flush=True)
+        return
     result = audit(args.asset_dir, prepare=args.prepare)
     args.receipt.parent.mkdir(parents=True, exist_ok=True)
     write(args.receipt, result)
