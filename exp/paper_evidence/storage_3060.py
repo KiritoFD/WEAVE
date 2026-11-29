@@ -109,7 +109,56 @@ def run():
     print('MANIFEST', REPORT, flush=True)
 
 
+def install_b3_reuse():
+    """Restore archived scores only after matching all frozen input assets."""
+    import tarfile
+    work = ROOT / 'runs/paper_evidence_r3'
+    expected = json.loads((work/'b3_reuse_inputs.json').read_text())
+    for relative, wanted in expected.items():
+        actual = digest(ROOT/relative)
+        if actual != wanted:
+            raise ValueError(f'B3 archived input differs: {relative}')
+    files = json.loads((work/'b3_reuse_manifest.json').read_text())
+    with tarfile.open(work/'b3_reuse.tgz') as archive:
+        for member in archive.getmembers():
+            path = (ROOT/member.name).resolve()
+            if not path.is_relative_to(ROOT.resolve()) or not member.isfile():
+                raise ValueError(f'Invalid archive member: {member.name}')
+            if path.exists():
+                if digest(path) != files[member.name]:
+                    raise ValueError(f'Different existing score: {member.name}')
+            else:
+                path.parent.mkdir(parents=True,exist_ok=True)
+                with archive.extractfile(member) as stream, path.open('wb') as out:
+                    shutil.copyfileobj(stream,out)
+            if digest(path)!=files[member.name]:raise ValueError(member.name)
+    from exp.v35_final.common import make_v35_schedule
+    tasks=json.loads((ROOT/'eval_protocol/tasks_750.json').read_text())['tasks']
+    ids={t['task_id'] for t in tasks}
+    aliases=[]
+    for level,knob in (('s085',.85),('s100',1.0)):
+        schedule=make_v35_schedule(knob,ws_mul=1.0,wc_mul=1.2,dtau0=-.05)
+        for cell,original,startpoint in (('44_raw','P9_Ponly_raw_src','raw_src'),('44_ea3','P8_CLEAVE_Final','ecore_a3')):
+            source_tag=f'{original}_{level}';target_tag=f'R3B3_{cell}_{level}'
+            meta=json.loads((ROOT/'runs/v35_final/raw'/source_tag/'meta.json').read_text())
+            score=json.loads((ROOT/'runs/v35_final/measured'/source_tag/'eval.json').read_text())
+            if meta.get('schedule')!=schedule or meta.get('startpoint_mode')!=startpoint or meta.get('steps')!=6:
+                raise ValueError(f'Archived B3 schedule mismatch: {source_tag}')
+            if len(score['rows'])!=750 or {r['task_id'] for r in score['rows']}!=ids:
+                raise ValueError(f'Archived B3 task coverage mismatch: {source_tag}')
+            for tier in ('raw','measured'):
+                target=ROOT/'runs/v35_final'/tier/target_tag
+                source=ROOT/'runs/v35_final'/tier/source_tag
+                if not target.exists():target.symlink_to(source,target_is_directory=True)
+                elif target.resolve()!=source.resolve():
+                    raise ValueError(f'Generated B3 output already present; preserve it: {target}')
+            aliases.append({'arm':target_tag,'original':source_tag,'raw_scope':'Archived metadata; pixel shards retained on 4090. Scores used for factorial statistics.'})
+    (work/'b3_reuse_verified.json').write_text(json.dumps({'inputs':expected,'files':files,'aliases':aliases},indent=2))
+    print('B3_REUSE_VERIFIED',len(aliases),'arms',flush=True)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args()
-    run()
+    parser.add_argument('--install-b3-reuse',action='store_true')
+    args=parser.parse_args()
+    install_b3_reuse() if args.install_b3_reuse else run()
