@@ -6,13 +6,15 @@ Bootstrap resamples SOURCE clusters with replacement and keeps duplicate draws.
 from __future__ import annotations
 
 from collections import defaultdict
-from typing import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 
 import numpy as np
 
 STYLES = ("Early_Renaissance", "Impressionism", "Minimalism", "Rococo", "Ukiyo_e")
 QUALITY = ("dino_s", "dino_c", "lpips", "target_top1", "target_margin", "dT",
            "G", "clip_s", "style_affinity", "pred_eq_src", "pred_eq_imp", "extra_specificity")
+CI_METRICS = ("target_top1", "target_margin", "dT", "G", "dino_s",
+              "clip_s", "style_affinity", "dino_c", "lpips")
 
 
 def _styles(styles=None):
@@ -100,6 +102,40 @@ def target_switch_response(rows: Sequence[Mapping], styles=None) -> dict:
             "per_source_target": per_source_target}
 
 
+class _SourceBootstrap:
+    """Reuse source grouping and identical seeded draws within one report."""
+
+    def __init__(self, clusters, *, n_boot, seed, draws=None, draw_cache=None):
+        clusters = np.asarray(clusters, str)
+        names, self.inverse = np.unique(clusters, return_inverse=True)
+        self.n_clusters = len(names)
+        self.n_rows = len(clusters)
+        self.counts = np.bincount(self.inverse, minlength=self.n_clusters)
+        if draws is None:
+            if draw_cache is not None and self.n_clusters in draw_cache:
+                draws = draw_cache[self.n_clusters]
+            else:
+                draws = np.random.default_rng(seed).integers(
+                    0, self.n_clusters, size=(n_boot, self.n_clusters))
+                if draw_cache is not None:
+                    draw_cache[self.n_clusters] = draws
+        self.draws = draws
+        self.denominators = self.counts[draws].sum(1).clip(min=1)
+
+    def confidence_interval(self, values) -> dict:
+        values = np.asarray(values, float)
+        if values.ndim != 1 or len(values) != self.n_rows or len(values) == 0:
+            raise ValueError("non-empty 1-D values and clusters of equal length required")
+        if not np.isfinite(values).all():
+            raise ValueError("bootstrap values must be finite")
+        sums = np.bincount(self.inverse, weights=values, minlength=self.n_clusters)
+        picked = sums[self.draws].sum(1) / self.denominators
+        lo, hi = np.percentile(picked, [2.5, 97.5])
+        return {"mean": float(values.mean()), "ci95": [float(lo), float(hi)],
+                "n": len(values), "n_clusters": self.n_clusters,
+                "excludes_zero": bool(lo > 0 or hi < 0)}
+
+
 def bootstrap_source_ci(values, clusters, *, n_boot: int = 4000, seed: int = 0,
                         draws=None) -> dict:
     """Mean CI by resampling sources with replacement (duplicates preserved)."""
@@ -109,16 +145,7 @@ def bootstrap_source_ci(values, clusters, *, n_boot: int = 4000, seed: int = 0,
         raise ValueError("non-empty 1-D values and clusters of equal length required")
     if not np.isfinite(values).all():
         raise ValueError("bootstrap values must be finite")
-    names, inv = np.unique(clusters, return_inverse=True)
-    sums = np.bincount(inv, weights=values, minlength=len(names))
-    counts = np.bincount(inv, minlength=len(names))
-    if draws is None:
-        draws = np.random.default_rng(seed).integers(0, len(names), size=(n_boot, len(names)))
-    picked = sums[draws].sum(1) / counts[draws].sum(1).clip(min=1)
-    lo, hi = np.percentile(picked, [2.5, 97.5])
-    return {"mean": float(values.mean()), "ci95": [float(lo), float(hi)],
-            "n": int(len(values)), "n_clusters": int(len(names)),
-            "excludes_zero": bool(lo > 0 or hi < 0)}
+    return _SourceBootstrap(clusters, n_boot=n_boot, seed=seed, draws=draws).confidence_interval(values)
 
 
 def summarize_rows(rows, styles=None, *, require_full=False, n_boot: int = 4000,
@@ -126,23 +153,33 @@ def summarize_rows(rows, styles=None, *, require_full=False, n_boot: int = 4000,
     styles = _styles(styles)
     rows = enrich_rows(rows, styles, require_full=require_full,
                        expected_sources=expected_sources)
+    # Every metric previously recreated the same RNG and source grouping. Keep
+    # this cache report-local: no global arrays survive between evaluations.
+    draw_cache = {}
+
     def block(group):
         if not group:
             return {"n": 0, "means": {}, "source_ci": {}}
+        columns = {key: [row[key] for row in group if key in row] for key in QUALITY}
+        bootstrap = _SourceBootstrap([row["src_stem"] for row in group],
+                                     n_boot=n_boot, seed=seed, draw_cache=draw_cache)
         return {"n": len(group),
-                "means": {k: (float(np.mean([r[k] for r in group if k in r]))
-                              if any(k in r for r in group) else None) for k in QUALITY},
-                "source_ci": {k: bootstrap_source_ci([r[k] for r in group if k in r],
-                                                     [r["src_stem"] for r in group if k in r],
-                                                     n_boot=n_boot, seed=seed)
-                              for k in ("target_top1", "target_margin", "dT", "G",
-                                        "dino_s", "clip_s", "style_affinity", "dino_c", "lpips")
-                              if all(k in r for r in group)}}
-    cross = [r for r in rows if r["is_cross"]]
-    same = [r for r in rows if not r["is_cross"]]
-    per_target = {s: block([r for r in cross if r["tgt_style"] == s]) for s in styles}
-    routes = {f"{a}->{b}": block([r for r in cross
-                                  if r["src_style"] == a and r["tgt_style"] == b])
+                "means": {key: float(np.mean(values)) if values else None
+                          for key, values in columns.items()},
+                "source_ci": {key: bootstrap.confidence_interval(columns[key])
+                              for key in CI_METRICS if len(columns[key]) == len(group)}}
+
+    cross, same = [], []
+    target_rows, route_rows = defaultdict(list), defaultdict(list)
+    for row in rows:
+        if row["is_cross"]:
+            cross.append(row)
+            target_rows[row["tgt_style"]].append(row)
+            route_rows[(row["src_style"], row["tgt_style"])].append(row)
+        else:
+            same.append(row)
+    per_target = {s: block(target_rows[s]) for s in styles}
+    routes = {f"{a}->{b}": block(route_rows[(a, b)])
               for a in styles for b in styles if a != b}
     switch = {"mean": None, "per_source": {}}
     try:
@@ -182,8 +219,11 @@ def paired_cluster_ci(
     if not sub:
         raise ValueError("no matching rows for paired_cluster_ci")
     clusters = [str(r["src_stem"]) for r in sub]
+    bootstrap = None
     out = {}
     for m in metrics:
         diffs = [float(r[m]) - float(eb_map[r["task_id"]][m]) for r in sub]
-        out[m] = bootstrap_source_ci(diffs, clusters, n_boot=n_boot, seed=seed)
+        if bootstrap is None:
+            bootstrap = _SourceBootstrap(clusters, n_boot=n_boot, seed=seed)
+        out[m] = bootstrap.confidence_interval(diffs)
     return out
