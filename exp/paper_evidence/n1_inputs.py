@@ -515,8 +515,11 @@ def build(base=BASE, *, materialize=True):
         for method in baseline_available:
             if _external_path(method, task, index).is_file():
                 baseline_available[method].append(task["task_id"])
+    # Task IDs are frozen independently of output availability. Missing external
+    # RGB is recorded per role below; dropping rows would alter the preregistered
+    # style-stratum sample and its 40+20 core/extension blocks.
     eligible = set.intersection(*(set(v) for v in baseline_available.values()))
-    cross = select_cross(tasks, eligible_ids=eligible)
+    cross = select_cross(tasks)
     f1_contract = jsonl(F1 / "f1_reference_contract.jsonl")
     balanced = read(F1 / "report/artist_balanced190.json")
     holdout = select_holdout(f1_contract, balanced, calibration)
@@ -550,7 +553,7 @@ def build(base=BASE, *, materialize=True):
     calibration_ids = {r["task_id"] for r in calibration["calibrations"]}
     require(not formal_ids & calibration_ids, "N0 and formal task IDs overlap")
     manifest = {"schema": "n1_vlm_inputs_v1", "selection_seed": SEED,
-        "selection": {"class_instance_rule": "3 input-only SHA-ranked tasks with all four frozen external RGB files present in each of 20 source-target style strata; first two strata rows form core40, third extension20; per-stratum hash fallback",
+        "selection": {"class_instance_rule": "3 input-only SHA-ranked tasks in each of 20 source-target style strata; first two strata rows form core40, third extension20; task selection independent of RGB output presence",
                       "artist_rule": "one task for each of 38 artists then hash fill to 12 per target; excludes 12 N0 sources and tasks",
                       "external_rgb_availability": {name: {"n_present": len(ids), "missing": 750-len(ids)}
                                                      for name, ids in baseline_available.items()},
