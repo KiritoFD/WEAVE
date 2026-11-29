@@ -35,7 +35,7 @@ def _ns10_complete():
         return False
     try:
         data = json.loads(path.read_text(encoding='utf-8-sig'))
-        return data.get('n_total', 0) >= 650 and data.get('inputs', {}).get('n_wikiart_sample', 0) >= 500
+        return data.get('schema') == 'r3_ns10_audit_v2' and data.get('n_total', 0) >= 650 and data.get('inputs', {}).get('n_wikiart_sample', 0) >= 500
     except (OSError, ValueError, TypeError):
         return False
 
