@@ -78,7 +78,6 @@ def run():
     restore_directory('runs/v35_3060_opt/trt_engines', records, engines)
     explicit = [
         'runs/v34_frontier/stage_c/C2_44m_q32/C2_44m_q32_final.pt',
-        'runs/v32_nodino/cache/cnx_stiefel_cache.pt',
         'runs/v32_nodino/cache/k8_cnx417_bank.pt',
         'runs/v34_frontier/cache/v34_analytic_priors.pt',
         'runs/v35_final/p8_final_report.json',

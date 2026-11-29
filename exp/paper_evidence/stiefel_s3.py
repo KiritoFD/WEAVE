@@ -1,6 +1,6 @@
 """R3 F7 NS10 deployment audit using the verified local V35 bundle."""
 from __future__ import annotations
-import json,time
+import argparse,json,time
 from pathlib import Path
 import numpy as np
 import torch
@@ -22,12 +22,13 @@ def run(max_wikiart=500,batch_size=16):
  wiki=ROOT/'datasets/wikiart_new_512'
  n_wiki=0
  if wiki.exists():
-  files=sorted(wiki.rglob('*.jpg'))
+  files=sorted(p for p in wiki.rglob('*') if p.suffix.lower() in ('.jpg','.jpeg','.png'))
   if files:
-   step=max(1,len(files)//max_wikiart)
-   selected=files[::step][:max_wikiart]
-   entries.extend((f'wikiart::{p.stem}',p) for p in selected)
-   n_wiki=len(selected)
+    # Deterministic exact cap avoids the floor-step occasionally selecting 501.
+    ids=np.linspace(0,len(files)-1,min(max_wikiart,len(files)),dtype=np.int64)
+    selected=[files[i] for i in ids]
+  entries.extend((f'wikiart::{p.stem}',p) for p in selected)
+  n_wiki=len(selected)
  gram_frob=[];gram_spec=[];svd_gram=[];cos=[];rmse=[];cond=[];outliers=[]
  eye=torch.eye(32,device='cuda',dtype=torch.float32)
  for st in range(0,len(entries),batch_size):
@@ -59,4 +60,11 @@ def run(max_wikiart=500,batch_size=16):
  outliers.sort(key=lambda x:-x[1])
  rep={'utc':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'protocol':'NS10 Newton-Schulz vs FP32 SVD on identical FP16 ConvNeXt feature inputs; no weights changed.','inputs':{'tasks_sha256':sha(ROOT/'eval_protocol/tasks_750.json'),'bundle_manifest_sha256':sha(BUNDLE/'manifest.json'),'n_test_sources':len(tasks['sources']),'n_wikiart_sample':n_wiki,'wikiart_sample_cap':max_wikiart,'batch_size':batch_size},'n_total':len(entries),'ns10_gram_frob_err':stats(gram_frob),'ns10_gram_spectral_err':stats(gram_spec),'svd_gram_frob_err_mean':float(np.mean(svd_gram)),'q16_cosine_vs_svd':{'mean':float(np.mean(cos)),'p05':float(np.percentile(cos,5)),'min':float(np.min(cos))},'q16_rmse_vs_svd':{'mean':float(np.mean(rmse)),'p95':float(np.percentile(rmse,95)),'max':float(np.max(rmse))},'sigma_ratio_s1_over_s32':stats(cond),'worst_5_outliers':[{'stem':n,'gram_frob':f,'gram_spec':s,'cos_vs_svd':c,'cond_ratio':r} for n,f,s,c,r in outliers[:5]],'elapsed_seconds':time.monotonic()-start}
  write(OUT,rep);print(json.dumps(rep,indent=2),flush=True);return rep
-if __name__=='__main__':run()
+if __name__=='__main__':
+ ap=argparse.ArgumentParser()
+ ap.add_argument('--max-wikiart',type=int,default=500)
+ ap.add_argument('--batch-size',type=int,default=16)
+ args=ap.parse_args()
+ result=run(max_wikiart=args.max_wikiart,batch_size=args.batch_size)
+ if args.max_wikiart and result['inputs']['n_wikiart_sample'] < args.max_wikiart:
+  raise SystemExit(f"NS10 audit only sampled {result['inputs']['n_wikiart_sample']} WikiArt images; expected {args.max_wikiart}")

@@ -14,9 +14,10 @@ SESSION = 'cleave-r3-continue'
 STAGES = [
     ('sg_score', ['exp.paper_evidence.score_sg_instances', '--expected-sg-sha256', '5d9c748c646ddcae2d66ac71f9b38eb99019e9adbe70a8adda524348e434dda3']),
     ('validate_s2', ['exp.paper_evidence.validate_s2']),
-    ('ns10', ['exp.paper_evidence.stiefel_s3']),
+    ('ns10', ['exp.paper_evidence.stiefel_s3', '--max-wikiart', '500']),
     ('deploy_e', ['exp.paper_evidence.deploy_s3', '--mode', 'e']),
     ('deploy_p', ['exp.paper_evidence.deploy_s3', '--mode', 'p']),
+    ('factorial_b3', ['exp.paper_evidence.factorial_b3']),
 ]
 
 
@@ -26,6 +27,31 @@ def save(data):
     tmp = OUT / 'status.tmp'
     tmp.write_text(json.dumps(data, indent=2), encoding='utf-8')
     tmp.replace(OUT / 'status.json')
+
+
+def _ns10_complete():
+    path = ROOT / 'runs/paper_audit/f7_3060/stiefel_ns10_audit.json'
+    if not path.is_file():
+        return False
+    try:
+        data = json.loads(path.read_text(encoding='utf-8-sig'))
+        return data.get('n_total', 0) >= 650 and data.get('inputs', {}).get('n_wikiart_sample', 0) >= 500
+    except (OSError, ValueError, TypeError):
+        return False
+
+
+def _deploy_complete(mode):
+    try:
+        from .deploy_s3 import POINTS, VARIANTS, _contract, _paths, _valid_raw
+        tag, _, _ = _paths(mode, VARIANTS[1])
+        report = OUT.parent / 's3' / f'deploy_{mode}_{POINTS[mode][0]}.json'
+        result = json.loads(report.read_text(encoding='utf-8'))
+        contract = _contract(mode)
+        if result.get('generation_contract') != contract:
+            return False
+        return all(_valid_raw(_paths(mode, variant)[1], contract) for variant in VARIANTS)
+    except (OSError, ValueError, KeyError, TypeError, FileNotFoundError):
+        return False
 
 
 def run():
@@ -43,6 +69,17 @@ def run():
     status_path = OUT / 'status.json'
     old = json.loads(status_path.read_text()) if status_path.exists() else {}
     done = {k: v for k, v in old.get('stages', {}).items() if v.get('status') == 'complete'}
+    if _ns10_complete():
+        done['ns10'] = {'status': 'complete', 'reused': True}
+    else:
+        done.pop('ns10', None)
+    done['sg_score'] = {'status': 'complete', 'reused': True} if (ROOT / 'runs/paper_evidence_r3/s2/matched_one_instance_comparison.json').is_file() else done.get('sg_score', {})
+    done['validate_s2'] = {'status': 'complete', 'reused': True} if (ROOT / 'runs/paper_evidence_r3/s2/s2_validation.json').is_file() else done.get('validate_s2', {})
+    for mode, stage in (('e', 'deploy_e'), ('p', 'deploy_p')):
+        if _deploy_complete(mode):
+            done[stage] = {'status': 'complete', 'reused': True}
+        else:
+            done.pop(stage, None)
     state = {'pid': os.getpid(), 'root': str(ROOT), 'python': sys.executable, 'state': 'running', 'stages': done}
     for name, args in STAGES:
         if name in done:
@@ -56,10 +93,17 @@ def run():
             state['stages'][name]['pid'] = child.pid
             save(state)
             rc = child.wait()
-        state['stages'][name].update(status='complete' if rc == 0 else 'failed_skipped', exit_code=rc, finished_utc=dt.datetime.now(dt.timezone.utc).isoformat())
+        state['stages'][name].update(status='complete' if rc == 0 else 'failed', exit_code=rc, finished_utc=dt.datetime.now(dt.timezone.utc).isoformat())
         save(state)
         print('FINISH', name, rc, flush=True)
-    state.update(state='finished', current=None)
+    failures = [name for name, info in state['stages'].items() if info['status'] != 'complete']
+    if failures:
+        state['state'] = 'needs_retry'
+        state['current'] = None
+        state['retry_stages'] = failures
+        save(state)
+        raise RuntimeError(f'Queue retained pending stages for retry: {failures}')
+    state.update(state='finished' if not failures else 'needs_retry', current=None, retry_stages=failures)
     save(state)
 
 

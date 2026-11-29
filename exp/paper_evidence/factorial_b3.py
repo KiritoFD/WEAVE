@@ -115,8 +115,11 @@ def run(device='cuda'):
     write(cp,contract)
     tasks=read(ROOT/'eval_protocol/tasks_750.json')['tasks'];arms={}
     for cell,(ckey,startpoint) in ARMS.items():
-        tag=f'R3B3_{cell}_s085'
-        old=_load_existing(tag,{'startpoint':startpoint})
+        # eval_pcore_test750 appends its own ``_s085`` level suffix.
+        # Keep the prefix here so the canonical final tag is exactly once.
+        tag=f'R3B3_{cell}'
+        full_tag=f'{tag}_s085'
+        old=_load_existing(full_tag,{'startpoint':startpoint})
         if old is not None:
             arms[cell]=old;continue
         ck=ckpts['22M' if ckey=='C0_22m_q32' else '44M']
@@ -127,11 +130,10 @@ def run(device='cuda'):
         del pcore
         import torch
         torch.cuda.empty_cache()
-        arm=f'{tag}_s085'
-        raw=V35_OUT/'raw'/arm/'meta.json'
+        raw=V35_OUT/'raw'/full_tag/'meta.json'
         meta=read(raw)
-        if meta.get('startpoint_mode')!=startpoint or int(meta.get('steps',-1))!=6:raise ValueError(f'{arm}: final raw contract mismatch')
-        result_rows=read_json(V35_OUT/'measured'/arm/'eval.json')['rows']
+        if meta.get('startpoint_mode')!=startpoint or int(meta.get('steps',-1))!=6:raise ValueError(f'{full_tag}: final raw contract mismatch')
+        result_rows=read_json(V35_OUT/'measured'/full_tag/'eval.json')['rows']
         if len(result_rows)!=750:raise ValueError(f'{arm}: expected 750 measured rows')
         arms[cell]=result_rows
         write(work/'partial.json',{'completed_cells':list(arms),'remaining_cells':[k for k in ARMS if k not in arms],
@@ -157,6 +159,7 @@ def main():
                  'proxy_substitution':'forbidden'}
         write(OUT/'capacity_factorial'/'blocked.json',blocked)
         print(json.dumps(blocked,ensure_ascii=False),flush=True)
+        raise SystemExit(2)
 
 
 if __name__=='__main__':main()
