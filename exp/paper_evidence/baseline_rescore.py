@@ -14,6 +14,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+import shlex
 
 import numpy as np
 
@@ -217,22 +218,45 @@ def main():
                   "missing", len(missing), flush=True)
         return
     if args.launch:
-        if subprocess.run(["tmux", "has-session", "-t", SESSION], capture_output=True).returncode == 0:
-            raise SystemExit("Existing rescore session; inspect instead of duplicating")
-        gpu = subprocess.check_output(["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"], text=True)
-        if gpu.strip():
-            raise SystemExit(f"GPU already has compute processes: {gpu.strip()}")
-        env = os.environ.copy()
-        env.update(OMP_NUM_THREADS="4", MKL_NUM_THREADS="4", PYTHONUNBUFFERED="1",
-                   PYTHONIOENCODING="utf-8", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1",
-                   WEAVE_EVAL_CACHE_ROOT=str(ROOT.parent / "eval_cache"), TORCH_HOME=str(ROOT.parent / "eval_cache/torch"))
-        env.pop("PYTORCH_CUDA_ALLOC_CONF", None)
+        import paramiko
         BASE.mkdir(parents=True, exist_ok=True)
-        import shlex
-        command = shlex.join([sys.executable, "-u", "-m", "exp.paper_evidence.baseline_rescore",
-                              "--batch", str(args.batch), "--method", *args.method, "--images", str(args.images)])
-        command += " > " + shlex.quote(str(BASE / "worker.log")) + " 2>&1"
-        subprocess.run(["tmux", "new-session", "-d", "-s", SESSION, "-c", str(ROOT), command], check=True, env=env)
+        image_arg = args.images.resolve().relative_to(ROOT).as_posix()
+        child = shlex.join(["/usr/bin/python3", "-u", "-m", "exp.paper_evidence.baseline_rescore",
+                            "--batch", str(args.batch), "--method", *args.method, "--images", image_arg])
+        log = str(BASE.relative_to(ROOT) / "worker.log").replace("\\", "/")
+        worker = (
+            "export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 PYTHONUNBUFFERED=1 PYTHONIOENCODING=utf-8 "
+            "HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 WEAVE_ASSET_ROOT=/mnt/i/Latent_Style "
+            "WEAVE_EVAL_CACHE_ROOT=/mnt/i/Latent_Style/eval_cache TORCH_HOME=/mnt/i/Latent_Style/eval_cache/torch; "
+            "unset PYTORCH_CUDA_ALLOC_CONF PYTORCH_ALLOC_CONF; " + child + " > " + shlex.quote(log) +
+            " 2>&1; rc=$?; echo $rc > runs/paper_evidence_r3/s1/baseline_rescore/exit_code; exec bash")
+        script = (
+            "#!/usr/bin/env bash\nset -euo pipefail\n"
+            "cd /mnt/i/Latent_Style/WEAVE\n"
+            f"SESSION={shlex.quote(SESSION)}\n"
+            "if tmux has-session -t \"$SESSION\" 2>/dev/null; then echo 'Existing baseline rescore session' >&2; exit 2; fi\n"
+            "mapfile -t PIDS < <(nvidia-smi --query-compute-apps=pid --format=csv,noheader | sed '/^$/d')\n"
+            "if ((${#PIDS[@]})); then printf 'GPU has compute PIDs: %s\\n' \"${PIDS[*]}\" >&2; exit 3; fi\n"
+            f"tmux new-session -d -s \"$SESSION\" -c \"$PWD\" {shlex.quote(worker)}\n"
+            "tmux list-sessions\n")
+        remote_posix = "/mnt/i/Latent_Style/WEAVE/runs/paper_evidence_r3/s1/baseline_rescore/start_worker.sh"
+        client = paramiko.SSHClient()
+        client.load_system_host_keys()
+        client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+        client.connect("100.115.18.62", username="Administrator",
+                       key_filename=str(Path.home() / ".ssh" / "id_ed25519"), timeout=15)
+        try:
+            with client.open_sftp() as sftp:
+                with sftp.open("I:/Latent_Style/WEAVE/runs/paper_evidence_r3/s1/baseline_rescore/start_worker.sh", "wb") as stream:
+                    stream.write(script.encode("utf-8"))
+        finally:
+            client.close()
+        result = subprocess.run(["ssh", "3060", "C:\\Windows\\System32\\wsl.exe -d Ubuntu-22.04 --exec bash " + remote_posix],
+                                capture_output=True, text=True, timeout=60)
+        print(result.stdout, end="", flush=True)
+        if result.returncode:
+            print(result.stderr, file=sys.stderr, flush=True)
+            raise SystemExit(result.returncode)
         print("LAUNCHED", SESSION, flush=True)
         return
     run(args.method, batch_size=args.batch, image_root=args.images)
