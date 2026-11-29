@@ -1,0 +1,4416 @@
+{
+  "schema": "r3_b3_existing_eight_arm_effects_v2",
+  "utc": "2026-11-29T09:59:11.526881+00:00",
+  "protocol": "Frozen B3 rows; exact canonical test750 task/source/split validation; Cross600 primary, Same150 separate, All750 supplemental. No generation or training.",
+  "inputs": {
+    "tasks_sha256": "8b578c2bc421f954fba2d76c64ed763d1a91c01522c29181d88f1231b83bbb12",
+    "eval_files": {
+      "s085": {
+        "22_raw": {
+          "path": "runs/v35_final/measured/R3B3_22_raw_s085/eval.json",
+          "sha256": "f5e40e856e7d1521e05adad469c093084dd816f24e80ce809f476a78df7fc48e",
+          "n_rows": 750,
+          "cross600": 600,
+          "same150": 150,
+          "n_source_clusters": 150,
+          "task_ids_sha256": "68811ce415dd61d8feeecd7457c91f330a033c9afd092a89add041e11316caa9",
+          "source_follow_audit": {
+            "status": "available",
+            "n_available": 750,
+            "n_missing": 0,
+            "coverage_by_split": {
+              "Cross600": 600,
+              "Same150": 150,
+              "All750": 750
+            },
+            "saved_field_counts": {
+              "csd_scores_5": 750,
+              "src_top1": 0,
+              "source_top1": 0,
+              "src_follow": 0,
+              "pred_eq_src": 750
+            },
+            "derivation_counts": {
+              "argmax(csd_scores_5)==canonical_source_style_id": 750
+            },
+            "saved_binary_flags_verified": 750,
+            "argmax_ties": 0,
+            "argmax_tie_rule": "first index, matching numpy and the frozen evaluator",
+            "available_task_ids_sha256": "68811ce415dd61d8feeecd7457c91f330a033c9afd092a89add041e11316caa9",
+            "missing_policy": "Source-lock effects unavailable unless every cell has all canonical IDs; target prediction errors are never substituted for source-follow."
+          }
+        },
+        "22_ea3": {
+          "path": "runs/v35_final/measured/R3B3_22_ea3_s085/eval.json",
+          "sha256": "2468cb18e6d26477ed49e782496db6232148981b274d838ff39fc8dcb5820fce",
+          "n_rows": 750,
+          "cross600": 600,
+          "same150": 150,
+          "n_source_clusters": 150,
+          "task_ids_sha256": "68811ce415dd61d8feeecd7457c91f330a033c9afd092a89add041e11316caa9",
+          "source_follow_audit": {
+            "status": "available",
+            "n_available": 750,
+            "n_missing": 0,
+            "coverage_by_split": {
+              "Cross600": 600,
+              "Same150": 150,
+              "All750": 750
+            },
+            "saved_field_counts": {
+              "csd_scores_5": 750,
+              "src_top1": 0,
+              "source_top1": 0,
+              "src_follow": 0,
+              "pred_eq_src": 750
+            },
+            "derivation_counts": {
+              "argmax(csd_scores_5)==canonical_source_style_id": 750
+            },
+            "saved_binary_flags_verified": 750,
+            "argmax_ties": 0,
+            "argmax_tie_rule": "first index, matching numpy and the frozen evaluator",
+            "available_task_ids_sha256": "68811ce415dd61d8feeecd7457c91f330a033c9afd092a89add041e11316caa9",
+            "missing_policy": "Source-lock effects unavailable unless every cell has all canonical IDs; target prediction errors are never substituted for source-follow."
+          }
+        },
+        "44_raw": {
+          "path": "runs/v35_final/measured/R3B3_44_raw_s085/eval.json",
+          "sha256": "531ed74aab96d9ecc92f015a83c182ef09d53432951dcf38af41e511b9fe38ee",
+          "n_rows": 750,
+          "cross600": 600,
+          "same150": 150,
+          "n_source_clusters": 150,
+          "task_ids_sha256": "68811ce415dd61d8feeecd7457c91f330a033c9afd092a89add041e11316caa9",
+          "source_follow_audit": {
+            "status": "available",
+            "n_available": 750,
+            "n_missing": 0,
+            "coverage_by_split": {
+              "Cross600": 600,
+              "Same150": 150,
+              "All750": 750
+            },
+            "saved_field_counts": {
+              "csd_scores_5": 750,
+              "src_top1": 0,
+              "source_top1": 0,
+              "src_follow": 0,
+              "pred_eq_src": 750
+            },
+            "derivation_counts": {
+              "argmax(csd_scores_5)==canonical_source_style_id": 750
+            },
+            "saved_binary_flags_verified": 750,
+            "argmax_ties": 0,
+            "argmax_tie_rule": "first index, matching numpy and the frozen evaluator",
+            "available_task_ids_sha256": "68811ce415dd61d8feeecd7457c91f330a033c9afd092a89add041e11316caa9",
+            "missing_policy": "Source-lock effects unavailable unless every cell has all canonical IDs; target prediction errors are never substituted for source-follow."
+          }
+        },
+        "44_ea3": {
+          "path": "runs/v35_final/measured/R3B3_44_ea3_s085/eval.json",
+          "sha256": "9abed6c7123ed1400906228bbe7dcfb96d0071e4366332de38391dd4f6dd2392",
+          "n_rows": 750,
+          "cross600": 600,
+          "same150": 150,
+          "n_source_clusters": 150,
+          "task_ids_sha256": "68811ce415dd61d8feeecd7457c91f330a033c9afd092a89add041e11316caa9",
+          "source_follow_audit": {
+            "status": "available",
+            "n_available": 750,
+            "n_missing": 0,
+            "coverage_by_split": {
+              "Cross600": 600,
+              "Same150": 150,
+              "All750": 750
+            },
+            "saved_field_counts": {
+              "csd_scores_5": 750,
+              "src_top1": 0,
+              "source_top1": 0,
+              "src_follow": 0,
+              "pred_eq_src": 750
+            },
+            "derivation_counts": {
+              "argmax(csd_scores_5)==canonical_source_style_id": 750
+            },
+            "saved_binary_flags_verified": 750,
+            "argmax_ties": 0,
+            "argmax_tie_rule": "first index, matching numpy and the frozen evaluator",
+            "available_task_ids_sha256": "68811ce415dd61d8feeecd7457c91f330a033c9afd092a89add041e11316caa9",
+            "missing_policy": "Source-lock effects unavailable unless every cell has all canonical IDs; target prediction errors are never substituted for source-follow."
+          }
+        }
+      },
+      "s100": {
+        "22_raw": {
+          "path": "runs/v35_final/measured/R3B3_22_raw_s100/eval.json",
+          "sha256": "c5998301ea94e3b16ac7521a9e9a6767ca3bad7351004233d3b7ace0f70d4c98",
+          "n_rows": 750,
+          "cross600": 600,
+          "same150": 150,
+          "n_source_clusters": 150,
+          "task_ids_sha256": "68811ce415dd61d8feeecd7457c91f330a033c9afd092a89add041e11316caa9",
+          "source_follow_audit": {
+            "status": "available",
+            "n_available": 750,
+            "n_missing": 0,
+            "coverage_by_split": {
+              "Cross600": 600,
+              "Same150": 150,
+              "All750": 750
+            },
+            "saved_field_counts": {
+              "csd_scores_5": 750,
+              "src_top1": 0,
+              "source_top1": 0,
+              "src_follow": 0,
+              "pred_eq_src": 750
+            },
+            "derivation_counts": {
+              "argmax(csd_scores_5)==canonical_source_style_id": 750
+            },
+            "saved_binary_flags_verified": 750,
+            "argmax_ties": 0,
+            "argmax_tie_rule": "first index, matching numpy and the frozen evaluator",
+            "available_task_ids_sha256": "68811ce415dd61d8feeecd7457c91f330a033c9afd092a89add041e11316caa9",
+            "missing_policy": "Source-lock effects unavailable unless every cell has all canonical IDs; target prediction errors are never substituted for source-follow."
+          }
+        },
+        "22_ea3": {
+          "path": "runs/v35_final/measured/R3B3_22_ea3_s100/eval.json",
+          "sha256": "f1e08fab6d1459d35fe0614e89d52bb0852a75e272b92267658bae4cd20c3cf5",
+          "n_rows": 750,
+          "cross600": 600,
+          "same150": 150,
+          "n_source_clusters": 150,
+          "task_ids_sha256": "68811ce415dd61d8feeecd7457c91f330a033c9afd092a89add041e11316caa9",
+          "source_follow_audit": {
+            "status": "available",
+            "n_available": 750,
+            "n_missing": 0,
+            "coverage_by_split": {
+              "Cross600": 600,
+              "Same150": 150,
+              "All750": 750
+            },
+            "saved_field_counts": {
+              "csd_scores_5": 750,
+              "src_top1": 0,
+              "source_top1": 0,
+              "src_follow": 0,
+              "pred_eq_src": 750
+            },
+            "derivation_counts": {
+              "argmax(csd_scores_5)==canonical_source_style_id": 750
+            },
+            "saved_binary_flags_verified": 750,
+            "argmax_ties": 0,
+            "argmax_tie_rule": "first index, matching numpy and the frozen evaluator",
+            "available_task_ids_sha256": "68811ce415dd61d8feeecd7457c91f330a033c9afd092a89add041e11316caa9",
+            "missing_policy": "Source-lock effects unavailable unless every cell has all canonical IDs; target prediction errors are never substituted for source-follow."
+          }
+        },
+        "44_raw": {
+          "path": "runs/v35_final/measured/R3B3_44_raw_s100/eval.json",
+          "sha256": "cd1137d18e50bb3504d460b683791b6a31ee989155aad26fb77f412b64b51637",
+          "n_rows": 750,
+          "cross600": 600,
+          "same150": 150,
+          "n_source_clusters": 150,
+          "task_ids_sha256": "68811ce415dd61d8feeecd7457c91f330a033c9afd092a89add041e11316caa9",
+          "source_follow_audit": {
+            "status": "available",
+            "n_available": 750,
+            "n_missing": 0,
+            "coverage_by_split": {
+              "Cross600": 600,
+              "Same150": 150,
+              "All750": 750
+            },
+            "saved_field_counts": {
+              "csd_scores_5": 750,
+              "src_top1": 0,
+              "source_top1": 0,
+              "src_follow": 0,
+              "pred_eq_src": 750
+            },
+            "derivation_counts": {
+              "argmax(csd_scores_5)==canonical_source_style_id": 750
+            },
+            "saved_binary_flags_verified": 750,
+            "argmax_ties": 0,
+            "argmax_tie_rule": "first index, matching numpy and the frozen evaluator",
+            "available_task_ids_sha256": "68811ce415dd61d8feeecd7457c91f330a033c9afd092a89add041e11316caa9",
+            "missing_policy": "Source-lock effects unavailable unless every cell has all canonical IDs; target prediction errors are never substituted for source-follow."
+          }
+        },
+        "44_ea3": {
+          "path": "runs/v35_final/measured/R3B3_44_ea3_s100/eval.json",
+          "sha256": "f267271522df2f20573d5ecb7da3fdce14b6a5e9ad7bd30ef1a016766367f8d9",
+          "n_rows": 750,
+          "cross600": 600,
+          "same150": 150,
+          "n_source_clusters": 150,
+          "task_ids_sha256": "68811ce415dd61d8feeecd7457c91f330a033c9afd092a89add041e11316caa9",
+          "source_follow_audit": {
+            "status": "available",
+            "n_available": 750,
+            "n_missing": 0,
+            "coverage_by_split": {
+              "Cross600": 600,
+              "Same150": 150,
+              "All750": 750
+            },
+            "saved_field_counts": {
+              "csd_scores_5": 750,
+              "src_top1": 0,
+              "source_top1": 0,
+              "src_follow": 0,
+              "pred_eq_src": 750
+            },
+            "derivation_counts": {
+              "argmax(csd_scores_5)==canonical_source_style_id": 750
+            },
+            "saved_binary_flags_verified": 750,
+            "argmax_ties": 0,
+            "argmax_tie_rule": "first index, matching numpy and the frozen evaluator",
+            "available_task_ids_sha256": "68811ce415dd61d8feeecd7457c91f330a033c9afd092a89add041e11316caa9",
+            "missing_policy": "Source-lock effects unavailable unless every cell has all canonical IDs; target prediction errors are never substituted for source-follow."
+          }
+        }
+      }
+    }
+  },
+  "levels": {
+    "s085": 0.85,
+    "s100": 1.0
+  },
+  "matrix": {
+    "22_raw": {
+      "capacity_recipe": "C0_22m_q32",
+      "startpoint": "raw_src"
+    },
+    "22_ea3": {
+      "capacity_recipe": "C0_22m_q32",
+      "startpoint": "ecore_a3"
+    },
+    "44_raw": {
+      "capacity_recipe": "C2_44m_q32",
+      "startpoint": "raw_src"
+    },
+    "44_ea3": {
+      "capacity_recipe": "C2_44m_q32",
+      "startpoint": "ecore_a3"
+    }
+  },
+  "contrast_coefficients": {
+    "capacity_main_44_minus_22": {
+      "22_raw": -0.5,
+      "22_ea3": -0.5,
+      "44_raw": 0.5,
+      "44_ea3": 0.5
+    },
+    "startpoint_main_ea3_minus_raw": {
+      "22_raw": -0.5,
+      "22_ea3": 0.5,
+      "44_raw": -0.5,
+      "44_ea3": 0.5
+    },
+    "interaction_capacity_by_startpoint": {
+      "22_raw": 1.0,
+      "22_ea3": -1.0,
+      "44_raw": -1.0,
+      "44_ea3": 1.0
+    },
+    "capacity_at_raw": {
+      "22_raw": -1.0,
+      "44_raw": 1.0
+    },
+    "capacity_at_ea3": {
+      "22_ea3": -1.0,
+      "44_ea3": 1.0
+    },
+    "startpoint_at_22": {
+      "22_raw": -1.0,
+      "22_ea3": 1.0
+    },
+    "startpoint_at_44": {
+      "44_raw": -1.0,
+      "44_ea3": 1.0
+    }
+  },
+  "bootstrap": {
+    "draws": 2000,
+    "seed": 20261129,
+    "resampling_unit": "150 canonical source-image clusters",
+    "method": "paired percentile bootstrap; all four cells joined before contrast; retain all selected targets and repeated source draws",
+    "multiplicity_adjustment": "none; marginal 95% intervals; no simultaneous inference"
+  },
+  "analyses": {
+    "s085": {
+      "Cross600": {
+        "n_tasks": 600,
+        "n_source_clusters": 150,
+        "task_ids_sha256": "672a09b5569e6b90b316eac466b93225cf2725e60ca957a0badab0acae669c5f",
+        "metrics": {
+          "dino_c": {
+            "per_cell_finite_count": {
+              "22_raw": 600,
+              "22_ea3": 600,
+              "44_raw": 600,
+              "44_ea3": 600
+            },
+            "cell_means": {
+              "22_raw": 0.8478942034641902,
+              "22_ea3": 0.6437547473361095,
+              "44_raw": 0.8534065544605255,
+              "44_ea3": 0.6514164488017559
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": 0.006587026230990886,
+                "ci95": [
+                  0.0042852435149252415,
+                  0.008803829694166777
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": -0.20306478089342514,
+                "ci95": [
+                  -0.21810018002086629,
+                  -0.1881687949728221
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": 0.0021493504693110782,
+                "ci95": [
+                  -0.0011429359273364146,
+                  0.0055016728223611895
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_raw": {
+                "mean": 0.005512350996335348,
+                "ci95": [
+                  0.0031852526813745496,
+                  0.007786241697768368
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_ea3": {
+                "mean": 0.007661701465646426,
+                "ci95": [
+                  0.00439797863488396,
+                  0.010799667064721385
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_22": {
+                "mean": -0.20413945612808068,
+                "ci95": [
+                  -0.21923957351160547,
+                  -0.18916507128129403
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_44": {
+                "mean": -0.2019901056587696,
+                "ci95": [
+                  -0.2169063369128853,
+                  -0.18696168885690473
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              }
+            }
+          },
+          "dino_s": {
+            "per_cell_finite_count": {
+              "22_raw": 600,
+              "22_ea3": 600,
+              "44_raw": 600,
+              "44_ea3": 600
+            },
+            "cell_means": {
+              "22_raw": 0.4395597503644725,
+              "22_ea3": 0.5281810190280278,
+              "44_raw": 0.4387410351882378,
+              "44_ea3": 0.5261483613401652
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": -0.0014256864320486783,
+                "ci95": [
+                  -0.003082228404392178,
+                  0.00020119859953410835
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": 0.08801429740774135,
+                "ci95": [
+                  0.07706066599441692,
+                  0.09965267151384614
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": -0.0012139425116280715,
+                "ci95": [
+                  -0.004207304622977972,
+                  0.0018104670755565166
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_raw": {
+                "mean": -0.0008187151762346427,
+                "ci95": [
+                  -0.0030316295747955637,
+                  0.0013475756859406818
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_ea3": {
+                "mean": -0.002032657687862714,
+                "ci95": [
+                  -0.004354893511782089,
+                  0.0003103769682347756
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_22": {
+                "mean": 0.08862126866355538,
+                "ci95": [
+                  0.07765097811693947,
+                  0.10019180199659117
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_44": {
+                "mean": 0.08740732615192731,
+                "ci95": [
+                  0.07653008110510806,
+                  0.09916252766735852
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              }
+            }
+          },
+          "target_top1": {
+            "per_cell_finite_count": {
+              "22_raw": 600,
+              "22_ea3": 600,
+              "44_raw": 600,
+              "44_ea3": 600
+            },
+            "cell_means": {
+              "22_raw": 0.056666666666666664,
+              "22_ea3": 0.5666666666666667,
+              "44_raw": 0.04833333333333333,
+              "44_ea3": 0.5783333333333334
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": 0.0016666666666666668,
+                "ci95": [
+                  -0.009166666666666667,
+                  0.0125
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 0.16666666666666669,
+                "ci95_pp": [
+                  -0.9166666666666666,
+                  1.25
+                ]
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": 0.52,
+                "ci95": [
+                  0.47833333333333333,
+                  0.5625
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 52.0,
+                "ci95_pp": [
+                  47.833333333333336,
+                  56.25
+                ]
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": 0.02,
+                "ci95": [
+                  -0.0016666666666666668,
+                  0.041666666666666664
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 2.0,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  4.166666666666666
+                ]
+              },
+              "capacity_at_raw": {
+                "mean": -0.008333333333333333,
+                "ci95": [
+                  -0.016666666666666666,
+                  -0.0016666666666666668
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -0.8333333333333334,
+                "ci95_pp": [
+                  -1.6666666666666667,
+                  -0.16666666666666669
+                ]
+              },
+              "capacity_at_ea3": {
+                "mean": 0.011666666666666667,
+                "ci95": [
+                  -0.008333333333333333,
+                  0.03166666666666667
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 1.1666666666666667,
+                "ci95_pp": [
+                  -0.8333333333333334,
+                  3.166666666666667
+                ]
+              },
+              "startpoint_at_22": {
+                "mean": 0.51,
+                "ci95": [
+                  0.4683333333333333,
+                  0.5516666666666666
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 51.0,
+                "ci95_pp": [
+                  46.833333333333336,
+                  55.166666666666664
+                ]
+              },
+              "startpoint_at_44": {
+                "mean": 0.53,
+                "ci95": [
+                  0.4866666666666667,
+                  0.5733333333333334
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 53.0,
+                "ci95_pp": [
+                  48.66666666666667,
+                  57.333333333333336
+                ]
+              }
+            }
+          },
+          "lpips": {
+            "per_cell_finite_count": {
+              "22_raw": 600,
+              "22_ea3": 600,
+              "44_raw": 600,
+              "44_ea3": 600
+            },
+            "cell_means": {
+              "22_raw": 0.2058041613580038,
+              "22_ea3": 0.5505214774111906,
+              "44_raw": 0.2029775755510976,
+              "44_ea3": 0.5472624492396911
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": -0.0030428069892028966,
+                "ci95": [
+                  -0.0036785294579652445,
+                  -0.0023710662591038276
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": 0.3445010948708902,
+                "ci95": [
+                  0.3200158892642551,
+                  0.3707279347420359
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": -0.0004324423645933469,
+                "ci95": [
+                  -0.0014994099667916694,
+                  0.0007338473104561354
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_raw": {
+                "mean": -0.002826585806906223,
+                "ci95": [
+                  -0.003569474579611172,
+                  -0.0020417061486126234
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_ea3": {
+                "mean": -0.0032590281714995704,
+                "ci95": [
+                  -0.00414758787676692,
+                  -0.002296942339589199
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_22": {
+                "mean": 0.34471731605318684,
+                "ci95": [
+                  0.32040597727320463,
+                  0.3709595646354525
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_44": {
+                "mean": 0.3442848736885935,
+                "ci95": [
+                  0.3195026228518691,
+                  0.37050168681416346
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              }
+            }
+          },
+          "source_follow": {
+            "per_cell_finite_count": {
+              "22_raw": 600,
+              "22_ea3": 600,
+              "44_raw": 600,
+              "44_ea3": 600
+            },
+            "cell_means": {
+              "22_raw": 0.8583333333333333,
+              "22_ea3": 0.31166666666666665,
+              "44_raw": 0.875,
+              "44_ea3": 0.315
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": 0.01,
+                "ci95": [
+                  -0.0033333333333333335,
+                  0.0225
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 1.0,
+                "ci95_pp": [
+                  -0.33333333333333337,
+                  2.25
+                ]
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": -0.5533333333333333,
+                "ci95": [
+                  -0.6008333333333333,
+                  -0.5008333333333334
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -55.333333333333336,
+                "ci95_pp": [
+                  -60.083333333333336,
+                  -50.083333333333336
+                ]
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": -0.013333333333333334,
+                "ci95": [
+                  -0.03666666666666667,
+                  0.01
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -1.3333333333333335,
+                "ci95_pp": [
+                  -3.6666666666666665,
+                  1.0
+                ]
+              },
+              "capacity_at_raw": {
+                "mean": 0.016666666666666666,
+                "ci95": [
+                  0.0016666666666666668,
+                  0.03333333333333333
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 1.6666666666666667,
+                "ci95_pp": [
+                  0.16666666666666669,
+                  3.3333333333333335
+                ]
+              },
+              "capacity_at_ea3": {
+                "mean": 0.0033333333333333335,
+                "ci95": [
+                  -0.015,
+                  0.021666666666666667
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 0.33333333333333337,
+                "ci95_pp": [
+                  -1.5,
+                  2.166666666666667
+                ]
+              },
+              "startpoint_at_22": {
+                "mean": -0.5466666666666666,
+                "ci95": [
+                  -0.5966666666666667,
+                  -0.495
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -54.666666666666664,
+                "ci95_pp": [
+                  -59.66666666666667,
+                  -49.5
+                ]
+              },
+              "startpoint_at_44": {
+                "mean": -0.56,
+                "ci95": [
+                  -0.6083333333333333,
+                  -0.505
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -56.00000000000001,
+                "ci95_pp": [
+                  -60.83333333333333,
+                  -50.5
+                ]
+              }
+            },
+            "cell_rate_ci": {
+              "22_raw": {
+                "mean": 0.8583333333333333,
+                "ci95": [
+                  0.8083333333333333,
+                  0.9
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 85.83333333333333,
+                "ci95_pp": [
+                  80.83333333333333,
+                  90.0
+                ]
+              },
+              "22_ea3": {
+                "mean": 0.31166666666666665,
+                "ci95": [
+                  0.265,
+                  0.3616666666666667
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 31.166666666666664,
+                "ci95_pp": [
+                  26.5,
+                  36.16666666666667
+                ]
+              },
+              "44_raw": {
+                "mean": 0.875,
+                "ci95": [
+                  0.8266249999999999,
+                  0.9183333333333333
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 87.5,
+                "ci95_pp": [
+                  82.6625,
+                  91.83333333333333
+                ]
+              },
+              "44_ea3": {
+                "mean": 0.315,
+                "ci95": [
+                  0.2683333333333333,
+                  0.365
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 31.5,
+                "ci95_pp": [
+                  26.833333333333332,
+                  36.5
+                ]
+              }
+            }
+          }
+        }
+      },
+      "Same150": {
+        "n_tasks": 150,
+        "n_source_clusters": 150,
+        "task_ids_sha256": "8bdc0880f81210156a0b7fb60f0e32aa524afda94fa7ea488c0cbe7275b18820",
+        "metrics": {
+          "dino_c": {
+            "per_cell_finite_count": {
+              "22_raw": 150,
+              "22_ea3": 150,
+              "44_raw": 150,
+              "44_ea3": 150
+            },
+            "cell_means": {
+              "22_raw": 0.8603938817977905,
+              "22_ea3": 0.8183638534943263,
+              "44_raw": 0.8681404920419057,
+              "44_ea3": 0.8293314405282338
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": 0.009357098639011383,
+                "ci95": [
+                  0.005928300152222315,
+                  0.012914338514208793
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": -0.040419539908568065,
+                "ci95": [
+                  -0.05334525793294112,
+                  -0.029858841873705393
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": 0.0032209767897923786,
+                "ci95": [
+                  -0.001155124694108963,
+                  0.007904961521426836
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_raw": {
+                "mean": 0.0077466102441151935,
+                "ci95": [
+                  0.003911623030900955,
+                  0.011798837969700495
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_ea3": {
+                "mean": 0.010967587033907572,
+                "ci95": [
+                  0.006571334049105644,
+                  0.015495099489887554
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_22": {
+                "mean": -0.04203002830346425,
+                "ci95": [
+                  -0.05541059221327305,
+                  -0.030663035164276767
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_44": {
+                "mean": -0.03880905151367187,
+                "ci95": [
+                  -0.051310202568769454,
+                  -0.02850519226988157
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              }
+            }
+          },
+          "dino_s": {
+            "per_cell_finite_count": {
+              "22_raw": 150,
+              "22_ea3": 150,
+              "44_raw": 150,
+              "44_ea3": 150
+            },
+            "cell_means": {
+              "22_raw": 0.6373935372630755,
+              "22_ea3": 0.6371774267156919,
+              "44_raw": 0.6346826333800951,
+              "44_ea3": 0.6339568824569384
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": -0.0029657240708669025,
+                "ci95": [
+                  -0.006616531472653151,
+                  0.0006559121720492827
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": -0.0004709307352701823,
+                "ci95": [
+                  -0.006779774746547142,
+                  0.006025937786946682
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": -0.000509640375773112,
+                "ci95": [
+                  -0.004857749258478482,
+                  0.0036975865835944806
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_raw": {
+                "mean": -0.0027109038829803466,
+                "ci95": [
+                  -0.006770131476223469,
+                  0.001342038263877232
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_ea3": {
+                "mean": -0.003220544258753459,
+                "ci95": [
+                  -0.007541777804493904,
+                  0.0010308968822161353
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_22": {
+                "mean": -0.0002161105473836263,
+                "ci95": [
+                  -0.007182189012567202,
+                  0.006848107506831468
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_44": {
+                "mean": -0.0007257509231567383,
+                "ci95": [
+                  -0.007059822959204515,
+                  0.005937258618573342
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              }
+            }
+          },
+          "target_top1": {
+            "per_cell_finite_count": {
+              "22_raw": 150,
+              "22_ea3": 150,
+              "44_raw": 150,
+              "44_ea3": 150
+            },
+            "cell_means": {
+              "22_raw": 0.92,
+              "22_ea3": 0.94,
+              "44_raw": 0.9333333333333333,
+              "44_ea3": 0.96
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": 0.016666666666666666,
+                "ci95": [
+                  0.0033333333333333335,
+                  0.03666666666666667
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 1.6666666666666667,
+                "ci95_pp": [
+                  0.33333333333333337,
+                  3.6666666666666665
+                ]
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": 0.023333333333333334,
+                "ci95": [
+                  -0.01,
+                  0.06333333333333334
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 2.3333333333333335,
+                "ci95_pp": [
+                  -1.0,
+                  6.333333333333334
+                ]
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": 0.006666666666666667,
+                "ci95": [
+                  -0.013333333333333334,
+                  0.03333333333333333
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 0.6666666666666667,
+                "ci95_pp": [
+                  -1.3333333333333335,
+                  3.3333333333333335
+                ]
+              },
+              "capacity_at_raw": {
+                "mean": 0.013333333333333334,
+                "ci95": [
+                  0.0,
+                  0.03333333333333333
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 1.3333333333333335,
+                "ci95_pp": [
+                  0.0,
+                  3.3333333333333335
+                ]
+              },
+              "capacity_at_ea3": {
+                "mean": 0.02,
+                "ci95": [
+                  0.0,
+                  0.04666666666666667
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 2.0,
+                "ci95_pp": [
+                  0.0,
+                  4.666666666666667
+                ]
+              },
+              "startpoint_at_22": {
+                "mean": 0.02,
+                "ci95": [
+                  -0.02,
+                  0.06
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 2.0,
+                "ci95_pp": [
+                  -2.0,
+                  6.0
+                ]
+              },
+              "startpoint_at_44": {
+                "mean": 0.02666666666666667,
+                "ci95": [
+                  -0.006666666666666667,
+                  0.06666666666666667
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 2.666666666666667,
+                "ci95_pp": [
+                  -0.6666666666666667,
+                  6.666666666666667
+                ]
+              }
+            }
+          },
+          "lpips": {
+            "per_cell_finite_count": {
+              "22_raw": 150,
+              "22_ea3": 150,
+              "44_raw": 150,
+              "44_ea3": 150
+            },
+            "cell_means": {
+              "22_raw": 0.1980621781696876,
+              "22_ea3": 0.33277417947848636,
+              "44_raw": 0.1951389059672753,
+              "44_ea3": 0.32859427337845165
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": -0.0035515891512235007,
+                "ci95": [
+                  -0.004705075261183083,
+                  -0.0024200333161279574
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": 0.13408368435998758,
+                "ci95": [
+                  0.11351642670668662,
+                  0.15783307481991746
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": -0.0012566338976224263,
+                "ci95": [
+                  -0.0026583238380650676,
+                  0.00012306052818894308
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_raw": {
+                "mean": -0.002923272202412287,
+                "ci95": [
+                  -0.0039061683596422273,
+                  -0.0019669622133175538
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_ea3": {
+                "mean": -0.004179906100034714,
+                "ci95": [
+                  -0.005792751708378395,
+                  -0.0025517831109464176
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_22": {
+                "mean": 0.1347120013087988,
+                "ci95": [
+                  0.11394953196806212,
+                  0.1589274494530012
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_44": {
+                "mean": 0.13345536741117636,
+                "ci95": [
+                  0.11299128079973161,
+                  0.15691555809043345
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              }
+            }
+          },
+          "source_follow": {
+            "per_cell_finite_count": {
+              "22_raw": 150,
+              "22_ea3": 150,
+              "44_raw": 150,
+              "44_ea3": 150
+            },
+            "cell_means": {
+              "22_raw": 0.92,
+              "22_ea3": 0.94,
+              "44_raw": 0.9333333333333333,
+              "44_ea3": 0.96
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": 0.016666666666666666,
+                "ci95": [
+                  0.0033333333333333335,
+                  0.03666666666666667
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 1.6666666666666667,
+                "ci95_pp": [
+                  0.33333333333333337,
+                  3.6666666666666665
+                ]
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": 0.023333333333333334,
+                "ci95": [
+                  -0.01,
+                  0.06333333333333334
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 2.3333333333333335,
+                "ci95_pp": [
+                  -1.0,
+                  6.333333333333334
+                ]
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": 0.006666666666666667,
+                "ci95": [
+                  -0.013333333333333334,
+                  0.03333333333333333
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 0.6666666666666667,
+                "ci95_pp": [
+                  -1.3333333333333335,
+                  3.3333333333333335
+                ]
+              },
+              "capacity_at_raw": {
+                "mean": 0.013333333333333334,
+                "ci95": [
+                  0.0,
+                  0.03333333333333333
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 1.3333333333333335,
+                "ci95_pp": [
+                  0.0,
+                  3.3333333333333335
+                ]
+              },
+              "capacity_at_ea3": {
+                "mean": 0.02,
+                "ci95": [
+                  0.0,
+                  0.04666666666666667
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 2.0,
+                "ci95_pp": [
+                  0.0,
+                  4.666666666666667
+                ]
+              },
+              "startpoint_at_22": {
+                "mean": 0.02,
+                "ci95": [
+                  -0.02,
+                  0.06
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 2.0,
+                "ci95_pp": [
+                  -2.0,
+                  6.0
+                ]
+              },
+              "startpoint_at_44": {
+                "mean": 0.02666666666666667,
+                "ci95": [
+                  -0.006666666666666667,
+                  0.06666666666666667
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 2.666666666666667,
+                "ci95_pp": [
+                  -0.6666666666666667,
+                  6.666666666666667
+                ]
+              }
+            },
+            "cell_rate_ci": {
+              "22_raw": {
+                "mean": 0.92,
+                "ci95": [
+                  0.8733333333333333,
+                  0.96
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 92.0,
+                "ci95_pp": [
+                  87.33333333333333,
+                  96.0
+                ]
+              },
+              "22_ea3": {
+                "mean": 0.94,
+                "ci95": [
+                  0.9,
+                  0.9733333333333334
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 94.0,
+                "ci95_pp": [
+                  90.0,
+                  97.33333333333334
+                ]
+              },
+              "44_raw": {
+                "mean": 0.9333333333333333,
+                "ci95": [
+                  0.8866666666666667,
+                  0.9666666666666667
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 93.33333333333333,
+                "ci95_pp": [
+                  88.66666666666667,
+                  96.66666666666667
+                ]
+              },
+              "44_ea3": {
+                "mean": 0.96,
+                "ci95": [
+                  0.9266666666666666,
+                  0.9866666666666667
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 96.0,
+                "ci95_pp": [
+                  92.66666666666666,
+                  98.66666666666667
+                ]
+              }
+            }
+          }
+        }
+      },
+      "All750": {
+        "n_tasks": 750,
+        "n_source_clusters": 150,
+        "task_ids_sha256": "68811ce415dd61d8feeecd7457c91f330a033c9afd092a89add041e11316caa9",
+        "metrics": {
+          "dino_c": {
+            "per_cell_finite_count": {
+              "22_raw": 750,
+              "22_ea3": 750,
+              "44_raw": 750,
+              "44_ea3": 750
+            },
+            "cell_means": {
+              "22_raw": 0.8503941391309102,
+              "22_ea3": 0.6786765685677528,
+              "44_raw": 0.8563533419768016,
+              "44_ea3": 0.6869994471470515
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": 0.007141040712594986,
+                "ci95": [
+                  0.005027067243059477,
+                  0.009116892678290606
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": -0.17053573269645372,
+                "ci95": [
+                  -0.18303030985345442,
+                  -0.1578458834749957
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": 0.0023636757334073383,
+                "ci95": [
+                  -0.0002807017286618551,
+                  0.0052938688119252494
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_raw": {
+                "mean": 0.0059592028458913164,
+                "ci95": [
+                  0.003756456325451533,
+                  0.00812773056825002
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_ea3": {
+                "mean": 0.008322878579298655,
+                "ci95": [
+                  0.005609698470433553,
+                  0.01105937986373901
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_22": {
+                "mean": -0.1717175705631574,
+                "ci95": [
+                  -0.18407232668598492,
+                  -0.15878225412219762
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_44": {
+                "mean": -0.16935389482975005,
+                "ci95": [
+                  -0.18191068235486746,
+                  -0.15674896476566794
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              }
+            }
+          },
+          "dino_s": {
+            "per_cell_finite_count": {
+              "22_raw": 750,
+              "22_ea3": 750,
+              "44_raw": 750,
+              "44_ea3": 750
+            },
+            "cell_means": {
+              "22_raw": 0.4791265077441931,
+              "22_ea3": 0.5499803005655607,
+              "44_raw": 0.4779293548266093,
+              "44_ea3": 0.5477100655635198
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": -0.0017336939598123233,
+                "ci95": [
+                  -0.00330475709370027,
+                  -0.00024995455338309324
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": 0.07031725177913904,
+                "ci95": [
+                  0.061490305384683114,
+                  0.07960064692410329
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": -0.0010730820844570795,
+                "ci95": [
+                  -0.003689365892733137,
+                  0.0015903992672761276
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_raw": {
+                "mean": -0.0011971529175837834,
+                "ci95": [
+                  -0.0032004427069177227,
+                  0.0007650847196578978
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_ea3": {
+                "mean": -0.002270235002040863,
+                "ci95": [
+                  -0.004385477683941523,
+                  -0.00010222749809424208
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_22": {
+                "mean": 0.07085379282136758,
+                "ci95": [
+                  0.06179376163209478,
+                  0.08024152933868269
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_44": {
+                "mean": 0.0697807107369105,
+                "ci95": [
+                  0.06078613369042674,
+                  0.07917468836257854
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              }
+            }
+          },
+          "target_top1": {
+            "per_cell_finite_count": {
+              "22_raw": 750,
+              "22_ea3": 750,
+              "44_raw": 750,
+              "44_ea3": 750
+            },
+            "cell_means": {
+              "22_raw": 0.22933333333333333,
+              "22_ea3": 0.6413333333333333,
+              "44_raw": 0.22533333333333333,
+              "44_ea3": 0.6546666666666666
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": 0.004666666666666667,
+                "ci95": [
+                  -0.004666666666666667,
+                  0.014666666666666666
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 0.46666666666666673,
+                "ci95_pp": [
+                  -0.46666666666666673,
+                  1.4666666666666666
+                ]
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": 0.4206666666666667,
+                "ci95": [
+                  0.38666666666666666,
+                  0.45466666666666666
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 42.06666666666667,
+                "ci95_pp": [
+                  38.666666666666664,
+                  45.46666666666667
+                ]
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": 0.017333333333333333,
+                "ci95": [
+                  0.0,
+                  0.036
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 1.7333333333333332,
+                "ci95_pp": [
+                  0.0,
+                  3.5999999999999996
+                ]
+              },
+              "capacity_at_raw": {
+                "mean": -0.004,
+                "ci95": [
+                  -0.010666666666666666,
+                  0.0026666666666666666
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -0.4,
+                "ci95_pp": [
+                  -1.0666666666666667,
+                  0.26666666666666666
+                ]
+              },
+              "capacity_at_ea3": {
+                "mean": 0.013333333333333334,
+                "ci95": [
+                  -0.004,
+                  0.030699999999999818
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 1.3333333333333335,
+                "ci95_pp": [
+                  -0.4,
+                  3.0699999999999816
+                ]
+              },
+              "startpoint_at_22": {
+                "mean": 0.412,
+                "ci95": [
+                  0.376,
+                  0.44666666666666666
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 41.199999999999996,
+                "ci95_pp": [
+                  37.6,
+                  44.666666666666664
+                ]
+              },
+              "startpoint_at_44": {
+                "mean": 0.42933333333333334,
+                "ci95": [
+                  0.39463333333333334,
+                  0.464
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 42.93333333333334,
+                "ci95_pp": [
+                  39.46333333333333,
+                  46.400000000000006
+                ]
+              }
+            }
+          },
+          "lpips": {
+            "per_cell_finite_count": {
+              "22_raw": 750,
+              "22_ea3": 750,
+              "44_raw": 750,
+              "44_ea3": 750
+            },
+            "cell_means": {
+              "22_raw": 0.20425576472034057,
+              "22_ea3": 0.5069720178246498,
+              "44_raw": 0.20140984163433312,
+              "44_ea3": 0.5035288140674432
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": -0.0031445634216070175,
+                "ci95": [
+                  -0.0037450688156920172,
+                  -0.002548321877978742
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": 0.30241761276870965,
+                "ci95": [
+                  0.2802947044139728,
+                  0.3263236203913887
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": -0.0005972806711991628,
+                "ci95": [
+                  -0.0014798976788297296,
+                  0.00036240602402637335
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_raw": {
+                "mean": -0.002845923086007436,
+                "ci95": [
+                  -0.0035735401868199307,
+                  -0.0021337283898765842
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_ea3": {
+                "mean": -0.003443203757206599,
+                "ci95": [
+                  -0.004186597038557132,
+                  -0.0026177377703289193
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_22": {
+                "mean": 0.3027162531043092,
+                "ci95": [
+                  0.2806561286551257,
+                  0.3264691336717456
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_44": {
+                "mean": 0.3021189724331101,
+                "ci95": [
+                  0.2797644298880671,
+                  0.3262811457696681
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              }
+            }
+          },
+          "source_follow": {
+            "per_cell_finite_count": {
+              "22_raw": 750,
+              "22_ea3": 750,
+              "44_raw": 750,
+              "44_ea3": 750
+            },
+            "cell_means": {
+              "22_raw": 0.8706666666666667,
+              "22_ea3": 0.43733333333333335,
+              "44_raw": 0.8866666666666667,
+              "44_ea3": 0.444
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": 0.011333333333333334,
+                "ci95": [
+                  0.0013333333333333333,
+                  0.021333333333333333
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 1.1333333333333333,
+                "ci95_pp": [
+                  0.13333333333333333,
+                  2.1333333333333333
+                ]
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": -0.438,
+                "ci95": [
+                  -0.4786666666666667,
+                  -0.39398333333333346
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -43.8,
+                "ci95_pp": [
+                  -47.86666666666667,
+                  -39.39833333333335
+                ]
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": -0.009333333333333334,
+                "ci95": [
+                  -0.029333333333333333,
+                  0.009333333333333334
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -0.9333333333333335,
+                "ci95_pp": [
+                  -2.933333333333333,
+                  0.9333333333333335
+                ]
+              },
+              "capacity_at_raw": {
+                "mean": 0.016,
+                "ci95": [
+                  0.005333333333333333,
+                  0.029333333333333333
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 1.6,
+                "ci95_pp": [
+                  0.5333333333333333,
+                  2.933333333333333
+                ]
+              },
+              "capacity_at_ea3": {
+                "mean": 0.006666666666666667,
+                "ci95": [
+                  -0.009333333333333334,
+                  0.021333333333333333
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 0.6666666666666667,
+                "ci95_pp": [
+                  -0.9333333333333335,
+                  2.1333333333333333
+                ]
+              },
+              "startpoint_at_22": {
+                "mean": -0.43333333333333335,
+                "ci95": [
+                  -0.476,
+                  -0.3893333333333333
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -43.333333333333336,
+                "ci95_pp": [
+                  -47.599999999999994,
+                  -38.93333333333333
+                ]
+              },
+              "startpoint_at_44": {
+                "mean": -0.44266666666666665,
+                "ci95": [
+                  -0.484,
+                  -0.396
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -44.266666666666666,
+                "ci95_pp": [
+                  -48.4,
+                  -39.6
+                ]
+              }
+            },
+            "cell_rate_ci": {
+              "22_raw": {
+                "mean": 0.8706666666666667,
+                "ci95": [
+                  0.8226666666666667,
+                  0.912
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 87.06666666666666,
+                "ci95_pp": [
+                  82.26666666666667,
+                  91.2
+                ]
+              },
+              "22_ea3": {
+                "mean": 0.43733333333333335,
+                "ci95": [
+                  0.3973333333333333,
+                  0.4786666666666667
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 43.733333333333334,
+                "ci95_pp": [
+                  39.733333333333334,
+                  47.86666666666667
+                ]
+              },
+              "44_raw": {
+                "mean": 0.8866666666666667,
+                "ci95": [
+                  0.8386666666666667,
+                  0.928
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 88.66666666666667,
+                "ci95_pp": [
+                  83.86666666666667,
+                  92.80000000000001
+                ]
+              },
+              "44_ea3": {
+                "mean": 0.444,
+                "ci95": [
+                  0.4053333333333333,
+                  0.4866666666666667
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 44.4,
+                "ci95_pp": [
+                  40.53333333333333,
+                  48.66666666666667
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "s100": {
+      "Cross600": {
+        "n_tasks": 600,
+        "n_source_clusters": 150,
+        "task_ids_sha256": "672a09b5569e6b90b316eac466b93225cf2725e60ca957a0badab0acae669c5f",
+        "metrics": {
+          "dino_c": {
+            "per_cell_finite_count": {
+              "22_raw": 600,
+              "22_ea3": 600,
+              "44_raw": 600,
+              "44_ea3": 600
+            },
+            "cell_means": {
+              "22_raw": 0.7290744382639726,
+              "22_ea3": 0.5400885222479701,
+              "44_raw": 0.7422723233203093,
+              "44_ea3": 0.550234533958137
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": 0.011671948383251826,
+                "ci95": [
+                  0.008416852912865579,
+                  0.01478349542043482
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": -0.19051185268908738,
+                "ci95": [
+                  -0.2053177858252699,
+                  -0.17639408995816486
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": -0.0030518733461697895,
+                "ci95": [
+                  -0.008596699882609148,
+                  0.002473849515430628
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_raw": {
+                "mean": 0.013197885056336721,
+                "ci95": [
+                  0.009391272624333698,
+                  0.017053200044979646
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_ea3": {
+                "mean": 0.01014601171016693,
+                "ci95": [
+                  0.005647242728620767,
+                  0.014661153295698255
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_22": {
+                "mean": -0.1889859160160025,
+                "ci95": [
+                  -0.2037821016383047,
+                  -0.17484904208748295
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_44": {
+                "mean": -0.19203778936217228,
+                "ci95": [
+                  -0.20770547089508423,
+                  -0.17702622848780206
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              }
+            }
+          },
+          "dino_s": {
+            "per_cell_finite_count": {
+              "22_raw": 600,
+              "22_ea3": 600,
+              "44_raw": 600,
+              "44_ea3": 600
+            },
+            "cell_means": {
+              "22_raw": 0.48200478331496316,
+              "22_ea3": 0.5627066325644652,
+              "44_raw": 0.4787811611468593,
+              "44_ea3": 0.559666866188248
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": -0.00313169427216053,
+                "ci95": [
+                  -0.005532089450551818,
+                  -0.0006556460070423783
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": 0.08079377714544535,
+                "ci95": [
+                  0.06906486176295827,
+                  0.09403171685431151
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": 0.00018385579188664753,
+                "ci95": [
+                  -0.003886488008623322,
+                  0.004270397941271464
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_raw": {
+                "mean": -0.003223622168103854,
+                "ci95": [
+                  -0.006243921045834819,
+                  -0.0002595917532841383
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_ea3": {
+                "mean": -0.0030397663762172064,
+                "ci95": [
+                  -0.006363340732951959,
+                  0.0003081660090635183
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_22": {
+                "mean": 0.08070184924950202,
+                "ci95": [
+                  0.06878867852004866,
+                  0.09388429251561561
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_44": {
+                "mean": 0.08088570504138867,
+                "ci95": [
+                  0.06871940372666965,
+                  0.0942871108992646
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              }
+            }
+          },
+          "target_top1": {
+            "per_cell_finite_count": {
+              "22_raw": 600,
+              "22_ea3": 600,
+              "44_raw": 600,
+              "44_ea3": 600
+            },
+            "cell_means": {
+              "22_raw": 0.13333333333333333,
+              "22_ea3": 0.67,
+              "44_raw": 0.11166666666666666,
+              "44_ea3": 0.6966666666666667
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": 0.0025,
+                "ci95": [
+                  -0.010833333333333334,
+                  0.015833333333333335
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 0.25,
+                "ci95_pp": [
+                  -1.0833333333333335,
+                  1.5833333333333335
+                ]
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": 0.5608333333333333,
+                "ci95": [
+                  0.5275,
+                  0.5933333333333334
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 56.08333333333333,
+                "ci95_pp": [
+                  52.75,
+                  59.333333333333336
+                ]
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": 0.04833333333333333,
+                "ci95": [
+                  0.023333333333333334,
+                  0.075
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 4.833333333333333,
+                "ci95_pp": [
+                  2.3333333333333335,
+                  7.5
+                ]
+              },
+              "capacity_at_raw": {
+                "mean": -0.021666666666666667,
+                "ci95": [
+                  -0.03833333333333333,
+                  -0.006666666666666667
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -2.166666666666667,
+                "ci95_pp": [
+                  -3.833333333333333,
+                  -0.6666666666666667
+                ]
+              },
+              "capacity_at_ea3": {
+                "mean": 0.02666666666666667,
+                "ci95": [
+                  0.006666666666666667,
+                  0.04666666666666667
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 2.666666666666667,
+                "ci95_pp": [
+                  0.6666666666666667,
+                  4.666666666666667
+                ]
+              },
+              "startpoint_at_22": {
+                "mean": 0.5366666666666666,
+                "ci95": [
+                  0.5016666666666667,
+                  0.5717083333333332
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 53.666666666666664,
+                "ci95_pp": [
+                  50.16666666666667,
+                  57.17083333333331
+                ]
+              },
+              "startpoint_at_44": {
+                "mean": 0.585,
+                "ci95": [
+                  0.55,
+                  0.62
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 58.5,
+                "ci95_pp": [
+                  55.00000000000001,
+                  62.0
+                ]
+              }
+            }
+          },
+          "lpips": {
+            "per_cell_finite_count": {
+              "22_raw": 600,
+              "22_ea3": 600,
+              "44_raw": 600,
+              "44_ea3": 600
+            },
+            "cell_means": {
+              "22_raw": 0.2979071677910785,
+              "22_ea3": 0.6009189464648564,
+              "44_raw": 0.291283222536246,
+              "44_ea3": 0.5960214678943158
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": -0.005760711912686626,
+                "ci95": [
+                  -0.006676930956464882,
+                  -0.004821894399899368
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": 0.3038750120159239,
+                "ci95": [
+                  0.2781574111059308,
+                  0.331285182935729
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": 0.00172646668429176,
+                "ci95": [
+                  0.0002498986371792853,
+                  0.003271594984456895
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_raw": {
+                "mean": -0.006623945254832506,
+                "ci95": [
+                  -0.00775251490669325,
+                  -0.005500794280320407
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_ea3": {
+                "mean": -0.004897478570540746,
+                "ci95": [
+                  -0.0060125633006294565,
+                  -0.003652058433741333
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_22": {
+                "mean": 0.303011778673778,
+                "ci95": [
+                  0.27747114190040156,
+                  0.3301132099423557
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_44": {
+                "mean": 0.30473824535806976,
+                "ci95": [
+                  0.2788530370433194,
+                  0.33250663156574595
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              }
+            }
+          },
+          "source_follow": {
+            "per_cell_finite_count": {
+              "22_raw": 600,
+              "22_ea3": 600,
+              "44_raw": 600,
+              "44_ea3": 600
+            },
+            "cell_means": {
+              "22_raw": 0.65,
+              "22_ea3": 0.19666666666666666,
+              "44_raw": 0.7116666666666667,
+              "44_ea3": 0.19166666666666668
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": 0.028333333333333332,
+                "ci95": [
+                  0.013333333333333334,
+                  0.043333333333333335
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 2.833333333333333,
+                "ci95_pp": [
+                  1.3333333333333335,
+                  4.333333333333334
+                ]
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": -0.4866666666666667,
+                "ci95": [
+                  -0.5341875,
+                  -0.43583333333333335
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -48.66666666666667,
+                "ci95_pp": [
+                  -53.41875,
+                  -43.583333333333336
+                ]
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": -0.06666666666666667,
+                "ci95": [
+                  -0.09666666666666666,
+                  -0.04
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -6.666666666666667,
+                "ci95_pp": [
+                  -9.666666666666666,
+                  -4.0
+                ]
+              },
+              "capacity_at_raw": {
+                "mean": 0.06166666666666667,
+                "ci95": [
+                  0.04,
+                  0.085
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 6.166666666666667,
+                "ci95_pp": [
+                  4.0,
+                  8.5
+                ]
+              },
+              "capacity_at_ea3": {
+                "mean": -0.005,
+                "ci95": [
+                  -0.025,
+                  0.013333333333333334
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -0.5,
+                "ci95_pp": [
+                  -2.5,
+                  1.3333333333333335
+                ]
+              },
+              "startpoint_at_22": {
+                "mean": -0.4533333333333333,
+                "ci95": [
+                  -0.5033333333333333,
+                  -0.40162500000000023
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -45.33333333333333,
+                "ci95_pp": [
+                  -50.33333333333333,
+                  -40.16250000000002
+                ]
+              },
+              "startpoint_at_44": {
+                "mean": -0.52,
+                "ci95": [
+                  -0.57,
+                  -0.4666666666666667
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -52.0,
+                "ci95_pp": [
+                  -56.99999999999999,
+                  -46.666666666666664
+                ]
+              }
+            },
+            "cell_rate_ci": {
+              "22_raw": {
+                "mean": 0.65,
+                "ci95": [
+                  0.581625,
+                  0.7116666666666667
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 65.0,
+                "ci95_pp": [
+                  58.162499999999994,
+                  71.16666666666667
+                ]
+              },
+              "22_ea3": {
+                "mean": 0.19666666666666666,
+                "ci95": [
+                  0.15833333333333333,
+                  0.23833333333333334
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 19.666666666666664,
+                "ci95_pp": [
+                  15.833333333333332,
+                  23.833333333333336
+                ]
+              },
+              "44_raw": {
+                "mean": 0.7116666666666667,
+                "ci95": [
+                  0.6466666666666666,
+                  0.7683749999999998
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 71.16666666666667,
+                "ci95_pp": [
+                  64.66666666666666,
+                  76.83749999999998
+                ]
+              },
+              "44_ea3": {
+                "mean": 0.19166666666666668,
+                "ci95": [
+                  0.155,
+                  0.23
+                ],
+                "n": 600,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 19.166666666666668,
+                "ci95_pp": [
+                  15.5,
+                  23.0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "Same150": {
+        "n_tasks": 150,
+        "n_source_clusters": 150,
+        "task_ids_sha256": "8bdc0880f81210156a0b7fb60f0e32aa524afda94fa7ea488c0cbe7275b18820",
+        "metrics": {
+          "dino_c": {
+            "per_cell_finite_count": {
+              "22_raw": 150,
+              "22_ea3": 150,
+              "44_raw": 150,
+              "44_ea3": 150
+            },
+            "cell_means": {
+              "22_raw": 0.7477459216117859,
+              "22_ea3": 0.7013569939136505,
+              "44_raw": 0.7644932850201924,
+              "44_ea3": 0.7217677841583888
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": 0.018579076826572418,
+                "ci95": [
+                  0.013245058941344421,
+                  0.023950096217294534
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": -0.04455721427996953,
+                "ci95": [
+                  -0.05482596972833077,
+                  -0.0355941983362039
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": 0.0036634268363316853,
+                "ci95": [
+                  -0.001970726524790128,
+                  0.009320174122850099
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_raw": {
+                "mean": 0.016747363408406577,
+                "ci95": [
+                  0.011530554950237274,
+                  0.022252237558364855
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_ea3": {
+                "mean": 0.020410790244738262,
+                "ci95": [
+                  0.013725690806905428,
+                  0.026771337633331605
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_22": {
+                "mean": -0.04638892769813538,
+                "ci95": [
+                  -0.05722743511696657,
+                  -0.03678119497994583
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_44": {
+                "mean": -0.04272550086180369,
+                "ci95": [
+                  -0.05346010334293048,
+                  -0.033480255817373614
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              }
+            }
+          },
+          "dino_s": {
+            "per_cell_finite_count": {
+              "22_raw": 150,
+              "22_ea3": 150,
+              "44_raw": 150,
+              "44_ea3": 150
+            },
+            "cell_means": {
+              "22_raw": 0.6503126576046149,
+              "22_ea3": 0.6567467587192853,
+              "44_raw": 0.648896396184961,
+              "44_ea3": 0.6512879200776418
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": -0.0034375500306487086,
+                "ci95": [
+                  -0.009027168843584756,
+                  0.00235361746077736
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": 0.00441281250367562,
+                "ci95": [
+                  -0.0034089123820886017,
+                  0.011818852931261059
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": -0.004042577221989632,
+                "ci95": [
+                  -0.009256903156638146,
+                  0.0012933688064416249
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_raw": {
+                "mean": -0.0014162614196538926,
+                "ci95": [
+                  -0.007262279969329635,
+                  0.0043698233589529985
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_ea3": {
+                "mean": -0.0054588386416435245,
+                "ci95": [
+                  -0.012319379732012749,
+                  0.001360543027520175
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_22": {
+                "mean": 0.006434101114670436,
+                "ci95": [
+                  -0.0017103284622232119,
+                  0.014034149349977562
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_44": {
+                "mean": 0.002391523892680804,
+                "ci95": [
+                  -0.005810746217767397,
+                  0.010722366555283467
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              }
+            }
+          },
+          "target_top1": {
+            "per_cell_finite_count": {
+              "22_raw": 150,
+              "22_ea3": 150,
+              "44_raw": 150,
+              "44_ea3": 150
+            },
+            "cell_means": {
+              "22_raw": 0.78,
+              "22_ea3": 0.92,
+              "44_raw": 0.88,
+              "44_ea3": 0.9466666666666667
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": 0.06333333333333334,
+                "ci95": [
+                  0.03333333333333333,
+                  0.09333333333333334
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 6.333333333333334,
+                "ci95_pp": [
+                  3.3333333333333335,
+                  9.333333333333334
+                ]
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": 0.10333333333333333,
+                "ci95": [
+                  0.05333333333333334,
+                  0.16
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 10.333333333333334,
+                "ci95_pp": [
+                  5.333333333333334,
+                  16.0
+                ]
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": -0.07333333333333333,
+                "ci95": [
+                  -0.12666666666666668,
+                  -0.013333333333333334
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -7.333333333333333,
+                "ci95_pp": [
+                  -12.666666666666668,
+                  -1.3333333333333335
+                ]
+              },
+              "capacity_at_raw": {
+                "mean": 0.1,
+                "ci95": [
+                  0.05333333333333334,
+                  0.14666666666666667
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 10.0,
+                "ci95_pp": [
+                  5.333333333333334,
+                  14.666666666666666
+                ]
+              },
+              "capacity_at_ea3": {
+                "mean": 0.02666666666666667,
+                "ci95": [
+                  0.0,
+                  0.06
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 2.666666666666667,
+                "ci95_pp": [
+                  0.0,
+                  6.0
+                ]
+              },
+              "startpoint_at_22": {
+                "mean": 0.14,
+                "ci95": [
+                  0.08,
+                  0.20666666666666667
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 14.000000000000002,
+                "ci95_pp": [
+                  8.0,
+                  20.666666666666668
+                ]
+              },
+              "startpoint_at_44": {
+                "mean": 0.06666666666666667,
+                "ci95": [
+                  0.013333333333333334,
+                  0.12
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 6.666666666666667,
+                "ci95_pp": [
+                  1.3333333333333335,
+                  12.0
+                ]
+              }
+            }
+          },
+          "lpips": {
+            "per_cell_finite_count": {
+              "22_raw": 150,
+              "22_ea3": 150,
+              "44_raw": 150,
+              "44_ea3": 150
+            },
+            "cell_means": {
+              "22_raw": 0.2850831586619218,
+              "22_ea3": 0.408837333569924,
+              "44_raw": 0.27921697643895943,
+              "44_ea3": 0.4029962215324243
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": -0.005853647130231063,
+                "ci95": [
+                  -0.00713007956246535,
+                  -0.004533945312413077
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": 0.12376671000073354,
+                "ci95": [
+                  0.10471543652688463,
+                  0.14599998241383583
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": 2.5070185462633768e-05,
+                "ci95": [
+                  -0.0013486547023057937,
+                  0.0014425533475975192
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_raw": {
+                "mean": -0.00586618222296238,
+                "ci95": [
+                  -0.007150112308561802,
+                  -0.004526430139318109
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_ea3": {
+                "mean": -0.005841112037499745,
+                "ci95": [
+                  -0.00744991938645641,
+                  -0.004237210733195147
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_22": {
+                "mean": 0.12375417490800222,
+                "ci95": [
+                  0.10476230274513364,
+                  0.14575673617795107
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_44": {
+                "mean": 0.12377924509346486,
+                "ci95": [
+                  0.10436637897354861,
+                  0.1463573653815935
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              }
+            }
+          },
+          "source_follow": {
+            "per_cell_finite_count": {
+              "22_raw": 150,
+              "22_ea3": 150,
+              "44_raw": 150,
+              "44_ea3": 150
+            },
+            "cell_means": {
+              "22_raw": 0.78,
+              "22_ea3": 0.92,
+              "44_raw": 0.88,
+              "44_ea3": 0.9466666666666667
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": 0.06333333333333334,
+                "ci95": [
+                  0.03333333333333333,
+                  0.09333333333333334
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 6.333333333333334,
+                "ci95_pp": [
+                  3.3333333333333335,
+                  9.333333333333334
+                ]
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": 0.10333333333333333,
+                "ci95": [
+                  0.05333333333333334,
+                  0.16
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 10.333333333333334,
+                "ci95_pp": [
+                  5.333333333333334,
+                  16.0
+                ]
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": -0.07333333333333333,
+                "ci95": [
+                  -0.12666666666666668,
+                  -0.013333333333333334
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -7.333333333333333,
+                "ci95_pp": [
+                  -12.666666666666668,
+                  -1.3333333333333335
+                ]
+              },
+              "capacity_at_raw": {
+                "mean": 0.1,
+                "ci95": [
+                  0.05333333333333334,
+                  0.14666666666666667
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 10.0,
+                "ci95_pp": [
+                  5.333333333333334,
+                  14.666666666666666
+                ]
+              },
+              "capacity_at_ea3": {
+                "mean": 0.02666666666666667,
+                "ci95": [
+                  0.0,
+                  0.06
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 2.666666666666667,
+                "ci95_pp": [
+                  0.0,
+                  6.0
+                ]
+              },
+              "startpoint_at_22": {
+                "mean": 0.14,
+                "ci95": [
+                  0.08,
+                  0.20666666666666667
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 14.000000000000002,
+                "ci95_pp": [
+                  8.0,
+                  20.666666666666668
+                ]
+              },
+              "startpoint_at_44": {
+                "mean": 0.06666666666666667,
+                "ci95": [
+                  0.013333333333333334,
+                  0.12
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 6.666666666666667,
+                "ci95_pp": [
+                  1.3333333333333335,
+                  12.0
+                ]
+              }
+            },
+            "cell_rate_ci": {
+              "22_raw": {
+                "mean": 0.78,
+                "ci95": [
+                  0.7133333333333334,
+                  0.84
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 78.0,
+                "ci95_pp": [
+                  71.33333333333334,
+                  84.0
+                ]
+              },
+              "22_ea3": {
+                "mean": 0.92,
+                "ci95": [
+                  0.8733333333333333,
+                  0.96
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 92.0,
+                "ci95_pp": [
+                  87.33333333333333,
+                  96.0
+                ]
+              },
+              "44_raw": {
+                "mean": 0.88,
+                "ci95": [
+                  0.82,
+                  0.9266666666666666
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 88.0,
+                "ci95_pp": [
+                  82.0,
+                  92.66666666666666
+                ]
+              },
+              "44_ea3": {
+                "mean": 0.9466666666666667,
+                "ci95": [
+                  0.9066666666666666,
+                  0.98
+                ],
+                "n": 150,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 94.66666666666667,
+                "ci95_pp": [
+                  90.66666666666666,
+                  98.0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "All750": {
+        "n_tasks": 750,
+        "n_source_clusters": 150,
+        "task_ids_sha256": "68811ce415dd61d8feeecd7457c91f330a033c9afd092a89add041e11316caa9",
+        "metrics": {
+          "dino_c": {
+            "per_cell_finite_count": {
+              "22_raw": 750,
+              "22_ea3": 750,
+              "44_raw": 750,
+              "44_ea3": 750
+            },
+            "cell_means": {
+              "22_raw": 0.7328087349335353,
+              "22_ea3": 0.5723422165811062,
+              "44_raw": 0.746716515660286,
+              "44_ea3": 0.5845411839981873
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": 0.013053374071915945,
+                "ci95": [
+                  0.009966714223970968,
+                  0.01592761202727755
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": -0.16132092500726383,
+                "ci95": [
+                  -0.17438050632650653,
+                  -0.14930805584291618
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": -0.0017088133096694947,
+                "ci95": [
+                  -0.006645754719525576,
+                  0.0028396966531872682
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_raw": {
+                "mean": 0.013907780726750692,
+                "ci95": [
+                  0.010435167230168978,
+                  0.017381234085559843
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_ea3": {
+                "mean": 0.012198967417081198,
+                "ci95": [
+                  0.0080207078812023,
+                  0.016184837370862553
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_22": {
+                "mean": -0.16046651835242906,
+                "ci95": [
+                  -0.1733611160782476,
+                  -0.1483366719044745
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_44": {
+                "mean": -0.16217533166209858,
+                "ci95": [
+                  -0.17547359611590704,
+                  -0.14939515900984407
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              }
+            }
+          },
+          "dino_s": {
+            "per_cell_finite_count": {
+              "22_raw": 750,
+              "22_ea3": 750,
+              "44_raw": 750,
+              "44_ea3": 750
+            },
+            "cell_means": {
+              "22_raw": 0.5156663581728935,
+              "22_ea3": 0.5815146577954292,
+              "44_raw": 0.5128042081544797,
+              "44_ea3": 0.5779910769661267
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": -0.0031928654238581656,
+                "ci95": [
+                  -0.005396479638293386,
+                  -0.0009257620905836443
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": 0.0655175842170914,
+                "ci95": [
+                  0.05599254845778147,
+                  0.07618163038982699
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": -0.0006614308108886083,
+                "ci95": [
+                  -0.004023696541289488,
+                  0.0027296544430156517
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_raw": {
+                "mean": -0.0028621500184138615,
+                "ci95": [
+                  -0.005449864233533542,
+                  -0.00022060155669848344
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_ea3": {
+                "mean": -0.0035235808293024697,
+                "ci95": [
+                  -0.006556431876122952,
+                  -0.0005773158356547362
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_22": {
+                "mean": 0.0658482996225357,
+                "ci95": [
+                  0.056223670158535244,
+                  0.07654729056432844
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_44": {
+                "mean": 0.06518686881164709,
+                "ci95": [
+                  0.05523815498811503,
+                  0.0760952290267994
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              }
+            }
+          },
+          "target_top1": {
+            "per_cell_finite_count": {
+              "22_raw": 750,
+              "22_ea3": 750,
+              "44_raw": 750,
+              "44_ea3": 750
+            },
+            "cell_means": {
+              "22_raw": 0.26266666666666666,
+              "22_ea3": 0.72,
+              "44_raw": 0.2653333333333333,
+              "44_ea3": 0.7466666666666667
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": 0.014666666666666666,
+                "ci95": [
+                  0.0033333333333333335,
+                  0.02666666666666667
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 1.4666666666666666,
+                "ci95_pp": [
+                  0.33333333333333337,
+                  2.666666666666667
+                ]
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": 0.4693333333333333,
+                "ci95": [
+                  0.44465,
+                  0.49466666666666664
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 46.93333333333333,
+                "ci95_pp": [
+                  44.464999999999996,
+                  49.46666666666666
+                ]
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": 0.024,
+                "ci95": [
+                  0.0,
+                  0.04933333333333333
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 2.4,
+                "ci95_pp": [
+                  0.0,
+                  4.933333333333334
+                ]
+              },
+              "capacity_at_raw": {
+                "mean": 0.0026666666666666666,
+                "ci95": [
+                  -0.013333333333333334,
+                  0.018666666666666668
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 0.26666666666666666,
+                "ci95_pp": [
+                  -1.3333333333333335,
+                  1.866666666666667
+                ]
+              },
+              "capacity_at_ea3": {
+                "mean": 0.02666666666666667,
+                "ci95": [
+                  0.008,
+                  0.04533333333333334
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 2.666666666666667,
+                "ci95_pp": [
+                  0.8,
+                  4.533333333333333
+                ]
+              },
+              "startpoint_at_22": {
+                "mean": 0.4573333333333333,
+                "ci95": [
+                  0.4293,
+                  0.4866666666666667
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 45.733333333333334,
+                "ci95_pp": [
+                  42.93,
+                  48.66666666666667
+                ]
+              },
+              "startpoint_at_44": {
+                "mean": 0.48133333333333334,
+                "ci95": [
+                  0.45463333333333333,
+                  0.508
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 48.13333333333333,
+                "ci95_pp": [
+                  45.46333333333333,
+                  50.8
+                ]
+              }
+            }
+          },
+          "lpips": {
+            "per_cell_finite_count": {
+              "22_raw": 750,
+              "22_ea3": 750,
+              "44_raw": 750,
+              "44_ea3": 750
+            },
+            "cell_means": {
+              "22_raw": 0.29534236596524716,
+              "22_ea3": 0.56250262388587,
+              "44_raw": 0.28886997331678865,
+              "44_ea3": 0.5574164186219375
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": -0.005779298956195514,
+                "ci95": [
+                  -0.006618068588959674,
+                  -0.004897157131321729
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": 0.2678533516128858,
+                "ci95": [
+                  0.2448113827434058,
+                  0.2926483307961995
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": 0.0013861873845259348,
+                "ci95": [
+                  0.0001506604339927435,
+                  0.002712897886584202
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_raw": {
+                "mean": -0.006472392648458481,
+                "ci95": [
+                  -0.007553949221347769,
+                  -0.00540986662581563
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "capacity_at_ea3": {
+                "mean": -0.005086205263932546,
+                "ci95": [
+                  -0.006109683236728111,
+                  -0.003993019951383274
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_22": {
+                "mean": 0.2671602579206228,
+                "ci95": [
+                  0.2443775099053979,
+                  0.291834530858323
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              },
+              "startpoint_at_44": {
+                "mean": 0.26854644530514876,
+                "ci95": [
+                  0.24517949069850148,
+                  0.2935708413604647
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "metric units"
+              }
+            }
+          },
+          "source_follow": {
+            "per_cell_finite_count": {
+              "22_raw": 750,
+              "22_ea3": 750,
+              "44_raw": 750,
+              "44_ea3": 750
+            },
+            "cell_means": {
+              "22_raw": 0.676,
+              "22_ea3": 0.3413333333333333,
+              "44_raw": 0.7453333333333333,
+              "44_ea3": 0.3426666666666667
+            },
+            "effects": {
+              "capacity_main_44_minus_22": {
+                "mean": 0.035333333333333335,
+                "ci95": [
+                  0.022,
+                  0.04933333333333333
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 3.5333333333333337,
+                "ci95_pp": [
+                  2.1999999999999997,
+                  4.933333333333334
+                ]
+              },
+              "startpoint_main_ea3_minus_raw": {
+                "mean": -0.36866666666666664,
+                "ci95": [
+                  -0.41135,
+                  -0.32
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -36.86666666666667,
+                "ci95_pp": [
+                  -41.135,
+                  -32.0
+                ]
+              },
+              "interaction_capacity_by_startpoint": {
+                "mean": -0.068,
+                "ci95": [
+                  -0.09466666666666666,
+                  -0.044
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -6.800000000000001,
+                "ci95_pp": [
+                  -9.466666666666667,
+                  -4.3999999999999995
+                ]
+              },
+              "capacity_at_raw": {
+                "mean": 0.06933333333333333,
+                "ci95": [
+                  0.050666666666666665,
+                  0.09066666666666667
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 6.933333333333333,
+                "ci95_pp": [
+                  5.066666666666666,
+                  9.066666666666666
+                ]
+              },
+              "capacity_at_ea3": {
+                "mean": 0.0013333333333333333,
+                "ci95": [
+                  -0.016,
+                  0.017333333333333333
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 0.13333333333333333,
+                "ci95_pp": [
+                  -1.6,
+                  1.7333333333333332
+                ]
+              },
+              "startpoint_at_22": {
+                "mean": -0.33466666666666667,
+                "ci95": [
+                  -0.38,
+                  -0.28530000000000016
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -33.46666666666667,
+                "ci95_pp": [
+                  -38.0,
+                  -28.530000000000015
+                ]
+              },
+              "startpoint_at_44": {
+                "mean": -0.4026666666666667,
+                "ci95": [
+                  -0.448,
+                  -0.352
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": -40.266666666666666,
+                "ci95_pp": [
+                  -44.800000000000004,
+                  -35.199999999999996
+                ]
+              }
+            },
+            "cell_rate_ci": {
+              "22_raw": {
+                "mean": 0.676,
+                "ci95": [
+                  0.6106666666666667,
+                  0.736
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 67.60000000000001,
+                "ci95_pp": [
+                  61.06666666666667,
+                  73.6
+                ]
+              },
+              "22_ea3": {
+                "mean": 0.3413333333333333,
+                "ci95": [
+                  0.308,
+                  0.376
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 34.13333333333333,
+                "ci95_pp": [
+                  30.8,
+                  37.6
+                ]
+              },
+              "44_raw": {
+                "mean": 0.7453333333333333,
+                "ci95": [
+                  0.6853333333333333,
+                  0.7973666666666664
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 74.53333333333333,
+                "ci95_pp": [
+                  68.53333333333333,
+                  79.73666666666665
+                ]
+              },
+              "44_ea3": {
+                "mean": 0.3426666666666667,
+                "ci95": [
+                  0.31066666666666665,
+                  0.376
+                ],
+                "n": 750,
+                "n_source_clusters": 150,
+                "bootstrap_draws": 2000,
+                "seed": 20261129,
+                "unit": "probability",
+                "mean_pp": 34.266666666666666,
+                "ci95_pp": [
+                  31.066666666666663,
+                  37.6
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "source_lock": {
+    "s085": {
+      "status": "available",
+      "effects_computed": true,
+      "required_denominator": "all four cells x exact 750 canonical task IDs",
+      "metric": "source_follow",
+      "definition": "CSD five-class top-1 prediction equals the canonical source style ID",
+      "interpretation": "Cross600 source-follow is the source-style-lock diagnostic. Same150 source equals target, so this is target accuracy there. All750 mixes these meanings and is supplemental."
+    },
+    "s100": {
+      "status": "available",
+      "effects_computed": true,
+      "required_denominator": "all four cells x exact 750 canonical task IDs",
+      "metric": "source_follow",
+      "definition": "CSD five-class top-1 prediction equals the canonical source style ID",
+      "interpretation": "Cross600 source-follow is the source-style-lock diagnostic. Same150 source equals target, so this is target accuracy there. All750 mixes these meanings and is supplemental."
+    }
+  },
+  "content_range_check": {
+    "Cross600": {
+      "branches": {
+        "22_raw": {
+          "C_s085": 0.8478942034641902,
+          "C_s100": 0.7290744382639726,
+          "delta_C_s100_minus_s085": -0.11881976520021764,
+          "measured_segment_range": [
+            0.7290744382639726,
+            0.8478942034641902
+          ]
+        },
+        "22_ea3": {
+          "C_s085": 0.6437547473361095,
+          "C_s100": 0.5400885222479701,
+          "delta_C_s100_minus_s085": -0.10366622508813939,
+          "measured_segment_range": [
+            0.5400885222479701,
+            0.6437547473361095
+          ]
+        },
+        "44_raw": {
+          "C_s085": 0.8534065544605255,
+          "C_s100": 0.7422723233203093,
+          "delta_C_s100_minus_s085": -0.11113423114021614,
+          "measured_segment_range": [
+            0.7422723233203093,
+            0.8534065544605255
+          ]
+        },
+        "44_ea3": {
+          "C_s085": 0.6514164488017559,
+          "C_s100": 0.550234533958137,
+          "delta_C_s100_minus_s085": -0.10118191484361883,
+          "measured_segment_range": [
+            0.550234533958137,
+            0.6514164488017559
+          ]
+        }
+      },
+      "common_interval_exists": false,
+      "common_C_interval": null,
+      "intersection_lower_bound": 0.7422723233203093,
+      "intersection_upper_bound": 0.6437547473361095,
+      "gap_if_disjoint": 0.09851757598419986,
+      "matched_content_analysis": "not estimable: four branches have no common measured C interval",
+      "extrapolation_permitted": false,
+      "note": "Ranges use the two observed aggregate endpoints, not a proved response curve. Fixed-strength factorial effects are not fixed-content causal effects."
+    },
+    "Same150": {
+      "branches": {
+        "22_raw": {
+          "C_s085": 0.8603938817977905,
+          "C_s100": 0.7477459216117859,
+          "delta_C_s100_minus_s085": -0.11264796018600465,
+          "measured_segment_range": [
+            0.7477459216117859,
+            0.8603938817977905
+          ]
+        },
+        "22_ea3": {
+          "C_s085": 0.8183638534943263,
+          "C_s100": 0.7013569939136505,
+          "delta_C_s100_minus_s085": -0.1170068595806758,
+          "measured_segment_range": [
+            0.7013569939136505,
+            0.8183638534943263
+          ]
+        },
+        "44_raw": {
+          "C_s085": 0.8681404920419057,
+          "C_s100": 0.7644932850201924,
+          "delta_C_s100_minus_s085": -0.10364720702171326,
+          "measured_segment_range": [
+            0.7644932850201924,
+            0.8681404920419057
+          ]
+        },
+        "44_ea3": {
+          "C_s085": 0.8293314405282338,
+          "C_s100": 0.7217677841583888,
+          "delta_C_s100_minus_s085": -0.107563656369845,
+          "measured_segment_range": [
+            0.7217677841583888,
+            0.8293314405282338
+          ]
+        }
+      },
+      "common_interval_exists": true,
+      "common_C_interval": [
+        0.7644932850201924,
+        0.8183638534943263
+      ],
+      "intersection_lower_bound": 0.7644932850201924,
+      "intersection_upper_bound": 0.8183638534943263,
+      "gap_if_disjoint": 0.0,
+      "matched_content_analysis": "eligible for within-segment interpolation only",
+      "extrapolation_permitted": false,
+      "note": "Ranges use the two observed aggregate endpoints, not a proved response curve. Fixed-strength factorial effects are not fixed-content causal effects."
+    },
+    "All750": {
+      "branches": {
+        "22_raw": {
+          "C_s085": 0.8503941391309102,
+          "C_s100": 0.7328087349335353,
+          "delta_C_s100_minus_s085": -0.11758540419737495,
+          "measured_segment_range": [
+            0.7328087349335353,
+            0.8503941391309102
+          ]
+        },
+        "22_ea3": {
+          "C_s085": 0.6786765685677528,
+          "C_s100": 0.5723422165811062,
+          "delta_C_s100_minus_s085": -0.10633435198664665,
+          "measured_segment_range": [
+            0.5723422165811062,
+            0.6786765685677528
+          ]
+        },
+        "44_raw": {
+          "C_s085": 0.8563533419768016,
+          "C_s100": 0.746716515660286,
+          "delta_C_s100_minus_s085": -0.10963682631651561,
+          "measured_segment_range": [
+            0.746716515660286,
+            0.8563533419768016
+          ]
+        },
+        "44_ea3": {
+          "C_s085": 0.6869994471470515,
+          "C_s100": 0.5845411839981873,
+          "delta_C_s100_minus_s085": -0.10245826314886419,
+          "measured_segment_range": [
+            0.5845411839981873,
+            0.6869994471470515
+          ]
+        }
+      },
+      "common_interval_exists": false,
+      "common_C_interval": null,
+      "intersection_lower_bound": 0.746716515660286,
+      "intersection_upper_bound": 0.6786765685677528,
+      "gap_if_disjoint": 0.06803994709253314,
+      "matched_content_analysis": "not estimable: four branches have no common measured C interval",
+      "extrapolation_permitted": false,
+      "note": "Ranges use the two observed aggregate endpoints, not a proved response curve. Fixed-strength factorial effects are not fixed-content causal effects."
+    }
+  },
+  "claim_limits": [
+    "Evaluation-source uncertainty only; no training-seed inference.",
+    "Capacity changes width and conditioning dimensions; not parameter count alone.",
+    "Positive capacity/main effects denote 44 minus 22, startpoint denotes E+A3 minus raw.",
+    "Interaction is (44,E+A3 - 22,E+A3) - (44,raw - 22,raw).",
+    "For LPIPS lower is better; positive effects need not be improvements.",
+    "Source-follow uses saved CSD class predictions, not one minus target accuracy.",
+    "Same150 source-follow equals target accuracy and cannot diagnose source-style lock.",
+    "No equal-content effects are inferred outside common measured C support."
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "utc": "2026-11-29T09:30:19.382346+00:00",
+  "utc": "2026-11-29T10:06:47.581466+00:00",
   "protocol": "Canonical test750 development set; Cross600 primary; Same150 separate. Full task-ID coverage verified.",
   "points": [
     {
@@ -153,6 +153,71 @@
       "n_total": 750,
       "n_cross": 600,
       "source": "runs/paper_evidence_r3/s3/measured/a0trt_p_s072/eval.json"
+    },
+    {
+      "label": "B2 Matched_One_35",
+      "branch": "r3_matched_reference",
+      "dc": 0.5460833422963818,
+      "ds": 0.5119973686585824,
+      "t1": 55.50000000000001,
+      "lpips": 0.6401159013807773,
+      "ips": null,
+      "n_total": 750,
+      "n_cross": 600,
+      "source": "runs/paper_evidence_r3/s2/matched_one_instance_comparison.remote.json",
+      "evaluation_contract": "S2 shared center-crop RGB512 bilinear; original SG reference RGB; preserved SG outputs rescored. Separate from historical RGB scoring."
+    },
+    {
+      "label": "B2 Matched_One_50",
+      "branch": "r3_matched_reference",
+      "dc": 0.6226842398196459,
+      "ds": 0.495744375710686,
+      "t1": 46.166666666666664,
+      "lpips": 0.6255612507959207,
+      "ips": null,
+      "n_total": 750,
+      "n_cross": 600,
+      "source": "runs/paper_evidence_r3/s2/matched_one_instance_comparison.remote.json",
+      "evaluation_contract": "S2 shared center-crop RGB512 bilinear; original SG reference RGB; preserved SG outputs rescored. Separate from historical RGB scoring."
+    },
+    {
+      "label": "B2 Matched_One_65",
+      "branch": "r3_matched_reference",
+      "dc": 0.7300059898694357,
+      "ds": 0.4624258733882258,
+      "t1": 31.833333333333336,
+      "lpips": 0.6177088252454996,
+      "ips": null,
+      "n_total": 750,
+      "n_cross": 600,
+      "source": "runs/paper_evidence_r3/s2/matched_one_instance_comparison.remote.json",
+      "evaluation_contract": "S2 shared center-crop RGB512 bilinear; original SG reference RGB; preserved SG outputs rescored. Separate from historical RGB scoring."
+    },
+    {
+      "label": "B2 Matched_One_80",
+      "branch": "r3_matched_reference",
+      "dc": 0.8130054192741712,
+      "ds": 0.42419163797671594,
+      "t1": 15.833333333333332,
+      "lpips": 0.6099139977743229,
+      "ips": null,
+      "n_total": 750,
+      "n_cross": 600,
+      "source": "runs/paper_evidence_r3/s2/matched_one_instance_comparison.remote.json",
+      "evaluation_contract": "S2 shared center-crop RGB512 bilinear; original SG reference RGB; preserved SG outputs rescored. Separate from historical RGB scoring."
+    },
+    {
+      "label": "B2 SG S2 rescored",
+      "branch": "r3_matched_reference",
+      "dc": 0.5928637851153811,
+      "ds": 0.5591887046893438,
+      "t1": 52.5,
+      "lpips": 0.6496529574195544,
+      "ips": null,
+      "n_total": 750,
+      "n_cross": 600,
+      "source": "runs/paper_evidence_r3/s2/matched_one_instance_comparison.remote.json",
+      "evaluation_contract": "S2 shared center-crop RGB512 bilinear; original SG reference RGB; preserved SG outputs rescored. Separate from historical RGB scoring."
     }
   ]
 }

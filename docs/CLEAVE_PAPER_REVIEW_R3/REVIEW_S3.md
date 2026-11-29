@@ -34,3 +34,9 @@ B3、部署两点、NS10 的完成状态和完整来源 SHA 见 `evidence/paper_
 Batch 1 TRT 测试使用 Linux/TRT 11.4 可加载的 batch 4 A0 引擎，并将单条输入填充到 4；上表保留填充数。这项 throughput 是含填充成本的保守实现读数，不能当作原生 batch 1 引擎性能。其余速度测量使用对应原生 batch。
 
 F1 Artist-Holdout-750 未完成：原始 frozen spec、selected records 与 38-artist audit 未从本地、3060 或 4090 的定向位置恢复。未重抽替代集。核心 B3、E/P TRT 与 NS10 数值门均已完成，但这不能算作 S1/S2 全计划完成。
+
+## enc20 六点敏感性与执行边界
+
+原始同轮 paired summary 的六点 CI 已整理为 [敏感性数据](evidence/encoder_sensitivity_existing.json) 并绘入 [R3 诊断图](../performance/figures/r3_evidence_diagnostics.svg)：E .50/.60、P .60/.85 均 reject；P 1.00 inconclusive；P 1.50 pass。ΔC 随 P 强编辑档下降到约 −.00091，而 E 两档为 −.00824/−.00919。两核的旋钮不是连续物理剂量；这支持已测工作点的敏感性差异，不能单独证明误差吸收机制。没有原联合逐行数据时，不新造跨档联合 CI。
+
+3060 于 2026-11-29 17:43:43（UTC+8）实查：GPU 0%、422/12288MiB，无 CUDA compute-app，无 WSL Python/paper_evidence 进程，tmux 无 server。`continuation/status.json` 的七阶段均 complete，末次更新时间 14:31:31（UTC+8）。此为完成队列的现场快照；本轮没有可验证的统一 GPU 占用总时长，不拿计划 26h 代替实测机时。

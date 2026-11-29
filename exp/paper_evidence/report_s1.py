@@ -82,7 +82,10 @@ def main():
       '- A4 Artist-Holdout SG 750 和 A5 实例分数未开始。要恢复 F1，需取得原spec与selected_records；spec 不存在时不得重抽。',
       '- A2 的主集是开发中 test750；本轮报告效应量及CI，不据此声称对独立 holdout 泛化。',
       '- 下游任务当前只在代码/文档准备中；S2按 `04_3060_S2_10H.md` 复核全部原始资产、同参考V36全750、SG基础模型可用性，再确定排程。','']
-    (ROOT/'docs/CLEAVE_PAPER_REVIEW_R3/REVIEW_S1.md').write_text('\n'.join(lines),encoding='utf-8')
-    print(ROOT/'docs/CLEAVE_PAPER_REVIEW_R3/REVIEW_S1.md',flush=True)
+    # This is a queue snapshot. Preserve the reviewed narrative and later audits.
+    destination=OUT/'queue_snapshot.md'
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    destination.write_text('\n'.join(lines),encoding='utf-8')
+    print(destination,flush=True)
 
 if __name__=='__main__':main()

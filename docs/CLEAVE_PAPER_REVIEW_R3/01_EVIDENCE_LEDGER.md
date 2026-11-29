@@ -279,3 +279,9 @@ F1 源码的 `_summarize_arm` 对 `n=750` 直接汇总并在所有 task rows 上
 [f7]: https://github.com/KiritoFD/WEAVE/blob/3df7fa01bf7a3e9b76c1232d54fb872bdc1c2bd4/exp/paper_audit/f7_3060_audit.py
 [v36eval]: https://github.com/KiritoFD/WEAVE/blob/3df7fa01bf7a3e9b76c1232d54fb872bdc1c2bd4/exp/v36_art_foundation/eval_v36.py
 [sgman]: https://github.com/KiritoFD/WEAVE/blob/3df7fa01bf7a3e9b76c1232d54fb872bdc1c2bd4/docs/baseline/StyleGallery/sg750_manifest.csv
+
+## R3 3060 本轮补充审计（2026-11-29）
+
+本轮补充统计均复用既有 3060 逐任务输出，没有新增 GPU 生成。B2 同参考与等内容配对结果、以及评分路径修正见 [REVIEW_S2](REVIEW_S2.md) 和 `evidence/b2_equal_content_instance.json`。比较统一采用 center-crop RGB512/bilinear 与同版裁判；旧 StyleGallery 汇总使用不同打分路径，不能与这批逐任务数混用。B3 八臂主效应、source-follow 与共同 C 支持范围见 `evidence/b3_effects_existing.json`：Cross600 四分支没有共同内容区间，因此未外推等内容析因。
+
+F1 的 LPIPS 修复、原参考合同导出、行级 source/artist 统计入口已实现，位于 `exp/paper_evidence/lpips_repair.py`、`f1_reference_contract.py`、`f1_statistics.py`。9 个针对性测试通过。实际原始 spec、audit 和 V36 eval-assets cache 仍缺，所有 F1 输出都尚未生成；旧 summary 仍是未复核历史数据，不替代独立外部验证。诊断图位于 `docs/performance/figures/r3_evidence_diagnostics.svg`，完整 Cross600 点已加入 Pareto，B2 另标同参考评分合同且没有伪造速度。

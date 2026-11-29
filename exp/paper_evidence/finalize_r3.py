@@ -238,6 +238,29 @@ def _verified_speed(speed, contract, mode, variant, knob):
     return speed
 
 
+def _add_b2(result):
+    from .matched_content import ARMS, load_comparison
+    path, pack, tasks, arms, baseline = load_comparison()
+    summary=record(DOC/'evidence/s2_matched_one_instance.json')
+    matched=record(DOC/'evidence/b2_equal_content_instance.json')
+    if (not summary or summary['data'].get('schema')!='r3_same_reference_summary_v2'
+            or summary['data']['inputs']['comparison_sha256']!=sha(path)
+            or not matched or matched['data']['inputs']['comparison_sha256']!=sha(path)):
+        raise ValueError('B2 summaries must derive from the registered same-reference export')
+    result['b2']={'status':'complete','summary':summary,'equal_content':matched,
+                  'comparison':{'path':path.relative_to(ROOT).as_posix(),'sha256':sha(path)}}
+    for name, rows in {**arms,'SG S2 rescored':baseline}.items():
+        cross=[r for r in rows if r['is_cross']]
+        q={key:float(np.mean([r[key] for r in cross]))
+           for key in ('dino_c','dino_s','target_top1','lpips')}
+        result['pareto_points'].append({
+            'label':f'B2 {name}', 'branch':'r3_matched_reference',
+            'dc':q['dino_c'],'ds':q['dino_s'],'t1':q['target_top1']*100,
+            'lpips':q['lpips'],'ips':None,'n_total':750,'n_cross':600,
+            'source':path.relative_to(ROOT).as_posix(),
+            'evaluation_contract':'S2 shared center-crop RGB512 bilinear; original SG reference RGB; preserved SG outputs rescored. Separate from historical RGB scoring.'})
+
+
 def run():
     stamp=dt.datetime.now(dt.timezone.utc).isoformat()
     _,task_map=_canonical_tasks()
@@ -302,6 +325,11 @@ def run():
     result['decoder_directional']=record(BASE/'s3/p9b_directional_existing.json')
     result['encoder_existing']=record(BASE/'s3/encoder_sensitivity_existing.json')
     result['speed']=record(BASE/'s3/speed_3060_r3.json')
+    _add_b2(result)
+    result['s1_audits']={name:record(DOC/'evidence'/filename) for name,filename in (
+        ('equal_content','a2_matched_content_drawwise_existing.json'),
+        ('same150','a3_same150_all_local_formal_arms.json'))}
+    result['b3_effects']=record(DOC/'evidence/b3_effects_existing.json')
     if audit:
         q=audit['data'];s3lines+=['',f"NS10：{q['n_total']} 张真实样本，{q['inputs']['n_test_sources']} 张 test 源图与 {q['inputs']['n_wikiart_sample']} 张 WikiArt；非有限项 {q.get('nonfinite_count','旧审计未单列')}。",
         f"NS10 对 exact SVD 的 Q 余弦均值 {q['q16_cosine_vs_svd']['mean']:.7f}。病态矩阵的结果及具体采样 SHA 见审计 JSON；NS10 没有自动回退，不能将良好自然图均值推广到所有矩阵。"]
@@ -329,6 +357,22 @@ def run():
         for mode in ('e','p')))
     result['core_measurement_complete']=b3_complete and deploy_complete and bool(audit and audit['data'].get('schema')=='r3_ns10_audit_v2')
     result['f1_status']='blocked_missing_original_manifest'
+    result['outstanding_plan_items']=[
+        'F1 original frozen identity/source/reference contract recovery',
+        'F1 original-pixel LPIPS v2 execution and source/artist-cluster statistics',
+        'F1 complete same-reference StyleGallery/StyTr2 external comparisons and instance scoring']
+    result['f1_lpips_implementation']={'path':'exp/paper_evidence/lpips_repair.py',
+        'sha256':sha(ROOT/'exp/paper_evidence/lpips_repair.py'),
+        'status':'implemented; original spec preflight fails; no F1 metric was recomputed'}
+    result['f1_reference_exporter']={'path':'exp/paper_evidence/f1_reference_contract.py',
+        'sha256':sha(ROOT/'exp/paper_evidence/f1_reference_contract.py'),
+        'status':'implemented; frozen spec/audit/V36 cache preflight fails; no reference manifest was written'}
+    result['f1_statistics_implementation']={'path':'exp/paper_evidence/f1_statistics.py',
+        'sha256':sha(ROOT/'exp/paper_evidence/f1_statistics.py'),
+        'status':'implemented; awaiting verified frozen spec and explicit complete candidate/baseline eval rows'}
+    result['sync_3060_implementation']={'path':'exp/paper_evidence/sync_3060.py',
+        'sha256':sha(ROOT/'exp/paper_evidence/sync_3060.py'),
+        'status':'implemented; commit-scoped R3 whitelist copy with remote SHA verification'}
     result['f1']='Original frozen artist_holdout_750 spec, selected records and 38-artist audit were not recovered from local/3060/4090 targeted locations. No substitute split was generated. Historical aggregate is preserved in runs/paper_audit/f1_summary.json.'
     result['measurement_complete']=result['core_measurement_complete'] and result['f1_status']=='complete'
     result['status']='complete' if result['measurement_complete'] else 'partial'

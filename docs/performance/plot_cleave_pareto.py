@@ -630,8 +630,14 @@ def save_matplotlib_triptych(data: dict[str, Any]) -> None:
         r3_points = [point for point in data.get("r3_points", [])
                      if not speed_panel or (point.get("ips") is not None and float(point["ips"]) > 0)]
         if r3_points:
-            ax.scatter([point[x_key] for point in r3_points], [point[y_key] for point in r3_points],
-                       marker="X", s=58, c="#c026d3", edgecolors="#701a75", linewidths=0.8, zorder=13)
+            for matched_reference in (False, True):
+                selected=[p for p in r3_points if (p.get('branch')=='r3_matched_reference')==matched_reference]
+                if not selected:
+                    continue
+                ax.scatter([point[x_key] for point in selected], [point[y_key] for point in selected],
+                           marker="D" if matched_reference else "X", s=45 if matched_reference else 58,
+                           c="#d97706" if matched_reference else "#c026d3",
+                           edgecolors="#92400e" if matched_reference else "#701a75", linewidths=0.8, zorder=13)
             if speed_panel:
                 for point in r3_points:
                     _ann(ax, point["label"].replace("R3 ", ""), (point[x_key], point[y_key]),
@@ -819,6 +825,8 @@ def save_matplotlib_triptych(data: dict[str, Any]) -> None:
         Line2D([0], [0], color="none", marker="*", ms=9.2, mfc=HEAVY_PURPLE, mec="#3b0764", label="StyleGallery (30.4s)"),
         Line2D([0], [0], color="none", marker="^", ms=6.2, mfc="#8b5cf6", mec="#3b0764", label="Heavy Baselines (>1B, 5–25s)"),
         Line2D([0], [0], color="none", marker="s", ms=5.6, mfc=LIGHT_BLUE, mec="#075985", label="Lightweight Baselines (0.2–3.0s)"),
+        Line2D([0], [0], color="none", marker="X", ms=6, mfc="#c026d3", mec="#701a75", label="R3 B3 / 3060 deployment (test750)"),
+        Line2D([0], [0], color="none", marker="D", ms=5, mfc="#d97706", mec="#92400e", label="R3 B2 same-reference / SG rescore (separate RGB contract)"),
         Line2D([0], [0], color=SLATE_FRONT, ls="--", lw=1.6, label="External Pareto Frontier"),
     ]
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.99), ncol=3,
@@ -1043,6 +1051,7 @@ function renderTriptych() {{
     <span class="lg-item"><span class="swatch" style="background:#7c3aed"></span><b>StyleGallery / Heavy (&gt;1B)</b></span>
     <span class="lg-item"><span class="swatch" style="background:#0284c7"></span><b>Light Baselines (0.2–3.0s)</b></span>
     <span class="lg-item"><span class="swatch" style="background:#c026d3"></span>R3 3060 verified test750 points</span>
+    <span class="lg-item"><span class="swatch" style="background:#d97706"></span>R3 B2 same-reference / SG rescore · separate RGB contract</span>
     <span class="lg-item"><span class="swatch" style="background:#64748b"></span>External Pareto</span>
   `;
   const panels = [
@@ -1089,8 +1098,11 @@ function renderTriptych() {{
     // are excluded by collect_triptych_data and the verification manifest.
     for (const d of (DATA.r3_points || []).filter(point => !sp.isSpeed || (point.ips && point.ips > 0))) {{
       const cx = sx(d[sp.isSpeed ? "ips" : xKey]), cy = sy(d[yKey]);
-      const mark = el("path", {{d:`M${{cx-5}},${{cy-5}}L${{cx+5}},${{cy+5}}M${{cx+5}},${{cy-5}}L${{cx-5}},${{cy+5}}`, stroke:"#c026d3", "stroke-width":2.1}});
-      mark.onmouseenter = () => {{ info.textContent = `[R3 3060 verified Cross600] ${{d.label}} C=${{d.dc.toFixed(4)}} S=${{d.ds.toFixed(4)}} Top1=${{d.t1.toFixed(2)}}% Speed=${{d.ips.toFixed(2)}} img/s`; }};
+      const matchedRef = d.branch === "r3_matched_reference";
+      const mark = matchedRef
+        ? el("polygon", {{points:`${{cx}},${{cy-5}} ${{cx+5}},${{cy}} ${{cx}},${{cy+5}} ${{cx-5}},${{cy}}`, fill:"#d97706", stroke:"#92400e"}})
+        : el("path", {{d:`M${{cx-5}},${{cy-5}}L${{cx+5}},${{cy+5}}M${{cx+5}},${{cy-5}}L${{cx-5}},${{cy+5}}`, stroke:"#c026d3", "stroke-width":2.1}});
+      mark.onmouseenter = () => {{ info.textContent = `[R3 Cross600] ${{d.label}} C=${{d.dc.toFixed(4)}} S=${{d.ds.toFixed(4)}} Top1=${{d.t1.toFixed(2)}}% Speed=${{d.ips ? d.ips.toFixed(2) + " img/s" : "not measured"}}${{d.evaluation_contract ? " | " + d.evaluation_contract : ""}}`; }};
       svg.appendChild(mark);
     }}
 

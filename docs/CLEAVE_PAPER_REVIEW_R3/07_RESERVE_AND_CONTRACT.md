@@ -32,6 +32,10 @@
 
 ## 3. 全局执行与数据合同
 
+F1 恢复后的入口已准备：`python -m exp.paper_evidence.f1_reference_contract --dry-run` 只核验原 frozen spec/audit、V36 `refs150.records` 顺序、原始 RGB 与哈希；校验完成后才能写 SG manifest。`python -m exp.paper_evidence.lpips_repair --dry-run` 核验原始像素/raw/eval；`python -m exp.paper_evidence.f1_statistics --help` 提供显式候选/基线评分统计参数。frozen spec/audit/V36 cache 任一缺失时禁止调用 spec 构造或重新抽样。LPIPS 只写 versioned eval 与 provenance；artist bootstrap 的簇数是实际 38 位画家，不能当成 150 个独立画家。
+
+代码已在本地按 R3 文件提交。使用 `python -m exp.paper_evidence.sync_3060 --revision <commit>` 可把该提交中经白名单检查的 R3 文档、统计/恢复代码、证据和测试同步到既有 `I:\Latent_Style\WEAVE`，逐文件回读 SHA 并写本地同步回执；该入口不传输权重/cache，也不启动 GPU。
+
 建议统一 `runs/paper_evidence_r3/{s1,s2,s3,n1,reserve}/`，旧 runs 只读。已完成 S1/S2/S3 实际产物可原路径复用，已在结果报告登记任务合同和 SHA；**不得因目录名变更重新运行**。每臂保存 `manifest.json/config.json/hashes.json`、raw 或可核验旧 raw 链接、`per_task.jsonl`/`eval.json`、`summary.json/paired_ci.json/coverage.json`、`progress.json/attempts.jsonl/timing.jsonl`。字段至少 dataset/scope、task_id、original_task_index、source/artist/target ID、ref ID 与原始 hash、arm、weight/config/seed/noise/evaluator/preprocess/output hash、是否真实 reuse。不能从聚合均值模拟逐任务结果。
 
 ### 3.1 运行与恢复

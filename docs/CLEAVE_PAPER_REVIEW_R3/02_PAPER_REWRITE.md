@@ -4,7 +4,7 @@ R3 审查稿。进展、已有性能与来源见[01](01_EVIDENCE_LEDGER.md)。�
 
 ## 1. 最强立意：从容量悖论到阶段非对称控制
 
-**3060 S1–S3 执行后校正（2026-11-29）：** S1 的固定点/等内容统计、Same150 和 S2 的同参考 V36 / B3 析因现已有逐任务证据；S3 两个部署点也完成质量门。B3 的主检验 s=.85 四指标交互 CI 均跨零，s=1.00 仅 Top-1 与 LPIPS 交互 CI 为正，因此论文不得把“容量收益依赖目标定向起点”写作跨强度机制。Artist-Holdout F1 外部基线因原始冻结源名单合同缺失未执行；不得使用历史汇总替代本轮独立泛化证据。详见 [REVIEW_S1](REVIEW_S1.md)、[REVIEW_S2](REVIEW_S2.md)、[REVIEW_S3](REVIEW_S3.md)。
+**3060 S1–S3 执行后校正（2026-11-29）：** S1 固定点/等内容统计、Same150 和 S2 同参考 V36 / B3 析因已有逐任务证据；B2 统一重评分后，在 Cross600 等 C 条件下 V36 的指定实例分数低于 SG，Top-1 CI 跨零。S3 两个部署点也完成质量门。B3 主检验 s=.85 四指标交互 CI 均跨零，s=1.00 仅 Top-1 与 LPIPS 交互 CI 为正，因此论文不得把“容量收益依赖目标定向起点”写作跨强度机制。Artist-Holdout F1 外部基线因原始冻结源名单合同缺失未执行；LPIPS/reference/画家统计入口已实现但无原始 F1 结果，不能用历史汇总替代本轮独立泛化证据。详见 [REVIEW_S1](REVIEW_S1.md)、[REVIEW_S2](REVIEW_S2.md)、[REVIEW_S3](REVIEW_S3.md)。
 
 建议标题：**CLEAVE: Real-Time Quotient-Guided P/E-Core Transport for Full-Spectrum Style Transfer**。
 
@@ -62,11 +62,11 @@ R3 审查稿。进展、已有性能与来源见[01](01_EVIDENCE_LEDGER.md)。�
 
 | ID | 缺口及必要性 | 具体补法 | 优先级/位置 |
 |---|---|---|---|
-| G0 | 数据合同：F1/F6 LPIPS旧值无效、ref不一致、旧模型参数漂移 | S1-A0/A1导出哈希/真实参考，仅F1 LPIPS-only重算；F6撤无效LPIPS、不重跑 | P0，所有数据 |
+| G0 | 数据合同：F1/F6 LPIPS旧值无效、ref不一致、旧模型参数漂移 | S1-A0/A1已导出哈希和真实参考；F1 LPIPS-only、原索引reference exporter 与 artist/source 统计工具已实现，等待 frozen spec/audit/cache；F6撤无效LPIPS、不重跑 | P0，F1输入恢复后执行 |
 | G1 | 外部均值缺配对不确定性，尤其 Qwen、SG | S1 固定点和逐 draw 分支内等 C bootstrap 已完成；外部聚合-only 方法仍不伪造配对行 | 已完成可用行；外部缺行继续披露 |
 | G2 | Same分类不能替代真保真 | S1 A3 汇总 Identity、A0→S10、SG、闭集强度、V36、S3 4 臂，含低/高分位和重建配对 CI | 已完成可用评分行；无历史像素臂 SSIM/LPIPS 留空 |
 | G3 | test750 经研发，F1 缺外部对照 | 曾有 F1 历史摘要，但原始 750 spec/selected records/audit/逐任务数据缺失；不重抽 | 未完成，独立泛化主张受限 |
-| G4 | V36/SG参考不一致，旧 F2 用解码参考 | S2 同原始 SG RGB 的 V36 四档全 test750，带 Inst-CSD/Inst-DINO-S；F1 合同仍缺 | B2 已完成；F1/N1 实例视觉仍待条件具备 |
+| G4 | V36/SG参考不一致，旧 F2 用解码参考 | S2 同原始 SG RGB 的 V36 四档全 test750，带 Inst-CSD/Inst-DINO-S 和等内容 source-cluster CI；F1 原合同缺失 | B2 已完成；F1/N1 实例视觉仍待条件具备 |
 | G5 | 新叙事“草稿解耦与容量的交互”未直接验证 | S2 B3 冻结 C0/C2 × {raw,E+A3} × s=.85/1.00 完成；不续第三强度/新 seed | 已完成两强度；主强度交互不显著，论文主张收窄 |
 | G6 | 图像真实视觉质量存在分歧，旧F2单位置且合同错误 | N1 Qwen 27B同参考/画派两轨双向盲评，类级示例排除SG实际输入参考及可识别其他输入参考，固定定性组 | P1，定性及补充 |
 | G7 | Decoder是否改变正确方向区分，enc20高内容损伤是否随工作点变化 | S3-C1/C2仅用P9b端点与enc20六档原始数据/CI；绝对重建响应才补150唯一源/decoder | P1，支持阶段非对称 |

@@ -43,7 +43,7 @@ def run_s2_b2():
     task('B2_smoke_resume.log',['exp.paper_evidence.matched_one','--stage','generate','--resume','--full-test750','--limit','153','--batch','4'])
     task('B2_generate.log',['exp.paper_evidence.matched_one','--stage','generate','--resume','--full-test750','--limit','750','--batch','4'])
     task('B2_score.log',['exp.paper_evidence.matched_one','--stage','score','--full-test750'])
-    (ROOT/'docs/CLEAVE_PAPER_REVIEW_R3/REVIEW_S2.md').write_text('S2 B2 completed; see runs/paper_evidence_r3/s2/matched_one/matched_one_metrics.json.\n',encoding='utf-8')
+    (dest/'queue_snapshot.md').write_text('S2 B2 completed; see matched_one_metrics.json.\n',encoding='utf-8')
 
 if __name__=='__main__':
     if len(sys.argv)>1 and sys.argv[1]=='--s2-b2':run_s2_b2()

@@ -93,7 +93,7 @@ P8/P9 历史臂除 P8 s=.85/1.00 外没有可核验逐任务 LPIPS，S3 评分�
 ## 明确未完成 / S2 接续
 
 - **F1 原始身份合同缺失。** 本地只有旧 `runs/paper_audit/f1_summary.json`，记录过 150 源、38 位画家及 12 臂聚合数；没有 `artist_holdout_750_spec.pt`、selected records、原始 RGB/latent、逐任务行或参考 manifest。按 `f1_artist_holdout.py`，spec 的名单由训练集、V36 curation manifest、test750 和 reference 集合的交叉排除及固定 seed 选择生成；只靠汇总无法重建同一名单。定向检查的本地、3060 `/mnt/i` 与 `/mnt/f`、4090 `/root/Workspace` 均未找到 spec/audit/raw。不得重抽或把旧汇总说成已复核的外部结果。
-- 3060 本机原仓库 Git checkout 缺失，故无法从远端 Git 取回该资产。StyleGallery 运行目录也缺 SD1.5 与 LCM 权重；SG 原始闭集 750 图像和评分仍可用于已有开发集统计，但不能直接生成新 F1。
+- 3060 使用本地 Git 管理后同步的代码副本；是否含 `.git` 不能证明 F1 数据可否恢复。定向位置尚未恢复原始 F1 身份合同；旧检查另记录过 StyleGallery SD1.5/LCM 权重缺项，这属于模型部署问题，与冻结名单缺失分别记录。SG 原始闭集 750 图像和评分可用于已有开发集统计。
 - F1 的完成时间与源图画家身份均不成立为本轮新增证据；旧摘要数字应标注为未经当前原始合同复核的历史报告，LPIPS 也不能补写新 CI。
 - A2/A3 已用可复用逐任务行补算，但仅限开发用 test750。不能据此声称独立 Artist-Holdout 泛化。
 - S2 B2 已补为四个同真实参考 V36 tau 臂的全 750 任务，B3 .85/1.00 四格也已核验；详见 [REVIEW_S2.md](REVIEW_S2.md)。
@@ -103,3 +103,11 @@ P8/P9 历史臂除 P8 s=.85/1.00 外没有可核验逐任务 LPIPS，S3 评分�
 ## 最终指标覆盖复核
 
 31 个臂及控制项均覆盖规范 Same150 的 150 个任务和 150 个源簇。逐指标完整覆盖项数：DINO-C、Top-1、Bank-DINO-S 各 31；LPIPS 13；灰度 SSIM 3；Instance-DINO-S 7；有效 Instance-CSD 4（V36 同参考 S2 导出）。Identity/重建/SG 原始 scorer 将目标 CSD 原型分数错标为 inst_csd，本轮保留源 JSON 但撤下该字段，并修复后续评分实现；未额外生成图像。94 个相对重建的配对 CI 均用精确 Same150 IDs。
+
+## 本次补齐实现与图表
+
+独立 F1 修复入口 `python -m exp.paper_evidence.lpips_repair --dry-run` 已实现，严格验证原 spec、150 源/38 画家/750 任务、raw 与旧 eval。真实预检在缺少原 spec 处退出，没有构造替代集；因此仍无新的 F1 LPIPS 结果。修复执行后仅另写版本化 eval 和 provenance，旧汇总保留旧分数。报告生成器现写 runs 内的 queue snapshot，避免续跑覆盖人工审阅的 REVIEW 文档。
+
+F1 的 CPU 同参考身份清单导出器 `exp.paper_evidence.f1_reference_contract`、F1 行级统计入口 `exp.paper_evidence.f1_statistics` 也已准备好。前者只接受原始 frozen spec、audit 与 V36 有序参考 cache，逐条校验原始 RGB/索引/hash；后者只接受明确的完整候选/基线 eval，输出 source-150、artist-38 cluster CI 与 artist-macro。当前原始 spec、audit、V36 cache 仍不可用；工具通过源码合同和人工合同测试，不代表已有 F1 实测结果。
+
+S1 等内容 CI、Same150 可用 C/LPIPS 与 enc20 敏感性合并于 [R3 诊断矢量图](../performance/figures/r3_evidence_diagnostics.svg)。本节与前文 Same150 SG 表沿用 S1 原合同；S2 对 SG 原输出采用与 V36 相同的 center-crop/bilinear 输入重新评分，数值见 [REVIEW_S2](REVIEW_S2.md)，两个评分合同不混用。
