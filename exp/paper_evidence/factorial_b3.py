@@ -36,14 +36,14 @@ def _metric_map(arms,metric):
     return maps,sorted(ids)
 
 
-def summarize_factorial(arms, tasks, *, metric=METRICS):
+def summarize_factorial(arms, tasks, *, metric=METRICS, knob=KNOB):
     """Compute matched 2x2 interaction with source-cluster bootstrap."""
     if set(arms)!=set(ARMS):raise ValueError(f'Expected factorial cells {sorted(ARMS)}, got {sorted(arms)}')
     by_task={t['task_id']:t for t in tasks}
     if len(by_task)!=750:raise ValueError('Canonical task definition must contain 750 unique task IDs')
     result={'protocol':'Canonical test750, common exact task IDs; fixed knob s=.85; source-cluster paired bootstrap.',
       'matrix':{k:{'capacity':v[0],'startpoint':v[1]} for k,v in ARMS.items()},
-      'knob':KNOB,'n_tasks':750,'n_cross':600,'n_same':150,'bootstrap':{'draws':BOOT,'seed':SEED},'metrics':{}}
+      'knob':knob,'n_tasks':750,'n_cross':600,'n_same':150,'bootstrap':{'draws':BOOT,'seed':SEED},'metrics':{}}
     for m in metric:
         maps,ids=_metric_map(arms,m)
         vals={k:np.asarray([maps[k][tid][m] for tid in ids],dtype=float) for k in ARMS}
@@ -92,7 +92,7 @@ def _resolve_p8_report():
     raise FileNotFoundError('P8 final schedule report is missing from active and archived locations')
 
 
-def run(device='cuda'):
+def run(device='cuda', knob=KNOB):
     from exp.v35_final import C2_V34_CKPT,OUT as V35_OUT
     from exp.v35_final.common import eval_pcore_test750,load_pcore_v35
     from src.utils.runtime import read_json
@@ -108,9 +108,12 @@ def run(device='cuda'):
         'a0':ROOT/'runs/a0/a0_encoder_only.pt',
         's10':ROOT/'deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt'}
     contract={k:sha(v) for k,v in inputs.items()}
-    contract['schedule']={**fcfg,'knob':KNOB,'steps':6,'noise_seed':20261185,'q_mode':'correct','alpha_y':1.0,'alpha_c':1.0}
+    contract['schedule']={**fcfg,'knob':knob,'steps':6,'noise_seed':20261185,'q_mode':'correct','alpha_y':1.0,'alpha_c':1.0}
     contract['claim_scope']='Width plus conditioning-dimension capacity recipe comparison, not a pure parameter-count theorem.'
     work=OUT/'capacity_factorial';work.mkdir(parents=True,exist_ok=True)
+    level=f's{round(knob*100):03d}'
+    if knob != KNOB:
+        work=work/level;work.mkdir(parents=True,exist_ok=True)
     cp=work/'contract.json'
     if cp.exists() and read(cp)!=contract:raise ValueError('S2 B3 contract changed; refusing output reuse')
     write(cp,contract)
@@ -119,13 +122,13 @@ def run(device='cuda'):
         # eval_pcore_test750 appends its own ``_s085`` level suffix.
         # Keep the prefix here so the canonical final tag is exactly once.
         tag=f'R3B3_{cell}'
-        full_tag=f'{tag}_s085'
+        full_tag=f'{tag}_{level}'
         old=_load_existing(full_tag,{'startpoint':startpoint})
         if old is not None:
             arms[cell]=old;continue
         ck=ckpts['22M' if ckey=='C0_22m_q32' else '44M']
         pcore,_=load_pcore_v35(ck,weight_key='ema',device=device)
-        out=eval_pcore_test750(tag,pcore,knob_list=(KNOB,),include_tau0=False,eval_wrong=False,
+        out=eval_pcore_test750(tag,pcore,knob_list=(knob,),include_tau0=False,eval_wrong=False,
             alpha_y=1.0,alpha_c=1.0,ws_mul=float(fcfg['ws_mul']),wc_mul=float(fcfg['wc_mul']),
             dtau0=float(fcfg['dtau0']),steps=6,startpoint_mode=startpoint,device=device)
         del pcore
@@ -139,17 +142,18 @@ def run(device='cuda'):
         arms[cell]=result_rows
         write(work/'partial.json',{'completed_cells':list(arms),'remaining_cells':[k for k in ARMS if k not in arms],
             'contract':contract,'last_cell_summary':out})
-    rep=summarize_factorial(arms,tasks)
+    rep=summarize_factorial(arms,tasks,knob=knob)
     rep['inputs']=contract
-    rep['raw_sources']={k:str(V35_OUT/'measured'/f'R3B3_{k}_s085'/'eval.json') for k in ARMS}
+    rep['raw_sources']={k:str(V35_OUT/'measured'/f'R3B3_{k}_{level}'/'eval.json') for k in ARMS}
     write(work/'capacity_anchor_factorial.json',rep)
     return rep
 
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--device',default='cuda');a=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--device',default='cuda')
+    ap.add_argument('--knob',type=float,choices=(.85,1.0),default=KNOB);a=ap.parse_args()
     try:
-        print(json.dumps(run(a.device),ensure_ascii=False),flush=True)
+        print(json.dumps(run(a.device,a.knob),ensure_ascii=False),flush=True)
     except (FileNotFoundError, KeyError) as exc:
         blocked={'stage':'S2_B3','status':'blocked','reason':str(exc),
                  'inputs_checked':[

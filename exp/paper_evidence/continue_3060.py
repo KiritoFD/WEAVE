@@ -18,6 +18,7 @@ STAGES = [
     ('deploy_e', ['exp.paper_evidence.deploy_s3', '--mode', 'e']),
     ('deploy_p', ['exp.paper_evidence.deploy_s3', '--mode', 'p']),
     ('factorial_b3', ['exp.paper_evidence.factorial_b3']),
+    ('factorial_b3_s100', ['exp.paper_evidence.factorial_b3', '--knob', '1.0']),
 ]
 
 
@@ -54,8 +55,9 @@ def _deploy_complete(mode):
         return False
 
 
-def _b3_complete():
-    path = ROOT / 'runs/paper_evidence_r3/s1/capacity_factorial/capacity_anchor_factorial.json'
+def _b3_complete(knob=.85):
+    base = ROOT / 'runs/paper_evidence_r3/s1/capacity_factorial'
+    path = (base if knob==.85 else base/'s100')/'capacity_anchor_factorial.json'
     if not path.is_file():
         return False
     from .common import read
@@ -89,10 +91,11 @@ def run():
             done[stage] = {'status': 'complete', 'reused': True}
         else:
             done.pop(stage, None)
-    if _b3_complete():
-        done['factorial_b3'] = {'status': 'complete', 'reused': True}
-    else:
-        done.pop('factorial_b3', None)
+    for knob, stage in ((.85,'factorial_b3'),(1.0,'factorial_b3_s100')):
+        if _b3_complete(knob):
+            done[stage] = {'status': 'complete', 'reused': True}
+        else:
+            done.pop(stage, None)
     done = {name: info for name, info in done.items() if info.get('status') == 'complete'}
     state = {'pid': os.getpid(), 'root': str(ROOT), 'python': sys.executable, 'state': 'running', 'stages': done}
     for name, args in STAGES:
