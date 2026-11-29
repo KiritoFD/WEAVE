@@ -1,0 +1,235 @@
+"""Score preserved baseline JPEGs on the frozen canonical source/referee caches.
+
+No generation or source selection occurs. Missing canonical images are recorded,
+never replaced. Results use a new archived-JPEG scoring contract; old aggregate
+scores and original images remain unchanged. Resume validates the full manifest.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+import numpy as np
+
+from .common import ROOT, read, sha, write
+
+BASE = ROOT / "runs/paper_evidence_r3/s1/baseline_rescore"
+IMAGES = ROOT / "docs/performance/images/baselines_D5_512/jpg"
+METHODS = {"StyleShot": "styleshot", "StyTr2": "stytr2", "AesPA": "aespa"}
+SOURCE_CACHE = ROOT / "runs/v6_r2/cache/tasks750_source_features.pt"
+TASKS_PATH = ROOT / "eval_protocol/tasks_750.json"
+REF_FEATURES = ROOT / "eval_protocol/cache/references_v1_features.pt"
+SESSION = "cleave-r3-baseline-rescore"
+
+
+def image_path(directory, task):
+    if Path(directory).name == "styleshot":
+        name = (f"{task['source_style']}__{task['target_style']}__"
+                f"{task['source_stem']}_to_{task['target_style']}.jpg")
+    else:
+        name = f"{task['source_style']}__{task['source_stem']}__to__{task['target_style']}.jpg"
+    return Path(directory) / name
+
+
+def manifest(method, image_root=IMAGES):
+    tasks = read(TASKS_PATH)["tasks"]
+    if len(tasks) != 750 or len({t["task_id"] for t in tasks}) != 750:
+        raise ValueError("Expected canonical unique test750")
+    directory = image_root / METHODS[method]
+    if not directory.is_dir():
+        raise FileNotFoundError(directory)
+    images, missing = [], []
+    for index, task in enumerate(tasks):
+        path = image_path(directory, task)
+        if path.is_file():
+            images.append({"task_id": task["task_id"], "original_task_index": index,
+                           "file": path.name, "sha256": sha(path)})
+        else:
+            missing.append(task["task_id"])
+    expected_names = {r["file"] for r in images}
+    extras = sorted(p.name for p in directory.glob("*.jpg") if p.name not in expected_names)
+    if extras:
+        raise ValueError(f"{method}: unrecognized archived images: {extras[:3]}")
+    if not images:
+        raise ValueError(f"{method}: no canonical images")
+    return directory, tasks, images, missing
+
+
+def contract(method, images, missing):
+    import paths
+    import torch
+    from src.utils import _local_eval_refs as refs
+    import tools.pseudo_gt.matching as matching
+    inputs = (TASKS_PATH, SOURCE_CACHE, REF_FEATURES,
+              ROOT / "eval_protocol/references_v1.json",
+              paths.asset_root() / "pseudo_gt_24h/csd_proto.pt",
+              refs.csd_model.weights_path())
+    return {"schema": "r3_archived_baseline_rgb_v1", "method": method,
+            "dataset": "canonical development test750; Cross600 primary, Same150 separate",
+            "inputs": {str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(p): sha(p)
+                       for p in inputs},
+            "images": images, "missing_task_ids": missing,
+            "evaluation": "Preserved RGB512 JPEG pixels; C/LPIPS vs frozen raw source cache; frozen DINO bank max excluding identical source stem; CSD class prototypes; Alex LPIPS RGB01 to [-1,1]; grayscale SSIM data_range255",
+            "code_sha256": {str(p.relative_to(ROOT)): sha(p) for p in (
+                Path(__file__), Path(refs.__file__), Path(refs.csd_model.__file__),
+                Path(matching.__file__), Path(__file__).with_name("scoring.py"))},
+            "torch": torch.__version__, "csd_fp16": os.environ.get("WEAVE_CSD_FP16", "0")}
+
+
+def summarize(rows):
+    from .scoring import _cluster_ci
+    return {split: {metric: _cluster_ci([r[metric] for r in group],
+                                       [r["src_stem"] for r in group])
+                    for metric in ("dino_c", "dino_s", "target_top1", "lpips", "gray_ssim")}
+            for split, group in (("Cross600", [r for r in rows if r["is_cross"]]),
+                                 ("Same150", [r for r in rows if not r["is_cross"]])) if group}
+
+
+def run(methods, *, batch_size=4, image_root=IMAGES):
+    import fcntl
+    import torch
+    from PIL import Image
+    from skimage.metrics import structural_similarity
+    from .scoring import _features, _load_referee
+    BASE.mkdir(parents=True, exist_ok=True)
+    lock = (BASE / "worker.lock").open("a")
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    source = torch.load(SOURCE_CACHE, map_location="cpu", weights_only=False)
+    refs = read(ROOT / "eval_protocol/references_v1.json")["references"]
+    state = None
+    for method in methods:
+        directory, tasks, images, missing = manifest(method, image_root)
+        frozen = contract(method, images, missing)
+        dest = BASE / method
+        config, output = dest / "contract.json", dest / "eval.json"
+        task_map = {t["task_id"]: t for t in tasks}
+        if config.is_file() and read(config) != frozen:
+            raise ValueError(f"{method}: input/model/code contract changed; preserve prior output")
+        write(config, frozen)
+        rows = read(output)["rows"] if output.is_file() else []
+        by_id = {r["task_id"]: r for r in rows}
+        expected = {r["task_id"]: r for r in images}
+        if len(rows) != len(by_id) or not set(by_id).issubset(expected):
+            raise ValueError(f"{method}: invalid resume task IDs")
+        for tid, row in by_id.items():
+            if row["output_sha256"] != expected[tid]["sha256"]:
+                raise ValueError(f"{method}: resume image hash mismatch")
+        pending = [r for r in images if r["task_id"] not in by_id]
+        if pending and state is None:
+            state = _load_referee("cuda")
+            raw01 = source["raw_rgb"][tasks[0]["source_stem"]].unsqueeze(0).float().cuda()
+            if raw01.min() < 0 or raw01.max() > 1:
+                raise ValueError("Frozen source cache must be RGB01")
+            with torch.inference_mode():
+                identity = state[2](state[5](raw01), state[5](raw01)).item()
+            if not np.isfinite(identity) or abs(identity) > 1e-6:
+                raise ValueError(f"Identity LPIPS failed: {identity}")
+        started = time.monotonic()
+        for start in range(0, len(pending), batch_size):
+            records = pending[start:start + batch_size]
+            group = [task_map[r["task_id"]] for r in records]
+            pils = []
+            for record in records:
+                with Image.open(directory / record["file"]) as im:
+                    rgb = im.convert("RGB")
+                    if rgb.size != (512, 512):
+                        raise ValueError(f"{method}: non-512 archive image: {record['file']}")
+                    pils.append(rgb.copy())
+            dino, csd, scores = _features(pils, state, batch=batch_size)
+            generated = torch.stack([torch.from_numpy(np.array(im, copy=True)).permute(2, 0, 1)
+                                     for im in pils]).float().div(255).cuda()
+            raw_rgb = torch.stack([source["raw_rgb"][t["source_stem"]] for t in group]).float()
+            if not torch.isfinite(raw_rgb).all() or raw_rgb.min() < 0 or raw_rgb.max() > 1:
+                raise ValueError("Source RGB outside frozen RGB01 range")
+            with torch.inference_mode():
+                perceptual = state[2](state[5](generated), state[5](raw_rgb.cuda())).flatten().cpu().tolist()
+            for i, (record, task) in enumerate(zip(records, group)):
+                sid, target = task["source_style_id"], task["target_style_id"]
+                bank = state[6][target].detach().cpu().numpy()
+                keep = [j for j, r in enumerate(refs[task["target_style"]])
+                        if r["stem"] != task["source_stem"]]
+                raw_u8 = (raw_rgb[i].permute(1, 2, 0).numpy() * 255).round().clip(0, 255).astype("uint8")
+                source_gray = np.asarray(Image.fromarray(raw_u8).convert("L"))
+                pred = int(scores[i].argmax())
+                row = {"task_id": task["task_id"], "src_stem": task["source_stem"],
+                       "src_style": task["source_style"], "tgt_style": task["target_style"],
+                       "src_style_id": sid, "tgt_style_id": target, "is_cross": task["is_cross"],
+                       "original_task_index": record["original_task_index"],
+                       "output_sha256": record["sha256"], "output_file": record["file"],
+                       "pred_class": pred, "csd_scores_5": scores[i].astype(float).tolist(),
+                       "dino_c": float(dino[i] @ source["raw_dino"][task["source_stem"]]),
+                       "dino_s": float(np.max(dino[i] @ bank[keep].T)),
+                       "target_top1": int(pred == target), "lpips": float(perceptual[i]),
+                       "gray_ssim": float(structural_similarity(source_gray,
+                             np.asarray(pils[i].convert("L")), data_range=255))}
+                if not all(np.isfinite(row[m]) for m in ("dino_c", "dino_s", "lpips", "gray_ssim")):
+                    raise ValueError(f"Nonfinite metric: {method}/{task['task_id']}")
+                by_id[row["task_id"]] = row
+            ordered = [by_id[r["task_id"]] for r in images if r["task_id"] in by_id]
+            write(output, {"n_total": len(ordered), "n_cross": sum(r["is_cross"] for r in ordered),
+                           "n_same": sum(not r["is_cross"] for r in ordered), "rows": ordered,
+                           "contract_sha256": sha(config), "missing_task_ids": missing})
+            count = min(start + batch_size, len(pending))
+            elapsed = time.monotonic() - started
+            progress = {"utc": dt.datetime.now(dt.timezone.utc).isoformat(), "method": method,
+                        "completed": len(ordered), "expected_existing": len(images), "missing": len(missing),
+                        "sec_per_image": elapsed / count, "eta_seconds": elapsed / count * (len(pending) - count)}
+            write(BASE / "progress.json", progress)
+            if start == 0 or count % 100 < batch_size or count == len(pending):
+                print(progress, flush=True)
+        final = read(output)
+        if final["n_total"] != len(images):
+            raise ValueError(f"{method}: score coverage incomplete")
+        write(dest / "summary.json", {"method": method, "contract_sha256": sha(config),
+                                      "eval_sha256": sha(output), "n_total": final["n_total"],
+                                      "missing_task_ids": missing, "metrics": summarize(final["rows"])})
+        print(f"COMPLETE {method}: {final['n_total']} existing images; {len(missing)} missing", flush=True)
+    write(BASE / "status.json", {"status": "complete", "methods": methods,
+                                "utc": dt.datetime.now(dt.timezone.utc).isoformat()})
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--method", nargs="+", choices=list(METHODS), default=list(METHODS))
+    parser.add_argument("--batch", type=int, default=4)
+    parser.add_argument("--images", type=Path, default=IMAGES)
+    parser.add_argument("--preflight", action="store_true")
+    parser.add_argument("--launch", action="store_true")
+    args = parser.parse_args()
+    if args.preflight:
+        for method in args.method:
+            _, tasks, images, missing = manifest(method, args.images)
+            chosen = {r["task_id"] for r in images}
+            print(method, len(images), "cross", sum(t["is_cross"] for t in tasks if t["task_id"] in chosen),
+                  "missing", len(missing), flush=True)
+        return
+    if args.launch:
+        if subprocess.run(["tmux", "has-session", "-t", SESSION], capture_output=True).returncode == 0:
+            raise SystemExit("Existing rescore session; inspect instead of duplicating")
+        gpu = subprocess.check_output(["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"], text=True)
+        if gpu.strip():
+            raise SystemExit(f"GPU already has compute processes: {gpu.strip()}")
+        env = os.environ.copy()
+        env.update(OMP_NUM_THREADS="4", MKL_NUM_THREADS="4", PYTHONUNBUFFERED="1",
+                   PYTHONIOENCODING="utf-8", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1",
+                   WEAVE_EVAL_CACHE_ROOT=str(ROOT.parent / "eval_cache"), TORCH_HOME=str(ROOT.parent / "eval_cache/torch"))
+        env.pop("PYTORCH_CUDA_ALLOC_CONF", None)
+        BASE.mkdir(parents=True, exist_ok=True)
+        import shlex
+        command = shlex.join([sys.executable, "-u", "-m", "exp.paper_evidence.baseline_rescore",
+                              "--batch", str(args.batch), "--method", *args.method, "--images", str(args.images)])
+        command += " > " + shlex.quote(str(BASE / "worker.log")) + " 2>&1"
+        subprocess.run(["tmux", "new-session", "-d", "-s", SESSION, "-c", str(ROOT), command], check=True, env=env)
+        print("LAUNCHED", SESSION, flush=True)
+        return
+    run(args.method, batch_size=args.batch, image_root=args.images)
+
+
+if __name__ == "__main__":
+    main()

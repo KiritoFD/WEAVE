@@ -1,0 +1,54 @@
+"""Regression checks for original F1 schema and commit-scoped synchronization."""
+import ast
+import copy
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from exp.paper_evidence import f1_reference_contract as exporter
+from exp.paper_evidence import sync_3060
+
+
+def test_reference_exporter_accepts_original_tasks_without_cross_flag():
+    records, tasks = [], []
+    for source in range(150):
+        artist = f"artist-{source % 38}"
+        records.append(dict(path=f"/original/source_{source}.jpg", art_slug=artist,
+                            artist=artist, style="Symbolism"))
+        for target, style in enumerate(exporter.STYLES):
+            tasks.append(dict(task_id=f"f1_{source * 5 + target:04d}", source_pos=source,
+                              source_stem=f"art_ho_{source:03d}__{artist}__source_{source}",
+                              source_artist=artist, source_style="Symbolism", source_style_id=5,
+                              target_style_id=target, target_style=style))
+    refs = {style: [dict(style=style, style_id=target) for _ in range(30)]
+            for target, style in enumerate(exporter.STYLES)}
+    blob = dict(selected_records=records, tasks=tasks)
+    actual, indexed = exporter._validate_spec_tasks(blob, refs)
+    assert actual == tasks and len(indexed) == 150
+    corrupt = copy.deepcopy(blob)
+    corrupt["tasks"][0]["is_cross"] = False
+    with pytest.raises(ValueError, match="not cross-movement"):
+        exporter._validate_spec_tasks(corrupt, refs)
+    # WSL uses Python 3.10; newer local Python must not hide parser incompatibility.
+    ast.parse(Path(exporter.__file__).read_text(), feature_version=(3, 10))
+
+
+def test_sync_reads_revision_bytes_despite_dirty_worktree(tmp_path, monkeypatch):
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=tmp_path)
+
+    git("init", "-q")
+    rel = "exp/paper_evidence/fixture.py"
+    file = tmp_path / rel
+    file.parent.mkdir(parents=True)
+    original = b"committed = True\n"
+    file.write_bytes(original)
+    git("add", rel)
+    git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+        "commit", "-qm", "fixture")
+    commit = git("rev-parse", "HEAD").decode().strip()
+    file.write_bytes(b"uncommitted = True\n")
+    monkeypatch.setattr(sync_3060, "ROOT", tmp_path)
+    assert sync_3060._commit_files(commit) == [rel]
+    assert sync_3060._committed_bytes(commit, rel) == original

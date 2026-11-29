@@ -13,7 +13,7 @@ import paramiko
 ROOT = Path(__file__).resolve().parents[2]
 REMOTE = "I:/Latent_Style/WEAVE"
 ALLOWED = ("docs/CLEAVE_PAPER_REVIEW_R3/", "docs/performance/", "exp/paper_evidence/",
-           "tests/test_lpips_repair.py", "tests/test_f1_statistics.py")
+           "tests/test_lpips_repair.py", "tests/test_f1_statistics.py", "tests/test_r3_recovery_tools.py")
 
 
 def _sha(data: bytes) -> str:
@@ -22,16 +22,21 @@ def _sha(data: bytes) -> str:
 
 def _commit_files(revision: str) -> list[str]:
     raw = subprocess.check_output(
-        ["git", "diff-tree", "--root", "--no-commit-id", "--name-only", "-r", revision],
+        ["git", "diff-tree", "--root", "--no-commit-id", "--name-only", "--diff-filter=AM", "-z", "-r", revision],
         cwd=ROOT,
     )
-    files = [line.decode("utf-8") for line in raw.splitlines() if line]
+    files = [name.decode("utf-8") for name in raw.split(b"\0") if name]
     if not files:
         raise ValueError(f"Commit contains no files: {revision}")
     for rel in files:
         if not rel.startswith(ALLOWED):
             raise ValueError(f"Refusing to sync non-R3 path: {rel}")
     return files
+
+
+def _committed_bytes(commit: str, rel: str) -> bytes:
+    """Read the selected Git object, independently of uncommitted edits."""
+    return subprocess.check_output(["git", "show", f"{commit}:{rel}"], cwd=ROOT)
 
 
 def sync(revision: str) -> dict:
@@ -46,10 +51,7 @@ def sync(revision: str) -> dict:
     try:
         with client.open_sftp() as sftp:
             for rel in files:
-                local = ROOT / rel
-                if not local.is_file():
-                    raise FileNotFoundError(local)
-                data = local.read_bytes()
+                data = _committed_bytes(commit, rel)
                 remote = posixpath.join(REMOTE, rel)
                 parent = posixpath.dirname(remote)
                 missing = []

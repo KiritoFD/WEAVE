@@ -119,14 +119,16 @@ def _validate_spec_tasks(blob, refs_v1):
         for target_id, target_style in enumerate(STYLES):
             task_index = pos * 5 + target_id
             task = tasks[task_index]
+            original_stem = PureWindowsPath(record['path']).stem
             expected = {'task_id': f'f1_{task_index:04d}', 'source_pos': pos,
-                        'source_stem': f'art_ho_{pos:03d}__{record["art_slug"]}__{PureWindowsPath(record["path"]).stem if "\\" in record["path"] else Path(record["path"]).stem}',
+                        'source_stem': f'art_ho_{pos:03d}__{record["art_slug"]}__{original_stem}',
                         'source_artist': record['art_slug'], 'source_style': record['style'],
                         'source_style_id': 5, 'target_style_id': target_id,
                         'target_style': target_style}
             if any(task.get(key) != value for key, value in expected.items()):
                 raise ValueError(f'Frozen F1 task order/source/artist mismatch at {task_index}: {task.get("task_id")}')
-            if task.get('is_cross') is not True:
+            # Original F1 tasks omit this flag; source/target IDs above prove cross.
+            if 'is_cross' in task and task['is_cross'] is not True:
                 raise ValueError(f'Frozen F1 task is not cross-movement at {task_index}')
             canonical.append(task)
     indexed_records = []
@@ -154,6 +156,28 @@ def validate_cached_reference_records(cached_records, indexed_records):
         raise ValueError('V36 refs150.records do not exactly match references_v1 canonical ordered records')
 
 
+def validate_frozen_reference_tensors(spec, refs150):
+    """Tie the cache to the reference tensors actually frozen for F1 generation."""
+    import torch
+    checked = {}
+    for frozen_key, cache_key, shape in (
+        ('refs150_z', 'z_ref', (150, 4, 64, 64)),
+        ('refs150_stat', 'stat_1561', (150, 1561)),
+    ):
+        frozen, cached = spec.get(frozen_key), refs150.get(cache_key)
+        for label, tensor in ((f'F1 spec.{frozen_key}', frozen), (f'V36 refs150.{cache_key}', cached)):
+            if not isinstance(tensor, torch.Tensor) or tuple(tensor.shape) != shape:
+                raise ValueError(f'{label} must have exact shape {shape}')
+            if not tensor.is_floating_point() or not torch.isfinite(tensor).all():
+                raise ValueError(f'{label} must be a finite floating-point tensor')
+        if frozen.dtype != cached.dtype or not torch.equal(frozen, cached):
+            raise ValueError(f'Frozen F1 {frozen_key} does not exactly equal V36 refs150.{cache_key}')
+        checked[frozen_key] = {'cache_key': cache_key, 'shape': list(shape),
+                               'dtype': str(frozen.dtype), 'comparison': 'exact dtype and torch.equal',
+                               'finite': True}
+    return checked
+
+
 def preflight(spec_path: Path = SPEC_PATH, cache_path: Path = V36_CACHE):
     required = (spec_path, AUDIT_PATH, cache_path, REFS_PATH, TASKS_PATH)
     missing = [str(path) for path in required if not path.is_file()]
@@ -168,8 +192,8 @@ def preflight(spec_path: Path = SPEC_PATH, cache_path: Path = V36_CACHE):
 
 def build_contract(spec_path: Path = SPEC_PATH, cache_path: Path = V36_CACHE):
     """Validate all source/reference identities and return rows without writing."""
-    import torch
     preflight(spec_path, cache_path)
+    import torch
     spec, src_u8 = _load_original_spec(spec_path)
     refs_doc = read(REFS_PATH)
     refs_v1 = refs_doc['references']
@@ -179,12 +203,8 @@ def build_contract(spec_path: Path = SPEC_PATH, cache_path: Path = V36_CACHE):
     if not isinstance(refs150, dict):
         raise ValueError('V36 eval-assets cache lacks refs150')
     cached_records = refs150.get('records')
-    z_refs, stat_refs = refs150.get('z_ref'), refs150.get('stat_1561')
     validate_cached_reference_records(cached_records, indexed)
-    if not isinstance(z_refs, torch.Tensor) or z_refs.shape[0] != 150:
-        raise ValueError('V36 refs150.z_ref must contain exactly 150 ordered entries')
-    if not isinstance(stat_refs, torch.Tensor) or stat_refs.shape[0] != 150:
-        raise ValueError('V36 refs150.stat_1561 must contain exactly 150 ordered entries')
+    reference_tensor_checks = validate_frozen_reference_tensors(spec, refs150)
 
     source_rows = []
     for pos, record in enumerate(spec['selected_records']):
@@ -234,7 +254,9 @@ def build_contract(spec_path: Path = SPEC_PATH, cache_path: Path = V36_CACHE):
             'ref_original_sha256': reference_sha, 'canonical_rgb_sha256': canonical_ref_sha,
             'source_preprocess_id': F1_SOURCE_PREPROCESS_ID,
             'preprocess_id': PREPROCESS_ID, 'sg_preprocess_id': SG_PREPROCESS_ID,
-            'existing_v36_output_id': task['task_id'],
+            'expected_v36_output_id': task['task_id'],
+            'v36_output_verification': 'not_checked_against_original_raw',
+            'reference_arm_scope': 'correct_target_reference_arms_only; excludes_wrong_ref_arms',
         })
     if len(rows) != 750 or len({r['task_id'] for r in rows}) != 750:
         raise ValueError('F1 reference contract did not produce exact frozen 750 unique task rows')
@@ -246,21 +268,19 @@ def build_contract(spec_path: Path = SPEC_PATH, cache_path: Path = V36_CACHE):
                   'tasks_path': str(TASKS_PATH.resolve()), 'tasks_sha256': sha(TASKS_PATH),
                   'reference_index_formula': 'target_style_id*30 + original_task_index%30; original F1 eval loop order',
                   'reference_cache_schema': 'v36_eval_assets.pt["refs150"]={records,z_ref,stat_1561}; records flattened sorted style keys',
+                  'reference_tensor_checks': reference_tensor_checks,
+                  'reference_arm_scope': 'correct_target_reference_arms_only; excludes_wrong_ref_arms',
+                  'original_v36_raw_verification': 'not_performed; expected_v36_output_id is an expected task ID only',
                   'n_tasks': 750, 'n_sources': 150, 'n_unique_source_artists': 38,
                   'preprocess_id': PREPROCESS_ID, 'source_preprocess_id': F1_SOURCE_PREPROCESS_ID}
 
 
 def export(out_dir: Path = DEFAULT_OUT, spec_path: Path = SPEC_PATH, cache_path: Path = V36_CACHE,
            *, dry_run: bool = False):
-    if dry_run:
-        required = (spec_path, AUDIT_PATH, cache_path, REFS_PATH, TASKS_PATH)
-        missing = [str(path) for path in required if not path.is_file()]
-        if missing:
-            raise FileNotFoundError('Required original frozen assets missing; no reconstruction/resampling allowed: '
-                                    + ', '.join(missing))
-        return {'status': 'assets_present_identity_not_checked',
-                'required_paths': [str(p.resolve()) for p in required]}
     rows, provenance = build_contract(spec_path, cache_path)
+    if dry_run:
+        return {'status': 'identity_contract_verified_no_files_written',
+                'n_tasks': len(rows), 'provenance': provenance}
     out_dir.mkdir(parents=True, exist_ok=True)
     csv_path, jsonl_path = out_dir / 'f1_reference_contract.csv', out_dir / 'f1_reference_contract.jsonl'
     fields = ['task_id', 'source_path', 'style_paths', 'source_style', 'target_style', 'is_cross',
@@ -269,7 +289,7 @@ def export(out_dir: Path = DEFAULT_OUT, spec_path: Path = SPEC_PATH, cache_path:
               'target_style_id', 'ref_index', 'ref_id', 'ref_path', 'ref_rel_path',
               'ref_original_sha256', 'canonical_rgb_sha256', 'source_preprocess_id',
               'preprocess_id', 'sg_preprocess_id',
-              'existing_v36_output_id']
+              'expected_v36_output_id', 'v36_output_verification', 'reference_arm_scope']
     for path in (csv_path, jsonl_path, out_dir / 'f1_reference_contract.provenance.json'):
         if path.exists():
             raise FileExistsError(f'Refusing to overwrite existing F1 reference contract: {path}')
