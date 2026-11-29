@@ -6,12 +6,15 @@
 
 **2026-11-29 专家交接**：[论文采纳模型的完整训练配方](performance-final/README.md)，包括E/P、Conditioning/A3、S10训练链、全部超参数、决策历史、资产核查与下一轮调参建议。
 
+**2026-11-30 R3 实验状态**：[3060实验阵列完成项、未做项与阻塞](CLEAVE_PAPER_REVIEW_R3/EXPERIMENT_MATRIX_STATUS.md)，按逐任务证据和现场进程区分完成、在途、待执行及未确认停机原因。
+
 ## 当前工作与复现入口
 
 | 要查的内容 | 权威入口 |
 |---|---|
 | 3060 已测工程性能、质量门控及严格 CI 更正 | [优化结果](system/optimization/RESULTS.md) · [部署包](system/optimization/DEPLOYMENT.md) |
 | 4090 R4.1 配方队列、时间快照、恢复与阻塞项 | [执行 runbook](system/optimization/training/R4_1_IMPLEMENTATION.md)；调参结束后再选最佳点更新图 |
+| 现役 Final 训练配方及前置资产来源 | [E/P 配方与资产生产链](system/TRAINING_RECIPE.md) |
 | 本地代码重构、仓库探查及提交记录 | [唯一维护计划](system/maintenance/PLAN.md) · [代码包索引](../exp/README.md) |
 
 运行快照保留在对应 runbook，维护待办保留在维护计划；本页负责导航，不重复复制运行计数或 ETA。
