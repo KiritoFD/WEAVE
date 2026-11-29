@@ -117,20 +117,27 @@ def _download(name: str, contract: dict, directory: Path, timeout: int = 180) ->
         raise RuntimeError(f"Unexpected Content-Range for {name}: {content_range!r}; preserved partial file")
     mode = "ab" if offset else "wb"
     received = offset
-    last_report = 0
+    last_report = received
+    last_report_time = __import__("time").monotonic()
+    started = last_report_time
     try:
         with response, part.open(mode) as output:
             while True:
-                block = response.read(8 * 1024 * 1024)
+                block = response.read(1024 * 1024)
                 if not block:
                     break
                 output.write(block)
                 received += len(block)
-                if received - last_report >= 256 * 1024 * 1024:
+                now = __import__("time").monotonic()
+                if received - last_report >= 32 * 1024 * 1024 or now - last_report_time >= 15:
                     output.flush()
                     print(json.dumps({"download": name, "bytes": received,
-                                      "total": contract["bytes"], "utc": _utc()}), flush=True)
+                                      "total": contract["bytes"],
+                                      "avg_mib_s": round((received-offset)/max(now-started, 1), 3),
+                                      "eta_seconds": round((contract["bytes"]-received)/max((received-offset)/max(now-started, 1), .001)),
+                                      "utc": _utc()}), flush=True)
                     last_report = received
+                    last_report_time = now
     except (OSError, urllib.error.URLError) as exc:
         raise RuntimeError(f"Download interrupted for {name}; resumable partial is preserved: {exc}") from exc
     if received != contract["bytes"]:
