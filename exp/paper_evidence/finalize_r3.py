@@ -64,6 +64,17 @@ def _fresh_f1_status():
     for name in ('queue_status','followthrough_status'):
         item=record(base/(name+'.json'))
         if item:result[name]={**item['data'],'snapshot_sha256':item['sha256']}
+    native=record(base/'measurement_complete.json')
+    if native:
+        d=native['data']
+        if (d.get('status')!='complete' or d.get('spec_sha256')!=spec_sha
+                or {r.get('arm') for r in d.get('arms',[])}!=set(CORE_ARMS)):
+            raise ValueError('Fresh F1 native measurement receipt differs')
+        for row in d['arms']:
+            path=base/'measured'/row['arm']/'eval.json'
+            if not path.is_file() or row['n_total']!=750 or sha(path)!=row['eval_sha256']:
+                raise ValueError(f'Fresh F1 native measurement not recovered: {row["arm"]}')
+        result['native_measurement']={'status':'complete','n_rows':9000,'receipt_sha256':native['sha256']}
     all_arms=CORE_ARMS+['F1_StyTr2','F1_AesPA','F1_StyleGallery']
     for arm in all_arms:
         item=record(base/'measured_unified'/arm/'eval.json')
@@ -73,16 +84,24 @@ def _fresh_f1_status():
                 or q.get('n_total')!=750 or len(q.get('rows',[]))!=750):
             raise ValueError(f'Fresh F1 unified score contract mismatch: {arm}')
         result['unified_scores'][arm]={'path':item['path'],'sha256':item['sha256'],
-                                     'n_tasks':750,'summary':q['summary']}
+                                     'n_tasks':750,'summary':q['summary'],
+                                     'evaluator_hash':q['evaluator_hash']}
     for path in sorted((base/'statistics').glob('*.json')):
         item=record(path);q=item['data']
         if q.get('schema')=='f1_paired_statistics_v1':
             result['paired_statistics'][path.stem]={'path':item['path'],'sha256':item['sha256'],
                 'complete_metrics':[m for m,v in q.get('metrics',{}).items() if v.get('status')=='complete']}
     # A process/status label alone never promotes this ledger to completion.
+    report=record(base/'report/f1_report.json')
+    if report:result['report']={'path':report['path'],'sha256':report['sha256'],
+                               'status':report['data'].get('status')}
     follow=result.get('followthrough_status',{})
+    expected_pairs={f'{arm}_vs_{baseline}' for arm in CORE_ARMS if not arm.endswith('wrong')
+                    for baseline in ('F1_StyTr2','F1_AesPA','F1_StyleGallery')}
     if (follow.get('state')=='complete' and len(result['unified_scores'])==15
-            and len(result['paired_statistics'])==30
+            and set(result['paired_statistics'])==expected_pairs
+            and len({v['evaluator_hash'] for v in result['unified_scores'].values()})==1
+            and report and report['data'].get('status')=='complete'
             and all(len(v['complete_metrics'])>=6 for v in result['paired_statistics'].values())):
         result['status']='complete'
     return result

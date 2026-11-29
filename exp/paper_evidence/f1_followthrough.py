@@ -114,6 +114,7 @@ def run(base):
         _core_complete(base)
     _stage(base, state, "unified_core", _command("exp.paper_evidence.f1_score_unified", "--base", base))
     external_failures = []
+    scored_baselines = []
     # The short deterministic baseline yields an independent comparison before
     # StyleGallery's much longer fixed 28 x 3 optimization begins.
     if importlib.util.find_spec("exp.paper_evidence.f1_light_baselines") is not None:
@@ -122,7 +123,7 @@ def run(base):
         if ok:
             _stage(base, state, "stytr2_unified", _command("exp.paper_evidence.f1_score_unified",
                    "--base", base, "--arm", "F1_StyTr2"))
-            _paired(base, state, "F1_StyTr2")
+            scored_baselines.append("F1_StyTr2")
         else:
             external_failures.append("StyTr2")
     else:
@@ -133,7 +134,7 @@ def run(base):
         if ok:
             _stage(base, state, "aespa_unified", _command("exp.paper_evidence.f1_score_unified",
                    "--base", base, "--arm", "F1_AesPA"))
-            _paired(base, state, "F1_AesPA")
+            scored_baselines.append("F1_AesPA")
         else:
             external_failures.append("AesPA")
     else:
@@ -143,9 +144,13 @@ def run(base):
     if ok:
         _stage(base, state, "sg_unified", _command("exp.paper_evidence.f1_score_unified",
                "--base", base, "--arm", "F1_StyleGallery"))
-        _paired(base, state, "F1_StyleGallery")
+        scored_baselines.append("F1_StyleGallery")
     else:
         external_failures.append("StyleGallery")
+    # Complete the GPU work before CPU-only cluster bootstraps, so the next
+    # generator never waits for ten repeated statistics/provenance passes.
+    for baseline in scored_baselines:
+        _paired(base, state, baseline)
     state.update(state="partial" if external_failures else "complete",
                  current=None, updated_utc=_utc(), failed_or_unavailable=external_failures,
                  outstanding=external_failures)
