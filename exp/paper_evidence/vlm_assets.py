@@ -153,6 +153,9 @@ def _usage_path(directory: Path) -> Path:
     text = str(directory).replace("\\", "/")
     marker = "/mnt/i/"
     if text.lower().startswith(marker):
+        mount = Path("/mnt/i")
+        if mount.exists():
+            return mount
         tail = text[len(marker):].replace("/", "\\")
         candidate = Path("I:/") / tail
         if candidate.exists():
