@@ -31,11 +31,19 @@ def test_calibration_rejects_position_bias_and_accepts_consistent_controls():
                    for key in judge.AXES}
             rows.append({"pair_id": pair["pair_id"], "task_id": pair["task_id"], "order": order,
                          "raw": raw, "votes": judge.normalize_votes(raw, order), "elapsed_seconds": 1.})
-    assert judge.calibration_summary(pairs, rows)["status"] == "pass"
+    attempts = [{**row, "attempt": 1, "status": "valid", "response_text": "{}"} for row in rows]
+    assert judge.calibration_summary(pairs, rows, attempts)["status"] == "pass"
+    attempts[0].update(status="failed", response_text=None)
+    attempts[1].update(status="failed", response_text=None)
+    retried = [{**attempts[i], "attempt": 2, "status": "valid", "response_text": "{}"}
+               for i in (0, 1)]
+    failed_first = judge.calibration_summary(pairs, rows, attempts + retried)
+    assert failed_first["status"] == "reject"
+    assert failed_first["checks"]["first_response_json_valid"] is False
     for row in rows:
         row["raw"] = {axis: "X" for axis in judge.AXES}
         row["votes"] = judge.normalize_votes(row["raw"], row["order"])
-    rejected = judge.calibration_summary(pairs, rows)
+    rejected = judge.calibration_summary(pairs, rows, attempts)
     assert rejected["status"] == "reject"
     assert rejected["checks"]["position_bias"] is False
 

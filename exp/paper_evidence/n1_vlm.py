@@ -113,7 +113,9 @@ def validate_runtime(path):
             "Runtime must use the reviewed official Q4_K_M and FP16 vision hashes")
     for item in files:
         file = Path(item["path"])
-        require(file.is_file() and sha(file) == item["sha256"], f"Runtime asset differs: {file}")
+        expected_hash = item.get("sha256", item.get("expected_sha256"))
+        require(file.is_file() and expected_hash and sha(file) == expected_hash
+                and item.get("verified", True), f"Runtime asset differs: {file}")
     server = runtime["server"]
     command = server["command"]
     require(isinstance(command, list) and command and all(isinstance(a, str) for a in command),
@@ -125,8 +127,13 @@ def validate_runtime(path):
     require("--ctx-size" in command and int(command[command.index("--ctx-size") + 1]) <= 8192,
             "Uncalibrated llama-server context length")
     require("--mmproj" in command, "FP16 vision projector must be explicit")
-    binary = Path(command[0])
+    binary = Path(server.get("binary_path", command[0]))
     require(binary.is_file() and sha(binary) == server["binary_sha256"], "llama-server binary differs")
+    loader_path = server.get("loader_path")
+    if loader_path:
+        loader = Path(loader_path)
+        require(loader.is_file() and sha(loader) == server.get("loader_sha256"),
+                "Isolated server loader differs")
     require(server["url"].startswith("http://127.0.0.1:"), "Judge must bind to local loopback")
     generation = runtime["generation"]
     require(generation["temperature"] == 0 and generation["seed"] == SEED
@@ -349,9 +356,9 @@ def calibration_summary(pairs, rows, attempted=None):
               "structure_correct": rates["structure"] >= GATE["structure_correct_min"],
               "position_consistency": consistency >= GATE["position_consistency_min"],
               "position_bias": bias <= GATE["decisive_x_bias_max"]}
-    parseable = [r for r in attempted or [] if "response_text" in r]
-    first_attempts = [r for r in parseable if r.get("attempt") == 1]
-    first_valid_rate = (sum(r["status"] == "valid" for r in first_attempts) / len(first_attempts)) if first_attempts else len(rows) / 24
+    first_attempts = [r for r in (attempted or []) if r.get("attempt") == 1]
+    first_valid_rate = (sum(r.get("status") == "valid" and r.get("response_text") is not None
+                            for r in first_attempts) / 24.)
     checks["first_response_json_valid"] = first_valid_rate >= GATE["json_valid_min"]
     timings = [r["elapsed_seconds"] for r in rows]
     return {"schema": "n1_vlm_calibration_v1", "status": "pass" if all(checks.values()) else "reject",
