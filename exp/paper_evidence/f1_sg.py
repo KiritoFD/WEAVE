@@ -70,6 +70,18 @@ def _resolve_original(path: str) -> Path:
     raise FileNotFoundError(f'Original RGB path is not available by exact path mapping: {path}')
 
 
+def _validate_original_pixels(path: Path, expected_file: str, expected_pixels: str,
+                              pixel_reader, cache: set):
+    """Read each immutable bitmap once while preserving every row comparison."""
+    key = (str(path), expected_file, expected_pixels)
+    if key not in cache:
+        if sha(path) != expected_file:
+            raise ValueError(f'Original RGB file hash changed: {path}')
+        if _sha_bytes(pixel_reader(path)) != expected_pixels:
+            raise ValueError(f'Original RGB canonical pixel hash changed: {path}')
+        cache.add(key)
+
+
 def _load_spec(base: Path):
     import torch
     spec_path = base / 'artist_holdout_750_spec.pt'
@@ -116,6 +128,9 @@ def _load_spec(base: Path):
         raise ValueError('Fresh F1 source_u8 must be original selected RGB pixels, uint8 (150,3,512,512)')
     if len(tasks_contract.get('tasks', [])) != 750:
         raise ValueError('Canonical test750 task contract is unavailable or malformed')
+    source_files, reference_files, source_tensors = set(), set(), {}
+    resolved_paths = {}
+    from .f1_reference_contract import _f1_source_rgb
     for index, (csv_row, row, task) in enumerate(zip(rows, json_rows, tasks)):
         if row['task_id'] != task['task_id'] or csv_row['task_id'] != task['task_id']:
             raise ValueError(f'Fresh F1 manifest task order mismatch at index {index}')
@@ -136,20 +151,21 @@ def _load_spec(base: Path):
         if int(csv_row['is_cross']) != 1:
             raise ValueError(f'SG CSV must mark all fresh F1 tasks as cross: {row["task_id"]}')
         pos = int(task['source_pos'])
-        pixels = source_u8[pos].permute(1, 2, 0).contiguous().numpy().tobytes()
-        if _sha_bytes(pixels) != row['spec_rgb512_sha256']:
+        if pos not in source_tensors:
+            pixels = source_u8[pos].permute(1, 2, 0).contiguous().numpy().tobytes()
+            source_tensors[pos] = _sha_bytes(pixels)
+        if source_tensors[pos] != row['spec_rgb512_sha256']:
             raise ValueError(f'Fresh source PNG pixel hash differs from immutable spec: {row["task_id"]}')
-        source = _resolve_original(row['source_path'])
-        if sha(source) != row['source_rgb_sha256']:
-            raise ValueError(f'Fresh source raw RGB hash changed: {row["task_id"]}')
-        from .f1_reference_contract import _f1_source_rgb
-        if _sha_bytes(_f1_source_rgb(source).tobytes()) != row['canonical_source_rgb_sha256']:
-            raise ValueError(f'Fresh source preprocessing differs from exported hash: {row["task_id"]}')
-        reference = _resolve_original(row['ref_path'])
-        if sha(reference) != row['ref_original_sha256']:
-            raise ValueError(f'Original reference raw RGB hash changed: {row["task_id"]}')
-        if _sha_bytes(_check_canonical(reference)) != row['canonical_rgb_sha256']:
-            raise ValueError(f'Original reference canonical RGB hash changed: {row["task_id"]}')
+        for field in ('source_path', 'ref_path'):
+            if row[field] not in resolved_paths:
+                resolved_paths[row[field]] = _resolve_original(row[field])
+        source, reference = (resolved_paths[row[field]] for field in ('source_path', 'ref_path'))
+        _validate_original_pixels(source, row['source_rgb_sha256'], row['canonical_source_rgb_sha256'],
+                                  lambda path: _f1_source_rgb(path).tobytes(), source_files)
+        _validate_original_pixels(reference, row['ref_original_sha256'], row['canonical_rgb_sha256'],
+                                  _check_canonical, reference_files)
+        if row['canonical_source_rgb_sha256'] != row['spec_rgb512_sha256']:
+            raise ValueError(f'Original source differs from frozen source tensor: {row["task_id"]}')
         if row['ref_id'] != Path(row['ref_path']).stem:
             raise ValueError(f'Original reference ID does not match exact file path: {row["task_id"]}')
         if row['target_style'] != task['target_style'] or int(row['target_style_id']) != task['target_style_id']:
