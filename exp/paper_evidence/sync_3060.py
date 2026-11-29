@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # SFTP uses Windows paths even when this client runs on another platform.
 REMOTE = os.environ.get('WEAVE_3060_REMOTE_ROOT') or PureWindowsPath(
     'I:', '/', 'Latent_Style', 'WEAVE').as_posix()
-ALLOWED = ("docs/CLEAVE_PAPER_REVIEW_R3/", "docs/performance/", "exp/paper_evidence/",
+ALLOWED = ("docs/CLEAVE_PAPER_REVIEW_R3/", "docs/performance/", "docs/README.md", "exp/paper_evidence/",
            "tests/test_lpips_repair.py", "tests/test_f1_statistics.py", "tests/test_r3_recovery_tools.py",
            "tests/test_stiefel_fp32_audit.py", "tests/test_f1_shared_protocol.py")
 
