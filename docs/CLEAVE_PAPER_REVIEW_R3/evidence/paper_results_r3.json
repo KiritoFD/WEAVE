@@ -14786,7 +14786,7 @@
   },
   "sync_3060_implementation": {
     "path": "exp/paper_evidence/sync_3060.py",
-    "sha256": "939bbfc25a64052d082d022c8693e618affd9b7ee4860e2a38d0c0cb31beb4ce",
+    "sha256": "8233fda061237e46f3f9f4656c00babd8091f38ce7c15b07837d5b314f9f73e9",
     "status": "implemented; commit-scoped R3 whitelist copy with remote SHA verification"
   },
   "f1": "Original spec bytes remain unavailable. Original selector and ordered inputs reproduce one deterministic selection (150 sources/38 artists/zero audited overlaps). New spec, outputs and scores are isolated under rebuilt_v1; old aggregates are not reused as new results.",
@@ -14895,12 +14895,181 @@
       },
       "receipt_sha256": "bd7e824db5d6f334526fae76579a82c4ade0c86bb8e917616efa4ac1a4c2ade6"
     },
-    "unified_scores": {},
+    "unified_scores": {
+      "F1_CLEAVE_E_l050": {
+        "path": "runs/paper_evidence_r3/f1/rebuilt_v1/measured_unified/F1_CLEAVE_E_l050/eval.json",
+        "sha256": "1177a0245a1f3a7222e5f016dc31ffae18c908203ce859529efd97e046f7b59b",
+        "n_tasks": 750,
+        "summary": {
+          "dino_c": 0.8640093259414037,
+          "dino_s": 0.4563859480172396,
+          "target_top1": 0.472,
+          "lpips": 0.3051133622316023,
+          "inst_dino_s": 0.2778066932571431,
+          "inst_csd": 0.1719285111166537
+        },
+        "evaluator_hash": "dc5c3d23a46dce20cd5428af0255c915c698014696c6a41e248523e2e43368ec"
+      },
+      "F1_CLEAVE_E_l075": {
+        "path": "runs/paper_evidence_r3/f1/rebuilt_v1/measured_unified/F1_CLEAVE_E_l075/eval.json",
+        "sha256": "3be9a43c70d682d31c84501de5ce212f621bb0a6f822f1b6126385153a9e0ca9",
+        "n_tasks": 750,
+        "summary": {
+          "dino_c": 0.794544661283493,
+          "dino_s": 0.49523073851068816,
+          "target_top1": 0.5493333333333333,
+          "lpips": 0.365749064343671,
+          "inst_dino_s": 0.30550451778868837,
+          "inst_csd": 0.17336151248589157
+        },
+        "evaluator_hash": "dc5c3d23a46dce20cd5428af0255c915c698014696c6a41e248523e2e43368ec"
+      },
+      "F1_CLEAVE_E_l100": {
+        "path": "runs/paper_evidence_r3/f1/rebuilt_v1/measured_unified/F1_CLEAVE_E_l100/eval.json",
+        "sha256": "89c98f849dc06bf45ee6acb19cc16856a8702454fdd9dcfe3354c3d8592b5285",
+        "n_tasks": 750,
+        "summary": {
+          "dino_c": 0.6303931740125021,
+          "dino_s": 0.532723042656978,
+          "target_top1": 0.7306666666666667,
+          "lpips": 0.5354515290483832,
+          "inst_dino_s": 0.3366825686854621,
+          "inst_csd": 0.1735040081863602
+        },
+        "evaluator_hash": "dc5c3d23a46dce20cd5428af0255c915c698014696c6a41e248523e2e43368ec"
+      },
+      "F1_CLEAVE_PE_s060": {
+        "path": "runs/paper_evidence_r3/f1/rebuilt_v1/measured_unified/F1_CLEAVE_PE_s060/eval.json",
+        "sha256": "c14b7823e7d51346e95c40b9a79c7712abc023f874ccbc87b0f8a28aca6d8db1",
+        "n_tasks": 750,
+        "summary": {
+          "dino_c": 0.820971618771553,
+          "dino_s": 0.4941680434346199,
+          "target_top1": 0.5413333333333333,
+          "lpips": 0.4042123019099236,
+          "inst_dino_s": 0.30345807280018927,
+          "inst_csd": 0.17463430421116452
+        },
+        "evaluator_hash": "dc5c3d23a46dce20cd5428af0255c915c698014696c6a41e248523e2e43368ec"
+      },
+      "F1_CLEAVE_PE_s085": {
+        "path": "runs/paper_evidence_r3/f1/rebuilt_v1/measured_unified/F1_CLEAVE_PE_s085/eval.json",
+        "sha256": "918854f0c41c8569b0ce1d1658b461a1c2535d654832697ac135cb37a0846f16",
+        "n_tasks": 750,
+        "summary": {
+          "dino_c": 0.7071023766199748,
+          "dino_s": 0.5521764320532481,
+          "target_top1": 0.6306666666666667,
+          "lpips": 0.4854294477899869,
+          "inst_dino_s": 0.3415087263844907,
+          "inst_csd": 0.17497433760979522
+        },
+        "evaluator_hash": "dc5c3d23a46dce20cd5428af0255c915c698014696c6a41e248523e2e43368ec"
+      },
+      "F1_CLEAVE_PE_s100": {
+        "path": "runs/paper_evidence_r3/f1/rebuilt_v1/measured_unified/F1_CLEAVE_PE_s100/eval.json",
+        "sha256": "a60d35db91b69542875849ed6b20a2c5c09f42a6c0269ba5664d7cdcb14d3b2d",
+        "n_tasks": 750,
+        "summary": {
+          "dino_c": 0.5974671271344026,
+          "dino_s": 0.5931595284938812,
+          "target_top1": 0.7213333333333334,
+          "lpips": 0.5496465348402659,
+          "inst_dino_s": 0.36894896369054914,
+          "inst_csd": 0.18170812837717434
+        },
+        "evaluator_hash": "dc5c3d23a46dce20cd5428af0255c915c698014696c6a41e248523e2e43368ec"
+      },
+      "F1_CLEAVE_PE_s150": {
+        "path": "runs/paper_evidence_r3/f1/rebuilt_v1/measured_unified/F1_CLEAVE_PE_s150/eval.json",
+        "sha256": "c006141ddcb1f791bc0c88b5cb01107c34d46eefdf20d72f3721b20b03f7e99a",
+        "n_tasks": 750,
+        "summary": {
+          "dino_c": 0.39871856724470855,
+          "dino_s": 0.6182637820243836,
+          "target_top1": 0.9386666666666666,
+          "lpips": 0.7036142540772756,
+          "inst_dino_s": 0.38886479572206734,
+          "inst_csd": 0.20635520060049992
+        },
+        "evaluator_hash": "dc5c3d23a46dce20cd5428af0255c915c698014696c6a41e248523e2e43368ec"
+      },
+      "F1_CLEAVE_PE_s100_wrong": {
+        "path": "runs/paper_evidence_r3/f1/rebuilt_v1/measured_unified/F1_CLEAVE_PE_s100_wrong/eval.json",
+        "sha256": "40751005b2bd227cc575d057f33d43f7cd0d08556281913684c1bd13f61a641a",
+        "n_tasks": 750,
+        "summary": {
+          "dino_c": 0.600453880439202,
+          "dino_s": 0.5167114261984825,
+          "target_top1": 0.11333333333333333,
+          "lpips": 0.5490939312179883,
+          "inst_dino_s": 0.35862498746812344,
+          "inst_csd": 0.1746148257193466
+        },
+        "evaluator_hash": "dc5c3d23a46dce20cd5428af0255c915c698014696c6a41e248523e2e43368ec"
+      },
+      "F1_CLEAVE_One_t35": {
+        "path": "runs/paper_evidence_r3/f1/rebuilt_v1/measured_unified/F1_CLEAVE_One_t35/eval.json",
+        "sha256": "6c7bc596a53d4b800a4138d2e68e6b3c4f0baddfe1a2762261de3526c9f30f92",
+        "n_tasks": 750,
+        "summary": {
+          "dino_c": 0.39756445741280916,
+          "dino_s": 0.5355830042560895,
+          "target_top1": 0.66,
+          "lpips": 0.683342038154602,
+          "inst_dino_s": 0.37694214656576513,
+          "inst_csd": 0.34066942126552263
+        },
+        "evaluator_hash": "dc5c3d23a46dce20cd5428af0255c915c698014696c6a41e248523e2e43368ec"
+      },
+      "F1_CLEAVE_One_t50": {
+        "path": "runs/paper_evidence_r3/f1/rebuilt_v1/measured_unified/F1_CLEAVE_One_t50/eval.json",
+        "sha256": "86f66703dd2570d03638c911d734e9533ba2a614012789afaefeae6ea91d4be1",
+        "n_tasks": 750,
+        "summary": {
+          "dino_c": 0.5181377367575963,
+          "dino_s": 0.51821899959445,
+          "target_top1": 0.5693333333333334,
+          "lpips": 0.5922570921182633,
+          "inst_dino_s": 0.3510958098781606,
+          "inst_csd": 0.2926419706592957
+        },
+        "evaluator_hash": "dc5c3d23a46dce20cd5428af0255c915c698014696c6a41e248523e2e43368ec"
+      },
+      "F1_CLEAVE_One_t65": {
+        "path": "runs/paper_evidence_r3/f1/rebuilt_v1/measured_unified/F1_CLEAVE_One_t65/eval.json",
+        "sha256": "a366ae9c05fb1194b3ac8d2baddd04ef1b13364d714b7633ea851f5f3fd3568c",
+        "n_tasks": 750,
+        "summary": {
+          "dino_c": 0.7254300435980161,
+          "dino_s": 0.4961357317964236,
+          "target_top1": 0.4226666666666667,
+          "lpips": 0.4869847294688225,
+          "inst_dino_s": 0.31672593362691503,
+          "inst_csd": 0.26092518687744937
+        },
+        "evaluator_hash": "dc5c3d23a46dce20cd5428af0255c915c698014696c6a41e248523e2e43368ec"
+      },
+      "F1_CLEAVE_One_t50_wrong": {
+        "path": "runs/paper_evidence_r3/f1/rebuilt_v1/measured_unified/F1_CLEAVE_One_t50_wrong/eval.json",
+        "sha256": "d0738fba246bd7cbd1af793731722ce988e3ddb01652c92738313423e166ed15",
+        "n_tasks": 750,
+        "summary": {
+          "dino_c": 0.5282319420377414,
+          "dino_s": 0.4414139096836249,
+          "target_top1": 0.116,
+          "lpips": 0.5877135917345683,
+          "inst_dino_s": 0.34754088161637386,
+          "inst_csd": 0.3026096596500526
+        },
+        "evaluator_hash": "dc5c3d23a46dce20cd5428af0255c915c698014696c6a41e248523e2e43368ec"
+      }
+    },
     "paired_statistics": {},
     "queue_status": {
-      "state": "running",
+      "state": "finished",
       "scope": "reconstructed fresh F1; independent from historical F1 summary",
-      "pid": 3144,
+      "pid": 854,
       "stages": {
         "generate": {
           "status": "complete",
@@ -14917,23 +15086,63 @@
           "finished_utc": "2026-11-29T15:50:55.624884+00:00"
         },
         "instances": {
-          "status": "running",
-          "started_utc": "2026-11-29T15:50:55.632924+00:00",
-          "pid": 5855
+          "status": "complete",
+          "started_utc": "2026-11-29T16:16:40.395936+00:00",
+          "pid": 861,
+          "exit_code": 0,
+          "finished_utc": "2026-11-29T16:23:58.150113+00:00"
+        },
+        "lpips": {
+          "status": "complete",
+          "started_utc": "2026-11-29T16:23:58.163212+00:00",
+          "pid": 1036,
+          "exit_code": 0,
+          "finished_utc": "2026-11-29T16:28:28.861532+00:00"
         }
       },
-      "current": "instances",
-      "updated_utc": "2026-11-29T15:50:55.632882+00:00",
-      "snapshot_sha256": "a35ee8de9a37cdd432d24ad73b9a26f03257767dc845fe31ec726e08d8963f14"
+      "current": null,
+      "updated_utc": "2026-11-29T16:28:28.869650+00:00",
+      "snapshot_sha256": "20baacaaac7361b767cb40134a45d2d0c48a21199cff1dc18ca8a2256cfc2874"
     },
     "followthrough_status": {
       "scope": "Fresh deterministic-rebuilt F1 only",
-      "pid": 5701,
-      "state": "waiting_for_core_lock",
-      "current": null,
-      "stages": {},
-      "updated_utc": "2026-11-29T15:43:19.051610+00:00",
-      "snapshot_sha256": "ce216341de3f0d7a162285dd65b58a0780bd6168dc0418ea3be1b007e5b7622a"
+      "pid": 860,
+      "state": "running",
+      "current": "stytr2_generate",
+      "stages": {
+        "unified_core": {
+          "status": "complete",
+          "started_utc": "2026-11-29T16:28:30.465124+00:00",
+          "command": [
+            "/usr/bin/python3",
+            "-u",
+            "-m",
+            "exp.paper_evidence.f1_score_unified",
+            "--base",
+            "/mnt/i/Latent_Style/WEAVE/runs/paper_evidence_r3/f1/rebuilt_v1"
+          ],
+          "pid": 1149,
+          "exit_code": 0,
+          "elapsed_seconds": 922.6086368530523,
+          "finished_utc": "2026-11-29T16:43:52.968785+00:00"
+        },
+        "stytr2_generate": {
+          "status": "running",
+          "started_utc": "2026-11-29T16:43:53.039660+00:00",
+          "command": [
+            "/usr/bin/python3",
+            "-u",
+            "-m",
+            "exp.paper_evidence.f1_light_baselines",
+            "--base",
+            "/mnt/i/Latent_Style/WEAVE/runs/paper_evidence_r3/f1/rebuilt_v1",
+            "--generate"
+          ],
+          "pid": 1504
+        }
+      },
+      "updated_utc": "2026-11-29T16:43:53.039637+00:00",
+      "snapshot_sha256": "f6f0727988345d88dcdac8affa65d8f048806c8cb2b8889e09d02c0b365ebb5e"
     },
     "native_measurement": {
       "status": "complete",
@@ -14941,5 +15150,5 @@
       "receipt_sha256": "f092a8bf6af84241f6fc58b9058b758bae292d2691d82263a964faa8cd593db2"
     }
   },
-  "f1_snapshot_utc": "2026-11-29T16:01:53.227004+00:00"
+  "f1_snapshot_utc": "2026-11-29T16:48:13.689895+00:00"
 }

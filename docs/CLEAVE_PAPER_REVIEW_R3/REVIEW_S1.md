@@ -1,5 +1,7 @@
 # REVIEW_S1｜3060 第一片状态与结果
 
+**2026-11-30接续：** 当前逐项覆盖/阻塞见 [实验阵列状态](EXPERIMENT_MATRIX_STATUS.md)。实例12/12、LPIPS v2 12/12与统一评分12/12均已完成；StyTr2正式生成00:46:17为470/750。00:12发现旧状态文件与进程不符，00:16恢复tmux并保留已完成结果，停机根因未证实。190输入已晚冻结；最终报告器在独立CPU tmux等待外部基线和统计。
+
 更新时间：2026-11-29。S1 的 3060 GPU 队列已结束；S1 主结果仍来自开发用 `tasks_750`，不称独立盲测。2026-11-29 补充的 CPU 分析只复用已保存逐任务行，没有重新生成图像。F1 旧汇总仅作为历史摘要保留，原始冻结合同缺失时不作当前复核结果。
 
 **后续独立 F1 进展（2026-11-29 23:51，UTC+8）：** 按恢复的原选择函数、原序输入和固定种子确定性重建了150源、38画家、29源画派、750全跨任务；各已审计训练/参考/test画家与作品重叠为0。新spec SHA `fba7759f419357254c03180279f66ef9ff9c6429f8b2f6bbb0d678514a1ea71f`。新产物统一位于 `runs/paper_evidence_r3/f1/rebuilt_v1/`，不覆盖历史汇总。原spec字节及历史逐源hash仍不能逐件验真，因此这是新的独立评测，不称历史结果复现。
@@ -23,11 +25,11 @@
 
 这是新生成输出的完整原生评分，尚非最终跨方法表：正式比较使用接续的 `measured_unified/`，绑定实际载入裁判状态、真实源/参考及输出像素hash。此处不提供未完成的source/artist CI，也不沿用历史LPIPS。Bank-DINO-S是画派bank指标，不是指定实例相似度。
 
-后续已实现并接入tmux `cleave-r3-f1-followthrough`：统一core12臂评分 → StyTr2 750/统一评分/10组配对 → AesPA 750/统一评分/10组配对 → StyleGallery 750/统一评分/10组配对。跟进PID5701等待core独占锁，不持CUDA；不同GPU阶段分别起进程。38画家簇/150源簇/artist-macro各2000次bootstrap保持完整750。参考按原 `target*30 + original_index%30` 解析，实际使用30个不同原始参考，而非150个。
+后续已实现并接入tmux `cleave-r3-f1-followthrough`：统一core12臂评分 → StyTr2 750/统一评分 → AesPA 750/统一评分 → StyleGallery 750/统一评分 → 30组CPU配对。GPU阶段分别起进程，完成后统一做CPU统计。38画家簇/150源簇/artist-macro各2000次bootstrap保持完整750。参考按原 `target*30 + original_index%30` 解析，实际使用30个不同原始参考，而非150个。
 
 三种外部方法资产与CPU验证已就绪，尚无fresh GPU质量结果。StyTr2严格加载35,394,115参数；AesPA严格加载24,199,055参数及64² CPU前向通过；其官方损坏t7由issue #9推荐完整VGG `.pth`替代，最终SHA `64fa90f34b216088b6d3ac1f35a2d5b13b766c315ad05baa0b9ae6c6d6199a5b`，逐tensor比对与不可证明范围见 [外部资产证据](evidence/f1_external_baseline_assets.json)。SG完整六组件CPU加载及750任务manifest已验证，固定512²/LCM28步×3次/noise15/seed42，正式首25题用于实测ETA，不降质量。权重和热输入均在I盘，现有路径用link解决。
 
-代码已本地提交并逐文件同步3060/回读SHA：`b851926`统一评分、`359eb23`严格统计、`6d1bfec`串行续队列、`a21bff5` StyTr2、`5393b52` AesPA、`aa54499`最终VGG原字节SHA及AesPA队列接入。GitHub push此前受网络失败影响；本地提交和3060同步已完成，不将其写成已推送远端Git仓库。
+代码已本地提交并逐文件同步3060/回读SHA：`b851926`统一评分、`359eb23`严格统计、`6d1bfec`串行续队列、`a21bff5` StyTr2、`5393b52` AesPA、`aa54499`最终VGG原字节SHA及AesPA队列接入。GitHub push此前受网络失败影响，2026-11-30随后成功推送至`f44d2d2`；更晚文档/代码提交是否推送以各次回执为准。
 
 ## 已完成证据
 
