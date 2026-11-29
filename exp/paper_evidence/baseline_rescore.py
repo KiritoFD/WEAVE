@@ -115,12 +115,16 @@ def run(methods, *, batch_size=4, image_root=IMAGES):
         dest = BASE / method
         config, output = dest / "contract.json", dest / "eval.json"
         task_map = {t["task_id"]: t for t in tasks}
-        if config.is_file() and read(config) != frozen:
-            raise ValueError(f"{method}: input/model/code contract changed; preserve prior output")
-        write(config, frozen)
         rows = read(output)["rows"] if output.is_file() else []
         by_id = {r["task_id"]: r for r in rows}
         expected = {r["task_id"]: r for r in images}
+        if config.is_file() and read(config) != frozen:
+            if rows:
+                raise ValueError(f"{method}: input/model/code contract changed; preserve scored rows")
+            config.unlink()
+            if output.is_file():
+                output.unlink()
+        write(config, frozen)
         if len(rows) != len(by_id) or not set(by_id).issubset(expected):
             raise ValueError(f"{method}: invalid resume task IDs")
         for tid, row in by_id.items():
