@@ -28,7 +28,12 @@ def _mkdirs(sftp, path: str) -> None:
             break
         except FileNotFoundError:
             pending.append(current)
-            current = posixpath.dirname(current)
+            parent = posixpath.dirname(current)
+            # Windows SFTP servers may spell their drive root as ``I:`` rather
+            # than ``I:/``; never try mkdir on the drive itself.
+            if parent == "I:":
+                break
+            current = parent
     for directory in reversed(pending):
         sftp.mkdir(directory)
 
