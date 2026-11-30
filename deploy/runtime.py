@@ -35,6 +35,13 @@ for module_path in ("exp", "src", "tools"):
         module.__spec__.submodule_search_locations = module.__path__
         sys.modules[module_path] = module
 
+for package in ("exp", "src", "tools"):
+    module = sys.modules.get(package)
+    if module is not None and getattr(module, "__file__", None) is None:
+        module.__path__ = [str(FROZEN / package)]
+        module.__spec__ = importlib.machinery.ModuleSpec(package, loader=None, is_package=True)
+        module.__spec__.submodule_search_locations = module.__path__
+
 import torch
 from exp.deploy_v35.pipeline import CleaveDeployPipeline
 

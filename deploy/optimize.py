@@ -14,7 +14,6 @@ from deploy.runtime import CONFIGS, FROZEN, ROOT, load_config, make_pipeline
 from exp.deploy_v35.eval_gate import generate_test750_arm, paired_cluster_bootstrap
 from exp.deploy_v35.parity import load_rgb01_from_rel
 from src.eval.measure import measure_batch
-from src.eval.runner import summarize_measured_arm
 from src.utils.runtime import read_json, save_json, utc
 
 BUNDLE = ROOT / "runs/deploy_bundle_v35"
@@ -134,7 +133,6 @@ def full(config_path):
         del pipe; torch.cuda.empty_cache()
         measured = OUT / "measured" / cand_tag
         measure_batch([(raw, measured)], device="cuda", write_png=False)
-        save_json(measured / "summary_arm.json", summarize_measured_arm(cand_tag, measured))
         base_raw, base_measured, base_tag = _baseline_raw(mode)
         gate = paired_cluster_bootstrap(measured / "eval.json", base_measured / "eval.json", n_boot=2000)
         results["arms"][cand_tag] = {"n_tasks": len(tasks), "baseline_arm": base_tag, "paired_gate": gate}
