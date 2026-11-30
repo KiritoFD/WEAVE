@@ -2,6 +2,8 @@
 
 更新时间：2026-11-30。4090 本阶段仅做调参；本实验在冻结工作点和已完成图像上执行。N1 不新增 F1 风格转换模型图，不续用旧 27B F2 判决，也不以 VLM 结论替代客观评分。N0 是启动正式请求的质量门；若不通过，停止并保留报告，不换 prompt/model 来获得想要的结果。
 
+**结果更新（2026-11-30）：** 用户随后明确要求直接运行完整盲评，跳过N0拒绝对该次运行的阻断。本次按原冻结任务和双位置协议完成832/840可请求调用；4个预登记Seedream缺图任务保留在分母中。结果显示832次中831次overall为TIE；N0的目标画法和结构控制正确率均为0%。因此这是已执行的探索性评审，未提供可用于比较方法优劣的判别性证据。原N0拒绝及正式原始票均保留。
+
 ## 1. 正式调用矩阵
 
 7 个预先冻结的比较，每项 60 个 task-pair，双位置共 **840 次正式请求**。另有12个不与正式样本重叠的N0控制pair，共24次调用。F1留出中的两项比较另有38 artist/source clustered推断。训练数据隔离声明限于本矩阵冻结的F1 artist-disjoint输入与现有file hashes，不把原历史F1 spec字节无法复原的问题藏起来。
@@ -55,6 +57,24 @@ Windows计划任务`WEAVE-3060-WSL-Keepalive`以`sleep infinity`保持WSL生命�
 ssh 3060 "wsl.exe -d Ubuntu-22.04 -- tmux -S /run/weave-tmux-0/r3-n1.sock attach -t cleave-r3-n1-followthrough"
 ```
 
-持久队列顺序：固定输入CPU构造→五组候选恢复（共享GPU锁）→等待F1统计及报告→V36 RGB测速→等待权重传输并核验runtime→合并执行N0与正式N1。每阶段独立进程、独立日志；恢复失败仍完成可做的其他恢复及测速，随后阻止不完整素材进入裁判。N0拒绝则不启动正式请求，保留响应与显存记录。
+持久队列按当时冻结时设计为：固定输入CPU构造→候选恢复→等待F1统计及报告→V36 RGB测速→N0→正式N1。运行期间用户指令更新为不等待N0通过，随后单独目录完成完整盲评。本次没有修改N0记录，也没有将其校准结果混入正式图像响应。
 
-状态入口为`runs/paper_evidence_r3/n1_3060/followthrough_status.json`，日志在同目录`followthrough.log`与`logs/`。素材恢复后不再次重建manifest覆盖恢复记录。协议只在全部准备完成后冻结，旧27B结果不混入。完整阵列见[实验矩阵状态](EXPERIMENT_MATRIX_STATUS.md)。
+状态入口为`runs/paper_evidence_r3/n1_3060/followthrough_status.json`，日志在同目录`followthrough.log`与`logs/`。完整阵列见[实验矩阵状态](EXPERIMENT_MATRIX_STATUS.md)。
+
+## 7. 全量盲评结果
+
+用户明确要求完整运行后，`blind_qwen25_full`于2026-11-30完成 **832/840** 个请求。7组中的6组各完成60/60双位置task-pair；VC4完成56/60，差额是4个已预登记、没有Seedream原图的任务，共8个未请求位置。没有补题或替换图像。
+
+| 比较 | 双位置题 | overall A偏好（TIE=.5） | source cluster CI95 | TIE调用率 |
+|---|---:|---:|---:|---:|
+| VC1 E λ=.75 vs Qwen-Image-Turbo | 60/60 | .500 | [.500,.500] | 100% |
+| VC2 P最近等内容档 vs StyleGallery | 60/60 | .500 | [.500,.500] | 100% |
+| VC3 P s=1.25 vs StyleShot | 60/60 | .500 | [.500,.500] | 100% |
+| VC4 P s=.72 vs Seedream | 56/60 | .500 | [.500,.500] | 100% |
+| VI1 V36同参考 vs StyleGallery | 60/60 | .496 | [.488,.500] | 99.2% |
+| HC1 Holdout闭集 vs StyleGallery | 60/60 | .500 | [.500,.500] | 100% |
+| HI1 Holdout One-shot vs StyleGallery | 60/60 | .500 | [.500,.500] | 100% |
+
+原始832条回答中，`overall/style/content/repainting/cleanliness/leakage`六轴的平局数分别为 **831/831/832/831/831/832**。唯一非平局是VI1的一个位置；反向位置仍为平局。其他比较的两位置回答全部平局。胜率接近0.5主要是因为把TIE按0.5计分，不能解释为双方质量相等。结合此前N0的目标画法和结构控制均为0%，本次盲评没有形成有判别力的胜负证据，只显示模型能返回格式有效的回答。
+
+完整机器结果见工作区副本：`runs/paper_evidence_r3/n1_3060/n1_summary.json`、`formal_pairs.jsonl`、`blind_protocol.json`、`N1_REPORT.md`及`n1_paper_export.json`。3060保留全量原始attempts、图像、协议和图表于`runs/paper_evidence_r3/n1_3060/blind_qwen25_full/`。协议hash：`dd13f4894a0131ef0b044b4ec495c059d040b933eb5083d0f0a4ca925c4331d6`。本次越过N0的授权写入协议和summary边界字段；原N0拒绝记录保持独立。
