@@ -125,10 +125,14 @@ def validate_runtime(path):
     require(runtime.get("schema") == "n1_vlm_runtime_v1", "Unsupported runtime manifest")
     files = runtime.get("files", [])
     require(len(files) >= 2, "Need model and FP16 vision file identities")
-    from .vlm_assets import FILES
-    expected_files = {item["sha256"] for item in FILES.values()}
+    from . import vlm_assets, vlm_fallback
+    catalog = {module.REPO_ID: module for module in (vlm_assets, vlm_fallback)}
+    model = catalog.get(runtime.get("model_id"))
+    require(model is not None and runtime.get("model_revision") == model.REVISION,
+            "Runtime model/revision is outside the pinned primary and planned fallback")
+    expected_files = {item["sha256"] for item in model.FILES.values()}
     require(expected_files.issubset({item["sha256"] for item in files}),
-            "Runtime must use the reviewed official Q4_K_M and FP16 vision hashes")
+            "Runtime must use its pinned Q4_K_M and FP16 vision hashes")
     for item in files:
         file = Path(item["path"])
         expected_hash = item.get("sha256", item.get("expected_sha256"))
