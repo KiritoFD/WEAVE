@@ -95,3 +95,17 @@ ssh 3060 "wsl.exe -d Ubuntu-22.04 -- tmux -S /run/weave-tmux-0/r3-n1.sock attach
 ```
 
 实现位于`exp/paper_evidence/n1_score10.py`；`tests/test_n1_vlm.py`含严格整数格式、范围和拒绝pairwise字段检查，13项测试通过。完成报告为`score10_probe/SCORE10_REPORT.md`，逐候选明细为`score10_ratings.jsonl`。
+
+最终状态：`complete`，836/836评分，JSON解析失败及重试均为0。全局风格分均值6.201/10、中位数7；内容分均值4.726/10、中位数3。各组汇总：
+
+| 比较 | A 张数 | A 风格 | A 内容 | B 张数 | B 风格 | B 内容 |
+|---|---:|---:|---:|---:|---:|---:|
+| VC1 | 60 | 5.88 | 4.25 | 60 | 6.83 | 7.52 |
+| VC2 | 60 | 5.70 | 3.83 | 60 | 5.97 | 4.77 |
+| VC3 | 60 | 5.62 | 2.20 | 60 | 7.40 | 4.48 |
+| VC4 | 60 | 6.23 | 4.38 | 56 | 7.54 | 7.27 |
+| VI1 | 60 | 5.37 | 3.90 | 60 | 5.87 | 4.83 |
+| HC1 | 60 | 6.47 | 4.85 | 60 | 6.45 | 5.07 |
+| HI1 | 60 | 5.72 | 4.10 | 60 | 5.87 | 4.88 |
+
+每个均值的source-cluster CI95、目标画派分层统计和完整元数据见`runs/paper_evidence_r3/n1_3060/score10_probe/score10_summary.json`及`SCORE10_REPORT.md`。原N0拒绝意味着这些都是未校准VLM给出的探索性分数，不应替代客观指标或人工评价。原始836条分数完整保留；汇总器曾首次遇到bootstrap参数名错误，随后仅用已保存分数完成纯CPU重算。最终汇总按`(comparison, task_id, candidate)`隔离，避免不同比较重用task ID时串组；未重新请求模型。
