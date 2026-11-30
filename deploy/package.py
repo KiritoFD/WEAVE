@@ -146,6 +146,14 @@ def dependency_closure(rev: str, roots: tuple[str, ...]) -> set[str]:
         if path in files:
             continue
         files.add(path)
+        # Python resolves each parent package before a module; preserve committed
+        # __init__.py blobs so the snapshot cannot fall through to the live repo.
+        parent = PurePosixPath(path).parent
+        while str(parent) not in (".", ""):
+            package_init = (parent / "__init__.py").as_posix()
+            if package_init in tracked:
+                files.add(package_init)
+            parent = parent.parent
         source = _git(rev, "show", f"{rev}:{path}")
         current = _module_name(path)
         for imported in _imports(path, source, tracked):
