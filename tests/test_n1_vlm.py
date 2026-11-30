@@ -4,6 +4,7 @@ import json
 import pytest
 
 from exp.paper_evidence import n1_vlm as judge
+from exp.paper_evidence import n1_score10 as score10
 
 
 def test_vote_parser_and_position_mapping_rejects_missing_axes():
@@ -15,6 +16,27 @@ def test_vote_parser_and_position_mapping_rejects_missing_axes():
     parsed.pop("repainting_winner")
     with pytest.raises(ValueError, match="rubric"):
         judge.parse_reply(json.dumps(parsed))
+
+
+@pytest.mark.parametrize("scores", [
+    {"style_score": 1, "content_score": 10, "reason": "Distinct ratings."},
+    {"style_score": 5, "content_score": 5, "reason": "Middle ratings."},
+    {"style_score": 10, "content_score": 1, "reason": "Distinct ratings."},
+])
+def test_score10_parser_accepts_separate_integer_dimensions(scores):
+    assert score10.parse_scores(json.dumps(scores)) == scores
+
+
+@pytest.mark.parametrize("bad", [
+    {"style_score": 0, "content_score": 5, "reason": "bad"},
+    {"style_score": 11, "content_score": 5, "reason": "bad"},
+    {"style_score": 5.5, "content_score": 5, "reason": "bad"},
+    {"style_score": True, "content_score": 5, "reason": "bad"},
+    {"style_score": 5, "content_score": 5, "reason": "bad", "overall_winner": "TIE"},
+])
+def test_score10_parser_rejects_noninteger_out_of_range_or_comparison_output(bad):
+    with pytest.raises(ValueError):
+        score10.parse_scores(json.dumps(bad))
 
 
 def test_calibration_rejects_position_bias_and_accepts_consistent_controls():
