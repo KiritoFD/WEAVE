@@ -149,7 +149,6 @@ def dependency_closure(rev: str, roots: tuple[str, ...]) -> set[str]:
         for parent in path_obj.parents:
             init_path = (parent / "__init__.py").as_posix()
             if init_path in tracked:
-                files.add(init_path)
                 pending.append(_module_name(init_path))
         if path in files:
             continue
@@ -160,7 +159,6 @@ def dependency_closure(rev: str, roots: tuple[str, ...]) -> set[str]:
         while str(parent) not in (".", ""):
             package_init = (parent / "__init__.py").as_posix()
             if package_init in tracked:
-                files.add(package_init)
                 pending.append(_module_name(package_init))
             parent = parent.parent
         source = _git(rev, "show", f"{rev}:{path}")
