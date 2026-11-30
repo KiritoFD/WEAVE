@@ -220,6 +220,9 @@ class V36RGB:
             ROOT / "runs/v36_art_foundation/checkpoints/v36_main_p2_final.pt", "cuda")
         self.s10 = load_s10_decoder("cuda")
         self.tiny = torch.load(BUNDLE / "tiny_tensors.pt", map_location="cuda", weights_only=False)
+        # Deployment serialization stores the luma bias as a Python scalar.
+        self.tiny["luma_proj"] = {key: torch.as_tensor(value, device="cuda").float()
+                                  for key, value in self.tiny["luma_proj"].items()}
         self.flow_calls = self.conditioned_examples = 0
         self.source_calls = self.reference_calls = self.style_calls = self.decoder_calls = 0
         self.hook = self.pcore.register_forward_hook(self._count_flow)
