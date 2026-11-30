@@ -15,6 +15,7 @@ from .vlm_assets import _range_download
 
 REPO_ID = "lmstudio-community/Qwen2.5-VL-7B-Instruct-GGUF"
 REVISION = "2d350a1a14df15a8df7c51f96fb680e566399488"
+DOWNLOAD_ENDPOINT = "https://hf-mirror.com"
 ASSET_DIR = Path("/mnt/i/Latent_Style/weights/qwen2.5-vl-7b-instruct-gguf")
 FILES = {
     "Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf": {
@@ -31,7 +32,9 @@ FILES = {
 def prepare(template, output):
     ASSET_DIR.mkdir(parents=True, exist_ok=True)
     for name, spec in FILES.items():
-        url = f"https://huggingface.co/{REPO_ID}/resolve/{REVISION}/{name}"
+        # This public mirror resolves the same pinned revision; file SHA is authoritative.
+        # Direct huggingface.co is unreachable from the 3060 network.
+        url = f"{DOWNLOAD_ENDPOINT}/{REPO_ID}/resolve/{REVISION}/{name}"
         _range_download(name, spec, ASSET_DIR, url)
     runtime = copy.deepcopy(read(template))
     runtime.update(model_id=REPO_ID, model_revision=REVISION,
