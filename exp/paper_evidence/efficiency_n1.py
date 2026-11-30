@@ -353,7 +353,7 @@ def _timed_v36(pipeline, groups, batch_size, mode, reference_cache):
             "task_id_scope": "Exact source and task-mapped reference preserved in fresh and cached modes"}
 
 
-def measure(base=BASE):
+def measure(base=BASE, *, allow_cpu_followthrough=False):
     """Only V36 is measured; E/P and external timings are read-only receipts."""
     import fcntl
     import torch
@@ -362,11 +362,16 @@ def measure(base=BASE):
     if out.exists():
         raise FileExistsError(f"Preserving completed timing receipt: {out}")
     # Retain both guards until exit, including the gap between GPU stages.
-    guards = [(base / name).open("a") for name in ("followthrough.lock", "queue.lock")]
+    lock_names = ("queue.lock",) if allow_cpu_followthrough else ("followthrough.lock", "queue.lock")
+    guards = [(base / name).open("a") for name in lock_names]
     for guard in guards:
         fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
     worker_state = read(base / "followthrough_status.json")
-    if worker_state.get("state") != "complete":
+    gpu_stages = ("unified_core", "stytr2_generate", "stytr2_unified", "aespa_generate",
+                  "aespa_unified", "sg_generate", "sg_unified")
+    gpu_done = all(worker_state.get("stages", {}).get(name, {}).get("status") == "complete"
+                   for name in gpu_stages)
+    if worker_state.get("state") != "complete" and not (allow_cpu_followthrough and gpu_done):
         raise RuntimeError("F1 followthrough has not finished; keep its serial GPU work untouched")
     busy = subprocess.check_output(["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"], text=True).strip()
     if busy:
@@ -447,8 +452,10 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--inspect", action="store_true")
     mode.add_argument("--measure", action="store_true")
+    parser.add_argument("--allow-cpu-followthrough", action="store_true",
+                        help="Use the GPU lock after all seven F1 GPU stages complete; CPU statistics may continue")
     args = parser.parse_args()
-    result = inspect(args.base) if args.inspect else measure(args.base)
+    result = inspect(args.base) if args.inspect else measure(args.base, allow_cpu_followthrough=args.allow_cpu_followthrough)
     print(json.dumps(result if args.inspect else {"status": result["status"], "measurements": list(result["measurements"])},
                      indent=2, ensure_ascii=False), flush=True)
 
