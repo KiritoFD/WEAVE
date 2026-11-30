@@ -11,7 +11,6 @@ import numpy as np
 import torch
 
 from deploy.runtime import CONFIGS, FROZEN, ROOT, load_config, make_pipeline
-from exp.deploy_v35.benchmark import _summarize_times
 from exp.deploy_v35.eval_gate import generate_test750_arm, paired_cluster_bootstrap
 from exp.deploy_v35.parity import load_rgb01_from_rel
 from src.eval.runner import run_measure_batch_subprocess
@@ -21,6 +20,15 @@ BUNDLE = ROOT / "runs/deploy_bundle_v35"
 OUT = ROOT / "runs/deploy_3060"
 TASKS = ROOT / "eval_protocol/tasks_750.json"
 S3 = ROOT / "runs/paper_evidence_r3/s3"
+
+
+def _summarize_times(values, batch):
+    arr = np.asarray(values, dtype=np.float64)
+    p50, p95 = float(np.percentile(arr, 50)), float(np.percentile(arr, 95))
+    mean = float(arr.mean())
+    return {"n_runs": len(arr), "batch_size": batch, "batch_p50_ms": p50, "batch_p95_ms": p95,
+            "batch_mean_ms": mean, "per_img_p50_ms": p50 / batch, "per_img_p95_ms": p95 / batch,
+            "per_img_mean_ms": mean / batch, "throughput_img_s": batch * 1000.0 / p50}
 
 
 def _bench(pipe, batch: int, mode: str, knob: float, warmup=8, repeats=30):
