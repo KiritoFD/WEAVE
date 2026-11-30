@@ -65,9 +65,10 @@ def run(base=BASE):
         for arm in ("VC1", "VC4", "VI1", "VC2", "VC3"):
             recovered.append(stage("recover_" + arm, "n1_reconstruct", "--base", base, "--arm", arm))
 
-    from .n1_vlm import wait_f1, wait_preparation
-    wait_f1(base)
-    # Timing takes both F1 locks only after statistics and report have finished.
+    from .n1_vlm import wait_preparation
+    require(read(F1 / "followthrough_status.json").get("state") == "complete",
+            "F1 paired statistics must finish before N0 continuation")
+    # N0 can overlap the final CPU report; formal judging waits for that report.
     timing = F1 / "efficiency_n1.json"
     if timing.is_file() and read(timing).get("status") == "complete":
         status["stages"]["timing"] = {"status": "complete", "reused_sha256": sha(timing)}
@@ -88,7 +89,7 @@ def run(base=BASE):
         require(stage("runtime", "vlm_assets", "--runtime-draft"), "Runtime verification failed")
         wait_preparation(base, base / "inputs_manifest.json", base / "runtime.json")
         require(stage("N0_N1", "n1_vlm", "--base", base,
-                      "--manifest", base / "inputs_manifest.json", "--runtime", base / "runtime.json"),
+                      "--manifest", base / "inputs_manifest.json", "--runtime", base / "runtime.json", "--wait-report"),
                 "N0/N1 stopped; preserve calibration/attempts and inspect logs")
         result = read(base / "n1_summary.json")
         status.update(state=result["status"], finished_utc=now(),

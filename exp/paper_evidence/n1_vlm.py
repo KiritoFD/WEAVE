@@ -558,13 +558,13 @@ def wait_f1(base):
     follow = read(F1 / "followthrough_status.json")
     require(follow.get("state") == "complete", "F1 followthrough is incomplete; preserve work and fix its failed stage")
     # F1's independent CPU report may still be reading rows after the GPU queue.
-    while not (F1 / "report/f1_report.json").is_file():
+    points = ROOT / "docs/performance/data/r3_f1_points.json"
+    figures = ROOT / "docs/performance/figures/r3_f1_pareto.svg"
+    while not all(p.is_file() for p in (F1 / "report/f1_report.json", points, figures)):
         write(base / "queue_status.json", {"state": "waiting_for_f1_report", "pid": os.getpid(), "updated_utc": now()})
         time.sleep(15)
     report = read(F1 / "report/f1_report.json")
     require(report.get("status") == "complete", "F1 independent acceptance report is not complete")
-    points = ROOT / "docs/performance/data/r3_f1_points.json"
-    figures = ROOT / "docs/performance/figures/r3_f1_pareto.svg"
     require(points.is_file() and figures.is_file(), "F1 paired report/independent Pareto artifacts are incomplete")
 
 
@@ -600,7 +600,7 @@ def wait_preparation(base, manifest, runtime_path, *, calibration_only=False):
         time.sleep(30)
 
 
-def serve_and_run(base, manifest, runtime_path, *, calibration_only=False, wait=False):
+def serve_and_run(base, manifest, runtime_path, *, calibration_only=False, wait=False, wait_report=False):
     import fcntl
     base.mkdir(parents=True, exist_ok=True)
     guard = (base / "worker.lock").open("a")
@@ -657,6 +657,8 @@ def serve_and_run(base, manifest, runtime_path, *, calibration_only=False, wait=
         write(base / "n0_calibration.json", gate)
         require(gate["status"] == "pass", "N0 failed its frozen control gate; formal judging not started")
         if not calibration_only:
+            if wait_report:
+                wait_f1(base)
             gpu_monitor.set_phase("N1_FORMAL")
             judged = run_pairs(base, data["pairs"], runtime, protocol, "formal")
             missing_pairs = {pair_identity(pair) for pair in data["pairs"]
@@ -697,6 +699,8 @@ def main():
     parser.add_argument("--launch", action="store_true")
     parser.add_argument("--wait", action="store_true")
     parser.add_argument("--calibration-only", action="store_true")
+    parser.add_argument("--wait-report", action="store_true",
+                        help="Run N0 while CPU F1 report finishes; gate formal requests on completed F1 report")
     args = parser.parse_args()
     args.base.mkdir(parents=True, exist_ok=True)
     if args.preflight:
@@ -717,12 +721,14 @@ def main():
             command.append("--wait")
         if args.calibration_only:
             command.append("--calibration-only")
+        if args.wait_report:
+            command.append("--wait-report")
         shell = shlex.join(command) + " > " + shlex.quote(str(args.base / "queue.log")) + " 2>&1"
         subprocess.run(["tmux", "new-session", "-d", "-s", SESSION, "-c", str(ROOT), shell], check=True)
         print("QUEUED", SESSION, flush=True)
     else:
         serve_and_run(args.base, args.manifest, args.runtime,
-                      calibration_only=args.calibration_only, wait=args.wait)
+                      calibration_only=args.calibration_only, wait=args.wait, wait_report=args.wait_report)
 
 
 if __name__ == "__main__":
