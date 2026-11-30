@@ -14,7 +14,7 @@
 | N1-C | VC4 | P s=.72 vs Seedream | 相同Cross抽样 | 120 | 重绘与保真的视觉权衡 |
 | N1-I | VI1 | S2同参考V36最近SG内容C档位 vs StyleGallery | 同Cross抽样；实际SG原始参考合同完全一致 | 120 | 开放域实例保真。原结果仍是V36低于SG的负结果，VLM不用于替换/否认它 |
 | N1-H | HC1 | F1闭集P/E单个真实工作点 vs SG | 晚冻结artist-balanced190中，5目标各12题；38 artist；剔除N0源，固定哈希 | 120 | 未见源画家上的闭集视觉验证 |
-| N1-H | HI1 | F1 One tau=.50 vs SG | 与HC1相同60题及同reference hash | 120 | 留出域同参考实例验证 |
+| N1-H | HI1 | F1 One按最近完整F1内容档位（当前tau=.65）vs SG | 与HC1相同60题及同reference hash | 120 | 留出域同参考实例验证 |
 | **合计** |  | **7×60** |  | **840** | 不包括N0和最多2次的预注册失败重试 |
 
 抽样不查看模型视觉分、VLM胜负或失败程度。C轨首40项是20组合各取2题，余20为同组合第三题。H轨先从38画家各选1源，再按未达目标数做内容哈希补足22源；完整source ID在manifest冻结。N0使用12个独立F1源，已从artist-balanced190名单排除。每项每个task pair对同一图组以A/B与B/A各请求一次，顺序随机；图像文件名和prompt中没有方法名。
@@ -41,11 +41,11 @@ N1响应只写入独立 `runs/paper_evidence_r3/n1_3060/`：冻结input/runtime/
 
 ## 5. 3060状态与剩余阻塞
 
-按 **10:25** 实测快照，F1三种外部基线全部750生成与统一评分完成；30组CPU配对已有19组完成，第20组运行。原F1 followthrough/report两条tmux保持存活。
+按 **11:25** 实测快照，F115臂统一评分、30组配对与最终报告全部完成，报告`complete/missing_gates=[]`。五组开发候选各60/60恢复；H实际冻结工作点为P=.85（DINO-C .70710 vs SG .69938）及One tau=.65（.72543）。N0仍待裁判控制通过，不提前计正式结果。
 
-官方Q4和F16视觉权重下载与SHA均通过，正在传入3060 I盘。N0 revision2共48个角色SHA已验证；Qwen60、Seedream56原图已同步。开发集VC1/VC4/VI1可从既有完整RGB导出，VC2使用原P.85 latent仅S10解码，VC3按原P8固定噪声/750索引/ema/schedule定向重算60题。此为素材恢复，不新增扫参或F1生成。
+V36四配置真实RGB测速已完成并回收，见[数据](evidence/v36_rgb_efficiency.json)。官方Q4/F16的远端SHA通过；CUDA runtime压缩包原已存在，现已校验并解包。隔离loader启动须以llama二进制目录为cwd，并将实际CUDA runtime目录和`/usr/lib/wsl/lib`放入library path；设备枚举已识别CUDA0与12GB显存。首轮无后端启动的旧协议与日志保留，新协议尝试放在`n1_3060/judge_v2`。候选图仍引用原保存路径，不复制大图或重生成。
 
-10:24:51持久队列已启动，PID1451正在CPU准备输入：`cleave-r3-n1-followthrough`。代码提交`491f797`、socket修复`7de1604`已按Git字节同步回读。5项协议测试在本地及3060均通过；P.85 latent的SHA、750 IDs和tensor形状已本地核实。启动后的实际GPU恢复和N0还需以各stage日志验收，不能把测试当正式结果。
+11:23:50新N0/N1子进程PID3198启动，主worker PID3118，tmux为`cleave-r3-n1-followthrough`，另有`cleave-r3-n1-report`等待统计/偏好图/固定样例导出。代码和资产均本地准备、提交Git并按提交字节同步3060回读SHA。固定样例只取每组预冻结前2题，不按胜负挑图。
 
 Windows计划任务`WEAVE-3060-WSL-Keepalive`以`sleep infinity`保持WSL生命周期，实验进程仍在tmux。Unix socket必须放Linux文件系统，路径为`/run/weave-tmux-0/r3-n1.sock`；代码与热数据继续在`/mnt/i/Latent_Style/WEAVE`。09:59恢复前曾观察WSL退出、SG评分停在684/750；恢复按已有行继续到750，无需重生成。
 
@@ -55,6 +55,6 @@ Windows计划任务`WEAVE-3060-WSL-Keepalive`以`sleep infinity`保持WSL生命�
 ssh 3060 "wsl.exe -d Ubuntu-22.04 -- tmux -S /run/weave-tmux-0/r3-n1.sock attach -t cleave-r3-n1-followthrough"
 ```
 
-持久队列顺序：固定输入CPU构造→五组候选恢复（共享GPU锁）→等待F1统计及报告→V36 RGB测速→等待权重传输并核验runtime→合并执行N0与正式N1。每阶段独立进程、独立日志；恢复失败仍完成可做的其他恢复及测速，随后阻止不完整素材进入裁判。N0拒绝则不启动正式请求，保留响应与显存记录。
+持久队列顺序：复用已完成输入/候选/测速→核验runtime→24次N0→门通过且F1报告通过后正式N1→独立reporter导出。每阶段独立进程、独立日志；恢复失败仍完成可做的其他恢复及测速，随后阻止不完整素材进入裁判。N0拒绝则不启动正式请求，保留响应与显存记录。
 
-状态入口为`runs/paper_evidence_r3/n1_3060/followthrough_status.json`，日志在同目录`followthrough.log`与`logs/`。素材恢复后不再次重建manifest覆盖恢复记录。协议只在全部准备完成后冻结，旧27B结果不混入。完整阵列见[实验矩阵状态](EXPERIMENT_MATRIX_STATUS.md)。
+当前状态入口为`runs/paper_evidence_r3/n1_3060/judge_v2/followthrough_status.json`，日志在同目录`followthrough.log`与`logs/`。素材恢复后不再次重建manifest覆盖恢复记录。协议只在全部准备完成后冻结，旧27B结果不混入。完整阵列见[实验矩阵状态](EXPERIMENT_MATRIX_STATUS.md)。
