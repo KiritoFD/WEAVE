@@ -5,6 +5,8 @@ import json
 import os
 from pathlib import Path
 import sys
+from types import SimpleNamespace
+import importlib.util
 
 ROOT = Path(os.environ.get("WEAVE_ROOT", Path(__file__).resolve().parents[1])).resolve()
 FROZEN = Path(os.environ.get("CLEAVE_FROZEN_ROOT", ROOT / "runs/deploy_3060/frozen")).resolve()
@@ -15,6 +17,23 @@ os.environ["PYTHONPATH"] = str(FROZEN) + (os.pathsep + os.environ["PYTHONPATH"] 
 os.environ.setdefault("TORCHINDUCTOR_CACHE_DIR", str(ROOT / "runs/deploy_3060/inductor"))
 os.environ.setdefault("TORCHINDUCTOR_FX_GRAPH_CACHE", "1")
 sys.path.insert(0, str(FROZEN))
+
+# Place the frozen WEAVE snapshot before the mutable main checkout on all imports.
+# This is needed for both model imports and RawPayload pickles in isolated referees.
+for module_path in ("exp", "src", "tools"):
+    if (FROZEN / module_path / "__init__.py").is_file():
+        spec = importlib.util.spec_from_file_location(
+            module_path, FROZEN / module_path / "__init__.py",
+            submodule_search_locations=[str(FROZEN / module_path)],
+        )
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[module_path] = module
+        spec.loader.exec_module(module)
+    elif (FROZEN / module_path).is_dir():
+        module = SimpleNamespace(__path__=[str(FROZEN / module_path)])
+        module.__spec__ = importlib.machinery.ModuleSpec(module_path, loader=None, is_package=True)
+        module.__spec__.submodule_search_locations = module.__path__
+        sys.modules[module_path] = module
 
 import torch
 from exp.deploy_v35.pipeline import CleaveDeployPipeline

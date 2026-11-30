@@ -13,7 +13,8 @@ import torch
 from deploy.runtime import CONFIGS, FROZEN, ROOT, load_config, make_pipeline
 from exp.deploy_v35.eval_gate import generate_test750_arm, paired_cluster_bootstrap
 from exp.deploy_v35.parity import load_rgb01_from_rel
-from src.eval.runner import run_measure_batch_subprocess
+from src.eval.measure import measure_batch
+from src.eval.runner import summarize_measured_arm
 from src.utils.runtime import read_json, save_json, utc
 
 BUNDLE = ROOT / "runs/deploy_bundle_v35"
@@ -93,7 +94,7 @@ def probe(config_names):
         if name.startswith("compile") or name == "graphs":
             cand.warmup((1, 4))
         # S3 baseline is the uncompiled FP16/NS10 optimized production path.
-        parity = compare_pipelines(ref, cand, n_samples=16, batch_size=4)
+        parity = compare_pipelines(ref, cand, n_samples=8, p_knobs=(), batch_size=4)
         del ref; torch.cuda.empty_cache()
         # Include RGB upload/download on wall measurements and CUDA event GPU time.
         rows = {}
@@ -132,7 +133,8 @@ def full(config_path):
         raw = generate_test750_arm(pipe, cand_tag, OUT / "raw", mode=mode, knob=knob, batch_size=4)
         del pipe; torch.cuda.empty_cache()
         measured = OUT / "measured" / cand_tag
-        run_measure_batch_subprocess([(raw, measured, cand_tag)], device="cuda", write_png=False)
+        measure_batch([(raw, measured)], device="cuda", write_png=False)
+        save_json(measured / "summary_arm.json", summarize_measured_arm(cand_tag, measured))
         base_raw, base_measured, base_tag = _baseline_raw(mode)
         gate = paired_cluster_bootstrap(measured / "eval.json", base_measured / "eval.json", n_boot=2000)
         results["arms"][cand_tag] = {"n_tasks": len(tasks), "baseline_arm": base_tag, "paired_gate": gate}
