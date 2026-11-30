@@ -212,6 +212,19 @@ def _patch_measure_root(data: bytes) -> tuple[bytes, dict[str, str]]:
                                     "added_import": "import os" not in data.decode("utf-8")}
 
 
+def _patch_features_root(data: bytes) -> tuple[bytes, dict[str, str]]:
+    text = data.decode("utf-8")
+    before = "REPO = Path(__file__).resolve().parents[2]"
+    after = 'REPO = Path(os.environ.get("WEAVE_ROOT", Path(__file__).resolve().parents[2])).resolve()'
+    if text.count(before) != 1:
+        raise ValueError("Expected exactly one src/utils/features.py REPO assignment")
+    if "import os\n" not in text:
+        text = text.replace("from pathlib import Path\n", "from pathlib import Path\nimport os\n", 1)
+    patched = text.replace(before, after)
+    return patched.encode("utf-8"), {"from": before, "to": after,
+                                    "added_import": "import os" not in data.decode("utf-8")}
+
+
 def _verify_isolated_import(frozen: Path, roots: tuple[str, ...]) -> dict[str, Any]:
     """Import the frozen entry points with only the snapshot on sys.path."""
     check = r'''import importlib, json, os, sys
@@ -289,6 +302,8 @@ def freeze_sources(
                 data, patch_record[runtime_path] = _patch_frozen_runtime(data)
             elif relative == "src/eval/measure.py":
                 data, patch_record[relative] = _patch_measure_root(data)
+            elif relative == "src/utils/features.py":
+                data, patch_record[relative] = _patch_features_root(data)
             dst = staging.joinpath(*PurePosixPath(relative).parts)
             dst.parent.mkdir(parents=True, exist_ok=True)
             dst.write_bytes(data)
@@ -307,6 +322,10 @@ def freeze_sources(
                 "src/eval/measure.py": {
                     "reason": "resolve test protocol, feature cache, and outputs from WEAVE_ROOT in referee child process",
                     "change": patch_record.get("src/eval/measure.py"),
+                },
+                "src/utils/features.py": {
+                    "reason": "resolve frozen reference bank cache from WEAVE_ROOT in referee process",
+                    "change": patch_record.get("src/utils/features.py"),
                 }
             },
             "import_check": None,
