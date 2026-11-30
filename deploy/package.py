@@ -153,6 +153,7 @@ def dependency_closure(rev: str, roots: tuple[str, ...]) -> set[str]:
             package_init = (parent / "__init__.py").as_posix()
             if package_init in tracked:
                 files.add(package_init)
+                pending.append(_module_name(package_init))
             parent = parent.parent
         source = _git(rev, "show", f"{rev}:{path}")
         current = _module_name(path)
