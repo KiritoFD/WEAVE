@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import csv
 from collections import Counter, defaultdict
 import datetime as dt
 import hashlib
@@ -21,6 +22,7 @@ import shlex
 import statistics
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -55,6 +57,22 @@ Return only compact JSON with these keys, each winner exactly X, Y, or TIE:
 overall_winner, style_winner, content_winner, repainting_winner,
 cleanliness_winner, leakage_winner; and reason, a short explanation under 60 words.
 """
+EXPECTED_MISSING_INPUTS = {
+    ("VC4", "Early_Renaissance/Early_Renaissance__domenico-ghirlandaio_the-nativity-1/Rococo",
+     "candidate_b", "docs/performance/images/baselines_D5_512/jpg/seedream/Early_Renaissance_Early_Renaissance__domenico-ghirlandaio_the-nativity-1_to_Rococo.jpg"),
+    ("VC4", "Early_Renaissance/Early_Renaissance__domenico-veneziano_not-detected-269819/Ukiyo_e",
+     "candidate_b", "docs/performance/images/baselines_D5_512/jpg/seedream/Early_Renaissance_Early_Renaissance__domenico-veneziano_not-detected-269819_to_Ukiyo_e.jpg"),
+    ("VC4", "Rococo/Rococo__benjamin-west_the-angel-of-the-lord-announcing-the-resurrection-1805/Ukiyo_e",
+     "candidate_b", "docs/performance/images/baselines_D5_512/jpg/seedream/Rococo_Rococo__benjamin-west_the-angel-of-the-lord-announcing-the-resurrection-1805_to_Ukiyo_e.jpg"),
+    ("VC4", "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240333/Impressionism",
+     "candidate_b", "docs/performance/images/baselines_D5_512/jpg/seedream/Ukiyo_e_Ukiyo_e__utagawa-kunisada_not_detected_240333_to_Impressionism.jpg"),
+}
+
+
+def _missing_identity(pair, role, item):
+    text = str(item.get("path", "")).replace("\\", "/")
+    relative = text.split("/WEAVE/", 1)[1] if "/WEAVE/" in text else ""
+    return pair["pair_id"], pair["task_id"], role, relative
 
 
 def now():
@@ -147,7 +165,7 @@ def pair_identity(pair):
     return pair["pair_id"], pair["task_id"]
 
 
-def validate_manifest(path, *, strict=False):
+def validate_manifest(path, *, strict=False, allow_expected_missing=False):
     data = read(path)
     require(data.get("schema") == "n1_vlm_inputs_v1", "Unsupported visual input manifest")
     pairs, calibration = data.get("pairs", []), data.get("calibrations", [])
@@ -174,24 +192,31 @@ def validate_manifest(path, *, strict=False):
                 "Pair must contain source/reference/X/Y images")
         for role, item in pair["images"].items():
             if not item.get("resolved"):
+                identity = _missing_identity(pair, role, item)
+                allowed = allow_expected_missing and identity in EXPECTED_MISSING_INPUTS
                 missing.append({"pair_id": pair["pair_id"], "task_id": pair["task_id"], "role": role,
-                                "path": item.get("path"), "recovery_source": item.get("recovery_source")})
+                                "path": item.get("path"), "recovery_source": item.get("recovery_source"),
+                                "preverified_missing": allowed})
                 continue
             image = Path(item["path"])
             if strict:
                 require(image.is_file() and sha(image) == item["sha256"], f"Frozen image differs: {image}")
     if strict:
-        require(not missing, f"Visual inputs incomplete: {len(missing)} unresolved records")
+        unexpected = [item for item in missing if not item.get("preverified_missing")]
+        require(not unexpected, f"Visual inputs incomplete outside frozen allowlist: {len(unexpected)} unresolved records")
     return data, missing
 
 
-def freeze_protocol(base, manifest, runtime_path):
-    data, missing = validate_manifest(manifest)
+def freeze_protocol(base, manifest, runtime_path, *, calibration_only=False):
+    data, missing = validate_manifest(manifest, strict=not calibration_only,
+                                       allow_expected_missing=not calibration_only)
     runtime = validate_runtime(runtime_path)
     contract = {"schema": "n1_vlm_protocol_v1", "manifest_sha256": sha(manifest),
                 "runtime_sha256": sha(runtime_path), "runtime": runtime,
                 "prompt": PROMPT, "axes": list(AXES), "gate": GATE, "seed": SEED,
                 "preprocess": PREPROCESS, "formal_calls": 840, "calibration_calls": 24,
+                "preverified_missing_inputs": sorted([list(item) for item in EXPECTED_MISSING_INPUTS]),
+                "missing_input_policy": "Preserve all 420 fixed task-pairs; skip both positions only for four exact preverified VC4 Seedream RGB gaps; no replacement or retries.",
                 "max_attempts_per_call": 3, "source_bootstrap_draws": 4000,
                 "code_sha256": sha(Path(__file__))}
     contract["protocol_hash"] = digest(contract)
@@ -267,6 +292,69 @@ def api_request(url, body, timeout):
     return data, data["choices"][0]["message"]["content"]
 
 
+class GpuMemoryMonitor:
+    """Sample device memory independently of llama.cpp's CUDA allocator."""
+
+    def __init__(self, output, baseline_used_mib, total_mib, interval_ms=200):
+        self.output = Path(output)
+        self.baseline_used_mib = baseline_used_mib
+        self.total_mib = total_mib
+        self.interval_ms = interval_ms
+        self.phase = "server_startup"
+        self.stop_event = threading.Event()
+        self.samples = []
+        self.process = None
+        self.thread = None
+
+    def start(self):
+        command = ["nvidia-smi", f"--loop-ms={self.interval_ms}",
+                   "--query-gpu=timestamp,memory.used,memory.total", "--format=csv,noheader,nounits"]
+        self.process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                        text=True, bufsize=1)
+        self.thread = threading.Thread(target=self._read, name="n1-gpu-memory", daemon=True)
+        self.thread.start()
+
+    def _read(self):
+        assert self.process is not None and self.process.stdout is not None
+        for line in self.process.stdout:
+            if self.stop_event.is_set():
+                break
+            try:
+                stamp, used, total = next(csv.reader([line], skipinitialspace=True))
+                record = {"timestamp": stamp, "used_mib": int(used), "total_mib": int(total),
+                          "phase": self.phase}
+                self.samples.append(record)
+                append(self.output, record)
+            except (ValueError, csv.Error):
+                continue
+
+    def set_phase(self, phase):
+        self.phase = phase
+
+    def stop(self):
+        self.stop_event.set()
+        if self.process is not None and self.process.poll() is None:
+            self.process.terminate()
+            try:
+                self.process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                self.process.wait()
+        if self.thread is not None:
+            self.thread.join(timeout=5)
+
+    def snapshot(self):
+        by_phase = {}
+        for phase in ("server_startup", "N0", "N1_FORMAL"):
+            values = [row["used_mib"] for row in self.samples if row["phase"] == phase]
+            by_phase[phase] = {"n_samples": len(values), "peak_used_mib": max(values) if values else None}
+        return {"schema": "n1_gpu_memory_samples_v1", "interval_ms": self.interval_ms,
+                "sample_count": len(self.samples), "baseline_used_mib": self.baseline_used_mib,
+                "total_mib": self.total_mib,
+                "peak_used_mib": max((row["used_mib"] for row in self.samples), default=None),
+                "by_phase": by_phase, "samples_path": str(self.output)}
+
+
 def run_pairs(base, pairs, runtime, protocol, phase):
     result_path, attempts_path = base / (phase + "_pairs.jsonl"), base / (phase + "_attempts.jsonl")
     prior = records(result_path)
@@ -280,8 +368,33 @@ def run_pairs(base, pairs, runtime, protocol, phase):
     random.Random(SEED).shuffle(work)
     begun = time.monotonic()
     durations = []
+    skipped = []
+    if phase == "formal":
+        for pair in pairs:
+            missing = [(role, image) for role, image in pair["images"].items()
+                       if not image.get("resolved")]
+            if not missing:
+                continue
+            require(all(_missing_identity(pair, role, image) in EXPECTED_MISSING_INPUTS
+                        for role, image in missing), "Unexpected unresolved input; refusing to skip formal pair")
+            skipped.append(pair)
+        missing_path = base / "missing_inputs.jsonl"
+        existing_missing = {(item["pair_id"], item["task_id"], item["order"])
+                            for item in records(missing_path)}
+        for pair in skipped:
+            for order in (0, 1):
+                identity = (pair["pair_id"], pair["task_id"], order)
+                if identity not in existing_missing:
+                    append(missing_path, {"protocol_hash": protocol["protocol_hash"],
+                        "pair_id": pair["pair_id"], "task_id": pair["task_id"], "order": order,
+                        "status": "not_requested_preverified_missing_rgb", "retries": 0,
+                        "missing_input_roles": [role for role, image in pair["images"].items()
+                                                 if not image.get("resolved")], "completed_utc": now()})
+    skipped_keys = {pair_identity(pair) for pair in skipped}
     for pair, order in work:
         key = digest([protocol["protocol_hash"], *pair_identity(pair), order])
+        if pair_identity(pair) in skipped_keys:
+            continue
         if key in known:
             continue
         identity = {"protocol_hash": protocol["protocol_hash"], "request_key": key,
@@ -291,15 +404,18 @@ def run_pairs(base, pairs, runtime, protocol, phase):
         while attempts[key] < 3:
             started = time.monotonic()
             attempt = {**identity, "attempt": attempts[key] + 1, "started_utc": now()}
+            api_started = None
             try:
                 body, provenance = request_body(pair, order, runtime)
                 attempt["request"] = provenance
+                api_started = time.monotonic()
                 raw, text = api_request(runtime["server"]["url"], body,
                                         runtime["generation"].get("timeout_seconds", 180))
+                api_elapsed = time.monotonic() - api_started
                 attempt.update(response=raw, response_text=text)
                 parse_started = time.monotonic()
                 parsed = parse_reply(text)
-                attempt.update(status="valid", network_seconds=time.monotonic() - started,
+                attempt.update(status="valid", http_api_seconds=api_elapsed,
                                elapsed_seconds=time.monotonic() - started,
                                local_parse_seconds=time.monotonic() - parse_started)
                 append(attempts_path, attempt)
@@ -312,6 +428,8 @@ def run_pairs(base, pairs, runtime, protocol, phase):
                 break
             except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
                 attempt.update(status="failed", error=str(error), elapsed_seconds=time.monotonic() - started)
+                if api_started is not None:
+                    attempt["http_api_seconds"] = time.monotonic() - api_started
                 append(attempts_path, attempt)
                 attempts[key] += 1
                 print("N1_REQUEST_FAILED", pair["pair_id"], pair["task_id"], order, str(error), flush=True)
@@ -386,7 +504,8 @@ def cluster_ci(values, labels, *, macro=False):
             "weighting": "equal artists" if macro else "equal task-pairs"}
 
 
-def summarize(pairs, rows):
+def summarize(pairs, rows, missing_pairs=None):
+    missing_pairs = set(missing_pairs or ())
     groups = paired_groups(rows)
     by_comparison = defaultdict(list)
     for pair in pairs:
@@ -395,7 +514,10 @@ def summarize(pairs, rows):
     for comparison, selected in by_comparison.items():
         valid = [(p, groups[pair_identity(p)]) for p in selected
                  if set(groups.get(pair_identity(p), {})) == {0, 1}]
+        excluded = [p for p in selected if pair_identity(p) in missing_pairs]
         block = {"expected_pairs": len(selected), "valid_two_position_pairs": len(valid),
+                 "preverified_missing_input_pairs": len(excluded),
+                 "requested_two_position_pairs": len(selected) - len(excluded),
                  "missing_pair_task_ids": [p["task_id"] for p in selected
                     if set(groups.get(pair_identity(p), {})) != {0, 1}], "axes": {}}
         for axis in AXES:
@@ -416,10 +538,14 @@ def summarize(pairs, rows):
                                    artist_macro=cluster_ci(values, artists, macro=True))
             block["axes"][axis] = axis_result
         result[comparison] = block
-    complete = len(rows) == 840 and len(result) == 7 and all(
+    complete = len(rows) == 840 and not missing_pairs and len(result) == 7 and all(
         block["valid_two_position_pairs"] == 60 for block in result.values())
     return {"schema": "n1_vlm_summary_v1", "status": "complete" if complete else "partial",
-            "n_expected_calls": 840, "n_valid_calls": len(rows), "comparisons": result,
+            "n_expected_calls": 840, "n_valid_calls": len(rows),
+            "n_preverified_missing_calls": 2 * len(missing_pairs),
+            "n_requested_calls": 840 - 2 * len(missing_pairs),
+            "preverified_missing_pairs": [list(x) for x in sorted(missing_pairs)],
+            "comparisons": result,
             "protocol": "Both positions averaged within task; source-cluster bootstrap; TIE=.5; 4000 draws",
             "judge_boundary": "Automated visual judge, not human evaluation; old 27B F2 votes excluded"}
 
@@ -450,10 +576,9 @@ def wait_preparation(base, manifest, runtime_path, *, calibration_only=False):
             reasons.append("formal_manifest_not_yet_written")
         else:
             try:
-                data, missing = validate_manifest(manifest)
+                data, missing = validate_manifest(manifest, strict=not calibration_only,
+                                                  allow_expected_missing=not calibration_only)
                 validate_pair_images(data["calibrations"])
-                if missing and not calibration_only:
-                    reasons.append(f"unresolved_images={len(missing)}")
             except (OSError, ValueError, KeyError, TypeError) as error:
                 reasons.append(str(error))
         if not runtime_path.is_file():
@@ -483,10 +608,11 @@ def serve_and_run(base, manifest, runtime_path, *, calibration_only=False, wait=
     if wait:
         wait_f1(base)
         wait_preparation(base, manifest, runtime_path, calibration_only=calibration_only)
-    data, runtime, protocol, missing = freeze_protocol(base, manifest, runtime_path)
+    data, runtime, protocol, missing = freeze_protocol(base, manifest, runtime_path,
+                                                      calibration_only=calibration_only)
     validate_pair_images(data["calibrations"])
     if not calibration_only:
-        validate_manifest(manifest, strict=True)
+        validate_manifest(manifest, strict=True, allow_expected_missing=True)
     gpu_lock = (F1 / "queue.lock").open("a")
     fcntl.flock(gpu_lock, fcntl.LOCK_EX)
     busy = subprocess.check_output(["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"], text=True).strip()
@@ -496,10 +622,16 @@ def serve_and_run(base, manifest, runtime_path, *, calibration_only=False, wait=
     env.update(server.get("env", {}))
     env["CUDA_VISIBLE_DEVICES"] = "0"
     log = (base / "llama_server.log").open("a", encoding="utf-8")
-    process = subprocess.Popen(server["command"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
-    write(base / "queue_status.json", {"state": "server_starting", "pid": os.getpid(),
-                                      "server_pid": process.pid, "updated_utc": now()})
+    baseline = next(csv.reader([subprocess.check_output(
+        ["nvidia-smi", "--query-gpu=memory.used,memory.total", "--format=csv,noheader,nounits"],
+        text=True).strip()], skipinitialspace=True))
+    gpu_monitor = GpuMemoryMonitor(base / "gpu_memory_samples.jsonl", int(baseline[0]), int(baseline[1]))
+    gpu_monitor.start()
+    process = None
     try:
+        process = subprocess.Popen(server["command"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+        write(base / "queue_status.json", {"state": "server_starting", "pid": os.getpid(),
+                                          "server_pid": process.pid, "updated_utc": now()})
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         deadline = time.monotonic() + 600
         while time.monotonic() < deadline:
@@ -513,21 +645,24 @@ def serve_and_run(base, manifest, runtime_path, *, calibration_only=False, wait=
             time.sleep(5)
         else:
             raise RuntimeError("llama-server health timeout")
+        gpu_monitor.set_phase("N0")
         calibration = run_pairs(base, data["calibrations"], runtime, protocol, "n0")
         gate = calibration_summary(data["calibrations"], calibration, records(base / "n0_attempts.jsonl"))
         gate["generation_config"] = runtime["generation"]
         gate["server_config"] = {k: v for k, v in server.items() if k != "command"}
         gate["binary_sha256"] = server["binary_sha256"]
         gate["model_hashes"] = {x["role"]: x["sha256"] for x in runtime["files"]}
-        gate["gpu_memory_after_server_start"] = subprocess.check_output(
-            ["nvidia-smi", "--query-gpu=memory.used,memory.total,power.draw,temperature.gpu",
-             "--format=csv,noheader"], text=True).strip()
+        gate["gpu_memory_monitor"] = gpu_monitor.snapshot()
         gate.update(protocol_hash=protocol["protocol_hash"], completed_utc=now())
         write(base / "n0_calibration.json", gate)
         require(gate["status"] == "pass", "N0 failed its frozen control gate; formal judging not started")
         if not calibration_only:
+            gpu_monitor.set_phase("N1_FORMAL")
             judged = run_pairs(base, data["pairs"], runtime, protocol, "formal")
-            result = summarize(data["pairs"], judged)
+            missing_pairs = {pair_identity(pair) for pair in data["pairs"]
+                if any(_missing_identity(pair, role, image) in EXPECTED_MISSING_INPUTS
+                       for role, image in pair["images"].items() if not image.get("resolved"))}
+            result = summarize(data["pairs"], judged, missing_pairs)
             result.update(protocol_hash=protocol["protocol_hash"], completed_utc=now())
             write(base / "n1_summary.json", result)
         write(base / "queue_status.json", {"state": "calibrated" if calibration_only else result["status"],
@@ -536,12 +671,19 @@ def serve_and_run(base, manifest, runtime_path, *, calibration_only=False, wait=
         write(base / "queue_status.json", {"state": "failed", "pid": os.getpid(), "error": str(error), "updated_utc": now()})
         raise
     finally:
-        process.terminate()
-        try:
-            process.wait(timeout=30)
-        except subprocess.TimeoutExpired:
-            process.kill()
-            process.wait()
+        if process is not None:
+            process.terminate()
+            try:
+                process.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+        gpu_monitor.stop()
+        write(base / "gpu_memory_summary.json", gpu_monitor.snapshot())
+        if (base / "n0_calibration.json").is_file():
+            gate = read(base / "n0_calibration.json")
+            gate["gpu_memory_monitor"] = gpu_monitor.snapshot()
+            write(base / "n0_calibration.json", gate)
         log.close()
         gpu_lock.close()
 

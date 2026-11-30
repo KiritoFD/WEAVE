@@ -63,3 +63,20 @@ def test_cluster_bootstrap_keeps_unequal_cluster_weighting_distinct():
     artist_weighted = judge.cluster_ci([1., 1., 1., 0.], ["artist-a"] * 3 + ["artist-b"], macro=True)
     assert task_weighted["mean"] == .75
     assert artist_weighted["mean"] == .5
+
+
+def test_preverified_missing_input_skips_both_positions_without_api_attempts(tmp_path):
+    pair_id, task_id, role, relative = sorted(judge.EXPECTED_MISSING_INPUTS)[0]
+    pair = {"pair_id": pair_id, "task_id": task_id, "track": "C", "source_id": "source",
+            "images": {role: {"resolved": False, "path": "/mnt/i/Latent_Style/WEAVE/" + relative}}}
+    assert judge.run_pairs(tmp_path, [pair], {}, {"protocol_hash": "fixed"}, "formal") == []
+    skipped = judge.records(tmp_path / "missing_inputs.jsonl")
+    assert len(skipped) == 2 and {row["order"] for row in skipped} == {0, 1}
+    assert not (tmp_path / "formal_attempts.jsonl").exists()
+    report = judge.summarize([pair], [], {(pair_id, task_id)})
+    assert report["status"] == "partial"
+    assert report["n_expected_calls"] == 840
+    assert report["n_preverified_missing_calls"] == 2
+    pair["images"][role]["path"] = "/mnt/i/Latent_Style/WEAVE/unexpected.jpg"
+    with pytest.raises(ValueError, match="Unexpected unresolved"):
+        judge.run_pairs(tmp_path, [pair], {}, {"protocol_hash": "fixed"}, "formal")
