@@ -241,7 +241,10 @@ def launch(base, source):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", type=Path, required=True)
-    parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--source", type=Path)
     parser.add_argument("--launch", action="store_true")
     args = parser.parse_args()
-    (launch if args.launch else run)(args.base, args.source)
+    if args.launch:
+        parser.error("--source is required with --launch") if args.source is None else launch(args.base, args.source)
+    else:
+        run(args.base)
