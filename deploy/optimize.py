@@ -14,7 +14,7 @@ from deploy.runtime import CONFIGS, FROZEN, ROOT, load_config, make_pipeline
 from exp.deploy_v35.benchmark import _summarize_times
 from exp.deploy_v35.eval_gate import generate_test750_arm, paired_cluster_bootstrap
 from exp.deploy_v35.parity import load_rgb01_from_rel
-from src.eval.runner import run_measure_subprocess
+from src.eval.runner import run_measure_batch_subprocess
 from src.utils.runtime import read_json, save_json, utc
 
 BUNDLE = ROOT / "runs/deploy_bundle_v35"
@@ -82,12 +82,11 @@ def probe(config_names):
         print(f"[probe] {name}: loading", flush=True)
         ref = make_pipeline(BUNDLE, "baseline", batch=4, load_pcore=True)
         cand = make_pipeline(BUNDLE, name, batch=4, load_pcore=True)
+        if name.startswith("compile") or name == "graphs":
+            cand.warmup((1, 4))
         # S3 baseline is the uncompiled FP16/NS10 optimized production path.
         parity = compare_pipelines(ref, cand, n_samples=16, batch_size=4)
         del ref; torch.cuda.empty_cache()
-        if name.startswith("compile") or name == "graphs":
-            # Stabilize lazy graphs independently for each intended batch.
-            cand.warmup((1, 4))
         # Include RGB upload/download on wall measurements and CUDA event GPU time.
         rows = {}
         for mode, knob in (("e_only", .75), ("e_to_p", .72)):
@@ -125,7 +124,7 @@ def full(config_path):
         raw = generate_test750_arm(pipe, cand_tag, OUT / "raw", mode=mode, knob=knob, batch_size=4)
         del pipe; torch.cuda.empty_cache()
         measured = OUT / "measured" / cand_tag
-        run_measure_subprocess(raw, measured, arm_name=cand_tag, device="cuda", write_png=False)
+        run_measure_batch_subprocess([(raw, measured, cand_tag)], device="cuda", write_png=False)
         base_raw, base_measured, base_tag = _baseline_raw(mode)
         gate = paired_cluster_bootstrap(measured / "eval.json", base_measured / "eval.json", n_boot=2000)
         results["arms"][cand_tag] = {"n_tasks": len(tasks), "baseline_arm": base_tag, "paired_gate": gate}

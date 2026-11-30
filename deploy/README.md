@@ -77,6 +77,10 @@ sha256sum -c SHA256SUMS
 
 On Windows, use an equivalent SHA-256 verification script. Do not run concurrent GPU benchmarks beside the persistent 3060 VLM service or other workers; schedule them serially and record the exact config and asset hashes.
 
+## Optimization configs
+
+All candidates preserve midpoint startup, six P-Core steps, four CFG branches, FP16 inference precision, source preprocessing, and the S10 decoder. The probe compares the deployment S3 baseline against NCHW eager S10, selective S10 compilation, selective P-Core + S10 compilation, full selective compilation, and fixed-component CUDA Graph capture. Compilation/capture warm-up is excluded from steady-state samples and recorded separately. Only a candidate with end-to-end speed gain, successful layer parity, and both E/P Test750 non-inferiority gates is eligible for the final package.
+
 ## Acceptance gates
 
 Compare each candidate with the S3 accepted baseline using fixed task IDs, source images, target IDs, noise, checkpoint hashes, output size, and S10 decoding. Before a full quality run, require layer-wise parity on a five-style stratified sample including same-style, wrong-style, zero-strength, and `tau0=0` controls. Record latent and RGB max/mean absolute error, RMSE, cosine similarity, output finite checks, NFE, peak allocated/reserved/driver memory, and warm steady-state B1/B4 latency with compile/warm-up excluded. Report both GPU-event and host RGB-to-RGB timing.

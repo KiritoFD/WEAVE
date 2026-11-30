@@ -91,6 +91,10 @@ def load_config(config):
 
 def make_pipeline(bundle, config="baseline", batch=4, load_pcore=True):
     config = load_config(config)
+    if config.get("solver_startup", "midpoint") != "midpoint" or int(config.get("pcore_steps", 6)) != 6:
+        raise ValueError("Deployment-only acceptance requires the fixed midpoint six-step solver")
+    if int(config.get("pcore_cfg_branches", 4)) != 4:
+        raise ValueError("Four-branch CFG is frozen for this quality-preserving optimization sweep")
     # Keep the accepted S3 mathematical path, precisions, four CFG branches and
     # midpoint + 6-step solver. Only implementation scheduling/layout changes.
     pipe = DeployPipeline(bundle_dir=Path(bundle), load_pcore=load_pcore, profile="optimized",
