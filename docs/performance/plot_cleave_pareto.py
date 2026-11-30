@@ -1,15 +1,9 @@
 """Generate clean 1x3 Paper-Style Pareto Triptych (SVG/PNG + Interactive HTML) for CLEAVE.
 
-Replicates the exact 1x3 layout & palette of ICME Fig. 1 (docs/icme2027/figures/fig1_prism_pareto):
-  (a) Full-Spectrum Quality Control: DINO-C vs DINO-S
-  (b) Stronger Style Specificity: DINO-C vs CSD Top-1 (%)
-  (c) Real-Time Performance at Scale: Cold-Start RGB->RGB Throughput (img/s, log) vs CSD Top-1 (%)
-
-Overlays the two clean CLEAVE branches without One-Shot clutter:
-  - CLEAVE P-Core Final (V35 calibrated 44M, 14.3 img/s @ 4090, s=0.60..1.50)
-  - CLEAVE E-Core Original (1-NFE, 33.1 img/s @ 4090, l=0.25..1.00)
-plus their unified non-dominated Ours Pareto Frontier against prominent external baselines
-under identical Cross600 / S10B / Zero-DINO conditions.
+Uses the ICME Fig. 1 layout for content/style, content/target accuracy and cold
+RGB-throughput/accuracy. P-Core Final and E-Core Original share a non-dominated
+frontier against external methods under Cross600 / S10B / Zero-DINO conditions.
+Independent holdouts, deployment settings and warm timings retain their own views.
 
 Usage:
   python docs/performance/plot_cleave_pareto.py
@@ -33,6 +27,7 @@ from exp.v32_nodino.plot_v32_pareto import (
 )
 from src.eval.pareto import frontier_indices
 from src.utils.runtime import read_json
+from docs.performance.plot_deploy_extension import augment_html, draw_static, load_summary, save_focused
 
 FIG_DIR = REPO / "docs/performance/figures"
 
@@ -522,6 +517,7 @@ def collect_triptych_data() -> dict[str, Any]:
         "stage_b": stage_b_curves,
         "holdout": holdout_pts,
         "rtx3060": rtx3060,
+        "deploy3060": load_summary(REPO),
         "r3_points": r3_points,
     }
 
@@ -832,6 +828,7 @@ def save_matplotlib_triptych(data: dict[str, Any]) -> None:
         Line2D([0], [0], color="none", marker="o", ms=5, mfc="#2563eb", mec="#1e3a8a", label="R3 archived StyTr2 / AesPA (separate RGB contract)"),
         Line2D([0], [0], color=SLATE_FRONT, ls="--", lw=1.6, label="External Pareto Frontier"),
     ]
+    draw_static(data.get("deploy3060", {}), (ax_a, ax_b, ax_c), handles)
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.99), ncol=3,
                frameon=True, facecolor="#f8fafc", edgecolor="#cbd5e1", fontsize=7.0)
     fig.subplots_adjust(left=0.055, right=0.985, top=0.71, bottom=0.14, wspace=0.25)
@@ -1473,25 +1470,27 @@ draw();
 
 
 def main() -> None:
-    if "--stage1-results" in sys.argv:
-        from exp.stage1_recipe.evaluation.final import render
-        position = sys.argv.index("--stage1-results")
-        if position + 1 >= len(sys.argv):
-            raise ValueError("--stage1-results requires a verified pareto_points.json")
-        render(Path(sys.argv[position + 1]))
+    if "--swd-ablation" in sys.argv:
+        from docs.performance.swd_ablation.plot import render
+        render(update_latest=True)
         return
-    if "--compare-aggregation" in sys.argv:
-        from docs.performance.protocol_comparison.plot import main as compare_aggregation
-        compare_aggregation()
+    if "--dense-knob-results" in sys.argv:
+        import subprocess
+        import shutil
+        position = sys.argv.index("--dense-knob-results")
+        out = Path(sys.argv[position + 1]).resolve()
+        subprocess.run([sys.executable, "-m", "exp.dense_knob.plot", "--out", str(out)], cwd=REPO, check=True)
+        FIG_DIR.mkdir(parents=True, exist_ok=True)
+        for suffix in ("svg", "png", "html"):
+            target = FIG_DIR / f"cleave_pareto_latest.{suffix}"
+            source = out / f"dense_knob_cross600.{suffix}"
+            if suffix == "html":
+                target.write_text(source.read_text(encoding="utf-8").replace("dense_knob_cross600.svg", "cleave_pareto_latest.svg"), encoding="utf-8")
+            else:
+                shutil.copyfile(source, target)
         return
-    FIG_DIR.mkdir(parents=True, exist_ok=True)
-    data = collect_triptych_data()
-    save_matplotlib_triptych(data)
-    save_ecore_training_curve(data)
-    (FIG_DIR / "cleave_pareto_latest.html").write_text(build_interactive_html(data), encoding="utf-8")
-    from docs.performance.plot_v37_extension import append_v37_views
-    append_v37_views(REPO, FIG_DIR, _collect_v36_reports()["i2"])
-    print(f"Wrote 1x3 Triptych HTML+SVG+PNG ({len(data['ours_pcore'])} P-Core pts, {len(data['ours_ecore'])} E-Core pts, {len(data['holdout'])} holdout pts)")
+    from docs.performance.plot_cli import run_standard
+    run_standard(globals())
 
 
 if __name__ == "__main__":
