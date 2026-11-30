@@ -88,14 +88,14 @@ def rate_one(item, runtime):
 
 
 def summarize(work, rows):
-    indexed = {(row["task_id"], row["candidate"]): row for row in rows}
+    indexed = {(row["pair_id"], row["task_id"], row["candidate"]): row for row in rows}
     result = {}
     for pair_id in sorted({item["pair_id"] for item in work}):
         result[pair_id] = {}
         for candidate in ("A", "B"):
-            selected = [(item, indexed[(item["task_id"], candidate)]) for item in work
+            selected = [(item, indexed[(item["pair_id"], item["task_id"], candidate)]) for item in work
                         if item["pair_id"] == pair_id and item["candidate"] == candidate
-                        and (item["task_id"], candidate) in indexed]
+                        and (item["pair_id"], item["task_id"], candidate) in indexed]
             by_style = {}
             for style in sorted({item["target_style"] for item, _ in selected}):
                 subset = [(item, row) for item, row in selected if item["target_style"] == style]
