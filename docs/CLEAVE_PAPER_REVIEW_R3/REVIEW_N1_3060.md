@@ -1,6 +1,6 @@
 # N1｜3060 独立视觉评测与效率补测
 
-更新时间：2026-11-30。4090 本阶段仅做调参；本实验在冻结工作点和已完成图像上执行。N1 不新增 F1 风格转换模型图，不续用旧 27B F2 判决，也不以 VLM 结论替代客观评分。N0 是启动正式请求的质量门；若不通过，停止并保留报告，不换 prompt/model 来获得想要的结果。
+更新时间：2026-11-30。4090 本阶段仅做调参；本实验在冻结工作点和已完成图像上执行。N1 不新增 F1 风格转换模型图，不续用旧 27B F2 判决，也不以 VLM 结论替代客观评分。N0 是启动正式请求的质量门；若不通过，停止该配置并保留报告。用户原计划允许8B主选、7B备选，二者各自独立校准；不得修改阈值、按正式胜负选择裁判或混合投票。
 
 ## 1. 正式调用矩阵
 
@@ -23,7 +23,7 @@
 
 N0共12 pair、24次双位置请求：4相同候选预期overall tie；4正确/错目标参考输出，检查style winner；4 intact/固定4×4无损tile置换结构损坏输出，检查content winner。每一种均双位置。输入来自既有F1 s=1.00正确/错参考图，结构损坏仅由已存在RGB进行确定性tile permutation，不生成模型图。
 
-预注册基本门：有效JSON≥95%，且首轮请求有效JSON也必须≥95%（固定分母24，网络/解析失败保留，不能靠重试消掉）；相同图overall tie≥75%；正确目标style选择≥75%；结构损坏对content winner≥75%；overall位置一致≥75%；decisive总体A/B位置偏差≤25个百分点。记录原始响应、端到端耗时、独立HTTP耗时、失败与200ms采样的启动/N0/正式阶段显存峰值。门失败则不启动840次正式盲评；不得改问题措辞、小模型、阈值后挑选通过。
+预注册基本门：有效JSON≥95%，且首轮请求有效JSON也必须≥95%（固定分母24，网络/解析失败保留，不能靠重试消掉）；相同图overall tie≥75%；正确目标style选择≥75%；结构损坏对content winner≥75%；overall位置一致≥75%；decisive总体A/B位置偏差≤25个百分点。记录原始响应、端到端耗时、独立HTTP耗时、失败与200ms采样的启动/N0/正式阶段显存峰值。门失败则该配置不启动840次正式盲评。只使用原计划的8B/7B有限候选，全部控制失败公开保留，不按正式偏好挑选裁判或放宽门槛。
 
 ## 3. 模型部署、盲法与响应记录
 
@@ -47,22 +47,30 @@ V36四配置真实RGB测速已完成并回收，见[数据](evidence/v36_rgb_eff
 
 独立视觉传输诊断共4次，红/蓝单图和双图顺序交换均正确，未计入N0或正式结果。llama启动日志明确提示Qwen-VL视觉定位应至少使用1024图像token。新`judge_v3`保持模型、原图512²、样本、评价rubric和门槛，改为每张图前显式标注角色、关闭跨请求prompt缓存，并设`--image-min-tokens 1024`；这可能增加编码token及显存，须以新N0实测验收，不能预先归因旧失败或宣称已修复质量。每个新配置单独冻结协议，旧票不复用。
 
-新主worker PID3822、N0/N1子进程PID3834已在tmux `cleave-r3-vlm-longrun`中启动。`exp.paper_evidence.n1_longrun`直接复用已恢复素材，不重启生成/测速。同一协议成功票逐条fsync，重启按request key跳过；请求最多3次尝试；进程故障最多2次自动恢复，每次等待30s。N0拒绝立即结束，不通过重复校准洗掉失败。通过门后自动完成正式盲评、source/artist统计、固定例图和报告导出。代码和资产均本地准备、提交Git并按提交字节同步3060回读SHA。固定样例只取每组预冻结前2题，不按胜负挑图。
+11:49的主worker PID3822、N0/N1子进程PID3834曾在tmux `cleave-r3-vlm-longrun`中启动；11:54:04完成24次N0并拒绝，随后正常退出。新配置相同图判平100%，正确目标62.5%，结构控制0%，overall位置一致41.67%，位置偏差43.75pp；显存峰值8024MiB，平均8.737s/请求。完整[拒绝记录](evidence/n0_qwen3_v3_rejected.json)单独保留。改正传输后能认出相同图，仍不能充当可靠的正式裁判。
+
+`exp.paper_evidence.n1_longrun`直接复用已恢复素材，不重启生成/测速。同一协议成功票逐条fsync，重启按request key跳过；请求最多3次尝试；进程故障最多2次自动恢复，每次等待30s。N0拒绝立即结束，不通过重复校准洗掉失败。通过门后自动完成正式盲评、source/artist统计、固定例图和报告导出。代码和资产均本地准备、提交Git并按提交字节同步3060回读SHA。固定样例只取每组预冻结前2题，不按胜负挑图。
 
 Windows计划任务`WEAVE-3060-WSL-Keepalive`以`sleep infinity`保持WSL生命周期，实验进程仍在tmux。Unix socket必须放Linux文件系统，路径为`/run/weave-tmux-0/r3-n1.sock`；代码与热数据继续在`/mnt/i/Latent_Style/WEAVE`。09:59恢复前曾观察WSL退出、SG评分停在684/750；恢复按已有行继续到750，无需重生成。
 
 查看会话：
 
 ```powershell
-ssh 3060 "wsl.exe -d Ubuntu-22.04 -- tmux -S /run/weave-tmux-0/r3-n1.sock attach -t cleave-r3-vlm-longrun"
+ssh 3060 "wsl.exe -d Ubuntu-22.04 -- tmux -S /run/weave-tmux-0/r3-n1.sock attach -t cleave-r3-vlm-fallback"
 ```
 
 持久队列顺序：复用已完成输入/候选/测速→核验runtime→24次N0→门通过且F1报告通过后正式N1→独立reporter导出。每阶段独立进程、独立日志；恢复失败仍完成可做的其他恢复及测速，随后阻止不完整素材进入裁判。N0拒绝则不启动正式请求，保留响应与显存记录。
 
-当前状态入口为`runs/paper_evidence_r3/n1_3060/judge_v3/followthrough_status.json`，调用进度为`progress.json`，日志为`worker.log`和`llama_server.log`，结束后报告在`report/`。素材恢复后不再次重建manifest覆盖恢复记录。协议只在全部准备完成后冻结，旧27B结果不混入。完整阵列见[实验矩阵状态](EXPERIMENT_MATRIX_STATUS.md)。
+当前备选运行目录为`runs/paper_evidence_r3/n1_3060/judge_qwen25`。下载准备看`preparation_status.json`及`fallback.log`，启动裁判后看`followthrough_status.json`、`progress.json`、`worker.log`和`llama_server.log`，结束后报告在`report/`。素材恢复后不再次重建manifest覆盖恢复记录。协议只在全部准备完成后冻结，旧27B结果不混入。完整阵列见[实验矩阵状态](EXPERIMENT_MATRIX_STATUS.md)。
 
 同配置断点恢复（只在会话已结束时调用，不会重复启动已有tmux）：
 
 ```powershell
-ssh 3060 "wsl.exe -d Ubuntu-22.04 --cd /mnt/i/Latent_Style/WEAVE -- python3 -m exp.paper_evidence.n1_longrun --base runs/paper_evidence_r3/n1_3060/judge_v3 --runtime runs/paper_evidence_r3/n1_3060/grounded_runtime.json --launch"
+ssh 3060 "wsl.exe -d Ubuntu-22.04 --cd /mnt/i/Latent_Style/WEAVE -- python3 -m exp.paper_evidence.vlm_fallback --prior runs/paper_evidence_r3/n1_3060/judge_v3 --base runs/paper_evidence_r3/n1_3060/judge_qwen25 --launch"
 ```
+
+## 6. 已授权7B备选的持久接续
+
+使用[LM Studio社区GGUF](https://huggingface.co/lmstudio-community/Qwen2.5-VL-7B-Instruct-GGUF)，不是Qwen官方GGUF。固定revision `2d350a1a14df15a8df7c51f96fb680e566399488`，Q4_K_M为4,683,072,032 bytes、SHA `08b4e59684acb6262e3b127dbaee3bf0d6d29b0f364ac346a18467e9354f9972`；FP16 vision为1,354,162,912 bytes、SHA `c24a7f5fcfc68286f0a217023b6738e73bea4f11787a43e8238d4bb1b8604cde`。文件保存于I盘`weights/qwen2.5-vl-7b-instruct-gguf`，不移动到冷盘。
+
+3060直连HF超时；已改用可达的`hf-mirror.com`解析同一固定revision，最终SHA仍按上面HF源记录核验。临时代理转发尝试已关闭，不成为长跑依赖。12:10实测Q4下载约8.4MiB/s并持续推进；tmux `cleave-r3-vlm-fallback`负责两文件断点下载与SHA→独立24次N0→过门后最多832次正式调用→统计/报告，不需要用户手动续接。7B仍须通过同一门槛，不能预先宣称可靠或将8B票带入统计。若备选也拒绝，会保存拒绝原因并结束，保持正式结果为空。
