@@ -629,7 +629,7 @@ def serve_and_run(base, manifest, runtime_path, *, calibration_only=False, wait=
     gpu_monitor.start()
     process = None
     try:
-        process = subprocess.Popen(server["command"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+        process = subprocess.Popen(server["command"], cwd=server.get("cwd", ROOT), env=env, stdout=log, stderr=subprocess.STDOUT)
         write(base / "queue_status.json", {"state": "server_starting", "pid": os.getpid(),
                                           "server_pid": process.pid, "updated_utc": now()})
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))

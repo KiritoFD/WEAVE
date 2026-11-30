@@ -265,6 +265,7 @@ def runtime_draft(*, model_dir=ASSET_DIR, output=RUNTIME):
              "verified": bool(mmproj.is_file() and _verified(mmproj, FILES[mmproj.name]).get("verified"))},
         ],
         "server": {
+            "cwd": str(LLAMA_DIR),
             "command": [str(loader), "--library-path", library_path, str(binary),
                         "-m", str(image_model), "--mmproj", str(mmproj),
                         "--host", "127.0.0.1", "--port", "8091", "--ctx-size", "8192",
@@ -394,6 +395,7 @@ def main() -> None:
                         help="Download only the pinned bundle, without any server or CUDA operation")
     parser.add_argument("--runtime-draft", action="store_true",
                         help="Write frozen N1 server/request settings; asset files may still be pending")
+    parser.add_argument("--runtime-output", type=Path, default=RUNTIME)
     parser.add_argument("--server-preflight", action="store_true",
                         help="Run pinned llama-server --version/--help through the isolated loader; no server/model")
     parser.add_argument("--help-output", type=Path,
@@ -403,7 +405,7 @@ def main() -> None:
         print(json.dumps(download_bundle(args.asset_dir, kind=args.range_download), indent=2), flush=True)
         return
     if args.runtime_draft:
-        print(json.dumps(runtime_draft(model_dir=args.asset_dir), indent=2), flush=True)
+        print(json.dumps(runtime_draft(model_dir=args.asset_dir, output=args.runtime_output), indent=2), flush=True)
         return
     if args.server_preflight:
         print(json.dumps(server_preflight(args.help_output), indent=2), flush=True)

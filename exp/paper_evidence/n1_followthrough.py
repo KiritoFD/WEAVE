@@ -86,7 +86,8 @@ def run(base=BASE):
             status.update(state="waiting_for_judge_assets", updated_utc=now())
             write(status_path, status)
             time.sleep(30)
-        require(stage("runtime", "vlm_assets", "--runtime-draft"), "Runtime verification failed")
+        require(stage("runtime", "vlm_assets", "--runtime-draft", "--runtime-output", base / "runtime.json"),
+                "Runtime verification failed")
         wait_preparation(base, base / "inputs_manifest.json", base / "runtime.json")
         require(stage("N0_N1", "n1_vlm", "--base", base,
                       "--manifest", base / "inputs_manifest.json", "--runtime", base / "runtime.json", "--wait-report"),
