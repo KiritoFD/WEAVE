@@ -104,13 +104,20 @@ def run(base=BASE):
 def launch(base=BASE):
     base = Path(base)
     base.mkdir(parents=True, exist_ok=True)
-    socket = base / "tmux.sock"
+    # AF_UNIX sockets belong on the WSL Linux filesystem, never DrvFS /mnt/i.
+    socket_dir = Path("/run") / ("weave-tmux-" + str(os.getuid()))
+    socket_dir.mkdir(parents=True, exist_ok=True)
+    socket = socket_dir / "r3-n1.sock"
     require(subprocess.run(["tmux", "-S", str(socket), "has-session", "-t", SESSION],
                            capture_output=True).returncode != 0, "Existing continuation; do not duplicate")
     command = [sys.executable, "-u", "-m", "exp.paper_evidence.n1_followthrough", "--base", str(base)]
     shell = shlex.join(command) + " > " + shlex.quote(str(base / "followthrough.log")) + " 2>&1"
     subprocess.run(["tmux", "-S", str(socket), "new-session", "-d", "-s", SESSION,
                     "-c", str(ROOT), shell], check=True)
+    time.sleep(1)
+    require(subprocess.run(["tmux", "-S", str(socket), "has-session", "-t", SESSION],
+                           capture_output=True).returncode == 0,
+            "tmux exited at launch; inspect continuation log before retrying")
     receipt = {"session": SESSION, "socket": str(socket), "command": command,
                "launched_utc": now(), "code_sha256": sha(Path(__file__))}
     write(base / "launch.json", receipt)
