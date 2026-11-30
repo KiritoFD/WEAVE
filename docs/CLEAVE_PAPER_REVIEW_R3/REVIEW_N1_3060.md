@@ -41,20 +41,28 @@ N1响应只写入独立 `runs/paper_evidence_r3/n1_3060/`：冻结input/runtime/
 
 ## 5. 3060状态与剩余阻塞
 
-按 **11:25** 实测快照，F115臂统一评分、30组配对与最终报告全部完成，报告`complete/missing_gates=[]`。五组开发候选各60/60恢复；H实际冻结工作点为P=.85（DINO-C .70710 vs SG .69938）及One tau=.65（.72543）。N0仍待裁判控制通过，不提前计正式结果。
+按 **11:49** 实测快照，F115臂统一评分、30组配对与最终报告全部完成，报告`complete/missing_gates=[]`。五组开发候选各60/60恢复；H实际冻结工作点为P=.85（DINO-C .70710 vs SG .69938）及One tau=.65（.72543）。judge_v2于11:26:52完成24次N0，**拒绝**：首轮JSON有效率100%，相同图判平0%，正确目标50%，结构控制12.5%，位置一致0%，24次overall全部选Y。相同控制的实际候选PNG哈希确实相同。旧票与拒绝报告[单独保留](evidence/n0_qwen3_v2_rejected.json)，正式请求为0，不能写成N1完成。
 
 V36四配置真实RGB测速已完成并回收，见[数据](evidence/v36_rgb_efficiency.json)。官方Q4/F16的远端SHA通过；CUDA runtime压缩包原已存在，现已校验并解包。隔离loader启动须以llama二进制目录为cwd，并将实际CUDA runtime目录和`/usr/lib/wsl/lib`放入library path；设备枚举已识别CUDA0与12GB显存。首轮无后端启动的旧协议与日志保留，新协议尝试放在`n1_3060/judge_v2`。候选图仍引用原保存路径，不复制大图或重生成。
 
-11:23:50新N0/N1子进程PID3198启动，主worker PID3118，tmux为`cleave-r3-n1-followthrough`，另有`cleave-r3-n1-report`等待统计/偏好图/固定样例导出。代码和资产均本地准备、提交Git并按提交字节同步3060回读SHA。固定样例只取每组预冻结前2题，不按胜负挑图。
+独立视觉传输诊断共4次，红/蓝单图和双图顺序交换均正确，未计入N0或正式结果。llama启动日志明确提示Qwen-VL视觉定位应至少使用1024图像token。新`judge_v3`保持模型、原图512²、样本、评价rubric和门槛，改为每张图前显式标注角色、关闭跨请求prompt缓存，并设`--image-min-tokens 1024`；这可能增加编码token及显存，须以新N0实测验收，不能预先归因旧失败或宣称已修复质量。每个新配置单独冻结协议，旧票不复用。
+
+新主worker PID3822、N0/N1子进程PID3834已在tmux `cleave-r3-vlm-longrun`中启动。`exp.paper_evidence.n1_longrun`直接复用已恢复素材，不重启生成/测速。同一协议成功票逐条fsync，重启按request key跳过；请求最多3次尝试；进程故障最多2次自动恢复，每次等待30s。N0拒绝立即结束，不通过重复校准洗掉失败。通过门后自动完成正式盲评、source/artist统计、固定例图和报告导出。代码和资产均本地准备、提交Git并按提交字节同步3060回读SHA。固定样例只取每组预冻结前2题，不按胜负挑图。
 
 Windows计划任务`WEAVE-3060-WSL-Keepalive`以`sleep infinity`保持WSL生命周期，实验进程仍在tmux。Unix socket必须放Linux文件系统，路径为`/run/weave-tmux-0/r3-n1.sock`；代码与热数据继续在`/mnt/i/Latent_Style/WEAVE`。09:59恢复前曾观察WSL退出、SG评分停在684/750；恢复按已有行继续到750，无需重生成。
 
 查看会话：
 
 ```powershell
-ssh 3060 "wsl.exe -d Ubuntu-22.04 -- tmux -S /run/weave-tmux-0/r3-n1.sock attach -t cleave-r3-n1-followthrough"
+ssh 3060 "wsl.exe -d Ubuntu-22.04 -- tmux -S /run/weave-tmux-0/r3-n1.sock attach -t cleave-r3-vlm-longrun"
 ```
 
 持久队列顺序：复用已完成输入/候选/测速→核验runtime→24次N0→门通过且F1报告通过后正式N1→独立reporter导出。每阶段独立进程、独立日志；恢复失败仍完成可做的其他恢复及测速，随后阻止不完整素材进入裁判。N0拒绝则不启动正式请求，保留响应与显存记录。
 
-当前状态入口为`runs/paper_evidence_r3/n1_3060/judge_v2/followthrough_status.json`，日志在同目录`followthrough.log`与`logs/`。素材恢复后不再次重建manifest覆盖恢复记录。协议只在全部准备完成后冻结，旧27B结果不混入。完整阵列见[实验矩阵状态](EXPERIMENT_MATRIX_STATUS.md)。
+当前状态入口为`runs/paper_evidence_r3/n1_3060/judge_v3/followthrough_status.json`，调用进度为`progress.json`，日志为`worker.log`和`llama_server.log`，结束后报告在`report/`。素材恢复后不再次重建manifest覆盖恢复记录。协议只在全部准备完成后冻结，旧27B结果不混入。完整阵列见[实验矩阵状态](EXPERIMENT_MATRIX_STATUS.md)。
+
+同配置断点恢复（只在会话已结束时调用，不会重复启动已有tmux）：
+
+```powershell
+ssh 3060 "wsl.exe -d Ubuntu-22.04 --cd /mnt/i/Latent_Style/WEAVE -- python3 -m exp.paper_evidence.n1_longrun --base runs/paper_evidence_r3/n1_3060/judge_v3 --runtime runs/paper_evidence_r3/n1_3060/grounded_runtime.json --launch"
+```
