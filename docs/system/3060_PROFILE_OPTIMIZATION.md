@@ -1,6 +1,6 @@
 # CLEAVE Final：RTX 3060 12GB 精准 Profile 与无损加速执行方案
 
-> **执行结果（2026-12-01）**：已完成独立 [deploy 路径](../../deploy/README.md) 中的NCHW、选择性S10编译及P-Core+S10编译比较。最终 `compile_ps` 在E l=.75与P s=.72均通过完整test750配对非劣门，B1端到端分别为112.93/225.94 ms/img，较S3基线170.27/357.05 ms/img提升1.51×/1.58×；B4为107.26/210.54 ms/img，提升1.49×/1.55×。完整逐点与CI见 [部署报告](../optimization/3060_DEPLOYMENT_RESULT.md)，可复现包见 `runs/deploy_3060/package/`。以下原文作为事前方案保留，不再代表待执行状态。
+> **执行结果（2026-12-01）**：独立 [deploy 路径](../../deploy/README.md) 已完成NCHW、选择性S10编译及P-Core+S10编译比较。最终 `compile_ps` 的E λ=.75与P s=.72各通过750任务非劣门。final_speed同快照复测：E B1/B4为112.44/108.44 ms/图，P为227.83/211.82 ms/图，相对S3基线加速1.48–1.57×。实际CPU RGB→CPU RGB口径、CI和完整证据见 [部署报告](optimization/3060_DEPLOYMENT_RESULT.md)，发布包位于 `runs/deploy_3060/package/`。以下原文为事前方案。
 
 > 2026-11-27，基线为 V35 P8/P9。目标是同一最终模型更快，而非再训练、再改变 Pareto 质量前沿。当前 3060 实测仅有旧模型/One-shot，不能把 4090 数字当作 3060 基线。参见 [最终报告](../archive/historical/v35/V35_FINAL_REPORT.md)、[源码与资产简报](../archive/historical/v35/EXPERT_OPTIMIZATION_DOSSIER.md)、[历史 TRT 对照](../archive/historical/vae/08_STAGED_PROFILE_AND_TRT.md)、[cleanup](../../cleanup.md)。
 

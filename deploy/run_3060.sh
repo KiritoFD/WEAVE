@@ -18,5 +18,19 @@ if [[ -n "$COMPUTE" ]]; then
 fi
 
 echo "running $(date -Is) pid=$$" | tee runs/deploy_3060/queue_status.txt
-exec python3 -u -m deploy.optimize --stage probe --configs nchw compile_s10 compile_ps \
-  > runs/deploy_3060/probe.log 2>&1
+if [[ $# -eq 0 ]]; then
+  set -- --stage probe --configs nchw compile_s10 compile_ps
+fi
+RUN_ID=""
+ARGS=("$@")
+for ((i = 0; i < ${#ARGS[@]}; i++)); do
+  if [[ "${ARGS[i]}" == "--run-id" ]]; then
+    RUN_ID="${ARGS[i+1]}"
+  fi
+done
+if [[ -n "$RUN_ID" && ! "$RUN_ID" =~ ^[a-zA-Z0-9_-]+$ ]]; then
+  echo "Invalid run ID: $RUN_ID" >&2
+  exit 64
+fi
+LOG="runs/deploy_3060/${RUN_ID:-probe}.log"
+exec python3 -u -m deploy.optimize "$@" > "$LOG" 2>&1

@@ -112,9 +112,16 @@ def probe(config_names):
                 print(f"[probe] {name} {key}: {rows[key]['wall']['per_img_p50_ms']:.2f} ms/img wall, "
                       f"{rows[key]['gpu']['per_img_p50_ms']:.2f} GPU; "
                       f"peak {rows[key]['peak_allocated_mb']:.0f} MiB", flush=True)
-        out["configs"][name] = {"parity": parity, "timing": rows}
+        candidate_file = Path(__file__).parent / "configs" / f"{name}.json"
+        out["configs"][name] = {
+            "parity": parity, "timing": rows, "config": load_config(candidate_file),
+            "candidate_config_sha256": hashlib.sha256(candidate_file.read_bytes()).hexdigest(),
+        }
         save_json(OUT / "probe.partial.json", out)
         del cand; torch.cuda.empty_cache()
+    out["source_contract_end"] = _source_contract()
+    if out["source_contract_end"] != out["source_contract"]:
+        raise RuntimeError("Inference source or bundle changed during the timing probe")
     save_json(OUT / "probe.json", out)
     print("PROBE_DONE", OUT / "probe.json", flush=True)
 
@@ -133,6 +140,7 @@ def full(config_path):
     tasks = read_json(TASKS)["tasks"]
     start_contract = _source_contract()
     results = {"schema": "cleave_deploy_3060_acceptance_v1", "candidate": config_name,
+               "run_id": OUT.name if OUT != ROOT / "runs/deploy_3060" else "",
                "status": "running", "utc": utc(), "source_contract": {"start": start_contract}, "arms": {}}
     save_json(OUT / "acceptance.partial.json", results)
     for mode, kind, knob in (("e_only", "e", .75), ("e_to_p", "p", .72)):
@@ -142,11 +150,32 @@ def full(config_path):
         del pipe; torch.cuda.empty_cache()
         raw_meta_path = raw / "meta.json"
         raw_meta = read_json(raw_meta_path)
+        task_ids = [t["task_id"] for t in tasks]
+        task_ids_sha256 = hashlib.sha256("\n".join(task_ids).encode()).hexdigest()
+        task_manifest_sha256 = hashlib.sha256(TASKS.read_bytes()).hexdigest()
+        config_sha256 = hashlib.sha256(config_file.read_bytes()).hexdigest()
+        generation_contract = {
+            "schema": "cleave_deploy_3060_generation_v1",
+            "source_contract": start_contract,
+            "candidate_config_sha256": config_sha256,
+            "bundle_manifest_sha256": start_contract["bundle_sha256"],
+            "tasks_sha256": task_manifest_sha256,
+            "task_ids_sha256": task_ids_sha256,
+            "candidate_tag": cand_tag,
+            "mode": mode,
+            "knob": knob,
+            "profile": "selective_compile" if config.get("compile_components") else "eager",
+            "solver": {"startup": "midpoint", "steps": 6, "nfe": 29, "cfg_branches": 4},
+            "precision": {"a0": "fp16", "ecore": "fp16", "pcore": "fp16", "s10": "fp16"},
+            "decoder": "S10B",
+            "preprocessing": "512px RGB bicubic, canonical test750",
+        }
         generation_contract_sha = hashlib.sha256(json.dumps(
-            raw_meta.get("generation_contract"), sort_keys=True).encode()).hexdigest()
+            generation_contract, sort_keys=True).encode()).hexdigest()
+        raw_meta["generation_contract"] = generation_contract
         raw_meta["deployment_provenance"] = {
             "source_contract": start_contract,
-            "candidate_config_sha256": hashlib.sha256(config_file.read_bytes()).hexdigest(),
+            "candidate_config_sha256": config_sha256,
             "bundle_manifest_sha256": start_contract["bundle_sha256"],
             "candidate_tag": cand_tag,
             "full_test750": True,
@@ -166,7 +195,6 @@ def full(config_path):
             measure_batch([(raw, measured)], device="cuda", write_png=False)
         base_raw, base_measured, base_tag = _baseline_raw(mode)
         gate = paired_cluster_bootstrap(measured / "eval.json", base_measured / "eval.json", n_boot=2000)
-        task_ids = [t["task_id"] for t in tasks]
         provenance = {
             "raw_meta_sha256": hashlib.sha256(raw_meta_path.read_bytes()).hexdigest(),
             "measured_eval_sha256": hashlib.sha256((measured / "eval.json").read_bytes()).hexdigest(),

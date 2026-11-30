@@ -1,12 +1,12 @@
 # CLEAVE 3060 deployment package
 
-This directory packages the frozen V35 inference implementation for reproducible RTX 3060 deployment. Source is frozen from a specified Git commit; live, uncommitted research refactors are never included. The optimized candidate keeps the accepted V35 weights, midpoint-startup six-step solver, four CFG branches, and source protocol. Compilation, CUDA graphs, and memory layout remain selectable implementation settings and need formal parity/quality acceptance before being described as quality-preserving.
+This directory packages the frozen V35 inference implementation for reproducible RTX 3060 deployment. Source files are read from specified Git commits; live, uncommitted research changes are never copied. The compile_ps candidate keeps the accepted V35 weights, midpoint-startup six-step solver, four CFG branches, FP16 execution, and source protocol. Only fixed-shape P-Core/S10 compilation changes the execution path.
 
-The existing committed S3 deployment evidence used `compile_mode=""`. Do not treat that run as validation of selectively compiled inference. The archive therefore says `unvalidated` unless it receives a full Test750 acceptance report whose config, frozen-source, and bundle hashes all match.
+The accepted S3 speed run used `compile_mode=""`; the new full Test750 evidence separately validates selectively compiled inference. A release is labeled `accepted` only when both E and P full-750 arms, their source contracts, fresh-generation receipts, frozen files, checkpoint bundle, config, and target environment all match their recorded hashes.
 
 ## Run the 3060 optimization queue
 
-The persistent WSL session for the 3060 GPU can be launched with tmux. It holds a Linux-filesystem lock, waits behind other work, then runs the baseline and candidate probes serially:
+The persistent WSL session for the 3060 GPU can be launched with tmux. It holds a Linux-filesystem lock and serializes the baseline and candidate probes:
 
 ```bash
 cd /mnt/i/Latent_Style/WEAVE
@@ -24,7 +24,7 @@ Run from the repository root after the deploy runtime and gate code have been co
 python -m deploy.package --freeze --freeze-revision 5512681e9f83ca243e3bd6f646197a7dee6bc706
 ```
 
-This reads Python files from Git objects, walks the static import closure of the pipeline, Test750 generator/gates and raw measurement utilities, then verifies imports in an isolated subprocess. The only intentional source patch changes frozen `src/utils/runtime.py` so `REPO` resolves from `WEAVE_ROOT`; that lets the immutable code snapshot use the installed repository's data and output directories. The patch and all frozen source hashes are recorded in `runs/deploy_3060/frozen/freeze_manifest.json`.
+This reads Python files from Git objects, walks the static import closure of the pipeline, Test750 generator/gates and raw measurement utilities, then verifies imports in an isolated subprocess. The intentional frozen source patches are explicit in `freeze_manifest.json`: `src/utils/runtime.py` resolves the project root from `WEAVE_ROOT`; `src/eval/measure.py` resolves the task protocol and outputs from `WEAVE_ROOT`; `src/utils/features.py` resolves the reference-feature cache from `WEAVE_ROOT`. Model, solver, preprocessing and optimization files stay byte-identical to their source Git blobs. The manifest stores every final frozen file hash, and packaging verifies the full tree before and after copying. A legacy manifest may contain a stale `run_isolated_python` patch annotation; it does not correspond to a source change and must not be treated as a code patch.
 
 The inference snapshot uses the last committed source tree that still contains the compatible V35/V32 model dependency graph (`5512681e`). The deployment runner and packager are versioned separately in the release commit. Both commits are recorded in the manifests. Use `--overwrite` only when deliberately replacing a frozen snapshot. To add another required import root, repeat `--root-module package.module`; all roots must exist in the source commit.
 
@@ -37,14 +37,21 @@ python -m deploy.package --pack `
   --revision HEAD `
   --source-revision 5512681e9f83ca243e3bd6f646197a7dee6bc706 `
   --frozen runs/deploy_3060/frozen `
-  --bundle runs/deploy_bundle_v35 `
+  --bundle runs/deploy_3060/bundle `
   --config deploy/configs/compile_ps.json `
+  --environment runs/deploy_3060/environment.json `
+  --probe runs/deploy_3060/final_speed/probe.json `
+  --acceptance runs/deploy_3060/final_v2/acceptance.json `
   --out runs/deploy_3060/package
 ```
 
-The release contains `deploy/`, `frozen/`, `bundle/`, the exact JSON configuration, an inference requirements file, `release_manifest.json`, and `SHA256SUMS`. Bundle asset sizes and SHA-256 values are checked against `bundle/manifest.json` before assembly. The package release manifest labels a package `unvalidated` by default.
+`--revision` selects the committed deployment CLI/runtime/config/docs and `--source-revision` selects the committed V35 inference source tree. The release contains `deploy/`, `frozen/`, `bundle/`, `config.json`, the matching `deploy/configs/compile_ps.json`, `evidence/acceptance.json`, both arm `meta.json`/`eval.json` files, fresh-generation provenance, target `environment.json`, exact-version requirements, `release_manifest.json`, and `SHA256SUMS`. It checks bundle asset hashes, every frozen-source hash, both run-start/run-end source contracts, and each arm's full task order and metadata before setting `accepted`. If no valid acceptance report is supplied, it packages as `unvalidated`.
 
-After the candidate passes the complete paired Test750 quality gate, provide a JSON acceptance record with this exact schema and the hashes from the frozen manifest, bundle manifest, and candidate config:
+The acceptance report must include identical `source_contract.start` and `.end` plus `generation_provenance` for both arms. Each fresh arm receipt names hashes of raw `meta.json`, measured `eval.json`, generation contract and canonical task IDs, with `n_tasks: 750` and `reused: false`. The packager recomputes the receipt hashes from `raw/` and `measured/` beside the supplied acceptance report. A missing artifact, incomplete task set, changed frozen file, or source mismatch rejects accepted packaging.
+
+The accepted `final_v2` runner did not write a structured `generation_contract`: its receipt correctly hashes JSON `null`. That legacy receipt is accepted explicitly through preserved raw/eval hashes, matching deployment provenance, exact canonical task IDs, raw mode/knob/profile, and the as-executed runner/runtime evidence. The package records a clear `legacy_contract_note`; it does not invent a contract or alter the run artifacts. Both `runner_as_executed.py` and `runtime_as_executed.py` are included with SHA-256 values, and the packaged runtime's inference functions must match the executed runtime AST.
+
+The release environment file captures the actual target Python/platform/device/driver/CUDA and package versions. Accepted packaging pins these installed versions exactly; CUDA-enabled PyTorch and torchvision should be installed from the matching PyTorch wheel index first.
 
 ```json
 {
@@ -57,17 +64,22 @@ After the candidate passes the complete paired Test750 quality gate, provide a J
 }
 ```
 
-Then rerun `--pack --acceptance runs/deploy_3060/acceptance.json`. A mismatched hash, incomplete report, or non-passing status fails the packaging command. No speed probe, smoke test, or partial sample report can mark a package accepted.
+Then rerun `--pack --acceptance runs/deploy_3060/final_v2/acceptance.json`. A mismatched hash, incomplete report, or non-passing status fails the packaging command. No speed probe, smoke test, or partial sample report can mark a package accepted.
 
 ## Install and run
 
-Install a CUDA-enabled PyTorch/torchvision pair compatible with the target driver, then install the package's other pinned-range dependencies:
+Use Python 3.10 on Linux/WSL2, with a CUDA 12.8 compatible NVIDIA driver. Install the measured CUDA-enabled PyTorch/torchvision pair first, then the pinned dependencies:
 
 ```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cu128
 python -m pip install -r requirements-deploy.txt
 ```
 
-Set `WEAVE_ROOT` to the repository or a data/output root containing the protocol assets expected by the frozen evaluators. Set `CLEAVE_FROZEN_ROOT` only if the frozen source directory is outside `runs/deploy_3060/frozen`. Run commands from the release root:
+The target runtime reports `torch.__version__=2.10.0+cu128`; installed distribution metadata reports `torch==2.10.0` and `torchvision==0.25.0`. Triton is 3.6.0. The installed Transformers development build is pinned to official Git commit `6034e90c7d1b591e1404596bf1d9617b529a1550` in the requirements, rather than an unavailable development version on PyPI. The release's `evidence/environment.json` records the versions and origin. This installation needs network access; model inference uses the eight bundled local weight files and needs no model download.
+
+Run commands from the release root. The runtime automatically selects the adjacent `frozen/` snapshot. Set `WEAVE_ROOT` only if the repository/data assets are stored somewhere else; set `CLEAVE_FROZEN_ROOT` only if you deliberately store frozen sources elsewhere.
 
 ```bash
 python -m deploy.infer \
@@ -81,17 +93,32 @@ python -m deploy.infer \
   --seed 42
 ```
 
-`--mode e` loads no P-Core. Target IDs are fixed by the five-style protocol: Early Renaissance 0, Impressionism 1, Minimalism 2, Rococo 3, Ukiyo-e 4. Keep the config, frozen snapshot, checkpoint bundle, protocol/data manifests, and seed together when reproducing a result. Verify a transferred archive with:
+`--mode e` loads no P-Core. Default strengths are the accepted E=.75 and P=.72 settings. Target IDs are fixed by the five-style protocol: Early Renaissance 0, Impressionism 1, Minimalism 2, Rococo 3, Ukiyo-e 4. Keep the config, frozen snapshot, checkpoint bundle, protocol/data manifests, and seed together when reproducing a result. Verify a transferred archive on either Windows or Linux with:
 
 ```bash
-sha256sum -c SHA256SUMS
+python -m deploy.verify
 ```
 
-On Windows, use an equivalent SHA-256 verification script. Do not run concurrent GPU benchmarks beside the persistent 3060 VLM service or other workers; schedule them serially and record the exact config and asset hashes.
+The first request compiles the fixed shapes; keep the Python process alive to obtain the measured steady-state speed. The single-image CLI is a correctness example and pays initialization/compilation on each process launch. B1/B4 are the optimized shapes; other batch sizes use eager components. The package excludes platform-specific compiler caches, the Python/CUDA installation, source datasets and referee weights. Single-image inference needs only this package and the input image. Re-running Test750 requires the separately maintained original datasets, S3 baseline outputs and referee assets. Do not run concurrent GPU benchmarks beside other workers.
+
+## Measured 3060 result (2026-12-01)
+
+The final `final_v2` run completed both 750-task E/P arms and passed all five metric gates with an unchanged source/bundle contract. The separate `final_speed` probe below uses that identical frozen-source and bundle contract. Each setting has eight warm-up calls and thirty steady-state samples. The source-mismatched initial run remains historical and is excluded from release acceptance.
+
+| Path | Batch | S3 baseline wall P50 / P95 (ms/img) | Candidate wall P50 / P95 (ms/img) | Speedup |
+|---|---:|---:|---:|---:|
+| E-only | 1 | 169.72 / 170.66 | 112.44 / 116.98 | 1.51x |
+| E-only | 4 | 160.95 / 161.50 | 108.44 / 109.10 | 1.48x |
+| E→P | 1 | 357.08 / 360.67 | 227.83 / 229.09 | 1.57x |
+| E→P | 4 | 327.15 / 327.75 | 211.82 / 213.01 | 1.54x |
+
+Initial-run paired deltas are retained in `runs/deploy_3060/acceptance.json` as historical diagnostics only. The final release embeds its own validated `evidence/acceptance.json` and exact raw metadata and measured evaluation JSON for both arms.
+
+Evidence and hash-bound acceptance record are under `runs/deploy_3060/`. The package release records both inference and deployment source revisions. Its release manifest is `runs/deploy_3060/package/release_manifest.json`.
 
 ## Optimization configs
 
-All candidates preserve midpoint startup, six P-Core steps, four CFG branches, FP16 inference precision, source preprocessing, and the S10 decoder. The probe compares the deployment S3 baseline against NCHW eager S10, selective S10 compilation, selective P-Core + S10 compilation, full selective compilation, and fixed-component CUDA Graph capture. Compilation/capture warm-up is excluded from steady-state samples and recorded separately. Only a candidate with end-to-end speed gain, successful layer parity, and both E/P Test750 non-inferiority gates is eligible for the final package.
+All configs preserve midpoint startup, six P-Core steps, four CFG branches, FP16 inference precision, source preprocessing, and the S10 decoder. The completed comparison covers the S3 baseline, NCHW eager, S10-only compilation and P-Core+S10 compilation. Full compilation and CUDA Graph configs are available experiments without release acceptance. Compilation warm-up is excluded from steady-state samples; cold compile time is not measured by this speed table. Only `compile_ps` with the two tested E/P settings is accepted.
 
 ## Acceptance gates
 

@@ -17,11 +17,14 @@ def main():
     p.add_argument("--input", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--mode", choices=("e", "p"), default="p")
-    p.add_argument("--strength", type=float, default=.72)
+    p.add_argument("--strength", type=float, default=None,
+                   help="Defaults to the accepted fixed setting: E=.75, P=.72")
     p.add_argument("--target", type=int, choices=range(5), required=True,
                    help="0 Early Renaissance, 1 Impressionism, 2 Minimalism, 3 Rococo, 4 Ukiyo-e")
     p.add_argument("--seed", type=int, default=42)
     a = p.parse_args()
+    if a.strength is None:
+        a.strength = .75 if a.mode == "e" else .72
     pipe = make_pipeline(a.bundle, a.config, batch=1, load_pcore=a.mode == "p")
     with Image.open(a.input) as im:
         rgb = torch.from_numpy(np.array(im.convert("RGB").resize((512, 512), Image.Resampling.BICUBIC), copy=True))
