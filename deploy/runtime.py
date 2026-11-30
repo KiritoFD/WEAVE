@@ -9,7 +9,8 @@ from types import SimpleNamespace
 import importlib.util
 
 ROOT = Path(os.environ.get("WEAVE_ROOT", Path(__file__).resolve().parents[1])).resolve()
-FROZEN = Path(os.environ.get("CLEAVE_FROZEN_ROOT", ROOT / "runs/deploy_3060/frozen")).resolve()
+_FROZEN_DEFAULT = ROOT / "frozen" if (ROOT / "frozen/exp/deploy_v35/pipeline.py").is_file() else ROOT / "runs/deploy_3060/frozen"
+FROZEN = Path(os.environ.get("CLEAVE_FROZEN_ROOT", _FROZEN_DEFAULT)).resolve()
 if not (FROZEN / "exp/deploy_v35/pipeline.py").is_file():
     raise RuntimeError(f"Missing frozen inference sources: {FROZEN}; run deploy.package --freeze")
 os.environ.setdefault("WEAVE_ROOT", str(ROOT))

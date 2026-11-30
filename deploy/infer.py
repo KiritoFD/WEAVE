@@ -13,7 +13,7 @@ import torch
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--bundle", type=Path, default=Path("bundle"))
-    p.add_argument("--config", default="candidate.json")
+    p.add_argument("--config", default="config.json")
     p.add_argument("--input", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--mode", choices=("e", "p"), default="p")

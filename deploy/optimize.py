@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import fcntl
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -67,8 +68,15 @@ def _bench(pipe, batch: int, mode: str, knob: float, warmup=8, repeats=30):
 
 
 def _source_contract():
-    return {"bundle_sha256": __import__("hashlib").sha256((BUNDLE / "manifest.json").read_bytes()).hexdigest(),
-            "frozen_sha256": __import__("hashlib").sha256((FROZEN / "freeze_manifest.json").read_bytes()).hexdigest(),
+    freeze_manifest = read_json(FROZEN / "freeze_manifest.json")
+    manifest_paths = {row["path"]: row["sha256"] for row in freeze_manifest["files"]}
+    source_hashes = {rel: hashlib.sha256((FROZEN / rel).read_bytes()).hexdigest()
+                     for rel in ("exp/deploy_v35/pipeline.py", "exp/deploy_v35/torch_opt.py",
+                                 "src/utils/runtime.py", "src/model/conditioning.py")}
+    return {"bundle_sha256": hashlib.sha256((BUNDLE / "manifest.json").read_bytes()).hexdigest(),
+            "frozen_sha256": hashlib.sha256((FROZEN / "freeze_manifest.json").read_bytes()).hexdigest(),
+            "source_hashes": source_hashes,
+            "freeze_manifest_source_hashes": {rel: manifest_paths.get(rel) for rel in source_hashes},
             "device": torch.cuda.get_device_name()}
 
 
@@ -123,14 +131,28 @@ def full(config_path):
     config_name = config_file.stem
     config = load_config(config_file)
     tasks = read_json(TASKS)["tasks"]
+    start_contract = _source_contract()
     results = {"schema": "cleave_deploy_3060_acceptance_v1", "candidate": config_name,
-               "status": "running", "utc": utc(), "source_contract": _source_contract(), "arms": {}}
+               "status": "running", "utc": utc(), "source_contract": {"start": start_contract}, "arms": {}}
     save_json(OUT / "acceptance.partial.json", results)
     for mode, kind, knob in (("e_only", "e", .75), ("e_to_p", "p", .72)):
         cand_tag = f"deploy_{config_name}_{'e_l075' if kind == 'e' else 'p_s072'}"
         pipe = make_pipeline(BUNDLE, config, batch=4, load_pcore=(kind == "p"))
         raw = generate_test750_arm(pipe, cand_tag, OUT / "raw", mode=mode, knob=knob, batch_size=4)
         del pipe; torch.cuda.empty_cache()
+        raw_meta_path = raw / "meta.json"
+        raw_meta = read_json(raw_meta_path)
+        generation_contract_sha = hashlib.sha256(json.dumps(
+            raw_meta.get("generation_contract"), sort_keys=True).encode()).hexdigest()
+        raw_meta["deployment_provenance"] = {
+            "source_contract": start_contract,
+            "candidate_config_sha256": hashlib.sha256(config_file.read_bytes()).hexdigest(),
+            "bundle_manifest_sha256": start_contract["bundle_sha256"],
+            "candidate_tag": cand_tag,
+            "full_test750": True,
+            "fresh": True,
+        }
+        save_json(raw_meta_path, raw_meta)
         measured = OUT / "measured" / cand_tag
         before = {p for p in measured.glob("*" ) if p.is_file()} if measured.exists() else set()
         try:
@@ -144,17 +166,30 @@ def full(config_path):
             measure_batch([(raw, measured)], device="cuda", write_png=False)
         base_raw, base_measured, base_tag = _baseline_raw(mode)
         gate = paired_cluster_bootstrap(measured / "eval.json", base_measured / "eval.json", n_boot=2000)
-        results["arms"][cand_tag] = {"n_tasks": len(tasks), "baseline_arm": base_tag, "paired_gate": gate}
+        task_ids = [t["task_id"] for t in tasks]
+        provenance = {
+            "raw_meta_sha256": hashlib.sha256(raw_meta_path.read_bytes()).hexdigest(),
+            "measured_eval_sha256": hashlib.sha256((measured / "eval.json").read_bytes()).hexdigest(),
+            "generation_contract_sha256": generation_contract_sha,
+            "task_ids_sha256": hashlib.sha256("\n".join(task_ids).encode()).hexdigest(),
+            "n_tasks": len(task_ids),
+            "reused": False,
+        }
+        results["arms"][cand_tag] = {"n_tasks": len(tasks), "baseline_arm": base_tag,
+                                     "paired_gate": gate, "generation_provenance": provenance}
         results["status"] = "running"
         save_json(OUT / "acceptance.partial.json", results)
         print(f"[gate] {cand_tag} {gate['status']} {json.dumps(gate['checks'])}", flush=True)
     results["full_test750"] = all(v["n_tasks"] == 750 for v in results["arms"].values())
     results["status"] = "passed" if results["full_test750"] and all(
         v["paired_gate"]["status"] == "pass" for v in results["arms"].values()) else "rejected"
-    import hashlib
+    final_contract = _source_contract()
+    if final_contract != start_contract:
+        raise RuntimeError("Inference source or bundle changed during the full Test750 run")
+    results["source_contract"]["end"] = final_contract
     results["candidate_config_sha256"] = hashlib.sha256(config_file.read_bytes()).hexdigest()
     results["frozen_manifest_sha256"] = hashlib.sha256((FROZEN / "freeze_manifest.json").read_bytes()).hexdigest()
-    results["bundle_manifest_sha256"] = hashlib.sha256((BUNDLE / "manifest.json").read_bytes()).hexdigest()
+    results["bundle_manifest_sha256"] = results["source_contract"]["start"]["bundle_sha256"]
     save_json(OUT / "acceptance.json", results)
     print("ACCEPTANCE_DONE", results["status"], OUT / "acceptance.json", flush=True)
 
@@ -164,7 +199,11 @@ def main():
     p.add_argument("--stage", choices=("probe", "full"), required=True)
     p.add_argument("--configs", nargs="+", default=["nchw", "compile_s10", "compile_ps"])
     p.add_argument("--candidate", default="deploy/configs/compile_ps.json")
+    p.add_argument("--run-id", default="")
     a = p.parse_args()
+    if a.run_id:
+        global OUT
+        OUT = OUT / a.run_id
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA is required")
     lock_path = ROOT / "runs/paper_evidence_r3/f1/queue.lock"
