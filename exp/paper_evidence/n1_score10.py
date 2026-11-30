@@ -115,7 +115,7 @@ def _stats(items):
         clusters = [item["source_id"] for item, _ in items]
         block["axes"][axis] = {"mean": statistics.fmean(values),
             "median": statistics.median(values), "sd": statistics.pstdev(values),
-            "source_cluster_ci95": judge.cluster_ci(values, clusters, draws=4000)}
+            "source_cluster_ci95": judge.cluster_ci(values, clusters)}
     return block
 
 
@@ -198,6 +198,29 @@ def run(base):
     render(base, result)
 
 
+def finalize(base):
+    base = Path(base)
+    data = read(base / "inputs_manifest.json")
+    work = make_work(data)
+    ratings = judge.records(base / "score10_ratings.jsonl")
+    protocol = read(base / "score10_protocol.json")
+    known = {row["request_key"]: row for row in ratings}
+    expected = {judge.digest([protocol["protocol_hash"], item["pair_id"], item["task_id"], item["candidate"]])
+                for item in work}
+    judge.require(set(known).issubset(expected), "Found ratings outside frozen 10-point work list")
+    judge.require(len(known) == len(ratings), "Duplicate rating request key")
+    judge.require(len(known) == len(work), f"Ratings incomplete: {len(known)}/{len(work)}")
+    result = summarize(work, ratings)
+    result.update(protocol_hash=protocol["protocol_hash"], completed_utc=judge.now(), calibration_accepted=False,
+                  finalized_from_saved_ratings=True)
+    write(base / "score10_summary.json", result)
+    write(base / "score10_status.json", {"state": result["status"], "completed": len(ratings),
+        "expected_images": len(work), "finished_utc": judge.now(), "protocol_hash": protocol["protocol_hash"],
+        "finalized_from_saved_ratings": True})
+    render(base, result)
+    print("SCORE10_FINALIZED", result["status"], len(ratings), "/", len(work), flush=True)
+
+
 def render(base, result):
     lines = ["# Single-image 10-point visual ratings", "",
         "Each request contains source, style reference, and one candidate output.",
@@ -243,8 +266,11 @@ if __name__ == "__main__":
     parser.add_argument("--base", type=Path, required=True)
     parser.add_argument("--source", type=Path)
     parser.add_argument("--launch", action="store_true")
+    parser.add_argument("--finalize-only", action="store_true")
     args = parser.parse_args()
     if args.launch:
         parser.error("--source is required with --launch") if args.source is None else launch(args.base, args.source)
+    elif args.finalize_only:
+        finalize(args.base)
     else:
         run(args.base)
