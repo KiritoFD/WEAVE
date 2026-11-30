@@ -11,6 +11,9 @@ FROZEN = Path(os.environ.get("CLEAVE_FROZEN_ROOT", ROOT / "runs/deploy_3060/froz
 if not (FROZEN / "exp/deploy_v35/pipeline.py").is_file():
     raise RuntimeError(f"Missing frozen inference sources: {FROZEN}; run deploy.package --freeze")
 os.environ.setdefault("WEAVE_ROOT", str(ROOT))
+os.environ["PYTHONPATH"] = str(FROZEN) + (os.pathsep + os.environ["PYTHONPATH"] if os.environ.get("PYTHONPATH") else "")
+os.environ.setdefault("TORCHINDUCTOR_CACHE_DIR", str(ROOT / "runs/deploy_3060/inductor"))
+os.environ.setdefault("TORCHINDUCTOR_FX_GRAPH_CACHE", "1")
 sys.path.insert(0, str(FROZEN))
 
 import torch
@@ -99,6 +102,4 @@ def make_pipeline(bundle, config="baseline", batch=4, load_pcore=True):
     pipe.deploy_config = config
     # This field also makes the canonical generator pad only the last batch.
     pipe.compile_mode = "selective" if (config.get("compile_components") or config.get("cuda_graph_components")) else ""
-    os.environ.setdefault("TORCHINDUCTOR_CACHE_DIR", str(ROOT / "runs/deploy_3060/inductor"))
-    os.environ.setdefault("TORCHINDUCTOR_FX_GRAPH_CACHE", "1")
     return pipe

@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from deploy.runtime import CONFIGS, FROZEN, ROOT, make_pipeline
+from deploy.runtime import CONFIGS, FROZEN, ROOT, load_config, make_pipeline
 from exp.deploy_v35.benchmark import _summarize_times
 from exp.deploy_v35.eval_gate import generate_test750_arm, paired_cluster_bootstrap
 from exp.deploy_v35.parity import load_rgb01_from_rel
@@ -73,7 +73,7 @@ def probe(config_names):
     for name in config_names:
         print(f"[probe] {name}: loading", flush=True)
         ref = make_pipeline(BUNDLE, "baseline", batch=4, load_pcore=True)
-        cand = make_pipeline(BUNDLE, name, batch=1, load_pcore=True)
+        cand = make_pipeline(BUNDLE, name, batch=4, load_pcore=True)
         # S3 baseline is the uncompiled FP16/NS10 optimized production path.
         parity = compare_pipelines(ref, cand, n_samples=16, batch_size=4)
         del ref; torch.cuda.empty_cache()
@@ -101,16 +101,19 @@ def _baseline_raw(mode):
     return S3 / "raw" / tag, S3 / "measured" / tag, tag
 
 
-def full(config_name):
-    if config_name not in CONFIGS:
-        raise ValueError(config_name)
+def full(config_path):
+    config_file = Path(config_path)
+    if not config_file.is_absolute():
+        config_file = ROOT / config_file
+    config_name = config_file.stem
+    config = load_config(config_file)
     tasks = read_json(TASKS)["tasks"]
     results = {"schema": "cleave_deploy_3060_acceptance_v1", "candidate": config_name,
                "status": "running", "utc": utc(), "source_contract": _source_contract(), "arms": {}}
     save_json(OUT / "acceptance.partial.json", results)
     for mode, kind, knob in (("e_only", "e", .75), ("e_to_p", "p", .72)):
         cand_tag = f"deploy_{config_name}_{'e_l075' if kind == 'e' else 'p_s072'}"
-        pipe = make_pipeline(BUNDLE, config_name, batch=4, load_pcore=(kind == "p"))
+        pipe = make_pipeline(BUNDLE, config, batch=4, load_pcore=(kind == "p"))
         raw = generate_test750_arm(pipe, cand_tag, OUT / "raw", mode=mode, knob=knob, batch_size=4)
         del pipe; torch.cuda.empty_cache()
         measured = OUT / "measured" / cand_tag
@@ -125,8 +128,7 @@ def full(config_name):
     results["status"] = "passed" if results["full_test750"] and all(
         v["paired_gate"]["status"] == "pass" for v in results["arms"].values()) else "rejected"
     import hashlib
-    results["candidate_config_sha256"] = hashlib.sha256(
-        json.dumps(CONFIGS[config_name], sort_keys=True).encode()).hexdigest()
+    results["candidate_config_sha256"] = hashlib.sha256(config_file.read_bytes()).hexdigest()
     results["frozen_manifest_sha256"] = hashlib.sha256((FROZEN / "freeze_manifest.json").read_bytes()).hexdigest()
     results["bundle_manifest_sha256"] = hashlib.sha256((BUNDLE / "manifest.json").read_bytes()).hexdigest()
     save_json(OUT / "acceptance.json", results)
@@ -137,7 +139,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--stage", choices=("probe", "full"), required=True)
     p.add_argument("--configs", nargs="+", default=["nchw", "compile_s10", "compile_ps"])
-    p.add_argument("--candidate", default="")
+    p.add_argument("--candidate", default="deploy/configs/compile_ps.json")
     a = p.parse_args()
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA is required")
