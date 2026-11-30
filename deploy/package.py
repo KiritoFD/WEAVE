@@ -225,6 +225,18 @@ def _patch_features_root(data: bytes) -> tuple[bytes, dict[str, str]]:
                                     "added_import": "import os" not in data.decode("utf-8")}
 
 
+def _patch_subprocess_env(data: bytes) -> tuple[bytes, dict[str, str]]:
+    text = data.decode("utf-8")
+    before = "proc = subprocess.run(cmd, cwd=cwd or REPO, env=sanitize_cuda_env())"
+    after = ('frozen = Path(__file__).resolve().parents[2]\n'
+             '    env = sanitize_cuda_env({**os.environ, "PYTHONPATH": str(frozen) + os.pathsep + os.environ.get("PYTHONPATH", "")})\n'
+             '    proc = subprocess.run(cmd, cwd=cwd or frozen, env=env)')
+    if text.count(before) != 1:
+        raise ValueError("Expected exactly one isolated Python launch environment")
+    patched = text.replace(before, after)
+    return patched.encode("utf-8"), {"from": before, "to": after}
+
+
 def _verify_isolated_import(frozen: Path, roots: tuple[str, ...]) -> dict[str, Any]:
     """Import the frozen entry points with only the snapshot on sys.path."""
     check = r'''import importlib, json, os, sys
@@ -300,6 +312,8 @@ def freeze_sources(
             data = _blob(rev, relative)
             if relative == runtime_path:
                 data, patch_record[runtime_path] = _patch_frozen_runtime(data)
+            elif relative == "src/utils/runtime.py":
+                data, patch_record[relative] = _patch_subprocess_env(data)
             elif relative == "src/eval/measure.py":
                 data, patch_record[relative] = _patch_measure_root(data)
             elif relative == "src/utils/features.py":
@@ -318,6 +332,10 @@ def freeze_sources(
                 runtime_path: {
                     "reason": "resolve project assets from WEAVE_ROOT while code executes from immutable snapshot",
                     "change": patch_record.get(runtime_path),
+                },
+                "src/utils/runtime.py:run_isolated_python": {
+                    "reason": "pass the frozen source snapshot to referee child processes",
+                    "change": patch_record.get("src/utils/runtime.py"),
                 },
                 "src/eval/measure.py": {
                     "reason": "resolve test protocol, feature cache, and outputs from WEAVE_ROOT in referee child process",

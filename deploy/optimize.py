@@ -132,7 +132,16 @@ def full(config_path):
         raw = generate_test750_arm(pipe, cand_tag, OUT / "raw", mode=mode, knob=knob, batch_size=4)
         del pipe; torch.cuda.empty_cache()
         measured = OUT / "measured" / cand_tag
-        measure_batch([(raw, measured)], device="cuda", write_png=False)
+        before = {p for p in measured.glob("*" ) if p.is_file()} if measured.exists() else set()
+        try:
+            measure_batch([(raw, measured)], device="cuda", write_png=False)
+        except Exception:
+            after = {p for p in measured.glob("*") if p.is_file()} if measured.exists() else set()
+            if after - before:
+                raise
+            # A killed/failed referee may have left only a partial cache. It is
+            # ignored and regenerated from the preserved full raw images.
+            measure_batch([(raw, measured)], device="cuda", write_png=False)
         base_raw, base_measured, base_tag = _baseline_raw(mode)
         gate = paired_cluster_bootstrap(measured / "eval.json", base_measured / "eval.json", n_boot=2000)
         results["arms"][cand_tag] = {"n_tasks": len(tasks), "baseline_arm": base_tag, "paired_gate": gate}
