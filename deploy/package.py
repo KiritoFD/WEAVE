@@ -438,14 +438,6 @@ def pack_release(
             "scikit-learn>=1.4\n",
             encoding="utf-8",
         )
-        checksums: list[tuple[str, str]] = []
-        for path in sorted(p for p in staging.rglob("*") if p.is_file()):
-            rel = path.relative_to(staging).as_posix()
-            if rel == "SHA256SUMS":
-                continue
-            checksums.append((_sha256(path.read_bytes()), rel))
-        sums = "".join(f"{digest}  {path}\n" for digest, path in checksums)
-        (staging / "SHA256SUMS").write_text(sums, encoding="utf-8")
         release = {
             "schema": "cleave_deploy_package_v1",
             "git_commit": rev,
@@ -456,12 +448,19 @@ def pack_release(
             "bundle": bundle_report,
             "acceptance": acceptance_meta,
             "sources": source_rows,
-            "files_sha256_count": len(checksums),
-            "package_sha256": _sha256(sums.encode("utf-8")),
+            "checksum_scope": "SHA256SUMS covers every release file except SHA256SUMS itself",
         }
         (staging / "release_manifest.json").write_text(
             json.dumps(release, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
+        checksums: list[tuple[str, str]] = []
+        for path in sorted(p for p in staging.rglob("*") if p.is_file()):
+            rel = path.relative_to(staging).as_posix()
+            if rel == "SHA256SUMS":
+                continue
+            checksums.append((_sha256(path.read_bytes()), rel))
+        sums = "".join(f"{digest}  {path}\n" for digest, path in checksums)
+        (staging / "SHA256SUMS").write_text(sums, encoding="utf-8")
         if target.exists():
             shutil.rmtree(target)
         os.replace(staging, target)
