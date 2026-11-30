@@ -78,3 +78,20 @@ ssh 3060 "wsl.exe -d Ubuntu-22.04 -- tmux -S /run/weave-tmux-0/r3-n1.sock attach
 原始832条回答中，`overall/style/content/repainting/cleanliness/leakage`六轴的平局数分别为 **831/831/832/831/831/832**。唯一非平局是VI1的一个位置；反向位置仍为平局。其他比较的两位置回答全部平局。胜率接近0.5主要是因为把TIE按0.5计分，不能解释为双方质量相等。结合此前N0的目标画法和结构控制均为0%，本次盲评没有形成有判别力的胜负证据，只显示模型能返回格式有效的回答。
 
 完整机器结果见工作区副本：`runs/paper_evidence_r3/n1_3060/n1_summary.json`、`formal_pairs.jsonl`、`blind_protocol.json`、`N1_REPORT.md`及`n1_paper_export.json`。3060保留全量原始attempts、图像、协议和图表于`runs/paper_evidence_r3/n1_3060/blind_qwen25_full/`。协议hash：`dd13f4894a0131ef0b044b4ec495c059d040b933eb5083d0f0a4ca925c4331d6`。本次越过N0的授权写入协议和summary边界字段；原N0拒绝记录保持独立。
+
+## 8. 单候选10分制评分（重新运行）
+
+针对上一轮A/B回答831/832为TIE，按用户要求改为每次只显示三张图：内容源图、风格参考图、一个候选输出。模型分别给**风格忠实度**与**内容保持度**打1–10整数分，两个轴独立判断；提示词不再出现TIE或候选对比字段。每个candidate image单独请求，因此冻结420题中可用的836张候选图会各得到一组双维评分。
+
+量表在提示词中固定：风格1=看不出风格迁移，5=混合/部分风格特征，10=与参考画法高度一致；内容1=源场景大部分丢失，5=仍可认出但有明显改动，10=源图物体、数量、几何与布局均保留。返回必须恰为`style_score`、`content_score`两个1–10整数和简短理由，拒绝布尔、小数、越界与A/B/TIE字段。
+
+新队列为`cleave-r3-vlm-score10`，目录`runs/paper_evidence_r3/n1_3060/score10_probe`，旧832条A/B逐位置票没有覆盖或混入。20:09启动；20:11实测10/836张有效评分，GPU约7350MiB。队列会对每张图写入并fsync结果、按request key恢复，完成后输出每组每候选及按目标画派分层的均值、中位数、标准差和source-cluster 95%区间。既往N0已拒绝，因此这些分数是用户要求的探索性直接评分，不称校准验证后的主观评测证据。
+
+查看进度：
+
+```powershell
+ssh 3060 "wsl.exe -d Ubuntu-22.04 --cd /mnt/i/Latent_Style/WEAVE -- cat runs/paper_evidence_r3/n1_3060/score10_probe/score10_progress.json"
+ssh 3060 "wsl.exe -d Ubuntu-22.04 -- tmux -S /run/weave-tmux-0/r3-n1.sock attach -t cleave-r3-vlm-score10"
+```
+
+实现位于`exp/paper_evidence/n1_score10.py`；`tests/test_n1_vlm.py`含严格整数格式、范围和拒绝pairwise字段检查，13项测试通过。完成报告为`score10_probe/SCORE10_REPORT.md`，逐候选明细为`score10_ratings.jsonl`。
