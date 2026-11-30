@@ -69,7 +69,15 @@ def probe(config_names):
     from exp.deploy_v35.parity import compare_pipelines
     OUT.mkdir(parents=True, exist_ok=True)
     out = {"schema": "cleave_deploy_3060_probe_v1", "utc": utc(), "source_contract": _source_contract(),
-           "configs": {}}
+           "baseline": {}, "configs": {}}
+    base = make_pipeline(BUNDLE, "baseline", batch=4, load_pcore=True)
+    for mode, knob in (("e_only", .75), ("e_to_p", .72)):
+        for batch in (1, 4):
+            key = f"{mode}_b{batch}"
+            out["baseline"][key] = _bench(base, batch, mode, knob)
+            print(f"[probe] baseline {key}: {out['baseline'][key]['wall']['per_img_p50_ms']:.2f} ms/img wall",
+                  flush=True)
+    del base; torch.cuda.empty_cache()
     for name in config_names:
         print(f"[probe] {name}: loading", flush=True)
         ref = make_pipeline(BUNDLE, "baseline", batch=4, load_pcore=True)
