@@ -143,6 +143,14 @@ def dependency_closure(rev: str, roots: tuple[str, ...]) -> set[str]:
         path = _module_path(module, tracked)
         if path is None:
             continue  # stdlib, third-party, or optional unavailable import
+        # Python executes every containing package initializer before a submodule.
+        # Include them explicitly because they often re-export shared helpers.
+        path_obj = PurePosixPath(path)
+        for parent in path_obj.parents:
+            init_path = (parent / "__init__.py").as_posix()
+            if init_path in tracked:
+                files.add(init_path)
+                pending.append(_module_name(init_path))
         if path in files:
             continue
         files.add(path)
