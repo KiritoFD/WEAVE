@@ -4,7 +4,7 @@
 
 本页区分缓存对当前 R4 的作用和历史复现实验价值。旧版本目录仍可能是现役训练输入；raw 结果则可能没有运行时依赖，但仍有已测指标或论文证据价值。当前删除数为 **0**，所有处置先列为提案。
 
-逐文件用途、主线读取、生成脚本、measured 结果和建议处置见 [cache_disposition.csv](data/cache_disposition.csv)；可机读清单见 [cache_cleanup_plan.json](data/cache_cleanup_plan.json)。raw 已展开为逐 batch 文件；台账共 **38,212 个有 stat 的精确文件行和 1,054 个目录汇总行**。1,065 个 raw/cache 目录中 1,030 个找到评分 JSON，35 个暂未匹配。另有两个只有目录记录、没有文件 stat 的特殊项，列为概要行。`execute_file_paths` 目前为空，未批准或执行任何缓存删除。
+逐文件用途、主线读取、生成脚本、measured 结果和建议处置见 [cache_disposition.csv](data/cache_disposition.csv)；可机读清单见 [cache_cleanup_plan.json](data/cache_cleanup_plan.json)。台账共 **39,266 行**：38,212 个精确文件行、1,054 个目录汇总行。1,065 个 raw/cache 目录中 1,030 个找到评分 JSON，35 个暂未匹配，其中两个未测 raw arm 单独标记。
 
 ## 决策口径
 
@@ -83,7 +83,7 @@ raw batch 文件结构一般为 `ids`、`rgb_u8 [N,3,512,512]`、`z_final [N,4,6
 
 | 路径 | raw 大小 | 已测目录 | 初步决定 |
 |---|---:|---:|---|
-| `runs/sparse16_cleave_16h/raw` | 103.07 GiB | 180/180 有 750 任务分数 | 释放潜力最大。先备份 CSV/summary/traces 和代表图片，剩余 RGB+latent 列入后续删除 manifest。 |
+| `runs/sparse16_cleave_16h/raw` | ~~103.07 GiB~~ 已释放 | 180/180 有 750 任务分数 | 2026-11-30 已删除 17,100 个 batch/meta 文件，释放分配块 110,675,312,640 bytes；measured、latents、traces、state、REPORT、DECISIONS 和 frontier 均保留。执行记录见 [sparse16_raw_deletion.json](data/sparse16_raw_deletion.json)。 |
 | `runs/v35_final/raw` | 146.07 GiB | 286 个普通目录外另有 calib/holdout 特殊集合 | P8/P9、正式 final、P5 过峰曲线、wrong-target 和 decoder 对照先留；普通扫参输出可按 paper/report 引用逐臂筛掉。 |
 | `runs/v34_frontier/raw` | 38.93 GiB | 74/74 已配测量 | D_merged_winner、A3、capacity frontiers、wrong-target 留代表；普通 s-level sweep 可删。 |
 | `runs/v33_semantic_control/raw` | 32.63 GiB | 57/57 已配测量 | 每臂代表端点和 wrong-id 需留；冗余 tau/config sweep 的 RGB+latent 可释放。 |
@@ -93,7 +93,7 @@ raw batch 文件结构一般为 `ids`、`rgb_u8 [N,3,512,512]`、`z_final [N,4,6
 | `runs/v27_mainline/raw` | 46.60 GiB | 81/82 有评分 | teacher/aligned/shuffled 和 sharp bridge 是核心因果证据；其余普通 sweep 可删。 |
 | `runs/v19`–`runs/v27/raw` 历史目录 | 余下约 100+ GiB | 绝大多数有旧评测 JSON | 留已发表/主结论基线、wrong labels 和论文样图；普通重复 sweeps 冷备后删除。 |
 
-这些是按实验用途划定的**候选范围，不是最终可删数**。Raw 中普通 sweep 粗略约 382.94 GiB，Sparse16 另约 103.07 GiB；该数字与每臂边界候选有交叠，不可相加，也没有进入删除 manifest。普通 sweep 中被后续 V30/V35/论文脚本引用的样例要先提取到小图库或冷备。当前 `execute_file_paths` 为空，实际删除为 0 bytes。
+Sparse16 raw 的 **103.07 GiB 已实删**。剩余历史普通 sweep raw 粗略约 382.94 GiB；包含 selected 模型、因果对照、论文图示和脚本引用，不能当作安全可删量，也未进入删除路径。下一批先按具体 arm 留少量代表图和关键对照，再生成精确文件清单。缓存计划 `execute_file_paths` 仍为空；除 Sparse16 外没有删除 cache/raw。
 
 ## Measured、calib 和 holdout
 

@@ -1,7 +1,20 @@
 {
   "observed_utc": "2026-11-30T02:55:41.183980+00:00",
-  "status": "PROPOSED_ONLY_NOT_EXECUTED",
+  "status": "SPARSE16_RAW_EXECUTED_OTHER_CANDIDATES_NOT_EXECUTED",
   "hashing_used": false,
+  "execute_file_paths": [],
+  "completed_deletions": [
+    {
+      "scope": "runs/sparse16_cleave_16h/raw/**/batch_*.pt and meta.json",
+      "arms": 180,
+      "files": 17100,
+      "allocated_bytes": 110675312640,
+      "workspace_available_delta_bytes": 110675312640,
+      "executed_utc": "2026-11-30T04:17:32.525010+00:00",
+      "verification": "180 of 180 measured arms retained complete 750/600/150 eval.json; no raw files remain",
+      "record": "docs/1130clean/data/sparse16_raw_deletion.json"
+    }
+  ],
   "execute_file_paths": [],
   "execution_gate": "Only exact file paths in execute_file_paths may be unlinked. Directories and recursive deletion are unsupported. Set status to APPROVED_FOR_EXECUTION only after final review.",
   "summary": {
@@ -15,8 +28,8 @@
     "delete_now_allocated_bytes": 0,
     "candidate_sizes_are_non_additive": true,
     "candidate_file_rows": 1860,
-    "deleted_allocated_bytes": 0,
-    "raw_files_deleted": 0,
+    "deleted_allocated_bytes": 110675312640,
+    "raw_files_deleted": 17100,
     "cache_files_deleted": 0
   },
   "categories": {

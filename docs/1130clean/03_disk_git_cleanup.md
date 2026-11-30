@@ -37,11 +37,11 @@ Workspace 尚有容量；根 overlay 接近满。后续作业输出留在 `/root
 | 所有 raw 输出 | 514.41 | 1,030 个目录有对应评分 JSON；保正式点、因果对照、论文图，普通扫参 RGB/latent 可在保分数后清理 |
 | cache | 15.95 | V18/V19/V21/V28/V32/V34 有正在使用的训练输入；其余可重建项逐个判断 |
 | calibration | 9.16 | train-calib 300 task 用于参数选择，保留 |
-| 生成 latents | 8.24 | Sparse16 166 臂的正式输出中间件；对应 180 个 raw 都有 750-task measured。若指标/trace/代表图库完成备份，可从 4090 清 raw 与 latents |
+| 生成 latents | 8.24 | Sparse16 166 臂的正式 latent；保留，以便从 latent/measured 重建样图 |
 | holdout | 5.72 | 独立数据划分和模型泛化证据，保留 |
 | pools | 5.02 | Pool C/V22_clean 是 R4 活动训练输入；Pool A/B 旧教师池留复现；聚合后 shard 可删 |
 
-最大 raw 分组：V35 `146.07 GiB`、Sparse16 `103.07 GiB`、V27 Mainline `46.60 GiB`、V34 `38.93 GiB`、V33 `32.63 GiB`、V31 `22.90 GiB`、V32/V26 各约 `22.32 GiB`。这不是统一删除量；逐臂判断见缓存台账。
+最大 raw 分组历史快照：V35 `146.07 GiB`、Sparse16 `103.07 GiB`、V27 Mainline `46.60 GiB`、V34 `38.93 GiB`、V33 `32.63 GiB`、V31 `22.90 GiB`、V32/V26 各约 `22.32 GiB`。Sparse16 raw 已删除，其余仍逐臂判断，见缓存台账。
 
 ## `/root/.cache` 与 `/tmp`
 
@@ -61,11 +61,11 @@ Workspace 尚有容量；根 overlay 接近满。后续作业输出留在 `/root
 | 项目 | 可释放潜力 | 当前状态 |
 |---|---:|---|
 | 同一训练轨迹中间 checkpoint | 3.595 GiB / 92 files | 已精确列提案，尚未删除 |
-| Sparse16 raw | 103.07 GiB / 180 arms | 180/180 有完整 750-task 评分；先备份指标、traces 和代表图，再生成 exact raw 清理表 |
-| 已评分历史普通 raw | 约 382.94 GiB | 需逐臂排除 selected、wrong-target、paired control、论文引用/代表图，再决定删除和备份清单 |
+| Sparse16 raw | **已释放 103.04 GiB / 180 arms** | 删除 17,100 个 batch/meta 文件；180/180 measured 保留，latent/trace/state/report 保留 |
+| 已评分历史普通 raw | 粗略候选约 382.94 GiB | 尚未删除；先逐臂排除 selected、wrong-target、paired control、论文引用/代表图，再做 exact 清单 |
 | 可重建 cache 与聚合池 shards | 初步约 5–8 GiB | 多数非活动依赖；每个目录已有具体建议，执行前重查引用、完整性和 stat |
 | `/root/.cache` 与 `/tmp` | 约 30 GiB 以上 | 当前未纳入执行清单；按 pretrained dependency、活跃进程和再下载成本逐项处理 |
 
-前次 VAE V2 清理已删除 8 个失败序列中间点，释放 `10,711,069,360` bytes（约 9.98 GiB），保留 step1800；本次没有复删。
+前次 VAE V2 清理已删除 8 个失败序列中间点，释放 `10,711,069,360` bytes（约 9.98 GiB），保留 step1800。本次删除 Sparse16 180 臂的 17,100 个 raw 文件；4090 Workspace 可用空间从 320,100,847,616 增至 430,776,160,256 bytes，净增 `110,675,312,640` bytes（103.04 GiB）。逐文件 inode/mtime/bytes 与删除记录见 [sparse16_raw_deletion.json](data/sparse16_raw_deletion.json)。
 
 checkpoint 计划仍为 `PROPOSED_ONLY_NOT_EXECUTED`，缓存计划也没有删除路径。全部删除需等用户统一操作要求，再执行最新 stat 复核并记录真实 `df` 变化。
