@@ -240,7 +240,7 @@ def runtime_draft(*, model_dir=ASSET_DIR, output=RUNTIME):
     model_dir = Path(model_dir)
     loader = LLAMA_PREFIX / "noble-libs/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
     library_dirs = (LLAMA_PREFIX / "noble-libs/usr/lib/x86_64-linux-gnu",
-                    LLAMA_DIR, LLAMA_CUDART)
+                    LLAMA_DIR, LLAMA_CUDART, Path("/usr/lib/wsl/lib"))
     library_path = ":".join(str(path) for path in library_dirs)
     binary = LLAMA_DIR / "llama-server"
     image_model = model_dir / "Qwen3VL-8B-Instruct-Q4_K_M.gguf"
@@ -289,8 +289,12 @@ def runtime_draft(*, model_dir=ASSET_DIR, output=RUNTIME):
         "drafted_utc": _utc(),
     }
     payload["all_assets_ready"] = all(item["verified"] for item in payload["files"])
+    payload["model_ready"] = payload["all_assets_ready"]
+    payload["cuda_libraries_present"] = all((LLAMA_CUDART / name).is_file()
+        for name in ("libcudart.so.12", "libcublas.so.12", "libcublasLt.so.12"))
     payload["server_ready"] = (payload["server"]["binary_sha256_verified"]
                                 and payload["server"]["help_sha256_verified"]
+                                and payload["cuda_libraries_present"]
                                 and sha(loader) == LOADER_SHA if loader.is_file() else False)
     Path(output).parent.mkdir(parents=True, exist_ok=True)
     write(output, payload)
