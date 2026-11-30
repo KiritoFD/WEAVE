@@ -1,0 +1,104 @@
+"""Selectively compiled CLEAVE runtime with an immutable research-code snapshot."""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import sys
+
+ROOT = Path(os.environ.get("WEAVE_ROOT", Path(__file__).resolve().parents[1])).resolve()
+FROZEN = Path(os.environ.get("CLEAVE_FROZEN_ROOT", ROOT / "runs/deploy_3060/frozen")).resolve()
+if not (FROZEN / "exp/deploy_v35/pipeline.py").is_file():
+    raise RuntimeError(f"Missing frozen inference sources: {FROZEN}; run deploy.package --freeze")
+os.environ.setdefault("WEAVE_ROOT", str(ROOT))
+sys.path.insert(0, str(FROZEN))
+
+import torch
+from exp.deploy_v35.pipeline import CleaveDeployPipeline
+
+
+CONFIGS = {
+    "baseline": {"name": "baseline", "compile_components": [], "channels_last_s10": True},
+    "nchw": {"name": "nchw", "compile_components": [], "channels_last_s10": False},
+    "compile_s10": {"name": "compile_s10", "compile_components": ["s10"], "channels_last_s10": True},
+    "compile_ps": {"name": "compile_ps", "compile_components": ["pcore", "s10"], "channels_last_s10": True},
+    "compile_all": {"name": "compile_all", "compile_components": ["a0", "cond", "ecore", "pcore", "s10"],
+                    "channels_last_s10": True},
+    "graphs": {"name": "graphs", "compile_components": [], "cuda_graph_components": ["a0", "ecore", "pcore", "s10"],
+               "channels_last_s10": False},
+}
+
+
+class GraphCall:
+    """One fixed-shape CUDA graph. Copy every input; return owned output storage."""
+
+    def __init__(self, module):
+        self.module = module
+        self.graph = None
+
+    def __call__(self, *args):
+        if self.graph is None:
+            self.inputs = tuple(x.clone() for x in args)
+            stream = torch.cuda.Stream()
+            stream.wait_stream(torch.cuda.current_stream())
+            with torch.cuda.stream(stream):
+                for _ in range(3):
+                    self.module(*self.inputs)
+            torch.cuda.current_stream().wait_stream(stream)
+            torch.cuda.synchronize()
+            self.graph = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(self.graph):
+                self.outputs = self.module(*self.inputs)
+        for dst, value in zip(self.inputs, args):
+            dst.copy_(value)
+        self.graph.replay()
+        if isinstance(self.outputs, tuple):
+            return tuple(x.clone() for x in self.outputs)
+        return self.outputs.clone()
+
+
+class DeployPipeline(CleaveDeployPipeline):
+    def _get_callable(self, name, bs, mod):
+        if bs not in self.compile_batches:
+            return mod
+        key = (name, bs)
+        if key in self._compiled:
+            return self._compiled[key]
+        if name in self.deploy_config.get("cuda_graph_components", []):
+            fn = GraphCall(mod)
+        elif name in self.deploy_config.get("compile_components", []):
+            compiled = torch.compile(mod, mode="reduce-overhead", dynamic=False)
+            def fn(*args):
+                torch.compiler.cudagraph_mark_step_begin()
+                out = compiled(*args)
+                return tuple(x.clone() for x in out) if isinstance(out, tuple) else out.clone()
+        else:
+            return mod
+        self._compiled[key] = fn
+        return fn
+
+
+def load_config(config):
+    if isinstance(config, dict):
+        return dict(config)
+    if config in CONFIGS:
+        return dict(CONFIGS[config])
+    return json.loads(Path(config).read_text(encoding="utf-8"))
+
+
+def make_pipeline(bundle, config="baseline", batch=4, load_pcore=True):
+    config = load_config(config)
+    # Keep the accepted S3 mathematical path, precisions, four CFG branches and
+    # midpoint + 6-step solver. Only implementation scheduling/layout changes.
+    pipe = DeployPipeline(bundle_dir=Path(bundle), load_pcore=load_pcore, profile="optimized",
+                          a0_dtype=torch.float16, pcore_dtype=torch.float16, ecore_dtype=torch.float16,
+                          s10_dtype=torch.float16, use_host_grid=True, use_torch_opt=True,
+                          use_newton_schulz_stiefel=True, ns_steps=10, cnx_fp16=True,
+                          channels_last_s10=config["channels_last_s10"], compile_batches=(1, 4),
+                          compile_mode="", pcore_steps=6, solver_startup="midpoint")
+    pipe.deploy_config = config
+    # This field also makes the canonical generator pad only the last batch.
+    pipe.compile_mode = "selective" if (config.get("compile_components") or config.get("cuda_graph_components")) else ""
+    os.environ.setdefault("TORCHINDUCTOR_CACHE_DIR", str(ROOT / "runs/deploy_3060/inductor"))
+    os.environ.setdefault("TORCHINDUCTOR_FX_GRAPH_CACHE", "1")
+    return pipe
