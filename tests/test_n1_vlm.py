@@ -17,6 +17,20 @@ def test_vote_parser_and_position_mapping_rejects_missing_axes():
         judge.parse_reply(json.dumps(parsed))
 
 
+def test_labelled_transport_follows_swapped_roles_and_disables_prompt_cache(monkeypatch):
+    monkeypatch.setattr(judge, "image_uri", lambda item: (item["path"], {"id": item["path"]}))
+    pair = {"track": "I", "target_style": "Impressionism", "images": {
+        role: {"path": role} for role in ("source", "reference", "candidate_a", "candidate_b")}}
+    runtime = {"generation": {"max_tokens": 384, "image_labels": True, "cache_prompt": False}}
+    body, receipt = judge.request_body(pair, 1, runtime)
+    content = body["messages"][0]["content"]
+    assert content[4] == {"type": "text", "text": "Image 3: Candidate X"}
+    assert content[5]["image_url"]["url"] == "candidate_b"
+    assert content[7]["image_url"]["url"] == "candidate_a"
+    assert body["cache_prompt"] is False
+    assert receipt["image_order"][-2:] == ["candidate_b", "candidate_a"]
+
+
 def test_calibration_rejects_position_bias_and_accepts_consistent_controls():
     pairs, rows = [], []
     for i in range(12):

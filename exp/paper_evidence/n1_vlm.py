@@ -268,16 +268,22 @@ def request_body(pair, order, runtime):
     if order:
         roles[-2:] = ["candidate_b", "candidate_a"]
     images, identities = [], []
-    for role in roles:
+    generation = runtime["generation"]
+    labels = ["Image 1: Content Source", "Image 2: Style Reference",
+              "Image 3: Candidate X", "Image 4: Candidate Y"]
+    for index, role in enumerate(roles):
         uri, identity = image_uri(pair["images"][role])
+        if generation.get("image_labels"):
+            images.append({"type": "text", "text": labels[index]})
         images.append({"type": "image_url", "image_url": {"url": uri}})
         identities.append(identity)
-    generation = runtime["generation"]
     body = {"model": runtime.get("model_id", "qwen3-vl-8b-instruct"),
             "messages": [{"role": "user", "content": images + [{"type": "text", "text": prompt}]}],
             "temperature": 0, "seed": SEED, "max_tokens": generation["max_tokens"],
             "response_format": {"type": "json_object"},
             "chat_template_kwargs": {"enable_thinking": False}}
+    if "cache_prompt" in generation:
+        body["cache_prompt"] = generation["cache_prompt"]
     return body, {"prompt": prompt, "image_order": roles, "images": identities,
                   "generation": generation, "serialized_body_sha256": digest(body)}
 
