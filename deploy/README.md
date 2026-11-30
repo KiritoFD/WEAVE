@@ -4,6 +4,18 @@ This directory packages the frozen V35 inference implementation for reproducible
 
 The existing committed S3 deployment evidence used `compile_mode=""`. Do not treat that run as validation of selectively compiled inference. The archive therefore says `unvalidated` unless it receives a full Test750 acceptance report whose config, frozen-source, and bundle hashes all match.
 
+## Run the 3060 optimization queue
+
+The persistent WSL session for the 3060 GPU can be launched with tmux. It holds a Linux-filesystem lock, waits behind other work, then runs the baseline and candidate probes serially:
+
+```bash
+cd /mnt/i/Latent_Style/WEAVE
+tmux new-session -d -s cleave-deploy 'bash deploy/run_3060.sh'
+tail -f runs/deploy_3060/probe.log
+```
+
+The queue records status and measurements under `runs/deploy_3060/`. It rejects an active CUDA compute process and does not start a second worker on the card.
+
 ## Freeze committed inference sources
 
 Run from the repository root after the deploy runtime and gate code have been committed:

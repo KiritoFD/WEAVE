@@ -36,6 +36,7 @@ PACKAGE_SOURCES = (
     "deploy/infer.py",
     "deploy/optimize.py",
     "deploy/package.py",
+    "deploy/run_3060.sh",
     "deploy/README.md",
     "deploy/configs/baseline.json",
     "deploy/configs/nchw.json",
