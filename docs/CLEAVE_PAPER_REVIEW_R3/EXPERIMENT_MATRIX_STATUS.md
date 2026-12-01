@@ -102,11 +102,11 @@ F1 后续必做阵列：
 | B-01 | 已恢复，原因未明 | 00:12:32 GPU 0%、587/12288MiB、无 compute PID；`tmux list-sessions` 为 no server；3144/5855/6203 均不存在，JSON 仍 running/waiting | 00:16:40 core-only 队列和 followthrough 已重新进入 tmux；实例从已保存的 8 臂续跑并完成 12 臂；LPIPS完成12臂。unified评分随后完成；生成和原生评分保持完成。日志未证明停机根因 |
 | B-02 | 历史证据限制，不阻止 fresh | 原始历史 F1 spec/raw/逐源 hash 未找回 | 原选择代码+输入固定重建，fresh 目录隔离；不得称历史 artifact 复现或挪用旧聚合 |
 | B-03 | 已解决 | 生成曾在 E 三臂后缺 `runs/v35_final/p8_final_report.json` 活动路径 | 已以相同 SHA 归档报告建立 I 盘链接，复用 E 输出后完成 9,000 生成 |
-| B-04 | 已解决 | SG 的 SD1.5 组件/依赖缺项 | 已补齐 I 盘模型、现有 link 与最小依赖，六组件 CPU load 通过；正式 GPU 兼容和吞吐仍待验证 |
+| B-04 | 已解决 | SG 的 SD1.5 组件/依赖缺项 | 已补齐 I 盘模型、现有 link 与最小依赖，六组件 CPU load 通过；正式750生成及统一评分已完成 |
 | B-05 | 资产替代限制 | AesPA 官方链接 t7 只有损坏 8MiB，不能完整解析 | 用 issue #9 推荐完整 VGG .pth；28 张量与 StyTr2 VGG 逐 bit 一致，可读 t7 前六层经官方 float32 转换一致；不能证明损坏文件不可读部分相同。正式结果需注明替代来源 |
 | B-06 | 统计支持限制 | StyleShot 745/750；部分历史方法仅聚合；部分等内容无括区/有效 draw 不足 | 缺失保留；不补造、不外推，不为补表无限新增生成 |
 | B-07 | 资源顺序依赖 | 同卡 GPU 串行；外部阶段等 core 释放锁 | 不是缺资产。unified core结束后，三个基线 GPU 阶段连续执行，再做CPU配对；单方法评分失败留日志并继续其他基线 |
-| B-08 | 已解决的同步问题 | 先前 GitHub push 网络失败 | 2026-11-30 00:07 前后 `git push origin main` 已成功到 `f44d2d2`；本地提交和3060逐文件 SHA 同步亦已完成 |
+| B-08 | 已解决的同步问题 | 先前 GitHub push 网络失败 | 历史文档记载2026-11-30曾成功推送至`f44d2d2`；其后远端另有并行提交，本轮已合并 |
 
 资产来源与校验详情：[外部基线资产证据](evidence/f1_external_baseline_assets.json)。热代码、权重和当前输入输出在 `I:\Latent_Style\WEAVE`（WSL `/mnt/i/Latent_Style/WEAVE`），冷归档才使用 F 盘与链接。未删除实验终点 checkpoint。
 
