@@ -1,0 +1,640 @@
+{
+  "protocol": "All750=test750 Cross600+Same150, same outputs, no Same150 bypass, S10",
+  "composite_formula": "ln(DINO-C)+0.5*(ln(DINO-S)+ln(CSD Top1 fraction))",
+  "higher_score_is_better": true,
+  "speed_note": "E 33.1 img/s, P 14.3 img/s are historical architecture-level paper warm-batch proxies, NOT newly benchmarked for R5 checkpoints; use only as provisional x positions.",
+  "points": [
+    {
+      "arm": "E00",
+      "core": "E",
+      "level": "l050",
+      "value": 0.5,
+      "n_total": 750,
+      "dino_c": 0.8359244877894719,
+      "dino_s": 0.45761096954842406,
+      "target_top1": 0.46266666666666667,
+      "target_top1_pct": 46.266666666666666,
+      "composite": -0.9554591425237713,
+      "speed_proxy_ips": 33.1,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "E00",
+      "core": "E",
+      "level": "l075",
+      "value": 0.75,
+      "n_total": 750,
+      "dino_c": 0.7665237194299698,
+      "dino_s": 0.49626889237761496,
+      "target_top1": 0.54,
+      "target_top1_pct": 54.0,
+      "composite": -0.9243013944583731,
+      "speed_proxy_ips": 33.1,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "E00",
+      "core": "E",
+      "level": "l100",
+      "value": 1.0,
+      "n_total": 750,
+      "dino_c": 0.5737628208994865,
+      "dino_s": 0.5314606246550878,
+      "target_top1": 0.7213333333333334,
+      "target_top1_pct": 72.13333333333334,
+      "composite": -1.0349292195936513,
+      "speed_proxy_ips": 33.1,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "E01",
+      "core": "E",
+      "level": "l050",
+      "value": 0.5,
+      "n_total": 750,
+      "dino_c": 0.8405681969324748,
+      "dino_s": 0.45685276955366133,
+      "target_top1": 0.45066666666666666,
+      "target_top1_pct": 45.06666666666666,
+      "composite": -0.9638879000578553,
+      "speed_proxy_ips": 33.1,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "E01",
+      "core": "E",
+      "level": "l075",
+      "value": 0.75,
+      "n_total": 750,
+      "dino_c": 0.7702336381673813,
+      "dino_s": 0.4948669082125028,
+      "target_top1": 0.54,
+      "target_top1_pct": 54.0,
+      "composite": -0.9208876661113576,
+      "speed_proxy_ips": 33.1,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "E01",
+      "core": "E",
+      "level": "l100",
+      "value": 1.0,
+      "n_total": 750,
+      "dino_c": 0.5716020345985889,
+      "dino_s": 0.5317128188312054,
+      "target_top1": 0.7586666666666667,
+      "target_top1_pct": 75.86666666666667,
+      "composite": -1.013234534464938,
+      "speed_proxy_ips": 33.1,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "E02",
+      "core": "E",
+      "level": "l050",
+      "value": 0.5,
+      "n_total": 750,
+      "dino_c": 0.8361235415538152,
+      "dino_s": 0.45891406923532485,
+      "target_top1": 0.45066666666666666,
+      "target_top1_pct": 45.06666666666666,
+      "composite": -0.9669387050823319,
+      "speed_proxy_ips": 33.1,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "E02",
+      "core": "E",
+      "level": "l075",
+      "value": 0.75,
+      "n_total": 750,
+      "dino_c": 0.7556714328328769,
+      "dino_s": 0.4946778069585562,
+      "target_top1": 0.576,
+      "target_top1_pct": 57.599999999999994,
+      "composite": -0.907896730757507,
+      "speed_proxy_ips": 33.1,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "E02",
+      "core": "E",
+      "level": "l100",
+      "value": 1.0,
+      "n_total": 750,
+      "dino_c": 0.5796590525905291,
+      "dino_s": 0.5242527181506157,
+      "target_top1": 0.7293333333333333,
+      "target_top1_pct": 72.93333333333332,
+      "composite": -1.0260181028913495,
+      "speed_proxy_ips": 33.1,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "E03",
+      "core": "E",
+      "level": "l050",
+      "value": 0.5,
+      "n_total": 750,
+      "dino_c": 0.8367898685932159,
+      "dino_s": 0.460574865569671,
+      "target_top1": 0.45866666666666667,
+      "target_top1_pct": 45.86666666666667,
+      "composite": -0.9555379986317388,
+      "speed_proxy_ips": 33.1,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "E03",
+      "core": "E",
+      "level": "l075",
+      "value": 0.75,
+      "n_total": 750,
+      "dino_c": 0.7610481184124946,
+      "dino_s": 0.4967739323526621,
+      "target_top1": 0.56,
+      "target_top1_pct": 56.00000000000001,
+      "composite": -0.9127780506679168,
+      "speed_proxy_ips": 33.1,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "E03",
+      "core": "E",
+      "level": "l100",
+      "value": 1.0,
+      "n_total": 750,
+      "dino_c": 0.5683707087635994,
+      "dino_s": 0.526997316678365,
+      "target_top1": 0.7306666666666667,
+      "target_top1_pct": 73.06666666666666,
+      "composite": -1.0421602877385183,
+      "speed_proxy_ips": 33.1,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "E04",
+      "core": "E",
+      "level": "l050",
+      "value": 0.5,
+      "n_total": 750,
+      "dino_c": 0.8414337399800619,
+      "dino_s": 0.4568831929887335,
+      "target_top1": 0.45066666666666666,
+      "target_top1_pct": 45.06666666666666,
+      "composite": -0.9628254223277488,
+      "speed_proxy_ips": 33.1,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "E04",
+      "core": "E",
+      "level": "l075",
+      "value": 0.75,
+      "n_total": 750,
+      "dino_c": 0.7658186551332474,
+      "dino_s": 0.4972047537316879,
+      "target_top1": 0.5666666666666667,
+      "target_top1_pct": 56.666666666666664,
+      "composite": -0.900178577911512,
+      "speed_proxy_ips": 33.1,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "E04",
+      "core": "E",
+      "level": "l100",
+      "value": 1.0,
+      "n_total": 750,
+      "dino_c": 0.5788038399418195,
+      "dino_s": 0.5319957902431488,
+      "target_top1": 0.732,
+      "target_top1_pct": 73.2,
+      "composite": -1.0183388838160086,
+      "speed_proxy_ips": 33.1,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "P00",
+      "core": "P",
+      "level": "s060",
+      "value": 0.6,
+      "n_total": 750,
+      "dino_c": 0.7989605263074239,
+      "dino_s": 0.49744979342073203,
+      "target_top1": 0.5013333333333333,
+      "target_top1_pct": 50.13333333333333,
+      "composite": -0.9188160924887132,
+      "speed_proxy_ips": 14.3,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "P00",
+      "core": "P",
+      "level": "s100",
+      "value": 1.0,
+      "n_total": 750,
+      "dino_c": 0.578686721165975,
+      "dino_s": 0.5689523098667463,
+      "target_top1": 0.5653333333333334,
+      "target_top1_pct": 56.53333333333334,
+      "composite": -1.1141432234422757,
+      "speed_proxy_ips": 14.3,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "P00",
+      "core": "P",
+      "level": "s150",
+      "value": 1.5,
+      "n_total": 750,
+      "dino_c": 0.4133622808530927,
+      "dino_s": 0.5834188792010149,
+      "target_top1": 0.6386666666666667,
+      "target_top1_pct": 63.866666666666674,
+      "composite": -1.3770421124541112,
+      "speed_proxy_ips": 14.3,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "P01",
+      "core": "P",
+      "level": "s060",
+      "value": 0.6,
+      "n_total": 750,
+      "dino_c": 0.7992799078226089,
+      "dino_s": 0.4963168820440769,
+      "target_top1": 0.49733333333333335,
+      "target_top1_pct": 49.733333333333334,
+      "composite": -0.9235618059072599,
+      "speed_proxy_ips": 14.3,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "P01",
+      "core": "P",
+      "level": "s100",
+      "value": 1.0,
+      "n_total": 750,
+      "dino_c": 0.5796299188534418,
+      "dino_s": 0.5683778328299522,
+      "target_top1": 0.5573333333333333,
+      "target_top1_pct": 55.733333333333334,
+      "composite": -1.1201457784223405,
+      "speed_proxy_ips": 14.3,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "P01",
+      "core": "P",
+      "level": "s150",
+      "value": 1.5,
+      "n_total": 750,
+      "dino_c": 0.41621264232198396,
+      "dino_s": 0.5820338673889637,
+      "target_top1": 0.6306666666666667,
+      "target_top1_pct": 63.06666666666667,
+      "composite": -1.3776612196866078,
+      "speed_proxy_ips": 14.3,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "P04",
+      "core": "P",
+      "level": "s060",
+      "value": 0.6,
+      "n_total": 750,
+      "dino_c": 0.8002529340585073,
+      "dino_s": 0.49783835396170617,
+      "target_top1": 0.49066666666666664,
+      "target_top1_pct": 49.06666666666666,
+      "composite": -0.9275624904355748,
+      "speed_proxy_ips": 14.3,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "P04",
+      "core": "P",
+      "level": "s100",
+      "value": 1.0,
+      "n_total": 750,
+      "dino_c": 0.5809337909817696,
+      "dino_s": 0.5810278537074725,
+      "target_top1": 0.6253333333333333,
+      "target_top1_pct": 62.53333333333333,
+      "composite": -1.049331995819295,
+      "speed_proxy_ips": 14.3,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "P04",
+      "core": "P",
+      "level": "s150",
+      "value": 1.5,
+      "n_total": 750,
+      "dino_c": 0.39605527868742746,
+      "dino_s": 0.6030228942632675,
+      "target_top1": 0.7613333333333333,
+      "target_top1_pct": 76.13333333333333,
+      "composite": -1.3154435411152523,
+      "speed_proxy_ips": 14.3,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "P05",
+      "core": "P",
+      "level": "s060",
+      "value": 0.6,
+      "n_total": 750,
+      "dino_c": 0.7904465140501659,
+      "dino_s": 0.4992707763289412,
+      "target_top1": 0.5066666666666667,
+      "target_top1_pct": 50.66666666666667,
+      "composite": -0.9224116086730778,
+      "speed_proxy_ips": 14.3,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "P05",
+      "core": "P",
+      "level": "s100",
+      "value": 1.0,
+      "n_total": 750,
+      "dino_c": 0.5629254225989183,
+      "dino_s": 0.5669289598067602,
+      "target_top1": 0.556,
+      "target_top1_pct": 55.60000000000001,
+      "composite": -1.1518622535077687,
+      "speed_proxy_ips": 14.3,
+      "speed_is_paper_proxy": true
+    },
+    {
+      "arm": "P05",
+      "core": "P",
+      "level": "s150",
+      "value": 1.5,
+      "n_total": 750,
+      "dino_c": 0.40824779794116817,
+      "dino_s": 0.5804266913135846,
+      "target_top1": 0.6066666666666667,
+      "target_top1_pct": 60.66666666666667,
+      "composite": -1.4177647204532708,
+      "speed_proxy_ips": 14.3,
+      "speed_is_paper_proxy": true
+    }
+  ],
+  "paired_deltas": [
+    {
+      "arm": "E01",
+      "control": "E00",
+      "level": "l050",
+      "delta_score": -0.008428757534083786,
+      "score_ci95": [
+        -0.025588314845874822,
+        0.009495407441228159
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    },
+    {
+      "arm": "E01",
+      "control": "E00",
+      "level": "l075",
+      "delta_score": 0.0034137283470158097,
+      "score_ci95": [
+        -0.01381230206135243,
+        0.021038195848511385
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    },
+    {
+      "arm": "E01",
+      "control": "E00",
+      "level": "l100",
+      "delta_score": 0.02169468512871231,
+      "score_ci95": [
+        0.004905733728936625,
+        0.0400478316235555
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    },
+    {
+      "arm": "E02",
+      "control": "E00",
+      "level": "l050",
+      "delta_score": -0.011479562558560752,
+      "score_ci95": [
+        -0.02755382999962868,
+        0.005029681003978147
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    },
+    {
+      "arm": "E02",
+      "control": "E00",
+      "level": "l075",
+      "delta_score": 0.016404663700866906,
+      "score_ci95": [
+        -0.0028832143186620545,
+        0.03610272168633146
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    },
+    {
+      "arm": "E02",
+      "control": "E00",
+      "level": "l100",
+      "delta_score": 0.00891111670230127,
+      "score_ci95": [
+        -0.00728138170164343,
+        0.025940454563536577
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    },
+    {
+      "arm": "E03",
+      "control": "E00",
+      "level": "l050",
+      "delta_score": -7.885610796809495e-05,
+      "score_ci95": [
+        -0.017588840073487978,
+        0.01746149310037482
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    },
+    {
+      "arm": "E03",
+      "control": "E00",
+      "level": "l075",
+      "delta_score": 0.011523343790456941,
+      "score_ci95": [
+        -0.005084162463546337,
+        0.02830467406349699
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    },
+    {
+      "arm": "E03",
+      "control": "E00",
+      "level": "l100",
+      "delta_score": -0.007231068144866848,
+      "score_ci95": [
+        -0.025565375860586343,
+        0.011696947161033665
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    },
+    {
+      "arm": "E04",
+      "control": "E00",
+      "level": "l050",
+      "delta_score": -0.007366279803978193,
+      "score_ci95": [
+        -0.024719123917666938,
+        0.010486612874181586
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    },
+    {
+      "arm": "E04",
+      "control": "E00",
+      "level": "l075",
+      "delta_score": 0.024122816546861103,
+      "score_ci95": [
+        0.00906092442959897,
+        0.039294964302225587
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    },
+    {
+      "arm": "E04",
+      "control": "E00",
+      "level": "l100",
+      "delta_score": 0.016590335777642906,
+      "score_ci95": [
+        -0.0011102369919905818,
+        0.03549943359554181
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    },
+    {
+      "arm": "P01",
+      "control": "P00",
+      "level": "s060",
+      "delta_score": -0.004745713418546682,
+      "score_ci95": [
+        -0.014580582700583758,
+        0.0047675902619697865
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    },
+    {
+      "arm": "P01",
+      "control": "P00",
+      "level": "s100",
+      "delta_score": -0.006002554980065078,
+      "score_ci95": [
+        -0.022368220067004767,
+        0.009403976888276051
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    },
+    {
+      "arm": "P01",
+      "control": "P00",
+      "level": "s150",
+      "delta_score": -0.0006191072324961411,
+      "score_ci95": [
+        -0.018908428319153757,
+        0.01837431425842859
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    },
+    {
+      "arm": "P04",
+      "control": "P00",
+      "level": "s060",
+      "delta_score": -0.008746397946861717,
+      "score_ci95": [
+        -0.021129264598189073,
+        0.003141138394217641
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    },
+    {
+      "arm": "P04",
+      "control": "P00",
+      "level": "s100",
+      "delta_score": 0.06481122762298064,
+      "score_ci95": [
+        0.04580061773177314,
+        0.0839988037224296
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    },
+    {
+      "arm": "P04",
+      "control": "P00",
+      "level": "s150",
+      "delta_score": 0.06159857133885893,
+      "score_ci95": [
+        0.03858420376724736,
+        0.08411667488311837
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    },
+    {
+      "arm": "P05",
+      "control": "P00",
+      "level": "s060",
+      "delta_score": -0.003595516184364822,
+      "score_ci95": [
+        -0.01709894161422012,
+        0.00987299464203346
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    },
+    {
+      "arm": "P05",
+      "control": "P00",
+      "level": "s100",
+      "delta_score": -0.03771903006549282,
+      "score_ci95": [
+        -0.057011385754201074,
+        -0.017795014979878843
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    },
+    {
+      "arm": "P05",
+      "control": "P00",
+      "level": "s150",
+      "delta_score": -0.040722607999160054,
+      "score_ci95": [
+        -0.0626634546288991,
+        -0.018327407539317876
+      ],
+      "bootstrap_unit": "150 source-image clusters, all five target tasks resampled jointly",
+      "n_tasks": 750
+    }
+  ]
+}
