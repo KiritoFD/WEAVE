@@ -118,7 +118,13 @@ def append_v37_views(root: Path, fig_dir: Path, baseline):
     fragment = interactive(panels)
     (fig_dir / "v37_pareto.html").write_text('<!doctype html><html><head><meta charset="utf-8"></head><body>' + fragment + '</body></html>', encoding="utf-8")
     latest = fig_dir / "cleave_pareto_latest.html"
-    latest.write_text(latest.read_text(encoding="utf-8").replace("</body>", fragment + "</body>"), encoding="utf-8")
+    latest_text = latest.read_text(encoding="utf-8")
+    latest_text = re.sub(r"\s*<!-- F1_FRESH_PARETO_BEGIN -->.*?<!-- F1_FRESH_PARETO_END -->", "", latest_text, flags=re.S)
+    f1_section = '''<!-- F1_FRESH_PARETO_BEGIN -->
+<section id="f1-fresh-pareto" aria-label="Independent fresh F1 artist holdout" style="margin-top:24px"><h2 style="font:600 20px system-ui">Fresh F1 · Independent Artist Holdout</h2><p style="font:13px system-ui">750 cross tasks; separate from historical Holdout750 and Cross600. Wrong-reference controls are excluded from quality frontiers.</p><iframe title="Fresh F1 content-style and recognition Pareto plots" src="r3_f1_pareto.html" loading="lazy" style="width:100%;height:930px;border:0;background:white"></iframe><p><a href="r3_f1_pareto.html">Open interactive F1 view</a> · <a href="r3_f1_pareto.svg">Open F1 vector SVG</a></p></section>
+<!-- F1_FRESH_PARETO_END -->'''
+    latest_text = latest_text.replace("</body>", fragment + "\n" + f1_section + "</body>")
+    latest.write_text(latest_text, encoding="utf-8")
     # Append independent protocol panels to the current vector artifact without blending frontiers.
     svg = fig_dir / "cleave_pareto_latest.svg"
     text = svg.read_text(encoding="utf-8")

@@ -1,0 +1,106 @@
+{
+  "schema": "n1_vlm_calibration_v1",
+  "status": "reject",
+  "gate": {
+    "json_valid_min": 0.95,
+    "identical_tie_min": 0.75,
+    "target_correct_min": 0.75,
+    "structure_correct_min": 0.75,
+    "position_consistency_min": 0.75,
+    "decisive_x_bias_max": 0.25
+  },
+  "checks": {
+    "json_valid": true,
+    "identical_tie": true,
+    "target_correct": false,
+    "structure_correct": false,
+    "position_consistency": true,
+    "position_bias": true,
+    "first_response_json_valid": true
+  },
+  "n_valid_calls": 24,
+  "n_expected_calls": 24,
+  "control_rates": {
+    "identical": 1.0,
+    "target": 0.0,
+    "structure": 0.0
+  },
+  "control_valid_counts": {
+    "identical": 8,
+    "target": 8,
+    "structure": 8
+  },
+  "first_response_json_valid_rate": 1.0,
+  "total_attempts": 24,
+  "complete_two_position_pairs": 12,
+  "position_consistency": 1.0,
+  "decisive_x_bias": 0.0,
+  "seconds_per_call": {
+    "mean": 6.788771006094369,
+    "p50": 6.716528992983513,
+    "p95": 7.183238598878961
+  },
+  "formal_gate": "No formal judging on calibration failure; no prompt changes to remove negative results",
+  "generation_config": {
+    "temperature": 0,
+    "seed": 20261130,
+    "max_tokens": 384,
+    "ctx_size": 8192,
+    "image_side": 512,
+    "timeout_seconds": 180,
+    "parallel_requests": 1,
+    "image_labels": true,
+    "cache_prompt": false,
+    "image_min_tokens": 1024,
+    "request_schema": "OpenAI chat.completions with labelled image_url data URI",
+    "transport_revision": "Explicit image role labels; no cross-request prompt cache; llama Qwen-VL grounding minimum"
+  },
+  "server_config": {
+    "cwd": "/mnt/i/Latent_Style/llama-b12847/llama-b12847",
+    "binary_path": "/mnt/i/Latent_Style/llama-b12847/llama-b12847/llama-server",
+    "env": {
+      "LD_LIBRARY_PATH": "/mnt/i/Latent_Style/llama-b12847/noble-libs/usr/lib/x86_64-linux-gnu:/mnt/i/Latent_Style/llama-b12847/llama-b12847:/mnt/i/Latent_Style/weights/llama-b12847-cuda12.8/cudart-llama-b12847-bin-ubuntu-cuda-12.8-x64:/usr/lib/wsl/lib"
+    },
+    "url": "http://127.0.0.1:8091",
+    "binary_sha256": "242062f13bdbf3497bd4aed66b61cdba774b677a756f13e8edc71bccca4f3dd9",
+    "binary_sha256_verified": true,
+    "help_sha256": "d56492216fc0c9d191325276436941a8e2e19345f655f37698f7b8a1c74498bf",
+    "help_sha256_verified": true,
+    "llama_revision": "e18d1b21505423004e48b85403e3c699407e97c1",
+    "release": "b12847",
+    "loader_path": "/mnt/i/Latent_Style/llama-b12847/noble-libs/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+    "loader_sha256": "1d7133d7b9f94465978b2ae8d21ca3751c8dfaaecaa2d462aeaf1ec50e5c3a90",
+    "isolated_runtime": "Ubuntu Noble libc/libstdc++ extracted under I-drive prefix; system libraries unchanged",
+    "launch_policy": "N0/N1 serial runner only; not launched during asset preparation"
+  },
+  "binary_sha256": "242062f13bdbf3497bd4aed66b61cdba774b677a756f13e8edc71bccca4f3dd9",
+  "model_hashes": {
+    "language_model_q4_k_m": "08b4e59684acb6262e3b127dbaee3bf0d6d29b0f364ac346a18467e9354f9972",
+    "vision_projector_fp16": "c24a7f5fcfc68286f0a217023b6738e73bea4f11787a43e8238d4bb1b8604cde"
+  },
+  "gpu_memory_monitor": {
+    "schema": "n1_gpu_memory_samples_v1",
+    "interval_ms": 200,
+    "sample_count": 999,
+    "baseline_used_mib": 595,
+    "total_mib": 12288,
+    "peak_used_mib": 7348,
+    "by_phase": {
+      "server_startup": {
+        "n_samples": 175,
+        "peak_used_mib": 7280
+      },
+      "N0": {
+        "n_samples": 824,
+        "peak_used_mib": 7348
+      },
+      "N1_FORMAL": {
+        "n_samples": 0,
+        "peak_used_mib": null
+      }
+    },
+    "samples_path": "runs/paper_evidence_r3/n1_3060/judge_qwen25/gpu_memory_samples.jsonl"
+  },
+  "protocol_hash": "564ff26e4144c5e0850562070e38b2ff89b3d1d7c15d378c1d0bd6c6de3989c4",
+  "completed_utc": "2026-11-30T04:26:54.763857+00:00"
+}

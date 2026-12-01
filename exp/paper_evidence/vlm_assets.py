@@ -240,7 +240,7 @@ def runtime_draft(*, model_dir=ASSET_DIR, output=RUNTIME):
     model_dir = Path(model_dir)
     loader = LLAMA_PREFIX / "noble-libs/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
     library_dirs = (LLAMA_PREFIX / "noble-libs/usr/lib/x86_64-linux-gnu",
-                    LLAMA_DIR, LLAMA_CUDART)
+                    LLAMA_DIR, LLAMA_CUDART, Path("/usr/lib/wsl/lib"))
     library_path = ":".join(str(path) for path in library_dirs)
     binary = LLAMA_DIR / "llama-server"
     image_model = model_dir / "Qwen3VL-8B-Instruct-Q4_K_M.gguf"
@@ -270,7 +270,8 @@ def runtime_draft(*, model_dir=ASSET_DIR, output=RUNTIME):
                         "-m", str(image_model), "--mmproj", str(mmproj),
                         "--host", "127.0.0.1", "--port", "8091", "--ctx-size", "8192",
                         "--parallel", "1", "--gpu-layers", "auto", "--flash-attn", "on",
-                        "--batch-size", "1024", "--ubatch-size", "256"],
+                        "--batch-size", "1024", "--ubatch-size", "256",
+                        "--image-min-tokens", "1024"],
             "binary_path": str(binary),
             "env": {"LD_LIBRARY_PATH": library_path},
             "url": "http://127.0.0.1:8091", "binary_sha256": SERVER_SHA,
@@ -283,14 +284,21 @@ def runtime_draft(*, model_dir=ASSET_DIR, output=RUNTIME):
         },
         "generation": {"temperature": 0, "seed": 20261130, "max_tokens": 384,
                        "ctx_size": 8192, "image_side": 512, "timeout_seconds": 180,
-                       "parallel_requests": 1, "request_schema": "OpenAI chat.completions with image_url data URI"},
+                       "parallel_requests": 1, "image_labels": True, "cache_prompt": False,
+                       "image_min_tokens": 1024,
+                       "request_schema": "OpenAI chat.completions with labelled image_url data URI",
+                       "transport_revision": "Explicit image role labels; no cross-request prompt cache; llama Qwen-VL grounding minimum"},
         "precision": "Q4_K_M language weights + FP16 vision projector",
         "calibration": {"status": "pending N0", "formal_results_must_not_start_until_pass": True},
         "drafted_utc": _utc(),
     }
     payload["all_assets_ready"] = all(item["verified"] for item in payload["files"])
+    payload["model_ready"] = payload["all_assets_ready"]
+    payload["cuda_libraries_present"] = all((LLAMA_CUDART / name).is_file()
+        for name in ("libcudart.so.12", "libcublas.so.12", "libcublasLt.so.12"))
     payload["server_ready"] = (payload["server"]["binary_sha256_verified"]
                                 and payload["server"]["help_sha256_verified"]
+                                and payload["cuda_libraries_present"]
                                 and sha(loader) == LOADER_SHA if loader.is_file() else False)
     Path(output).parent.mkdir(parents=True, exist_ok=True)
     write(output, payload)

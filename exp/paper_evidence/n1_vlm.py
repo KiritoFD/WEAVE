@@ -125,10 +125,14 @@ def validate_runtime(path):
     require(runtime.get("schema") == "n1_vlm_runtime_v1", "Unsupported runtime manifest")
     files = runtime.get("files", [])
     require(len(files) >= 2, "Need model and FP16 vision file identities")
-    from .vlm_assets import FILES
-    expected_files = {item["sha256"] for item in FILES.values()}
+    from . import vlm_assets, vlm_fallback
+    catalog = {module.REPO_ID: module for module in (vlm_assets, vlm_fallback)}
+    model = catalog.get(runtime.get("model_id"))
+    require(model is not None and runtime.get("model_revision") == model.REVISION,
+            "Runtime model/revision is outside the pinned primary and planned fallback")
+    expected_files = {item["sha256"] for item in model.FILES.values()}
     require(expected_files.issubset({item["sha256"] for item in files}),
-            "Runtime must use the reviewed official Q4_K_M and FP16 vision hashes")
+            "Runtime must use its pinned Q4_K_M and FP16 vision hashes")
     for item in files:
         file = Path(item["path"])
         expected_hash = item.get("sha256", item.get("expected_sha256"))
@@ -268,16 +272,22 @@ def request_body(pair, order, runtime):
     if order:
         roles[-2:] = ["candidate_b", "candidate_a"]
     images, identities = [], []
-    for role in roles:
+    generation = runtime["generation"]
+    labels = ["Image 1: Content Source", "Image 2: Style Reference",
+              "Image 3: Candidate X", "Image 4: Candidate Y"]
+    for index, role in enumerate(roles):
         uri, identity = image_uri(pair["images"][role])
+        if generation.get("image_labels"):
+            images.append({"type": "text", "text": labels[index]})
         images.append({"type": "image_url", "image_url": {"url": uri}})
         identities.append(identity)
-    generation = runtime["generation"]
     body = {"model": runtime.get("model_id", "qwen3-vl-8b-instruct"),
             "messages": [{"role": "user", "content": images + [{"type": "text", "text": prompt}]}],
             "temperature": 0, "seed": SEED, "max_tokens": generation["max_tokens"],
             "response_format": {"type": "json_object"},
             "chat_template_kwargs": {"enable_thinking": False}}
+    if "cache_prompt" in generation:
+        body["cache_prompt"] = generation["cache_prompt"]
     return body, {"prompt": prompt, "image_order": roles, "images": identities,
                   "generation": generation, "serialized_body_sha256": digest(body)}
 
