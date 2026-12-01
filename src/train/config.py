@@ -59,8 +59,16 @@ class PCoreConfig:
     muon_mode: str = "relative_rms"
     muon_weight_decay_mode: str = "adamw_matched"
     y16_full_batch: bool = False
+    disable_y16: bool = False
     swd_policy: str = "first6"
     pixel_cap_ratio: float = 0.25
+    compute_dtype: str = "bf16"
+    channels_last: bool = True
+    fused_adamw: bool = True
+    compile_mode: str = "none"
+    cuda_graph: bool = False
+    r6_zero_copy: bool = False
+    ema_weights: tuple[str, ...] = ()
 
     def validate(self) -> None:
         _validate_optimization(self)
@@ -68,6 +76,8 @@ class PCoreConfig:
             raise TypeError("P disable_s10_swd must be a JSON boolean")
         if not isinstance(self.y16_full_batch, bool):
             raise TypeError("P y16_full_batch must be a JSON boolean")
+        if not isinstance(self.disable_y16, bool):
+            raise TypeError("P disable_y16 must be a JSON boolean")
         if self.optimizer not in {"adamw", "muon_adamw"}:
             raise ValueError("unsupported P optimizer")
         if self.muon_calibration_path is not None and not isinstance(self.muon_calibration_path, str):
@@ -94,6 +104,12 @@ class PCoreConfig:
             raise ValueError("P micro must be positive and divide batch_size")
         if not 0 <= self.min_lr <= self.lr:
             raise ValueError("P min_lr must be between zero and lr")
+        if self.compute_dtype not in {"bf16", "fp32"} or self.compile_mode not in {"none", "regional"}:
+            raise ValueError("invalid P runtime precision or compile mode")
+        if any(type(value) is not bool for value in (self.channels_last, self.fused_adamw, self.cuda_graph, self.r6_zero_copy)):
+            raise TypeError("P runtime switches must be JSON booleans")
+        if self.ema_weights and (len(self.ema_weights) != 6 or "fixed_996" not in self.ema_weights):
+            raise ValueError("P EMA contract must select six tracks including fixed_996")
 
 
 @dataclass(frozen=True)
@@ -130,8 +146,19 @@ class ECoreConfig:
     disable_patch_swd: bool = False
     disable_moment_matching: bool = False
     include_vgg_discriminator: bool = True
+    disable_gss: bool = False
+    disable_lcn: bool = False
+    include_gan_discriminator: bool = True
+    include_cnx_discriminator: bool = True
     style_scale: float = 1.0
     checkpoint_interval: int = 200
+    compute_dtype: str = "bf16"
+    channels_last: bool = True
+    fused_adamw: bool = True
+    compile_mode: str = "none"
+    cuda_graph: bool = False
+    r6_zero_copy: bool = False
+    ema_weights: tuple[str, ...] = ()
 
     def validate(self) -> None:
         _validate_optimization(self)
@@ -159,8 +186,16 @@ class ECoreConfig:
             raise ValueError("invalid E Muon momentum, Newton-Schulz steps or decay mode")
         if (not isinstance(self.disable_patch_swd, bool)
                 or not isinstance(self.disable_moment_matching, bool)
-                or not isinstance(self.include_vgg_discriminator, bool)):
-            raise TypeError("E texture objectives and discriminator feature flags must be JSON booleans")
+                or not isinstance(self.include_vgg_discriminator, bool)
+                or not isinstance(self.disable_gss, bool)
+                or not isinstance(self.disable_lcn, bool)
+                or not isinstance(self.include_gan_discriminator, bool)
+                or not isinstance(self.include_cnx_discriminator, bool)
+                or any(type(value) is not bool for value in
+                       (self.channels_last, self.fused_adamw, self.cuda_graph, self.r6_zero_copy))):
+            raise TypeError("E loss and discriminator switches must be JSON booleans")
+        if self.ema_weights and (len(self.ema_weights) != 6 or "fixed_994" not in self.ema_weights):
+            raise ValueError("E EMA contract must select six tracks including fixed_994")
         if self.micro <= 0 or self.batch_size % self.micro or not 0 < self.pixel_micro <= self.micro:
             raise ValueError("E batch must divide into microbatches; pixel_micro must fit micro")
         if self.discriminator_lr <= 0 or self.discriminator_weight_decay < 0:
@@ -171,6 +206,10 @@ class ECoreConfig:
             raise ValueError("invalid E LR floor or discriminator gradient clip")
         if min(self.pixel_weight, self.adversarial_weight, self.adversarial_start) < 0 or self.adversarial_ramp <= 0:
             raise ValueError("invalid E pixel/adversarial weights or ramp")
+        if self.compute_dtype not in {"bf16", "fp32"} or self.compile_mode not in {"none", "regional"}:
+            raise ValueError("invalid E runtime precision or compile mode")
+        if any(type(value) is not bool for value in (self.channels_last, self.fused_adamw, self.cuda_graph)):
+            raise TypeError("E runtime switches must be JSON booleans")
 
 
 def _validate_optimization(config) -> None:
@@ -204,7 +243,7 @@ def _parse(cls, payload):
     unknown = set(values) - {item.name for item in fields(cls)}
     if unknown:
         raise ValueError(f"unknown {cls.__name__} fields: {sorted(unknown)}")
-    for name in ("betas", "discriminator_betas"):
+    for name in ("betas", "discriminator_betas", "ema_weights"):
         if name in values:
             values[name] = tuple(values[name])
     result = cls(**values)

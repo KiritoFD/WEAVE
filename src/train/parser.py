@@ -2,10 +2,10 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-import hashlib
 import json
 from pathlib import Path
 import traceback
+import time
 
 from src.train.args import build_parser
 from src.train.config import TrainingRequest
@@ -20,12 +20,9 @@ def _atomic_json(path: Path, payload) -> None:
     temp.replace(path)
 
 
-def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(8 * 1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+def _is_r6_request(request: TrainingRequest) -> bool:
+    return request.scratch and any((request.p.r6_zero_copy if core == "P" else request.e.r6_zero_copy)
+                                   for core in request.cores)
 
 
 def _source_manifest(root: Path) -> dict:
@@ -42,17 +39,11 @@ def _source_manifest(root: Path) -> dict:
     files.extend(sorted((root / "exp/v34_frontier").glob("*.py")))
     files.extend(sorted((root / "exp/v35_final").glob("*.py")))
     files = sorted({path for path in files if path.is_file()})
-    rows = {path.relative_to(root).as_posix(): _sha256_file(path) for path in files}
-    aggregate = hashlib.sha256(json.dumps(rows, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    return {"sha256": aggregate, "files": rows}
+    return {"files": [path.relative_to(root).as_posix() for path in files]}
 
 
 def _hash_assets(asset_summary: dict) -> dict:
-    result = {}
-    for name, row in asset_summary.get("files", {}).items():
-        path = Path(row["path"])
-        result[name] = _sha256_file(path)
-    return result
+    return {name: row["path"] for name, row in asset_summary.get("files", {}).items()}
 
 
 def load_request(path: Path) -> tuple[TrainingRequest, dict]:
@@ -62,6 +53,37 @@ def load_request(path: Path) -> tuple[TrainingRequest, dict]:
 
 def validate_assets(request: TrainingRequest, root: Path) -> dict:
     assets = request.assets.resolve(root)
+    if _is_r6_request(request):
+        fixed = {"ccf_pool": root / "runs/v18/cache/ccf_pool_cache.pt",
+                 "cnx_stiefel": root / "runs/v32_nodino/cache/cnx_stiefel_cache.pt",
+                 "cnx_bank": root / "runs/v32_nodino/cache/k8_cnx417_bank.pt",
+                 "test750_struct": root / "runs/v18/cache/test750_struct_cache.pt",
+                 "e_pool": root / "runs/v28_unified/pools/pool_V22_clean.pt"}
+        needed = {"ccf_pool", "cnx_stiefel"}
+        if "P" in request.cores:
+            needed |= {"pool_c", "cnx_bank"}
+            if request.evaluate:
+                needed.add("eval_ecore_checkpoint")
+        if "E" in request.cores:
+            needed.add("e_pool")
+            e = request.e
+            if (not e.disable_moment_matching or not e.disable_gss or e.include_vgg_discriminator
+                    or (e.include_gan_discriminator and e.include_vgg_discriminator)):
+                needed.add("vgg16")
+            if e.include_cnx_discriminator and e.include_gan_discriminator:
+                needed.add("convnext")
+            if request.evaluate:
+                needed |= {"s10", "test750_struct"}
+        if "P" in request.cores and request.evaluate:
+            needed |= {"s10", "test750_struct"}
+        runtime_assets = {key: str(assets[key]) for key in ("pool_c", "convnext", "vgg16", "s10",
+                                                              "eval_ecore_checkpoint") if key in needed}
+        runtime_loads = {**{key: str(fixed[key]) for key in needed if key in fixed}, **runtime_assets}
+        missing = [f"{name}: {path}" for name, path in runtime_loads.items() if not Path(path).is_file()]
+        if missing:
+            raise FileNotFoundError("missing R6 runtime assets: " + ", ".join(missing))
+        return {"files": {key: {"path": value} for key, value in runtime_assets.items()},
+                "runtime_loads": runtime_loads}
     fixed_required = {"ccf_pool", "cnx_stiefel"}
     passed_required = set()
     if "E" in request.cores:
@@ -109,12 +131,12 @@ def validate_assets(request: TrainingRequest, root: Path) -> dict:
                       for key, path in sorted(resolved.items())}, "pools": schemas}
 
 
-def validate_contract(request: TrainingRequest, root: Path, run_root: Path) -> dict:
+def validate_contract(request: TrainingRequest, root: Path, run_root: Path, *, should_stop=None) -> dict:
     from src.train.core.p_core import train_pcore_v35
     from src.train.core.e_core import train_ecore_nodino
     contracts = {}
     for core in request.cores:
-        function, args, kwargs = trainer_call(request, core, root, run_root)
+        function, args, kwargs = trainer_call(request, core, root, run_root, should_stop=should_stop)
         import inspect
         inspect.signature(function).bind(*args, **kwargs)
         contracts[core] = {"trainer": f"{function.__module__}.{function.__name__}",
@@ -132,21 +154,26 @@ def _inside(root: Path, output_dir: str, run_name: str) -> Path:
 
 
 def _run_single(request: TrainingRequest, raw: dict, root: Path, *, check: bool,
-                smoke_steps: int | None = None, verified_provenance: dict | None = None) -> dict:
+                smoke_steps: int | None = None, verified_provenance: dict | None = None,
+                should_stop=None) -> dict:
     if smoke_steps is not None:
         smoke_tag = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f")
         request = TrainingRequest.from_dict({**request.to_dict(), "smoke_steps": smoke_steps,
-                                             "output_dir": str(Path(request.output_dir) / f"smoke_{smoke_steps}step_{smoke_tag}")})
+                                             "output_dir": str(Path(request.output_dir) / f"smoke_{smoke_steps}step_{smoke_tag}"),
+                                             "evaluate": False})
     run_root = _inside(root, request.output_dir, request.run_name)
-    if request.scratch and not request.smoke_steps and not verified_provenance:
+    r6 = _is_r6_request(request)
+    if request.scratch and not request.smoke_steps and not verified_provenance and not r6:
         asset_summary = validate_assets(request, root)
-        provenance = {"source_sha256": _source_manifest(root)["sha256"],
-                      "assets_sha256": hashlib.sha256(json.dumps(_hash_assets(asset_summary), sort_keys=True).encode()).hexdigest()}
+        provenance = {"source_files": json.dumps(_source_manifest(root)["files"]),
+                      "assets": json.dumps(_hash_assets(asset_summary), sort_keys=True)}
         request = TrainingRequest.from_dict({**request.to_dict(), "provenance": provenance})
-    digest = request_sha256(request)
-    summary = {"config_sha256": digest, "run_dir": str(run_root), "request": request.to_dict(),
-               "assets": validate_assets(request, root),
-               "trainers": validate_contract(request, root, run_root)}
+    digest = None if r6 else request_sha256(request)
+    summary = {"run_dir": str(run_root), "request": request.to_dict(),
+               "assets": ({"configured": request.assets.__dict__} if r6 else validate_assets(request, root)),
+               "trainers": validate_contract(request, root, run_root, should_stop=should_stop)}
+    if digest is not None:
+        summary["config_sha256"] = digest
     if check:
         print(json.dumps({"status": "READY", **summary}, indent=2, ensure_ascii=False, default=str))
         return summary
@@ -158,14 +185,15 @@ def _run_single(request: TrainingRequest, raw: dict, root: Path, *, check: bool,
     try:
         prior = json.loads(status_path.read_text(encoding="utf-8")) if status_path.exists() else {}
         if prior.get("status") == "DONE":
-            if prior.get("config_sha256") != digest:
-                raise ValueError("completed run has a different recipe hash")
+            if (prior.get("request") != request.to_dict()) if r6 else (prior.get("config_sha256") != digest):
+                raise ValueError("completed run has a different recipe")
             return prior
-        if prior and prior.get("config_sha256") != digest:
+        if prior and ((prior.get("request") != request.to_dict()) if r6 else (prior.get("config_sha256") != digest)):
             raise ValueError("run is resumable only with its original request JSON")
         _atomic_json(run_root / "config/input.json", raw)
         _atomic_json(run_root / "config/effective.json", summary)
-        state = {**prior, "status": "RUNNING", "config_sha256": digest,
+        state = {**prior, "status": "RUNNING", **({} if digest is None else {"config_sha256": digest}),
+                 "request": request.to_dict(),
                  "started_utc": prior.get("started_utc", datetime.now(timezone.utc).isoformat()),
                  "cores": prior.get("cores", {})}
         state.pop("traceback", None)
@@ -174,7 +202,12 @@ def _run_single(request: TrainingRequest, raw: dict, root: Path, *, check: bool,
             state["cores"][core] = value
             _atomic_json(status_path, state)
         try:
-            result = execute_request(request, root=root, run_root=run_root, on_core_update=update)
+            result = execute_request(request, root=root, run_root=run_root, on_core_update=update,
+                                     should_stop=should_stop)
+        except InterruptedError as exc:
+            state.update(status="PENDING", interruption=str(exc), cores=state["cores"])
+            _atomic_json(status_path, state)
+            raise
         except Exception:
             state.update(status="FAILED", traceback=traceback.format_exc())
             _atomic_json(status_path, state)
@@ -199,13 +232,18 @@ def _run_matrix(plan: dict, root: Path, *, check: bool, only: list[str] | None,
     if only:
         selected = set(only)
         arms = [arm for arm in arms if arm["id"] in selected]
+    smoke_tag = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f") if smoke_steps is not None else None
     active_output = (str(Path(plan["output_dir"]) / plan["resume_run_name"])
                      if plan.get("resume_run_name") else plan["output_dir"])
+    if smoke_steps is not None:
+        active_output = str(Path(active_output) / f"smoke_{smoke_steps}step_{smoke_tag}")
     plan_dir = _inside(root, active_output, plan["run_name"])
     _atomic_json(plan_dir / "resolved_plan.json", {**plan, "selected": [a["id"] for a in arms]})
     state_path = plan_dir / "queue_state.json"
     state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {"arms": {}}
     state.setdefault("arms", {})
+    if smoke_steps is not None:
+        state = {"arms": {}}
     if not check:
         plan_lock = plan_dir / ".matrix.lock"
         plan_dir.mkdir(parents=True, exist_ok=True)
@@ -220,8 +258,10 @@ def _run_matrix(plan: dict, root: Path, *, check: bool, only: list[str] | None,
         plan_lock = None
     failures = []
     source_manifest = None
-    cached_asset_hashes = {}
-    smoke_tag = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f") if smoke_steps is not None else None
+    cached_asset_manifest = None
+    r6_matrix = plan.get("kind") == "r6_1_resolved_plan"
+    deadline = time.monotonic() + plan["execution_budget_minutes"] * 60 if r6_matrix and not check else None
+    should_stop = (lambda: time.monotonic() >= deadline) if deadline is not None else None
     try:
         for arm in arms:
             arm_id = arm["id"]
@@ -237,54 +277,78 @@ def _run_matrix(plan: dict, root: Path, *, check: bool, only: list[str] | None,
             request = TrainingRequest.from_dict(arm["request"])
             if smoke_steps is not None:
                 request = TrainingRequest.from_dict({**request.to_dict(), "smoke_steps": smoke_steps,
-                                                     "output_dir": str(Path(request.output_dir) / f"smoke_{smoke_steps}step_{smoke_tag}")})
+                                                     "output_dir": str(Path(request.output_dir) / f"smoke_{smoke_steps}step_{smoke_tag}"),
+                                                     "evaluate": False})
             run_root = _inside(root, request.output_dir, request.run_name)
-            if request.scratch and not request.smoke_steps:
+            r6 = _is_r6_request(request)
+            if should_stop is not None and should_stop():
+                state["arms"][arm_id] = {"status": "PENDING", "reason": "execution budget exhausted"}
+                break
+            if request.scratch and not request.smoke_steps and not r6:
                 asset_summary = validate_assets(request, root)
                 if source_manifest is None:
                     source_manifest = _source_manifest(root)
                 asset_hashes = {}
                 for name, row in asset_summary.get("files", {}).items():
                     path = Path(row["path"])
-                    cache_key = str(path.resolve())
-                    if cache_key not in cached_asset_hashes:
-                        cached_asset_hashes[cache_key] = _sha256_file(path)
-                    asset_hashes[name] = cached_asset_hashes[cache_key]
-                provenance = {"source_sha256": source_manifest["sha256"],
-                              "assets_sha256": hashlib.sha256(json.dumps(asset_hashes, sort_keys=True).encode()).hexdigest()}
+                    asset_hashes[name] = str(path)
+                provenance = {"source_files": json.dumps(source_manifest["files"]),
+                              "assets": json.dumps(asset_hashes, sort_keys=True)}
                 request = TrainingRequest.from_dict({**request.to_dict(), "provenance": provenance})
-            digest = request_sha256(request)
+            digest = None if r6 else request_sha256(request)
             prior = state["arms"].get(arm_id, {})
             if plan.get("init_dir"):
                 prior = {}
             if plan.get("resume_run_name") and prior.get("status") not in {"DONE", "TRAINED"}:
                 prior = {}
             if prior.get("status") in {"DONE", "TRAINED", "SKIPPED"} and smoke_steps is None and not check:
-                if prior.get("config_sha256") not in (None, digest):
-                    raise ValueError(f"arm {arm_id} prior state recipe hash mismatch")
+                same_recipe = prior.get("request") == request.to_dict() if r6 else prior.get("config_sha256") in (None, digest)
+                if not same_recipe:
+                    raise ValueError(f"arm {arm_id} prior state recipe mismatch")
                 continue
             try:
-                checked = {"config_sha256": digest, "run_dir": str(run_root), "request": request.to_dict(),
-                           "assets": validate_assets(request, root),
-                           "trainers": validate_contract(request, root, run_root)}
+                checked = {"run_dir": str(run_root), "request": request.to_dict(),
+                           "assets": ({"configured": request.assets.__dict__} if r6 else validate_assets(request, root)),
+                           "trainers": validate_contract(request, root, run_root, should_stop=should_stop)}
+                if digest is not None:
+                    checked["config_sha256"] = digest
                 if check:
-                    print(f"READY {arm_id} {checked['config_sha256']} {run_root}")
-                    state["arms"][arm_id] = {"status": "READY", "config_sha256": digest, "run_dir": str(run_root)}
+                    print(f"READY {arm_id} {run_root}")
+                    state["arms"][arm_id] = {"status": "READY", **({} if digest is None else {"config_sha256": digest}),
+                                              "run_dir": str(run_root), "request": request.to_dict()}
                     continue
-                if request.scratch and not request.smoke_steps:
+                if request.scratch and not request.smoke_steps and not r6:
                     _atomic_json(run_root / "source_manifest.json", source_manifest)
                     _atomic_json(run_root / "asset_manifest.json", asset_hashes)
                     _atomic_json(run_root / "recipe.json", {"request": request.to_dict(),
-                                                              "source_sha256": source_manifest["sha256"],
-                                                              "assets_sha256": asset_hashes})
-                result = _run_single(request, arm, root, check=False, verified_provenance=request.provenance)
+                                                              "source_files": source_manifest["files"],
+                                                              "assets": asset_hashes})
+                elif r6 and request.scratch and not request.smoke_steps:
+                    if cached_asset_manifest is None:
+                        cached_asset_manifest = {"configured": request.assets.__dict__}
+                    _atomic_json(run_root / "recipe.json", {"request": request.to_dict(),
+                                                              "assets": cached_asset_manifest,
+                                                              "integrity_hashes": "disabled by R6 zero-copy contract"})
+                result = _run_single(request, arm, root, check=False,
+                                     verified_provenance=request.provenance,
+                                     should_stop=should_stop)
                 core_result = result["cores"][request.cores[0]]
-                state["arms"][arm_id] = {"status": result["status"], "config_sha256": digest,
+                state["arms"][arm_id] = {"status": result["status"], **({} if digest is None else {"config_sha256": digest}),
+                                         "request": request.to_dict(),
                                          "run_dir": str(run_root), "result": core_result}
+                if should_stop is not None and should_stop():
+                    for pending in arms[arms.index(arm) + 1:]:
+                        if pending["enabled"] and state["arms"].get(pending["id"], {}).get("status") not in {"DONE", "TRAINED"}:
+                            state["arms"][pending["id"]] = {"status": "PENDING", "reason": "execution budget exhausted"}
+                    _atomic_json(state_path, state)
+                    break
             except Exception as exc:
-                state["arms"][arm_id] = {"status": "FAILED", "config_sha256": digest,
+                interrupted = isinstance(exc, InterruptedError)
+                state["arms"][arm_id] = {"status": "PENDING" if interrupted else "FAILED",
+                                         **({} if digest is None else {"config_sha256": digest}),
                                          "error": f"{type(exc).__name__}: {exc}"}
-                failures.append(arm_id)
+                if not interrupted:
+                    failures.append(arm_id)
                 _atomic_json(state_path, state)
                 break
             _atomic_json(state_path, state)
@@ -315,7 +379,7 @@ def run(args=None) -> dict:
     options = build_parser().parse_args(args)
     root = Path(__file__).resolve().parents[2]
     payload = json.loads(options.config.read_text(encoding="utf-8-sig"))
-    if payload.get("kind") == "r5_matrix":
+    if payload.get("kind") in {"r5_matrix", "r6_1_matrix"}:
         plan = load_matrix(options.config)
         if options.plan_only:
             _atomic_json(_inside(root, plan["output_dir"], plan["run_name"]) / "resolved_plan.json", plan)

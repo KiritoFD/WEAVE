@@ -166,7 +166,7 @@ def measure_style_diversity(
 ) -> dict[str, Any]:
     """Diversity probe: keep source, noise, Q32, and E-Core draft fixed; vary only style vector u_A -> u_mid -> u_B."""
     sanitize_cuda_env()
-    from src.train.core.p_core import load_pcore_from_v34_ckpt
+    from src.train.core.inference.p_model import load_pcore_from_v34_ckpt
 
     model, cfg = load_pcore_from_v34_ckpt(ckpt_path, device=device)
     style_mode = str(cfg.get("style_mode", "k8"))

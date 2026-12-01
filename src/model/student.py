@@ -23,7 +23,8 @@ class PixelBridgeV28:
     """S10-BF16 orthogonal VGG-SWD + VGG/Oklab moment perceptual bridge."""
 
     def __init__(self, device: str = "cuda", *, precision: str = "bfloat16",
-                 s10_path=None, vgg16_path=None, capture_tokens: bool = True):
+                 s10_path=None, vgg16_path=None, capture_tokens: bool = True,
+                 include_vgg: bool = True):
         self.device = device
         if precision not in {"bfloat16", "float32"}:
             raise ValueError(f"unsupported pixel bridge precision: {precision}")
@@ -34,13 +35,16 @@ class PixelBridgeV28:
                         if precision == "bfloat16" else
                         load_s10_decoder(device, dtype=torch.float32, checkpoint_path=s10_path))
         self.decoder.requires_grad_(False)
-        self.vgg = UnnormalizedVGGFeatureExtractor(checkpoint_path=vgg16_path).to(device).eval().requires_grad_(False)
+        self.vgg = (UnnormalizedVGGFeatureExtractor(checkpoint_path=vgg16_path).to(device).eval().requires_grad_(False)
+                    if include_vgg else None)
         if capture_tokens:
+            if self.vgg is None:
+                raise ValueError("VGG token capture requires the VGG feature extractor")
             self.vgg.captures_swd = True
-        else:
+        elif self.vgg is not None:
             self.vgg.captures_swd = False
         self.layers: list[torch.Tensor] = []
-        if capture_tokens:
+        if capture_tokens and self.vgg is not None:
             for layer in (self.vgg.s1, self.vgg.s2, self.vgg.s3):
                 layer.register_forward_hook(self._capture)
         self.scale: torch.Tensor | None = None

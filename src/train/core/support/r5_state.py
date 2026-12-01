@@ -52,7 +52,7 @@ def validate_resume_step(step, updates: int) -> int:
 def validate_explicit_resume(path: Path | None, *, smoke_steps: int) -> None:
     if path is not None:
         if smoke_steps:
-            raise ValueError("scratch smoke cannot resume a formal arm")
+            raise ValueError("cannot resume a formal arm into a smoke run")
         if not Path(path).is_file():
             raise FileNotFoundError(f"explicit R5 resume does not exist: {path}")
 

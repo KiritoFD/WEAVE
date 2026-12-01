@@ -61,6 +61,7 @@ def _bare_critic(*, disable_moment_matching: bool):
     critic.disable_swd = True
     critic.disable_moment_matching = disable_moment_matching
     critic.disable_gss = False
+    critic.disable_lcn = False
     critic.include_vgg_discriminator = True
     critic.w_luma = torch.tensor([1.0, 0.0, 0.0, 0.0])
     critic.b_luma = torch.tensor(0.0)

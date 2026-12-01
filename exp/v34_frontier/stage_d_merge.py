@@ -43,11 +43,10 @@ from exp.v34_frontier.stage_a_startpoint import build_or_load_analytic_priors, r
 from exp.v34_frontier.train_common import (
     build_or_load_style_instances,
     evaluate_v34_arm,
-    load_pcore_from_v34_ckpt,
-    retrieve_continuous_style_u,
     schedule_for_v34,
     train_pcore_v34,
 )
+from src.train.core.inference.p_model import load_pcore_from_v34_ckpt, retrieve_continuous_style_u
 from src.eval.holdout import build_or_load_holdout_spec, run_holdout_measure_subprocess
 from src.utils import decode_s10, load_s10_decoder
 from src.utils.protocol import EVAL_SEED

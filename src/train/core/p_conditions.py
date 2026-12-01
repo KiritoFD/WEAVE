@@ -22,13 +22,13 @@ def sample_train_tau(count: int, mode: str, *, device="cpu", generator=None,
 def load_pool_conditions(path: Path, fraction: float, *, batch_size: int,
                          z: torch.Tensor, y16: torch.Tensor, q16: torch.Tensor,
                          q32_hi: torch.Tensor | None, y_mode: str, w_luma: torch.Tensor,
-                         b_luma: torch.Tensor, coarse_y, project_y):
+                         b_luma: torch.Tensor, coarse_y, project_y, device="cpu"):
     """No-Pool is explicit and never touches the optional Pool C file."""
     if not 0 <= float(fraction) <= 1:
         raise ValueError("pool_c_fraction must be in [0,1]")
     n_pool = round(batch_size * float(fraction))
     if not n_pool:
-        empty = torch.empty(0, dtype=torch.long)
+        empty = torch.empty(0, dtype=torch.long, device=device)
         return (None, y16[:0], z[:0], y16[:0] if y_mode == "real" else None,
                 empty, empty, q16[:0], q32_hi[:0] if q32_hi is not None else None)
     pool = torch.load(path, map_location="cpu", weights_only=False)
@@ -38,7 +38,8 @@ def load_pool_conditions(path: Path, fraction: float, *, batch_size: int,
         raise ValueError("Pool C indices/rows are invalid")
     py_real = (project_y(pz.float(), w_luma.cpu().float(), b_luma.cpu().float()).half()
                if y_mode == "real" else None)
-    return pool, py, pz, py_real, tid, ridx, q16[ridx], q32_hi[ridx] if q32_hi is not None else None
+    index = ridx.to(q16.device)
+    return pool, py, pz, py_real, tid.to(device), ridx.to(device), q16[index], q32_hi[index] if q32_hi is not None else None
 
 
 def load_synthetic_q32(path: Path, pool: dict, q16_template: torch.Tensor,

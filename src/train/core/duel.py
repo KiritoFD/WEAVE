@@ -88,9 +88,14 @@ class ProjectedMultiScaleD(nn.Module):
         ("cnx_s3", 384, 16),
     )
 
-    def __init__(self, seed: int = SEED_TRAIN + 303, *, include_vgg: bool = True):
+    def __init__(self, seed: int = SEED_TRAIN + 303, *, include_vgg: bool = True,
+                 include_cnx: bool = True):
         super().__init__()
-        self.specs = self._SPECS if include_vgg else tuple(row for row in self._SPECS if row[0].startswith("cnx_"))
+        self.specs = tuple(row for row in self._SPECS
+                           if (include_vgg or not row[0].startswith("vgg_"))
+                           and (include_cnx or not row[0].startswith("cnx_")))
+        if not self.specs:
+            raise ValueError("discriminator requires at least one active feature head")
         g = torch.Generator().manual_seed(seed)
         self.heads = nn.ModuleDict()
         for name, c_dim, _ in self.specs:
@@ -116,7 +121,8 @@ class _DuelPerceptualCritic:
                  s10_path: Path | None = None, share_frozen_features: bool = False,
                  disable_patch_swd: bool = False, disable_moment_matching: bool = False,
                  disable_gss: bool = False, include_vgg_discriminator: bool = True,
-                 include_cnx_discriminator: bool = True):
+                 include_cnx_discriminator: bool = True, disable_lcn: bool = False,
+                 luma_projection: dict | None = None, include_pixel_vgg: bool = True):
         self.device = device
         if precision not in {"bfloat16", "float32"}:
             raise ValueError(f"unsupported critic precision: {precision}")
@@ -125,15 +131,19 @@ class _DuelPerceptualCritic:
         self.disable_swd = self.disable_patch_swd  # Legacy internal alias; moments are controlled separately.
         self.disable_moment_matching = bool(disable_moment_matching)
         self.disable_gss = bool(disable_gss)
+        self.disable_lcn = bool(disable_lcn)
         self.include_vgg_discriminator = bool(include_vgg_discriminator)
         self.include_cnx_discriminator = bool(include_cnx_discriminator)
+        self.include_gss = not self.disable_gss
+        self.include_pixel_vgg = bool(include_pixel_vgg)
         self.pixel = PixelBridgeV28(device=device, precision=precision,
                                     s10_path=s10_path, vgg16_path=vgg16_path,
-                                    capture_tokens=not self.disable_patch_swd)
+                                    capture_tokens=not self.disable_patch_swd,
+                                    include_vgg=self.include_pixel_vgg)
         self.vgg_ro = (FrozenVGG16Rollout(
             features=self.pixel.vgg if share_frozen_features else None
         ).to(device).eval().requires_grad_(False)
-                       if include_vgg_discriminator or not self.disable_gss else None)
+                       if include_vgg_discriminator or self.include_gss else None)
         if self.disable_patch_swd:
             if self.include_cnx_discriminator:
                 self.cnext = load_convnext_tiny_offline(device, checkpoint_path=convnext_path)[:6]
@@ -145,16 +155,19 @@ class _DuelPerceptualCritic:
                 self.cnext = None
                 self.cnx_mean = self.cnx_std = None
             if self.vgg_ro is not None:
-                self.vgg_ro.s1 = self.pixel.vgg.s1
-                self.vgg_ro.s2 = self.pixel.vgg.s2
-                self.vgg_ro.s3 = self.pixel.vgg.s3
+                if self.pixel.vgg is not None:
+                    self.vgg_ro.s1 = self.pixel.vgg.s1
+                    self.vgg_ro.s2 = self.pixel.vgg.s2
+                    self.vgg_ro.s3 = self.pixel.vgg.s3
             self.swd_ext = None
         else:
             self.cnext = None
             self.swd_ext = MultiScalePatchSWDExtractor(n_slices=64, seed=SEED_TRAIN + 404,
                                                         convnext_path=convnext_path).to(device).eval().requires_grad_(False)
-        self.w_luma = v18_luma["w"].to(device).float()
-        self.b_luma = v18_luma["b"].to(device).float()
+        if not self.disable_lcn:
+            luma_projection = v18_luma if luma_projection is None else luma_projection
+            self.w_luma = luma_projection["w"].to(device).float()
+            self.b_luma = luma_projection["b"].to(device).float()
 
     def _autocast(self):
         if self.precision == "bfloat16":
@@ -242,7 +255,7 @@ class _DuelPerceptualCritic:
         self.pixel.layers.clear()
         cur_f = None
         cur_t = ()
-        if not disable_swd or not self.disable_moment_matching:
+        if (not disable_swd or not self.disable_moment_matching) and self.pixel.vgg is not None:
             with self._autocast():
                 cur_f = self.pixel.vgg(rgb_pred.float(), multi_scale=False).float()
             if not disable_swd:
@@ -268,7 +281,7 @@ class _DuelPerceptualCritic:
             self.pixel.layers.clear()
             tgt_f = None
             tgt_t = ()
-            if need_target_features:
+            if need_target_features and self.pixel.vgg is not None:
                 with self._autocast():
                     tgt_f = self.pixel.vgg(rgb_tgt.float(), multi_scale=False).float()
                 if not disable_swd:
@@ -289,7 +302,7 @@ class _DuelPerceptualCritic:
                 rgb_a = self._decode(r4_endpoint_sample)
                 self.pixel.layers.clear()
                 vgg_a = None
-                if not disable_swd or not self.disable_moment_matching:
+                if (not disable_swd or not self.disable_moment_matching) and self.pixel.vgg is not None:
                     with self._autocast():
                         vgg_a = self.pixel.vgg(rgb_a.float(), multi_scale=False).float()
                 tok_a = (() if disable_swd else
@@ -308,7 +321,7 @@ class _DuelPerceptualCritic:
                 rgb_b = self._decode(r4_endpoint_b)
                 self.pixel.layers.clear()
                 vgg_a = None
-                if not disable_swd or not self.disable_moment_matching:
+                if (not disable_swd or not self.disable_moment_matching) and self.pixel.vgg is not None:
                     with self._autocast():
                         vgg_a = self.pixel.vgg(rgb_a.float(), multi_scale=False).float()
                 tok_a = (() if disable_swd else
@@ -319,7 +332,7 @@ class _DuelPerceptualCritic:
                     tok_cnx_a = None if disable_swd or self.swd_ext is None else self.swd_ext.extract_tokens(rgb_a)
                 self.pixel.layers.clear()
                 vgg_b = None
-                if not disable_swd or not self.disable_moment_matching:
+                if (not disable_swd or not self.disable_moment_matching) and self.pixel.vgg is not None:
                     with self._autocast():
                         vgg_b = self.pixel.vgg(rgb_b.float(), multi_scale=False).float()
                 tok_b = (() if disable_swd else
@@ -336,9 +349,11 @@ class _DuelPerceptualCritic:
         def texture_terms(target_features, target_tokens, target_cnx):
             if self.disable_moment_matching:
                 mom = torch.zeros(B, device=rgb_pred.device, dtype=rgb_pred.dtype)
-            else:
+            elif target_features is not None:
                 mom = F.smooth_l1_loss((cur_f - target_features) / self.pixel.scale,
                                        torch.zeros_like(cur_f), beta=0.20, reduction="none").mean(dim=1)
+            else:
+                mom = torch.zeros(B, device=rgb_pred.device, dtype=rgb_pred.dtype)
             if disable_swd:
                 vgg_swd = cnx_swd = torch.zeros_like(mom)
             else:
@@ -387,7 +402,8 @@ class _DuelPerceptualCritic:
             gss_ps = F.smooth_l1_loss(
                 torch.bmm(a16.transpose(1, 2), a16), torch.bmm(b16.transpose(1, 2), b16), beta=0.05, reduction="none"
             ).mean(dim=(1, 2))
-        lcn_ps = latent_lcn_cost(z_pred, z_src, self.w_luma, self.b_luma)
+        lcn_ps = (torch.zeros_like(gss_ps) if self.disable_lcn else
+                  latent_lcn_cost(z_pred, z_src, self.w_luma, self.b_luma))
 
         style_ps = float(style_scale) * (w_mom * mom_ps +
                                           (0.0 if disable_swd else w_vgg_swd * vgg_swd_ps + w_cnx_swd * cnx_swd_ps))

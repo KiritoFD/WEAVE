@@ -10,7 +10,6 @@ import gc
 import hashlib
 import json
 import math
-import secrets
 import time
 from pathlib import Path
 from typing import Any, Mapping
@@ -18,7 +17,6 @@ from typing import Any, Mapping
 import torch
 import torch.nn.functional as F
 
-from exp.v18 import tasks_and_sources
 from exp.v27_single.bare_q32 import load_cache
 from exp.v28_unified import OUT as V28_OUT
 from src.model.student import build_student_model
@@ -30,21 +28,21 @@ from src.train.core.duel import (
 )
 from src.train.core.assets import load_r5_cnx_training_assets, load_r5_test750_q32, load_cache as load_training_cache
 from src.train.core.checkpoint import atomic_json
-from src.train.core.optim import build_r5_muon_optimizer, muon_parameter_manifest
+from src.train.core.optim import muon_parameter_manifest
 from src.train.core.training.data_sampling import _compute_targets
-from exp.v29_biglittle import RawWriterV29, assert_vram_budget, atomic_save
+from src.train.core.training.data_sampling import MODE_PATTERN_2TIER, _sample_strengths_and_targets
+from exp.v19.aniso_teacher import latent_lcn_cost
+from exp.v29_biglittle import assert_vram_budget, atomic_save
 from exp.v32_nodino import OUT, SEED_V32
-from exp.v35_final import OUT as V35_OUT, SEED_V35
+from exp.v35_final import OUT as V35_OUT
 from exp.v32_nodino.build_cnx_assets import build_or_load_cnx_assets
-from src.eval.runner import run_measure_subprocess
-from src.utils import load_s10_decoder
-from src.utils.protocol import EVAL_SEED, pick_wrong_cross_tid
-from src.utils.runtime import read_json, sanitize_cuda_env, save_json, seed_all, utc
+from src.utils.runtime import sanitize_cuda_env, save_json, seed_all, utc
 from src.utils.structure import dwt2_haar
 from src.train.core.support.r5_state import (
-    move_shadows, restore_fixed_ema, state_sha256, update_shadow, validate_ema_specs,
+    move_shadows, state_sha256, update_shadow, validate_ema_specs,
     validate_explicit_resume, validate_resume_step,
 )
+from src.train.core.evaluation.e_core import evaluate_ecore_nodino
 
 
 R4_E_DEFAULTS = {
@@ -88,10 +86,10 @@ R4_E_DEFAULTS = {
     "teacher_pair_fraction": 1.0,
     "teacher_pair_seed": 20261130,
     "teacher_pool_path": None,
-    "teacher_pool_sha256": None,
 }
 
 R5_E_DEFAULTS = {
+    "seed": SEED_V32,
     "lr": 4.5e-4, "betas": (0.5, 0.99), "weight_decay": 1.5e-4,
     "discriminator_lr": 2e-4, "discriminator_betas": (0.5, 0.99),
     "discriminator_weight_decay": 1e-4, "ema_decay": 0.994,
@@ -102,11 +100,31 @@ R5_E_DEFAULTS = {
     "adv_start": 350, "adv_ramp": 300, "style_scale": 1.0,
     "optimizer": "adamw", "disable_patch_swd": False,
     "disable_moment_matching": False, "include_vgg_discriminator": True,
+    "disable_gss": False, "disable_lcn": False,
+    "include_gan_discriminator": True, "include_cnx_discriminator": True,
+    "compute_dtype": "bf16", "channels_last": True, "fused_adamw": True,
+    "compile_mode": "none", "cuda_graph": False, "r6_zero_copy": False,
+    "ema_weights": (),
     "muon_momentum": 0.95, "muon_ns_steps": 5,
     "muon_weight_decay": 0.0, "muon_weight_decay_mode": "adamw_matched",
     "muon_mode": "relative_rms", "muon_scale": 1.0,
     "muon_control_lr": None, "muon_control_arm": "E00", "muon_calibration_path": None,
 }
+
+
+def _r6_ema_specs(names: tuple[str, ...], base: str) -> tuple[dict, ...]:
+    beta_by_name = {"fixed_990": .990, "fixed_992": .992, "fixed_994": .994,
+                    "fixed_996": .996, "fixed_998": .998, "ramp_998": .998}
+    specs = tuple({"name": name, "kind": "ramp" if name.startswith("ramp_") else "fixed",
+                   "beta": beta_by_name[name]} for name in names)
+    if specs and not any(spec["name"] == base and spec["kind"] == "fixed" for spec in specs):
+        raise ValueError(f"R6 E EMA selection must retain {base}")
+    return specs
+
+
+def r4_e_recipe_sha256(recipe: Mapping[str, Any]) -> str:
+    packed = json.dumps(dict(recipe), sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+    return hashlib.sha256(packed).hexdigest()
 
 def r5_e_control_recipe(recipe: Mapping[str, Any]) -> dict[str, Any]:
     """Return the exact E00 optimization/loss contract for an E Muon comparison."""
@@ -180,11 +198,6 @@ def validate_r4_e_recipe(recipe: Mapping[str, Any] | None) -> dict[str, Any]:
     return values
 
 
-def r4_e_recipe_sha256(recipe: Mapping[str, Any]) -> str:
-    packed = json.dumps(dict(recipe), sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
-    return hashlib.sha256(packed).hexdigest()
-
-
 def select_teacher_pair_rows(pairs: Mapping[str, torch.Tensor], train_sid: torch.Tensor,
                              fraction: float = 1.0, seed: int = 20261130) -> tuple[torch.Tensor, dict]:
     """Keep complete source groups, stratified by source style; never relabel pairs."""
@@ -213,11 +226,38 @@ def select_teacher_pair_rows(pairs: Mapping[str, torch.Tensor], train_sid: torch
         counts[str(style)] = count
     chosen = torch.cat(selected).sort().values
     rows = torch.isin(src, chosen).nonzero().flatten()
-    index_sha = hashlib.sha256(torch.stack((src[rows], tid[rows]), 1).numpy().tobytes()).hexdigest()
     return rows, {"fraction": float(fraction), "seed": int(seed), "sources": len(chosen),
-                  "pairs": len(rows), "source_style_counts": counts, "pair_index_sha256": index_sha,
+                  "pairs": len(rows), "source_style_counts": counts,
                   "same_count": int(pairs["same"][rows].sum()),
                   "cross_count": int((~pairs["same"][rows].bool()).sum())}
+
+
+def _sample_r6_duel_batch(pairs: dict, same_ids: torch.Tensor, cross_ids: torch.Tensor,
+                          step: int, eff_batch: int, pixel_micro: int,
+                          generator: torch.Generator, modes_pattern: torch.Tensor) -> tuple[torch.Tensor, ...]:
+    device = same_ids.device
+    prev_same, next_same = ((step - 1) * eff_batch) // 5, (step * eff_batch) // 5
+    n_same = next_same - prev_same
+    n_cross = eff_batch - n_same
+    same_rows = same_ids[torch.randint(len(same_ids), (n_same,), device=device, generator=generator)]
+    cross_rows = cross_ids[torch.randint(len(cross_ids), (n_cross,), device=device, generator=generator)]
+    prev_cross = (step - 1) * eff_batch - prev_same
+    modes = modes_pattern[torch.arange(prev_cross, prev_cross + n_cross, device=device)
+                          % len(modes_pattern)]
+    modes = modes[torch.randperm(n_cross, device=device, generator=generator)]
+    cross_levels, cross_codes = _sample_strengths_and_targets(modes, n_cross, generator, "2tier")
+    same_levels = torch.rand(n_same, device=device, generator=generator)
+    same_codes = torch.zeros(n_same, dtype=torch.long, device=device)
+    rows = torch.cat((cross_rows, same_rows))
+    levels = torch.cat((cross_levels, same_levels))
+    codes = torch.cat((cross_codes, same_codes))
+    is_cross = torch.cat((torch.ones(n_cross, dtype=torch.bool, device=device),
+                          torch.zeros(n_same, dtype=torch.bool, device=device)))
+    permutation = torch.randperm(eff_batch, device=device, generator=generator)
+    pixel_rows = permutation[is_cross[permutation]][:pixel_micro]
+    rest = permutation[~torch.isin(permutation, pixel_rows)]
+    order = torch.cat((pixel_rows, rest))
+    return rows[order], levels[order], codes[order]
 
 
 def blend_raw_conditions(
@@ -341,36 +381,6 @@ def _r4_e_backward(
     return {"latent": total_latent, "pixel": total_pixel, "grad_norm": norm.detach(), "cap_scale": scale.detach()}
 
 
-def evaluate_ecore_checkpoint(
-    checkpoint_path: Path,
-    *,
-    tag: str,
-    levels: tuple[float, ...] = (0.50, 0.60, 0.75),
-    device: str = "cuda",
-    output_root: Path = OUT,
-    s10_path: Path | None = None,
-    vgg16_path: Path | None = None,
-) -> dict:
-    """Load a frozen EMA checkpoint, evaluate selected strengths, then release evaluator assets."""
-    saved = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
-    if not {"ema", "raw_stats", "priors"}.issubset(saved):
-        raise ValueError("E evaluation checkpoint must contain ema/raw_stats/priors")
-    model = build_student_model(saved.get("arch", "unet"), saved["raw_stats"].shape[-1], device=device).eval().requires_grad_(False)
-    model.load_state_dict(saved["ema"], strict=True)
-    assets = build_or_load_cnx_assets(device=device)
-    q32 = assets["stiefel"]["test750"]["q32"]
-    ts = load_cache("runs/v18/cache/test750_struct_cache.pt")
-    out = evaluate_ecore_nodino(model, saved["raw_stats"].to(device).float(),
-                                {key: value.to(device).float() for key, value in saved["priors"].items()},
-                                ts, q32, tag=tag, levels=levels, device=device,
-                                output_root=output_root, s10_path=s10_path)
-    del model, assets, ts
-    gc.collect()
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
-    return out
-
-
 def _latent_loss_ecore(pred: torch.Tensor, tgt: torch.Tensor, lv: torch.Tensor, same_m: torch.Tensor) -> torch.Tensor:
     l1_ps = F.smooth_l1_loss(pred, tgt, beta=0.06, reduction="none").mean(dim=(1, 2, 3))
     l1_w = torch.where(same_m, torch.ones_like(lv), relaxed_l1_weight(lv, min_weight=0.14))
@@ -411,75 +421,6 @@ def _latent_loss_ecore_r4(
         bands = endpoint_haar_loss(pred, tgt, batch["endpoint_a"], batch["endpoint_b"],
                                    batch["endpoint_alpha"], batch["endpoint_active"], mode=haar_target)
     return latent + 0.20 * bands
-
-
-@torch.no_grad()
-def evaluate_ecore_nodino(
-    model: torch.nn.Module,
-    raw_stats: torch.Tensor,
-    priors: dict,
-    ts: dict,
-    q32_750: torch.Tensor,
-    *,
-    tag: str = "ECore_NoDINO",
-    levels: tuple[float, ...] = (0.40, 0.60, 0.75, 1.00),
-    device: str = "cuda",
-    output_root: Path = OUT,
-    s10_path: Path | None = None,
-    vgg16_path: Path | None = None,
-) -> dict:
-    model.eval()
-    tasks, z_src, _ = tasks_and_sources()
-    dec = load_s10_decoder(device, checkpoint_path=s10_path)
-    c64_750 = ts["c_64"].float()
-    sid_750 = torch.tensor([t["source_style_id"] for t in tasks], dtype=torch.long)
-    tid_750 = torch.tensor([t["target_style_id"] for t in tasks], dtype=torch.long)
-    eps_750 = torch.randn(z_src.shape, generator=torch.Generator().manual_seed(EVAL_SEED))
-
-    eval_specs = [(f"l{int(round(lv*100)):03d}", lv, False) for lv in levels] + [("l100_wrong", 1.00, True)]
-    out = {}
-    for lvl_tag, lv, wrong in eval_specs:
-        full_tag = f"{tag}_{lvl_tag}"
-        m_dir = output_root / "measured" / full_tag
-        if not (m_dir / "summary_v32.json").exists():
-            writer = RawWriterV29(full_tag, dec=dec, device=device, raw_root=output_root / "raw")
-            for st in range(0, len(tasks), 32):
-                sl = slice(st, min(st + 32, len(tasks)))
-                if wrong:
-                    ti = pick_wrong_cross_tid(sid_750[sl], tid_750[sl]).to(device)
-                else:
-                    ti = tid_750[sl].to(device)
-                st_b = torch.full((sl.stop - sl.start,), float(lv), device=device)
-                zo = model(
-                    z_src[sl].to(device).float(), c64_750[sl].to(device).float(),
-                    q32_750[sl].to(device).float(), ti, st_b, raw_stats, priors,
-                    noise=eps_750[sl].to(device).float(),
-                )
-                writer.write_batch(zo, tasks[sl])
-            writer.finalize(arm=full_tag, lambda_val=lv, wrong=wrong)
-            summary = run_measure_subprocess(output_root / "raw" / full_tag, m_dir, arm_name=full_tag, device=device)
-            save_json(m_dir / "summary_v32.json", summary)
-
-        s = read_json(m_dir / "summary_v32.json")
-        c = s["cross600"]
-        out[lvl_tag] = {
-            "csd_top1": round(c["csd_top1"], 4),
-            "dino_s": round(c["dino_s"], 4),
-            "dino_c": round(c["dino_c"], 4),
-            "clip_s": round(c["clip_s"], 4),
-            "lpips": round(c["lpips"], 4),
-            "same150_top1": round(s["same150"]["csd_top1"], 4),
-            "same150_dino_c": round(s["same150"]["dino_c"], 4),
-        }
-        print(
-            f"[V32 ECore] {full_tag:26s} | C={c['dino_c']:.4f} S={c['dino_s']:.4f} "
-            f"Top1={c['csd_top1']*100:5.2f}% LP={c['lpips']:.4f} Same={s['same150']['csd_top1']*100:5.1f}%",
-            flush=True,
-        )
-    del dec
-    gc.collect()
-    torch.cuda.empty_cache()
-    return out
 
 
 def train_ecore_nodino(
@@ -540,6 +481,10 @@ def train_ecore_nodino(
     r4_should_stop=None,
     smoke_steps: int = 0,
     device: str = "cuda",
+    r6_zero_copy: bool = False,
+    compute_dtype: str = "bf16",
+    channels_last: bool = True,
+    fused_adamw: bool = True,
 ) -> dict:
     r4_output_root = output_root or r4_output_root
     r4_convnext_path = convnext_path or r4_convnext_path
@@ -563,6 +508,8 @@ def train_ecore_nodino(
         if unknown:
             raise ValueError(f"unknown R5 E recipe fields: {sorted(unknown)}")
         r5 = {**R5_E_DEFAULTS, **dict(r5_recipe)}
+        if r5["ema_weights"]:
+            r5_ema_specs = _r6_ema_specs(tuple(r5["ema_weights"]), "fixed_994")
         if r5_provenance is not None and not isinstance(r5_provenance, Mapping):
             raise TypeError("R5 E provenance must be an object")
         recipe_provenance = r5.get("provenance", {})
@@ -574,7 +521,8 @@ def train_ecore_nodino(
             raise TypeError("R5 E provenance must map string names to string digests")
         if r5["optimizer"] not in {"adamw", "muon_adamw"}:
             raise ValueError(f"unsupported R5 optimizer: {r5['optimizer']}")
-        for key in ("disable_patch_swd", "disable_moment_matching", "include_vgg_discriminator"):
+        for key in ("disable_patch_swd", "disable_moment_matching", "include_vgg_discriminator", "disable_gss",
+                    "disable_lcn", "include_gan_discriminator", "include_cnx_discriminator"):
             if not isinstance(r5[key], bool):
                 raise TypeError(f"R5 E {key} must be a JSON boolean")
         if r5["optimizer"] == "muon_adamw" and (not r5["disable_patch_swd"]
@@ -584,6 +532,22 @@ def train_ecore_nodino(
         if r5["optimizer"] == "muon_adamw" and (r5["disable_moment_matching"]
                                                   or not r5["include_vgg_discriminator"]):
             raise ValueError("R5 E Muon must preserve E00 moments and discriminator VGG features")
+        if r6_zero_copy and r5["optimizer"] != "adamw":
+            raise ValueError("R6 E requires AdamW")
+        if r5["cuda_graph"]:
+            raise ValueError("CUDA Graph replay is not implemented for randomized E training")
+        if r5["compile_mode"] != "none":
+            raise ValueError("regional compilation must pass a fixed-shape benchmark before activation")
+        if (r5["compute_dtype"] not in {"bf16", "fp32"}
+                or type(r5["channels_last"]) is not bool or type(r5["fused_adamw"]) is not bool
+                or type(r5["r6_zero_copy"]) is not bool):
+            raise TypeError("R5 E runtime options have invalid types")
+        r6_zero_copy = bool(r5["r6_zero_copy"])
+        compute_dtype = str(r5["compute_dtype"])
+        channels_last = bool(r5["channels_last"])
+        fused_adamw = bool(r5["fused_adamw"])
+        if r6_zero_copy and not str(device).startswith("cuda"):
+            raise ValueError("R6 E zero-copy requires CUDA")
         if r5["optimizer"] == "muon_adamw" and r5["muon_mode"] != "relative_rms":
             raise ValueError("R5 E Muon supports only relative_rms mode")
         if seed_offset != 0:
@@ -606,8 +570,8 @@ def train_ecore_nodino(
         discriminator_grad_clip, pixel_weight = float(r5["discriminator_grad_clip"]), float(r5["pixel_weight"])
         adversarial_weight, adversarial_start, adversarial_ramp = float(r5["adv_weight"]), int(r5["adv_start"]), int(r5["adv_ramp"])
         eff_batch, micro, pixel_micro = int(r5["eff_batch"]), int(r5["micro"]), int(r5["pixel_micro"])
-        if (any(not 0 <= beta < 1 for beta in (*adam_betas, *discriminator_betas))
-                or len(adam_betas) != 2 or len(discriminator_betas) != 2
+        if (len(adam_betas) != 2 or len(discriminator_betas) != 2
+                or any(not 0 <= beta < 1 for beta in (*adam_betas, *discriminator_betas))
                 or min(weight_decay, discriminator_weight_decay, pixel_weight, adversarial_weight,
                        float(r5["style_scale"]), adversarial_start) < 0
                 or min(grad_clip, discriminator_grad_clip) <= 0 or warmup_steps < 0
@@ -647,6 +611,9 @@ def train_ecore_nodino(
         torch.cuda.init()
         torch.cuda.reset_peak_memory_stats(device)
 
+    if r5_should_stop is not None and r5_should_stop() and not smoke_steps:
+        raise InterruptedError("E execution deadline reached before initialization")
+
     output_root = r4_output_root or V35_OUT
     run_dir = output_root / "ecore" / arm_name
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -658,10 +625,13 @@ def train_ecore_nodino(
 
     assets = (load_r5_cnx_training_assets(core="E") if r5 is not None
               else build_or_load_cnx_assets(device=device))
+    if r5_should_stop is not None and r5_should_stop() and not smoke_steps:
+        raise InterruptedError("E execution deadline reached after asset loading")
     stiefel, ec_a = assets["stiefel"], assets.get("ec_stats")
     q32_tr = stiefel["train"]["q32"]
     q32_750 = None
-    raw_stats = ec_a["raw_stats"].to(device).float() if ec_a is not None else None
+    raw_stats = (ec_a["raw_stats"].to(device).float() if ec_a is not None else
+                 load_cache("runs/v32_nodino/cache/ecore_raw_stats_cnx417.pt")["raw_stats"].to(device).float())
 
     v18 = load_training_cache("runs/v18/cache/ccf_pool_cache.pt") if r5 is not None else load_cache(
         "runs/v18/cache/ccf_pool_cache.pt")
@@ -684,12 +654,39 @@ def train_ecore_nodino(
         priors = {k: foundation["priors"][k].to(device).float() for k in ("P_Y", "P_C", "mu_c", "std_c")}
         del foundation
 
-    critic = _DuelPerceptualCritic(v18["luma_proj"], device=device,
-                                  convnext_path=r4_convnext_path, vgg16_path=r4_vgg16_path,
-                                  s10_path=r4_s10_path, share_frozen_features=True,
-                                  disable_patch_swd=bool(r5["disable_patch_swd"]) if r5 is not None else False,
-                                  disable_moment_matching=bool(r5["disable_moment_matching"]) if r5 is not None else False,
-                                  include_vgg_discriminator=bool(r5["include_vgg_discriminator"]) if r5 is not None else True)
+    disable_patch_swd = r5["disable_patch_swd"] if r5 is not None else False
+    disable_moment_matching = r5["disable_moment_matching"] if r5 is not None else False
+    disable_gss = r5["disable_gss"] if r5 is not None else False
+    disable_lcn = r5["disable_lcn"] if r5 is not None else False
+    include_gan_discriminator = r5["include_gan_discriminator"] if r5 is not None else True
+    include_vgg_discriminator = r5["include_vgg_discriminator"] if r5 is not None else True
+    include_cnx_discriminator = r5["include_cnx_discriminator"] if r5 is not None else True
+    luma_projection = ({key: value.to(device).float() for key, value in v18["luma_proj"].items()}
+                       if r6_zero_copy else v18["luma_proj"])
+    gan_active = include_gan_discriminator and adversarial_weight > 0
+    pixel_vgg_active = not disable_patch_swd and include_vgg_discriminator
+    include_vgg_discriminator = gan_active and include_vgg_discriminator
+    include_cnx_discriminator = gan_active and include_cnx_discriminator
+    pixel_objective = not disable_patch_swd or not disable_moment_matching or not disable_gss
+    rgb_objective = pixel_objective or gan_active
+    if r6_zero_copy:
+        if recipe is not None or r4_warmstart_ckpt is not None or r4_calibration_only:
+            raise ValueError("R6 E zero-copy does not support R4 paths")
+        if not disable_patch_swd:
+            raise ValueError("R6 E zero-copy requires Patch-SWD to be disabled")
+    critic = (_DuelPerceptualCritic(
+        luma_projection, device=device, convnext_path=r4_convnext_path,
+        vgg16_path=r4_vgg16_path, s10_path=r4_s10_path, share_frozen_features=True,
+        disable_patch_swd=disable_patch_swd,
+        disable_moment_matching=disable_moment_matching,
+        disable_gss=disable_gss,
+        include_vgg_discriminator=include_vgg_discriminator,
+        include_cnx_discriminator=include_cnx_discriminator,
+        include_pixel_vgg=pixel_vgg_active or not disable_moment_matching,
+        disable_lcn=disable_lcn,
+        precision="bfloat16" if compute_dtype == "bf16" else "float32",
+        luma_projection=luma_projection,
+    ) if rgb_objective else None)
     teacher_path = Path(recipe["teacher_pool_path"]) if recipe is not None and recipe["teacher_pool_path"] else V28_OUT / "pools/pool_V22_clean.pt"
     if recipe is not None and recipe["teacher_pool_path"]:
         from src.train.core.checkpoint import sha256_file
@@ -698,10 +695,10 @@ def train_ecore_nodino(
     pairs = torch.load(teacher_path, map_location="cpu", weights_only=False)
     pair_count = len(pairs["src"])
     full_cross_ids = (~pairs["same"].bool()).nonzero().flatten()
-    critic.set_moment_scale(pairs["hiS"][full_cross_ids[::125][:48]])
+    if critic is not None and not disable_moment_matching:
+        critic.set_moment_scale(pairs["hiS"][full_cross_ids[::125][:48]])
     pair_manifest = {"fraction": 1.0, "seed": None, "sources": len(pairs["src"].unique()),
-                     "pairs": len(pairs["src"]), "pair_index_sha256": hashlib.sha256(
-                         torch.stack((pairs["src"].long(), pairs["tid"].long()), 1).numpy().tobytes()).hexdigest()}
+                     "pairs": len(pairs["src"])}
     if recipe is not None:
         selected_rows, pair_manifest = select_teacher_pair_rows(
             pairs, tr["sid"], float(recipe["teacher_pair_fraction"]), int(recipe["teacher_pair_seed"]))
@@ -726,30 +723,54 @@ def train_ecore_nodino(
             raise ValueError("R4 E warm-start checkpoint contract mismatch")
         model.load_state_dict(warm["ema"], strict=True)
     num_params = sum(p.numel() for p in model.parameters())
+    if r6_zero_copy and channels_last:
+        model.to(memory_format=torch.channels_last)
+    elif not channels_last:
+        model.to(memory_format=torch.contiguous_format)
+    autocast_dtype = torch.bfloat16 if compute_dtype == "bf16" else torch.float32
+    if r6_zero_copy:
+        pairs = {key: value.to(device, non_blocking=True) if torch.is_tensor(value) else value
+                 for key, value in pairs.items()}
+        tr = {key: value.to(device, non_blocking=True) if torch.is_tensor(value) else value
+              for key, value in tr.items()}
+        if channels_last:
+            tr["z"] = tr["z"].contiguous(memory_format=torch.channels_last)
+            tr["c_64"] = tr["c_64"].contiguous(memory_format=torch.channels_last)
+        q32_tr = q32_tr.to(device, non_blocking=True)
+        raw_stats = raw_stats.to(device, non_blocking=True)
+        priors = {key: value.to(device, non_blocking=True) for key, value in priors.items()}
+        same_ids = pairs["same"].nonzero().flatten()
+        cross_ids = (~pairs["same"].bool()).nonzero().flatten()
     ema = None if r5 is not None else copy.deepcopy(model).eval().requires_grad_(False)
     if start_contract_path is not None:
         if ema is not None:
             ema.load_state_dict(model.state_dict(), strict=True)
         del warm_contract
-    if r5 is not None:
-        disc_seed = 420343
+    disc_seed = 420343 if r5 is not None else train_seed + 303
+    if r6_zero_copy:
+        with torch.random.fork_rng(devices=[torch.device(device).index or 0]):
+            torch.manual_seed(disc_seed)
+            torch.cuda.manual_seed_all(disc_seed)
+            disc = (None if not gan_active else ProjectedMultiScaleD(
+                seed=disc_seed, include_vgg=include_vgg_discriminator,
+                include_cnx=include_cnx_discriminator).to(device))
     else:
-        disc_seed = train_seed + 303
-    disc = (None if (r5 is None and recipe is not None and r4_adv_weight == 0.0)
-            else ProjectedMultiScaleD(seed=disc_seed,
-                                      include_vgg=bool(r5["include_vgg_discriminator"]) if r5 is not None else True).to(device))
+        disc = (None if not gan_active
+                else ProjectedMultiScaleD(seed=disc_seed, include_vgg=include_vgg_discriminator,
+                                          include_cnx=include_cnx_discriminator).to(device))
     if r5 is not None and r5_init_path.is_file():
         init_check = torch.load(r5_init_path, map_location="cpu", weights_only=False)
-        if state_sha256(init_check["g"], init_check.get("d") or {}) != init_check.get("state_sha256"):
-            raise ValueError("E scratch step0 hash does not match its G/D tensors")
+        if not r6_zero_copy and state_sha256(init_check["g"], init_check.get("d") or {}) != init_check.get("state_sha256"):
+            raise ValueError("E scratch step0 digest does not match its G/D tensors")
         model.load_state_dict(init_check["g"], strict=True)
         if disc is not None:
             if init_check.get("d") is None:
                 raise ValueError("E Muon step0 is missing the shared discriminator tensors")
             disc.load_state_dict(init_check["d"], strict=True)
         del init_check
-    if recipe is None:
-        opt_g = torch.optim.AdamW(model.parameters(), lr=lr_g, betas=adam_betas, weight_decay=weight_decay)
+    if r6_zero_copy or recipe is None:
+        opt_g = torch.optim.AdamW(model.parameters(), lr=lr_g, betas=adam_betas,
+                                  weight_decay=weight_decay, fused=fused_adamw)
     elif r5 is not None and recipe["optimizer"] == "muon_adamw":
         from src.train.core.optim import build_r5_muon_optimizer
         if r5_muon_control_lr is None or not math.isfinite(r5_muon_scale) or r5_muon_scale <= 0:
@@ -766,8 +787,7 @@ def train_ecore_nodino(
             weight_decay_mode=str(recipe["muon_weight_decay_mode"]))
         calibration["reference_recipe"] = control_recipe
         recipe["muon_calibration"] = calibration
-        recipe["muon_calibration_sha256"] = hashlib.sha256(json.dumps(
-            calibration, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        recipe.pop("muon_calibration_sha256", None)
         recipe["muon_control_arm"] = r5_muon_control_arm
         recipe["muon_control_lr"] = float(r5_muon_control_lr)
         recipe["muon_scale"] = float(r5_muon_scale)
@@ -787,8 +807,9 @@ def train_ecore_nodino(
             parameter_group_multipliers=recipe.get("parameter_groups"))
     opt_d = None if disc is None else torch.optim.AdamW(
         disc.parameters(), lr=lr_d, betas=discriminator_betas,
-        weight_decay=discriminator_weight_decay)
-    gen = torch.Generator().manual_seed(train_seed + 33)
+        weight_decay=discriminator_weight_decay, fused=fused_adamw)
+    gen = torch.Generator(device=device if r6_zero_copy else "cpu").manual_seed(train_seed + 33)
+    r6_modes_pattern = MODE_PATTERN_2TIER.to(device) if r6_zero_copy else None
     init_sha = None
     r5_candidate_init_sha = None
     recipe_sha = None
@@ -804,45 +825,53 @@ def train_ecore_nodino(
         )
         atomic_torch_save, capture_rng_state = _atomic_torch_save, _capture_rng_state
         restore_rng_state, sha256_file = _restore_rng_state, _sha256_file
-        recipe_sha = r4_e_recipe_sha256(recipe)
+        recipe_sha = None if r6_zero_copy else r4_e_recipe_sha256(recipe)
+        if r6_zero_copy and r5["seed"] != train_seed:
+            raise ValueError("R6 E manifest seed must match the trainer seed")
         if not r5_init_path.is_file() and r5["optimizer"] == "muon_adamw":
             raise FileNotFoundError("E Muon requires the existing E00 G/D random step0 artifact")
         if r5_init_path.is_file():
             initial = torch.load(r5_init_path, map_location="cpu", weights_only=False)
-            if initial.get("step") != 0 or initial.get("seed") != 42:
-                raise ValueError("R5 E init artifact is not random step0")
-            if initial.get("provenance", {}) != dict(r5["provenance"]):
+            if initial.get("step") != 0 or initial.get("seed") != train_seed:
+                raise ValueError("E init artifact is not random step0")
+            if not r6_zero_copy and initial.get("provenance", {}) != dict(r5["provenance"]):
                 raise ValueError("R5 E shared step0 provenance mismatch")
-            if set(initial["g"]) != set(model.state_dict()) or (disc is not None and set(initial["d"]) != set(disc.state_dict())):
+            if set(initial["g"]) != set(model.state_dict()) or (disc is not None and not r6_zero_copy
+                                                                  and set(initial["d"]) != set(disc.state_dict())):
                 raise ValueError("R5 E shared step0 architecture mismatch")
-            if disc is None and initial.get("d") is not None:
-                raise ValueError("R5 E control step0 has a D but the current recipe disabled it")
             model.load_state_dict(initial["g"], strict=True)
-            if disc is not None: disc.load_state_dict(initial["d"], strict=True)
-            init_sha = initial["state_sha256"]
+            if disc is not None:
+                if initial["d"] is None:
+                    raise ValueError("E shared GAN init is missing discriminator weights")
+                disc.load_state_dict(initial["d"], strict=True)
+            if r6_zero_copy and initial["seed"] != train_seed:
+                raise ValueError("R6 E shared G/D step0 seed mismatch")
+            init_sha = None if r6_zero_copy else initial["state_sha256"]
             r5_candidate_init_sha = init_sha
-            if state_sha256(model.state_dict(), disc.state_dict() if disc is not None else {}) != init_sha:
+            if not r6_zero_copy and state_sha256(model.state_dict(), disc.state_dict() if disc is not None else {}) != init_sha:
                 raise ValueError("R5 E shared step0 state hash mismatch")
-        else:
-            init_sha = state_sha256(model.state_dict(), disc.state_dict() if disc is not None else {})
+        elif not r5_init_path.is_file():
+            init_sha = None if r6_zero_copy else state_sha256(model.state_dict(), disc.state_dict() if disc is not None else {})
             atomic_torch_save(r5_init_path, {"g": model.state_dict(), "d": disc.state_dict() if disc is not None else None,
-                                              "seed": 42, "step": 0, "state_sha256": init_sha,
-                                              "provenance": dict(r5["provenance"])})
+                                              "seed": train_seed, "step": 0,
+                                              **({} if r6_zero_copy else {"state_sha256": init_sha,
+                                                                          "provenance": dict(r5["provenance"])})})
         r5_candidate_init_sha = init_sha
-        recipe["initialization_sha256"] = init_sha
-        recipe["resume_completed"] = bool(Path(r5_resume_from).name == "resume_final.pt") if r5_resume_from else False
+        if not r6_zero_copy:
+            recipe["initialization_sha256"] = init_sha
+            recipe["resume_completed"] = bool(r5_resume_from is not None and Path(r5_resume_from).name == "resume_final.pt")
         ema_shadows = [{"spec": dict(spec), "state": {key: value.detach().clone()
                         for key, value in model.state_dict().items()}} for spec in r5_ema_specs
                        if spec.get("name") != "fixed_994"]
         base_ema_state = {key: value.detach().clone() for key, value in model.state_dict().items()}
         r5_candidate_init_sha = init_sha
         resume_path = Path(r5_resume_from) if r5_resume_from else run_dir / "resume.pt"
-        if resume_path.is_file() and resume_path.name == "resume_final.pt" and not r5["resume_completed"]:
+        if resume_path.is_file() and resume_path.name == "resume_final.pt" and not r6_zero_copy and not r5["resume_completed"]:
             raise ValueError("E Muon cannot resume an already completed AdamW trajectory")
-        if resume_path.is_file() and smoke_steps == 0:
+        if resume_path.is_file() and resume_path.name != "resume_final.pt" and smoke_steps == 0:
             resume = torch.load(resume_path, map_location="cpu", weights_only=False)
-            if (resume.get("init_sha256") != init_sha or resume.get("recipe") != recipe
-                    or resume.get("recipe_sha256") != recipe_sha
+            if ((not r6_zero_copy and resume.get("init_sha256") != init_sha) or resume.get("recipe") != recipe
+                    or (not r6_zero_copy and resume.get("recipe_sha256") != recipe_sha)
                     or resume.get("ema_specs") != list(r5_ema_specs)
                     or resume.get("pair_selection") != pair_manifest):
                 raise ValueError("R5 E resume initialization/recipe/EMA/pair mismatch")
@@ -858,6 +887,10 @@ def train_ecore_nodino(
             start_step = validate_resume_step(resume["step"], updates)
             gen.set_state(resume["sampler_rng"])
             restore_rng_state(resume["rng_state"])
+            if r6_zero_copy and "r6_rng" in resume:
+                torch.cuda.set_rng_state(resume["r6_rng"], device)
+            if start_step >= updates:
+                raise ValueError("R5 E resume has already completed its schedule")
     TailSWA = None
     if recipe is not None:
         from src.train.core.checkpoint import (
@@ -921,7 +954,11 @@ def train_ecore_nodino(
         raise ValueError("V35 E resume state exists; restart with a fresh run_name to preserve the declared initialization")
 
     if r5 is not None and start_step == 0:
-        seed_all(1043)
+        if r6_zero_copy:
+            torch.manual_seed(1043)
+            torch.cuda.manual_seed_all(1043)
+        else:
+            seed_all(1043)
     target_steps = smoke_steps if smoke_steps > 0 else updates
     t0 = time.monotonic()
     raw_pixel_rgb = None
@@ -974,12 +1011,17 @@ def train_ecore_nodino(
 
     def save_resume(step_number: int) -> None:
         if r5 is not None:
+            if r6_zero_copy and r5_should_stop is not None and r5_should_stop():
+                raise InterruptedError("E execution deadline reached before checkpoint serialization")
             atomic_torch_save(run_dir / "resume.pt", {
                 "model": model.state_dict(), "disc": disc.state_dict() if disc is not None else None,
                 "opt_g": opt_g.state_dict(), "opt_d": opt_d.state_dict() if opt_d is not None else None,
                 "ema_shadows": ema_shadows, "base_ema_state": base_ema_state,
                 "ema_specs": list(r5_ema_specs), "step": step_number,
-                "init_sha256": init_sha, "recipe": recipe, "recipe_sha256": recipe_sha,
+                **({} if r6_zero_copy else {"init_sha256": init_sha, "recipe_sha256": recipe_sha}),
+                **({"r6_recipe": recipe, "r6_sample_rng": gen.get_state(),
+                    "r6_rng": torch.cuda.get_rng_state(device)} if r6_zero_copy else {}),
+                "recipe": recipe,
                 "pair_selection": pair_manifest, "sampler_rng": gen.get_state(), "rng_state": capture_rng_state()})
             return
         atomic_torch_save(resume_p, {
@@ -1047,6 +1089,9 @@ def train_ecore_nodino(
         dose_multiplier = matched_cosine_peak(lr_g, int(recipe["schedule_steps"]),
             int(recipe["warmup_steps"]), float(recipe["schedule_end_ratio"])) / lr_g
     for step in range(start_step + 1, target_steps + 1):
+        if r6_zero_copy and not smoke_steps and r5_should_stop is not None and r5_should_stop():
+            save_resume(step - 1)
+            raise InterruptedError(f"E deadline reached before optimizer update {step}")
         if recipe is not None:
             from src.train.core.optim import schedule_multiplier
             lr_mult = schedule_multiplier(step, warmup_steps=int(recipe["warmup_steps"]),
@@ -1091,30 +1136,45 @@ def train_ecore_nodino(
                 raise InterruptedError(f"R4 E stop requested after durable update {step}")
             continue
 
-        all_idx, all_l, all_tc = _sample_duel_batch(pairs, same_ids, cross_ids, step, eff_batch, pixel_micro, gen)
-        pg_s = torch.Generator(device=device).manual_seed(train_seed + 7000 + step)
-        proj = tuple(torch.linalg.qr(torch.randn(c, 64, device=device, generator=pg_s), mode="reduced").Q for c in (64, 128, 256))
+        if r6_zero_copy:
+            all_idx, all_l, all_tc = _sample_r6_duel_batch(
+                pairs, same_ids, cross_ids, step, eff_batch, pixel_micro, gen, r6_modes_pattern)
+            proj = ()
+        else:
+            all_idx, all_l, all_tc = _sample_duel_batch(pairs, same_ids, cross_ids, step, eff_batch, pixel_micro, gen)
+            pg_s = torch.Generator(device=device).manual_seed(train_seed + 7000 + step)
+            proj = tuple(torch.linalg.qr(torch.randn(c, 64, device=device, generator=pg_s), mode="reduced").Q
+                         for c in (64, 128, 256))
 
         opt_g.zero_grad(set_to_none=True)
-        tot_lat, tot_pix, tot_adv = 0.0, 0.0, 0.0
+        tot_lat = torch.zeros((), device=device)
+        tot_pix = torch.zeros((), device=device)
+        tot_adv = torch.zeros((), device=device)
         cached_real_rgb = cached_fake_rgb = cached_tid = cached_ramp = None
         r4_aux_loss = None
 
         for st in range(0, eff_batch, micro):
             stop = min(eff_batch, st + micro)
             bi = all_idx[st:stop]
-            b_l = all_l[st:stop].to(device)
-            b_tc = all_tc[st:stop].to(device)
+            b_l = all_l[st:stop] if r6_zero_copy else all_l[st:stop].to(device)
+            b_tc = all_tc[st:stop] if r6_zero_copy else all_tc[st:stop].to(device)
             si = pairs["src"][bi]
-            zs = tr["z"][si].to(device).float()
-            c64b = tr["c_64"][si].to(device).float()
-            q32b = q32_tr[si].to(device).float()
-            tidb = pairs["tid"][bi].to(device)
-            same_m = pairs["same"][bi].to(device)
-            tgt = _compute_targets(zs, pairs["hiC"][bi].to(device).float(), None, pairs["hiS"][bi].to(device).float(), b_l, b_tc, "2tier")
+            zs = tr["z"][si].float() if r6_zero_copy else tr["z"][si].to(device).float()
+            c64b = tr["c_64"][si].float() if r6_zero_copy else tr["c_64"][si].to(device).float()
+            q32b = q32_tr[si].float() if r6_zero_copy else q32_tr[si].to(device).float()
+            if r6_zero_copy and channels_last:
+                zs = zs.contiguous(memory_format=torch.channels_last)
+                c64b = c64b.contiguous(memory_format=torch.channels_last)
+                q32b = q32b.contiguous(memory_format=torch.channels_last)
+            tidb = pairs["tid"][bi] if r6_zero_copy else pairs["tid"][bi].to(device)
+            same_m = pairs["same"][bi] if r6_zero_copy else pairs["same"][bi].to(device)
+            hi_c = pairs["hiC"][bi].float() if r6_zero_copy else pairs["hiC"][bi].to(device).float()
+            hi_s = pairs["hiS"][bi].float() if r6_zero_copy else pairs["hiS"][bi].to(device).float()
+            tgt = _compute_targets(zs, hi_c, None, hi_s, b_l, b_tc, "2tier")
             tgt = torch.where(same_m[:, None, None, None], zs, tgt)
 
-            pred = model(zs, c64b, q32b, tidb, b_l, raw_stats, priors, noise=torch.randn_like(zs))
+            with torch.autocast("cuda", dtype=autocast_dtype, enabled=str(device).startswith("cuda") and compute_dtype == "bf16"):
+                pred = model(zs, c64b, q32b, tidb, b_l, raw_stats, priors, noise=torch.randn_like(zs))
             if recipe is None:
                 l_lat = _latent_loss_ecore(pred, tgt, b_l, same_m)
             else:
@@ -1125,9 +1185,13 @@ def train_ecore_nodino(
                                               "endpoint_active": (b_tc == 3) & (~same_m) &
                                                                 (b_l > 0.45) & (b_l < 1.0)},
                                              recipe["haar_target"])
+            if r6_zero_copy and not disable_lcn:
+                cross = (~same_m).float() * (b_l > 0.15).float()
+                lcn = latent_lcn_cost(pred, zs, luma_projection["w"], luma_projection["b"])
+                l_lat = l_lat + 1.8 * (cross * lcn).mean()
             w_slice = (stop - st) / float(eff_batch)
 
-            if st == 0:
+            if st == 0 and rgb_objective:
                 sl_p = slice(0, pixel_micro)
                 sw = torch.where(b_l[sl_p] > 0.6, torch.full_like(b_l[sl_p], 1.8), torch.ones_like(b_l[sl_p]))
                 bary_kwargs = {}
@@ -1139,7 +1203,7 @@ def train_ecore_nodino(
                     bary_kwargs = {"r4_endpoint_a": endpoint_a, "r4_endpoint_b": endpoint_b, "r4_alpha": alpha}
                 l_pix, rgb_p, rgb_r, _ = critic.compute_pixel_and_struct(
                     pred[sl_p], tgt[sl_p], zs[sl_p], same_m[sl_p], b_l[sl_p], proj,
-                    sample_weights=sw, w_gss=1.6, w_lcn=1.8,
+                    sample_weights=sw, w_gss=1.6, w_lcn=0.0 if r6_zero_copy else 1.8,
                     style_scale=float(r5["style_scale"]) if r5 is not None else 1.0,
                     disable_patch_swd=bool(r5["disable_patch_swd"]) if r5 is not None else False, **bary_kwargs,
                 )
@@ -1153,7 +1217,7 @@ def train_ecore_nodino(
                     for p in disc.parameters():
                         p.requires_grad_(True)
                     l_adv = -(ramp * d_fake).mean()
-                    tot_adv = float(l_adv.item())
+                    tot_adv = l_adv.detach()
                 else:
                     l_adv = torch.zeros((), device=device)
                 if r4_pixel_cap_ratio > 0.0:
@@ -1161,12 +1225,12 @@ def train_ecore_nodino(
                     r4_aux_loss = pixel_weight * l_pix + adv_w * l_adv
                 else:
                     (w_slice * l_lat + pixel_weight * l_pix + adv_w * l_adv).backward()
-                tot_pix = float((pixel_weight * l_pix).item())
+                tot_pix = (pixel_weight * l_pix).detach()
                 cached_real_rgb, cached_fake_rgb = rgb_r.detach(), rgb_p.detach()
                 cached_tid, cached_ramp = tidb[sl_p].detach(), ramp.detach()
             else:
                 (w_slice * l_lat).backward()
-            tot_lat += float((w_slice * l_lat).item())
+            tot_lat += (w_slice * l_lat).detach()
 
         if r4_aux_loss is not None:
             from src.train.core.objectives import cap_auxiliary_gradients
@@ -1183,7 +1247,7 @@ def train_ecore_nodino(
         else:
             r4_cap_scale = 1.0
 
-        gn = torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip, error_if_nonfinite=True)
+        gn = torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip, error_if_nonfinite=False)
         if r5 is not None and r5["optimizer"] == "muon_adamw":
             from src.train.core.optim import set_lr_multiplier
             set_lr_multiplier(opt_g, lr_mult * lr_g / float(r5_muon_control_lr))
@@ -1195,7 +1259,17 @@ def train_ecore_nodino(
         if opt_d is not None:
             opt_d.zero_grad(set_to_none=True)
         d_val = 0.0
-        if opt_d is not None and float(cached_ramp.sum().item()) > 0.0:
+        if r6_zero_copy and opt_d is not None and cached_ramp is not None:
+            for parameter in model.parameters():
+                parameter.grad = None
+            d_real = disc(critic.extract_d_feats(cached_real_rgb), cached_tid)
+            d_fk = disc(critic.extract_d_feats(cached_fake_rgb), cached_tid)
+            l_d = (cached_ramp * (F.relu(1.0 - d_real) + F.relu(1.0 + d_fk))).mean()
+            l_d.backward()
+            torch.nn.utils.clip_grad_norm_(disc.parameters(), discriminator_grad_clip, error_if_nonfinite=False)
+            opt_d.step()
+            d_val = l_d.detach()
+        elif opt_d is not None and cached_ramp is not None and float(cached_ramp.sum().item()) > 0.0:
             d_real = disc(critic.extract_d_feats(cached_real_rgb), cached_tid)
             d_fk = disc(critic.extract_d_feats(cached_fake_rgb), cached_tid)
             l_d = (cached_ramp * (F.relu(1.0 - d_real) + F.relu(1.0 + d_fk))).mean()
@@ -1204,7 +1278,7 @@ def train_ecore_nodino(
                 parameter.grad = None
             torch.nn.utils.clip_grad_norm_(disc.parameters(), discriminator_grad_clip)
             opt_d.step()
-            d_val = float(l_d.item())
+            d_val = l_d.detach()
 
         if r5 is not None:
             with torch.no_grad():
@@ -1216,32 +1290,39 @@ def train_ecore_nodino(
                             else min(float(spec["beta"]), max(0.0, 1.0 - 2.0 / step)))
                     update_shadow(state, model, beta)
 
-        if r5 is not None and smoke_steps == 0 and step in ({2000, 2800, updates} if updates >= 4000 else {1400, 2000, updates}):
+        if r5 is not None and not r6_zero_copy and smoke_steps == 0 and step in ({2000, 2800, updates} if updates >= 4000 else {1400, 2000, updates}):
             atomic_torch_save(run_dir / f"milestone_{step:05d}_fixed994.pt", {
                 "ema": {key: value.detach().cpu() for key, value in base_ema_state.items()},
                 "raw_stats": raw_stats.detach().cpu(),
                 "priors": {key: value.detach().cpu() for key, value in priors.items()},
                 "step": step, "params": num_params, "arch": "unet", "nodino": True,
-                "weight_type": "fixed_994", "init_sha256": init_sha, "recipe": recipe})
-        if step == 1 or step % 400 == 0 or step == target_steps:
+                "weight_type": "fixed_994", **({} if r6_zero_copy else {"init_sha256": init_sha}),
+                "recipe": recipe})
+        if not r6_zero_copy and (step == 1 or step % 400 == 0 or step == target_steps):
             dt = (time.monotonic() - t0) / max(1, step - start_step)
-            print(f"[{arm_name}] {step:4d}/{target_steps} lat={tot_lat:.4f} pix={tot_pix:.4f} adv={tot_adv:.3f} D={d_val:.3f} gn={float(gn):.2f} ({dt:.3f}s/st)", flush=True)
+            print(f"[{arm_name}] {step:4d}/{target_steps} lat={float(tot_lat):.4f} pix={float(tot_pix):.4f} adv={float(tot_adv):.3f} D={float(d_val):.3f} gn={float(gn):.2f} ({dt:.3f}s/st)", flush=True)
         stop_requested = bool((r5_should_stop is not None and r5_should_stop()) or
                               (r4_should_stop is not None and r4_should_stop()))
-        if r5 is not None and smoke_steps == 0 and (step % r5_checkpoint_interval == 0 or stop_requested):
+        if r6_zero_copy and smoke_steps == 0 and (step % r5_checkpoint_interval == 0 or stop_requested):
+            torch.cuda.synchronize(device)
+            save_resume(step)
+        elif r5 is not None and smoke_steps == 0 and (step % r5_checkpoint_interval == 0 or stop_requested):
             save_resume(step)
         elif r5 is None and smoke_steps == 0 and ((step % r4_checkpoint_interval == 0 and step < target_steps) or stop_requested):
             save_resume(step)
         if stop_requested:
             raise InterruptedError(f"E safely stopped after durable update {step}")
 
+    if r5_should_stop is not None and r5_should_stop() and not smoke_steps:
+        raise InterruptedError("E execution deadline reached before final checkpoint")
     vram_gb = assert_vram_budget(device=device, tag=arm_name)
     elapsed_min = round((time.monotonic() - t0) / 60.0, 2)
     if r5 is not None and smoke_steps > 0:
         del model, opt_g, opt_d, disc, ema
         gc.collect()
         torch.cuda.empty_cache()
-        return {"arm": arm_name, "updates": target_steps, "init_sha256": init_sha,
+        return {"arm": arm_name, "updates": target_steps,
+                **({} if r6_zero_copy else {"init_sha256": init_sha}),
                 "train_min": elapsed_min, "peak_vram_gb": round(vram_gb, 3), "status": "SMOKE"}
     if r5 is not None and smoke_steps == 0:
         atomic_torch_save(run_dir / "resume_final.pt", {
@@ -1249,21 +1330,27 @@ def train_ecore_nodino(
             "opt_g": opt_g.state_dict(), "opt_d": opt_d.state_dict() if opt_d is not None else None,
             "ema_shadows": ema_shadows, "base_ema_state": base_ema_state,
             "ema_specs": list(r5_ema_specs), "step": target_steps,
-            "init_sha256": init_sha, "recipe": recipe, "recipe_sha256": recipe_sha,
+            **({} if r6_zero_copy else {"init_sha256": init_sha, "recipe_sha256": recipe_sha}),
+            **({"r6_recipe": recipe, "r6_sample_rng": gen.get_state(),
+                "r6_rng": torch.cuda.get_rng_state(device)} if r6_zero_copy else {}),
+            "recipe": recipe,
             "pair_selection": pair_manifest, "sampler_rng": gen.get_state(), "rng_state": capture_rng_state(),
         })
-        recipe_sha = r4_e_recipe_sha256(recipe)
-        atomic_json(run_dir / "recipe.json", recipe)
-        atomic_json(run_dir / "muon_manifest.json", {
-            "optimizer": recipe["optimizer"], "disable_patch_swd": recipe["disable_patch_swd"],
-            "disable_moment_matching": recipe["disable_moment_matching"],
-            "include_vgg_discriminator": recipe["include_vgg_discriminator"],
-            "control_arm": recipe.get("muon_control_arm"),
-            "control_lr": recipe.get("muon_control_lr"), "scale": recipe.get("muon_scale"),
-            "calibration_sha256": recipe.get("muon_calibration_sha256"),
-            "parameter_groups": muon_parameter_manifest(model) if recipe["optimizer"] == "muon_adamw" else None})
+        if not r6_zero_copy:
+            recipe_sha = r4_e_recipe_sha256(recipe)
+            atomic_json(run_dir / "recipe.json", recipe)
+            atomic_json(run_dir / "muon_manifest.json", {
+                "optimizer": recipe["optimizer"], "disable_patch_swd": recipe["disable_patch_swd"],
+                "disable_moment_matching": recipe["disable_moment_matching"],
+                "include_vgg_discriminator": recipe["include_vgg_discriminator"],
+                "control_arm": recipe.get("muon_control_arm"),
+                "control_lr": recipe.get("muon_control_lr"), "scale": recipe.get("muon_scale"),
+                "calibration_sha256": recipe.get("muon_calibration_sha256"),
+                "parameter_groups": muon_parameter_manifest(model) if recipe["optimizer"] == "muon_adamw" else None})
         all_ema_states = [{"spec": {"name": "fixed_994", "kind": "fixed", "beta": .994},
                            "state": base_ema_state}, *ema_shadows]
+        all_ema_states = [item for item in all_ema_states
+                          if item["spec"]["name"] in r5["ema_weights"]]
         for item in all_ema_states:
             spec, state = item["spec"], item["state"]
             fname = spec["name"]
@@ -1271,17 +1358,19 @@ def train_ecore_nodino(
                     "raw_stats": raw_stats.detach().cpu(),
                     "priors": {key: value.detach().cpu() for key, value in priors.items()},
                     "step": target_steps, "params": num_params, "arch": "unet", "nodino": True,
-                    "weight_type": fname, "init_sha256": init_sha, "recipe": recipe}
+                    "weight_type": fname,
+                    **({} if r6_zero_copy else {"init_sha256": init_sha}), "recipe": recipe}
             atomic_torch_save(run_dir / f"{fname}.pt", ckpt)
         atomic_torch_save(run_dir / "online.pt", {
             "ema": {key: value.detach().cpu() for key, value in model.state_dict().items()},
             "raw_stats": raw_stats.detach().cpu(),
             "priors": {key: value.detach().cpu() for key, value in priors.items()},
             "step": target_steps, "params": num_params, "arch": "unet", "nodino": True,
-            "weight_type": "online", "init_sha256": init_sha, "recipe": recipe})
+            "weight_type": "online", **({} if r6_zero_copy else {"init_sha256": init_sha}), "recipe": recipe})
         del model, opt_g, opt_d, disc, ema
         gc.collect(); torch.cuda.empty_cache()
-        return {"arm": arm_name, "updates": target_steps, "init_sha256": init_sha,
+        return {"arm": arm_name, "updates": target_steps,
+                **({} if r6_zero_copy else {"init_sha256": init_sha}),
                 "train_min": elapsed_min, "peak_vram_gb": round(vram_gb, 3),
                 "ema_weights": [item["spec"]["name"] for item in all_ema_states],
                 "resume": str(run_dir / "resume_final.pt"), "status": "TRAINED"}

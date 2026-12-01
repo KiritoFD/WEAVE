@@ -15,7 +15,7 @@ from exp.v33_semantic_control.assets import build_or_load_q64_hi32_cache
 from src.model.conditioning import integrate_v33_trajectory, match_cnx_k8_submode
 from src.model.student import build_student_model
 from src.train.core.inference.p_style import build_or_load_style_instances
-from src.train.core.p_core import load_pcore_from_v34_ckpt, retrieve_continuous_style_u
+from src.train.core.inference.p_model import load_pcore_from_v34_ckpt, retrieve_continuous_style_u
 from src.train.core.support.analytic import (build_or_load_analytic_priors,
     reconstruct_analytic_draft)
 from src.train.core.support.p_schedule import schedule_for_v34

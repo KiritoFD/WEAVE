@@ -194,3 +194,58 @@ def test_default_r5_matrix_uses_larger_batches_and_separates_muon_followup():
     assert p_muon.disable_s10_swd and p_muon.muon_control_arm == "P00"
     assert e_muon.disable_patch_swd and e_muon.muon_control_arm == "E00"
     assert not e_muon.disable_moment_matching and e_muon.include_vgg_discriminator
+
+
+def test_r6_1_matrix_is_18_seed42_4090_runs_with_108_selected_ema_tracks():
+    from src.train.matrix import load_matrix
+
+    plan = load_matrix(Path("configs/training/r6_1_zero_copy.json"))
+    arms = {arm["id"]: arm for arm in plan["arms"]}
+    assert len(arms) == 18
+    assert set(arms) == {
+        "P111", "P_lr050", "P_y16_off", "P_y16_micro", "P2500", "P5000",
+        "E111", "E110", "E101", "E011", "E100", "E010", "E001", "E000",
+        "E000_L0", "E2000", "E4000", "E000_4000",
+    }
+    assert sum(arm["enabled"] for arm in plan["arms"]) == 18
+    total_updates = {core: 0 for core in ("P", "E")}
+    ema_tracks = 0
+    for arm in plan["arms"]:
+        req = TrainingRequest.from_dict(arm["request"])
+        assert req.seed == 42 and req.scratch and req.evaluate
+        assert req.device == "cuda:0"
+        assert req.p.batch_size == 128
+        assert req.e.batch_size == 96
+        core = arm["core"]
+        config = req.p if core == "P" else req.e
+        assert config.r6_zero_copy
+        assert config.compute_dtype == "bf16"
+        assert config.channels_last and config.fused_adamw
+        assert config.compile_mode == "none" and not config.cuda_graph
+        total_updates[core] += config.updates
+        ema_tracks += len(config.ema_weights)
+    assert total_updates == {"P": 21_500, "E": 35_200}
+    assert ema_tracks == 108
+
+    by_id = {arm["id"]: TrainingRequest.from_dict(arm["request"]) for arm in plan["arms"]}
+    assert by_id["P111"].p.y16_full_batch and not by_id["P111"].p.disable_y16
+    assert by_id["P_y16_micro"].p.y16_full_batch is False
+    assert by_id["P_y16_off"].p.disable_y16
+    for arm_id, flags in {
+        "E111": (False, False, True), "E110": (False, False, False),
+        "E101": (False, True, True), "E011": (True, False, True),
+        "E100": (False, True, False), "E010": (True, False, False),
+        "E001": (True, True, True), "E000": (True, True, False),
+    }.items():
+        cfg = by_id[arm_id].e
+        assert (cfg.disable_moment_matching, cfg.disable_gss, cfg.include_gan_discriminator) == flags
+        assert cfg.disable_patch_swd
+    assert by_id["E000_L0"].e.disable_lcn
+    assert by_id["E000_4000"].e.disable_moment_matching
+    assert by_id["E000_4000"].e.disable_gss
+    assert not by_id["E000_4000"].e.include_gan_discriminator
+    assert by_id["E000_4000"].e.updates == by_id["E4000"].e.updates == 4000
+    assert by_id["P111"].p.ema_weights == (
+        "fixed_994", "fixed_996", "fixed_998", "fixed_999", "ramp_998", "ramp_999")
+    assert by_id["E111"].e.ema_weights == (
+        "fixed_990", "fixed_992", "fixed_994", "fixed_996", "fixed_998", "ramp_998")

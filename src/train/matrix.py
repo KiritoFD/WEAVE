@@ -20,15 +20,23 @@ def _merge(base: dict, override: dict) -> dict:
 
 
 def resolve_matrix(payload: dict[str, Any]) -> dict[str, Any]:
-    if not isinstance(payload, dict) or payload.get("kind") != "r5_matrix":
-        raise ValueError("matrix kind must be 'r5_matrix'")
+    if not isinstance(payload, dict) or payload.get("kind") not in {"r5_matrix", "r6_1_matrix"}:
+        raise ValueError("matrix kind must be r5_matrix or r6_1_matrix")
     allowed = {"kind", "schema_version", "run_name", "output_dir", "device", "seed", "resume_run_name", "init_dir",
-               "evaluate", "defaults", "evaluation", "shared_init_dir", "shared_init_provenance", "arms"}
+               "evaluate", "defaults", "evaluation", "shared_init_dir", "shared_init_provenance", "arms",
+               "execution_budget_minutes", "expected_runs", "expected_ema_outputs", "estimated_training_minutes"}
     unknown = set(payload) - allowed
     if unknown:
         raise ValueError(f"unknown matrix fields: {sorted(unknown)}")
     if payload.get("schema_version") != 1:
         raise ValueError("unsupported matrix schema_version")
+    if payload["kind"] == "r6_1_matrix":
+        if payload["execution_budget_minutes"] != 960 or payload["expected_runs"] != 18:
+            raise ValueError("R6.1 contract is one 18-run matrix within a 960-minute budget")
+        if payload["expected_ema_outputs"] != 108:
+            raise ValueError("R6.1 contract expects 108 selected EMA outputs")
+        if payload["estimated_training_minutes"] <= 0 or payload["estimated_training_minutes"] > payload["execution_budget_minutes"]:
+            raise ValueError("R6.1 estimated core training time must fit the 16-hour budget")
     if not isinstance(payload.get("arms"), list) or not payload["arms"]:
         raise ValueError("matrix arms must be a nonempty list")
     defaults = payload.get("defaults", {})
@@ -41,7 +49,7 @@ def resolve_matrix(payload: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(evaluation, dict):
         raise TypeError("matrix evaluation must be an object")
     if evaluation and (evaluation.get("protocol") != "test750" or evaluation.get("same_bypass") is not False):
-        raise ValueError("R5 supports only full test750 evaluation with Same bypass disabled")
+        raise ValueError("training matrices support only full test750 evaluation with Same bypass disabled")
     weights = evaluation.get("weights", {})
     levels = evaluation.get("levels", {})
     if set(weights) - {"P", "E"} or set(levels) - {"P", "E"}:
@@ -148,10 +156,39 @@ def resolve_matrix(payload: dict[str, Any]) -> dict[str, Any]:
                           "skip_reason": skip_reason, "depends_on": list(arm.get("depends_on", [])),
                           "extends": arm.get("extends"), "notes": arm.get("notes", ""),
                           "request": request.to_dict()})
-    return {"kind": "r5_resolved_plan", "schema_version": 1, "run_name": root_name,
+    plan = {"kind": "r6_1_resolved_plan" if payload["kind"] == "r6_1_matrix" else "r5_resolved_plan",
+            "schema_version": 1, "run_name": root_name,
             "output_dir": output_dir, "seed": payload.get("seed", 42), "evaluation": deepcopy(evaluation),
             "resume_run_name": resume_run_name,
             "arms": plan_arms}
+    if payload["kind"] == "r6_1_matrix":
+        ema_outputs = sum(len(TrainingRequest.from_dict(arm["request"]).p.ema_weights
+                              if arm["core"] == "P" else
+                              TrainingRequest.from_dict(arm["request"]).e.ema_weights)
+                         for arm in plan_arms if arm["enabled"])
+        if len([arm for arm in plan_arms if arm["enabled"]]) != payload["expected_runs"]:
+            raise ValueError("R6.1 enabled run count disagrees with its execution contract")
+        if ema_outputs != payload["expected_ema_outputs"]:
+            raise ValueError("R6.1 selected EMA count disagrees with its execution contract")
+        by_id = {arm["id"]: arm for arm in plan_arms}
+        p_ema = by_id["P111"]["request"]["p"]["ema_weights"]
+        e_ema = by_id["E111"]["request"]["e"]["ema_weights"]
+        if len(p_ema) != 6 or "fixed_996" not in p_ema:
+            raise ValueError("R6.1 P EMA set must contain six tracks and fixed_996")
+        if len(e_ema) != 6 or "fixed_994" not in e_ema:
+            raise ValueError("R6.1 E EMA set must contain six tracks and fixed_994")
+        simple = by_id["E000_4000"]["request"]["e"]
+        original = by_id["E4000"]["request"]["e"]
+        interaction = (simple["disable_moment_matching"], simple["disable_gss"],
+                       simple["include_gan_discriminator"], simple["disable_lcn"])
+        baseline = (original["disable_moment_matching"], original["disable_gss"],
+                    original["include_gan_discriminator"], original["disable_lcn"])
+        if simple["updates"] != original["updates"] or interaction == baseline:
+            raise ValueError("R6.1 E000_4000 interaction must differ from E4000 RGB target")
+        plan.update(execution_budget_minutes=payload["execution_budget_minutes"],
+                    expected_runs=payload["expected_runs"], expected_ema_outputs=ema_outputs,
+                    estimated_training_minutes=payload["estimated_training_minutes"])
+    return plan
 
 
 def load_matrix(path: Path) -> dict[str, Any]:

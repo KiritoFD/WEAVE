@@ -2,6 +2,8 @@
 
 > 实现说明：V35 JSON 训练入口及 E/P trainer contract。R5 矩阵额外覆盖其注册臂的参数；运行时必须以 resolved config 和 manifest 为准。
 
+R6.1 extends the same typed JSON dispatcher with a fixed 4090 zero-copy matrix. Active P update mechanics live in `src/train/core/training/p_step.py`; P model reconstruction and style lookup live in `src/train/core/inference/p_model.py`; E test750 evaluation lives in `src/train/core/evaluation/e_core.py`. The E objective switches remain in the single E trainer, and R6.1 keeps latent LCN counted once across the factorial.
+
 ## 命令
 
 ```powershell

@@ -12,4 +12,6 @@ V35 现役 E/P 训练入口统一为仓库根 `train.py`，训练超参数由 JS
 
 SWD-off、独立消融和 scratch 矩阵入口见 `configs/training/` 与 [R5 JSON 矩阵](../system/optimization/training/R5_JSON.md)。开关范围按对应训练核的 schema 解释；E 的 Patch-SWD-off 不等于关闭矩匹配、结构项或判别器。
 
+R6.1 的 4090 单机零拷贝矩阵、18 个 JSON arms、消融边界及运行验收门见 [R6.1 训练合同](../CLEAVE_R6.1_4090_ZERO_COPY_TRAINING.md)。CUDA smoke 只验证路径能跑通，不代表完整训练速度、零传输实测或模型质量已通过。
+
 调用链和代码组织见 [V35 训练架构和参数映射](ARCHITECTURE.md) 与[代码迁移说明](MIGRATION.md)；4090 的运行时长、训练瓶颈和待验证性能项见[训练速度审计](../system/optimization/training/R5_TRAINING_COST.md)。

@@ -37,6 +37,9 @@ def _recipe(request: TrainingRequest, core: str) -> dict:
         config.pop("checkpoint_interval", None)
         config.pop("seed_offset", None)
     else:
+        for key in ("disable_y16", "compute_dtype", "channels_last", "fused_adamw",
+                    "compile_mode", "cuda_graph", "r6_zero_copy", "ema_weights"):
+            config.pop(key, None)
         config.pop("updates", None)
         config.pop("checkpoint_interval", None)
         config.pop("seed_offset", None)
@@ -44,13 +47,27 @@ def _recipe(request: TrainingRequest, core: str) -> dict:
     return config
 
 
-def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path):
+def _selected_ema_specs(names: tuple[str, ...], core: str) -> tuple[dict, ...]:
+    source = P_EMA_SPECS if core == "P" else E_EMA_SPECS
+    if not names:
+        return source
+    selected = {spec["name"]: spec for spec in source}
+    specs = tuple(selected[name] for name in names)
+    base = "fixed_996" if core == "P" else "fixed_994"
+    if base not in names:
+        raise ValueError(f"{core} EMA selection must retain {base}")
+    return specs
+
+
+def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path, *, should_stop=None):
     request.validate()
     assets = request.assets.resolve(root)
     if request.scratch:
-        init_root = run_root.parents[1] if run_root.parent.name == "arms" else run_root
+        init_root = run_root
         configured_init_dir = request.shared_init_dir
         init_dir = ((root / configured_init_dir).resolve() if configured_init_dir else init_root / "init")
+        if request.smoke_steps:
+            init_dir = run_root / "init_smoke"
         if root.resolve() not in init_dir.parents:
             raise ValueError("shared_init_dir must stay inside the repository")
         init_dir.mkdir(parents=True, exist_ok=True)
@@ -64,18 +81,27 @@ def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path
         resume_path = next((path for path in (resume_dir / ("resume_final.pt" if core == "E"
                                                              else f"{request.run_name}_final_resume.pt"),
                                                resume_dir / "resume.pt")
-                            if path.is_file()), resume_dir / "resume.pt")
+                            if path.is_file() and path.stat().st_size > 0), resume_dir / "resume.pt")
         recipe = _recipe(request, core)
         if core == "P":
             from src.train.core.p_core import train_pcore_v35
             cfg = asdict(request.p)
+            if cfg["r6_zero_copy"] and request.seed != 42:
+                raise ValueError("R6 P matrix requires shared seed 42")
             kwargs = {key: cfg[key] for key in (
                 "updates", "lr", "batch_size", "micro", "betas", "weight_decay", "ema_decay",
                 "warmup_steps", "min_lr", "grad_clip", "seed_offset", "checkpoint_interval",
                 "disable_s10_swd")}
-            kwargs.update(pool_c_path=assets["pool_c"], r5_recipe=recipe, r5_ema_specs=P_EMA_SPECS,
-                          r5_init_path=init_path, r5_resume_from=resume_path if resume_path.is_file() else None,
+            kwargs.update(pool_c_path=assets["pool_c"], r5_recipe=recipe,
+                          r5_ema_specs=_selected_ema_specs(cfg["ema_weights"], "P"),
+                          r5_init_path=init_path,
+                          r5_resume_from=resume_path if resume_path.is_file() else None,
                           r5_checkpoint_interval=cfg["checkpoint_interval"],
+                          r5_should_stop=should_stop,
+                          r6_zero_copy=cfg["r6_zero_copy"], disable_y16=cfg["disable_y16"],
+                          r6_compute_dtype=cfg["compute_dtype"], r6_channels_last=cfg["channels_last"],
+                          r6_fused_adamw=cfg["fused_adamw"], r6_compile_mode=cfg["compile_mode"],
+                          r6_cuda_graph=cfg["cuda_graph"],
                           provenance=request.provenance,
                           shared_init_provenance=request.shared_init_provenance,
                           smoke_steps=request.smoke_steps,
@@ -89,9 +115,14 @@ def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path
 
         from src.train.core.e_core import train_ecore_nodino
         cfg = asdict(request.e)
+        if cfg["r6_zero_copy"]:
+            from src.train.core.e_core import SEED_V32
+            if request.seed != 42:
+                raise ValueError("R6 E matrix requires shared seed 42")
+            recipe["seed"] = SEED_V32 + cfg["seed_offset"]
         resume_dir = run_root / "e" / "ecore" / request.run_name
         resume_path = next((path for path in (resume_dir / "resume_final.pt", resume_dir / "resume.pt")
-                            if path.is_file()), resume_dir / "resume.pt")
+                            if path.is_file() and path.stat().st_size > 0), resume_dir / "resume.pt")
         kwargs = {"updates": cfg["updates"], "eff_batch": cfg["batch_size"], "micro": cfg["micro"],
                   "pixel_micro": cfg["pixel_micro"], "lr_g": cfg["lr"], "lr_d": cfg["discriminator_lr"],
                   "adam_betas": tuple(cfg["betas"]), "discriminator_betas": tuple(cfg["discriminator_betas"]),
@@ -103,15 +134,18 @@ def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path
                   "adversarial_ramp": cfg["adversarial_ramp"], "seed_offset": cfg["seed_offset"],
                   "device": request.device, "output_root": run_root / "e", "r4_evaluate": False,
                   "convnext_path": assets["convnext"], "vgg16_path": assets["vgg16"], "s10_path": assets["s10"],
-                  "r5_recipe": recipe, "r5_ema_specs": E_EMA_SPECS, "r5_init_path": init_path,
+                  "r5_recipe": recipe, "r5_ema_specs": _selected_ema_specs(cfg["ema_weights"], "E"),
+                  "r5_init_path": init_path,
                   "r5_resume_from": resume_path if resume_path.is_file() else None,
                   "r5_checkpoint_interval": cfg["checkpoint_interval"], "r5_provenance": request.provenance,
-                  "r5_shared_init_provenance": request.shared_init_provenance,
+                  "r5_should_stop": should_stop,
                   "r5_muon_calibration": None,
                   "r5_muon_scale": cfg["muon_scale"],
                   "r5_muon_control_lr": cfg["muon_control_lr"],
                   "r5_muon_control_arm": cfg["muon_control_arm"],
-                  "smoke_steps": request.smoke_steps}
+                  "smoke_steps": request.smoke_steps, "r6_zero_copy": cfg["r6_zero_copy"],
+                  "compute_dtype": cfg["compute_dtype"], "channels_last": cfg["channels_last"],
+                  "fused_adamw": cfg["fused_adamw"]}
         return train_ecore_nodino, (request.run_name,), kwargs
 
     if core == "P":
@@ -139,11 +173,14 @@ def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path
     return train_ecore_nodino, (request.run_name,), kwargs
 
 
-def execute_request(request: TrainingRequest, *, root: Path, run_root: Path, on_core_update=None) -> dict:
+def execute_request(request: TrainingRequest, *, root: Path, run_root: Path, on_core_update=None,
+                    should_stop=None) -> dict:
     request.validate()
     results = {}
     for core in request.cores:
-        function, args, kwargs = trainer_call(request, core, root, run_root)
+        if should_stop is not None and should_stop():
+            raise InterruptedError("R6 execution deadline reached before trainer/evaluation stage")
+        function, args, kwargs = trainer_call(request, core, root, run_root, should_stop=should_stop)
         if on_core_update:
             on_core_update(core, {"status": "RUNNING"})
         result = function(*args, **kwargs)
@@ -168,10 +205,22 @@ def execute_request(request: TrainingRequest, *, root: Path, run_root: Path, on_
             if core == "E":
                 from src.model.student import build_student_model
                 from src.train.core.assets import load_r5_test750_q32, load_cache
-                from src.train.core.e_core import evaluate_ecore_nodino
+                from src.train.core.evaluation.e_core import evaluate_ecore_nodino
                 cached_test = load_cache("runs/v18/cache/test750_struct_cache.pt", mmap=True)
                 eval_q32 = load_r5_test750_q32()
+            if should_stop is not None and should_stop():
+                results[core] = {"status": "TRAINED", **result}
+                if on_core_update:
+                    on_core_update(core, results[core])
+                continue
             for weight in weights:
+                if should_stop is not None and should_stop():
+                    results[core] = {"status": "TRAINED", **result,
+                                     "quality": quality, "evaluation_pending": list(weights)[len(quality):]}
+                    if on_core_update:
+                        on_core_update(core, results[core])
+                    return {**results, **{later: {"status": "PENDING"} for later in request.cores
+                                          if later not in results}}
                 weight_path = ((run_root / "e" / "ecore" / request.run_name / f"{weight}.pt")
                                if request.scratch and core == "E" else
                                run_root / "p" / request.run_name / f"{weight}.pt"
