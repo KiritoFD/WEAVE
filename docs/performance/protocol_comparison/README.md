@@ -1,8 +1,12 @@
 # Cross600 与 All750：现役 CLEAVE 三联图对照
 
+> 2026-11-28论文图形方案快照。R4.1实际结果于2026-11-30单独归档于[R4.1完整结果](r4_recipe_tuning_20261130/R4_RECIPE_TUNING_20261130.md)。本页图和旋钮推荐是历史CLEAVE-P8/E口径，非R4.1模型的图，也未因R4报告而自动更新。
+
 2026-11-28。只统计已有评分，不重新生成图片或运行裁判。Ours只保留现役CLEAVE-E/P：P用朱红实线、圆点，E用绿色实线、菱形，各自连接当前权重的全部实测档位；深色虚线连接两条曲线共同的实测非支配点。两条核曲线分别绘制，共同前沿是独立的包络表示。图内不画历史ours、One-shot、实验E、消融、错目标或未验收TRT候选。
 
 ## 两套三联图
+
+**R4.1 图形决策（2026-11-30）：** 4090 调参队列已到 `COMPLETE_WITH_GAPS`。完整结果、逐任务配对 CI 与 2×2 组合见[R4.1 完整报告](r4_recipe_tuning_20261130/R4_RECIPE_TUNING_20261130.md)及[机器可读结果](r4_recipe_tuning_20261130/data/complete_results_and_paired_statistics.json)。原主图已留存；当前结果不支持将候选权重整体替换原版。候选在同一 test750 上筛选，若另做图必须单独保存、标为探索性，不作为盲测结论。
 
 - **Cross600**：[SVG](figures/cross600_triptych.svg) · [PNG](figures/cross600_triptych.png)
 - **All750**：[SVG](figures/all750_triptych.svg) · [PNG](figures/all750_triptych.png)
