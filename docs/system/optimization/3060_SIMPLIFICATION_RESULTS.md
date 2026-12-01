@@ -55,4 +55,4 @@ Core筛选属于离线建库过程；线上归一化场景向量仅在目标画�
 
 [独立训练入口](../../../deploy/training/README.md)已实现并提交。它冻结本地依赖闭包，避开正在重构的主线训练入口。两臂共享G/D步零权重、RNG、训练采样和噪声；各2,800步、effective batch96、micro8、pixel micro4。只将VGG-SWD和CNX-SWD权重置零，保留moments、结构项、GAN及六个VGG/CNX判别头。SWD计算暂时保留，因此该实验测质量影响，不测删除计算后的训练加速。
 
-17:49（UTC+8）实时状态：两臂两步GPU smoke通过，共享G/D初始化SHA `09f5a1b7…e3a41c`、step-zero SHA `930155bd…037f15`与样本序列SHA相同；两臂SWD权重外的配置、teacher与资产SHA一致。相同输入loss为on=.4593/off=.3147，像素输出梯度差范数=.0188；moments保留；六个VGG/CNX判别头存在，D反传梯度范数约16.62。tmux `cleave-deploy-e-swd`运行`swd_on`正式训练，已到第250/2800步、断点文件约189MB，实测平均2.90秒/步，预计本臂剩余约7,403秒（2.06小时）。随后依次训练第二臂并对两模型使用冻结RGB流程做Test750评分和bootstrap。目前尚无正式质量结论。
+17:49（UTC+8）实时状态：两臂两步GPU smoke通过，共享G/D初始化SHA `09f5a1b7…e3a41c`、step-zero SHA `930155bd…037f15`与样本序列SHA相同；两臂SWD权重外的配置、teacher与资产SHA一致。相同输入loss为on=.4593/off=.3147，像素输出梯度差范数=.0188；moments保留；六个VGG/CNX判别头存在，D反传梯度范数约16.62。tmux `cleave-deploy-e-swd`运行`swd_on`正式训练，已到第300/2800步、实测平均2.86秒/步，预计本臂剩余约7,145秒（1.98小时）；远端tmux仍运行、GPU满载。随后依次训练第二臂并对两模型使用冻结RGB流程做Test750评分和bootstrap。目前尚无正式质量结论。
