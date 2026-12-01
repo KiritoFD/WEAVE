@@ -1,0 +1,33 @@
+{
+  "schema": "cleave_deploy_simplification_matrix_v1",
+  "work_points": [0.72],
+  "base_config": "deploy/configs/compile_ps.json",
+  "initialization": "unchanged frozen V35 EMA checkpoint; inference only in phase 1",
+  "solver": {"startup": "midpoint", "cfg_branches": 4, "max_steps": 6},
+  "inference_variants": [
+    {"name": "original6", "steps": 6, "bank": "original"},
+    {"name": "steps4", "steps": 4, "bank": "original"},
+    {"name": "rebuild_core8", "steps": 6, "bank": "core8"},
+    {"name": "unfiltered8", "steps": 6, "bank": "all8"},
+    {"name": "unfiltered4", "steps": 6, "bank": "all4"}
+  ],
+  "bank_build": {
+    "seed": 20261132, "iterations": 35,
+    "features": "persisted training-only norm_417_all and train cnx_gray",
+    "precision_control": "rebuild_core8 isolates persisted fp16 features/reclustering against original bank",
+    "filter_comparison": "unfiltered8 minus rebuild_core8 changes core-selected to all training members only",
+    "count_comparison": "unfiltered4 minus unfiltered8 changes number of clusters only",
+    "no_test_tuning": true
+  },
+  "quality_gate": {
+    "bootstrap_unit": "150 source clusters", "bootstrap_replicates": 2000,
+    "dino_c_delta_min": -0.005, "dino_s_delta_min": -0.005,
+    "csd_top1_delta_min_pp": -2.0, "same150_top1_delta_min_pp": -2.0,
+    "lpips_delta_max": 0.005
+  },
+  "training_phase": {
+    "E_SWD": "separate same-initialization same-seed matched SWD on/off contrast required",
+    "P_SWD": "previous completed experiment, not rerun",
+    "frozen_components": ["Q32", "Stiefel", "A3", "Pool C", "Y16", "Dual CFG", "GAN", "S10"]
+  }
+}
