@@ -83,7 +83,9 @@ P9e 等规模对照：Unified58M（58.04M 单 Flow）vs E+P（55.67M）；C=.50 
 - **3060 纯 PyTorch 固定形状优化与全量门控已完成**：[RTX 3060 优化总报告](optimization/RESULTS.md)（[Profile](optimization/PROFILE.md) · [优化与消融](optimization/OPTIMIZATION.md) · [部署包](optimization/DEPLOYMENT.md) · 方案来源 [3060_PROFILE_OPTIMIZATION.md](3060_PROFILE_OPTIMIZATION.md)）。核心结论：`E-only` Host E2E 从 `6.92 -> 12.31 img/s`（`B=2`，`1.86x`），`E→P` 从 `3.10 -> 5.49 img/s`（`B=4`，`1.77x`）。`Optimized` 六档通过全量 `test750` 配对非劣性门控；可选 `Fast-5` 为 `6.51 img/s`，但 `s100` 的严格 Same150 CI 判为不确定，不能概括为 Fast 全档通过。One-shot 单独研发。
 - **超参数与优化器专项**：[训练调参优先级与 Muon 评估](optimization/training/HYPERPARAMETERS_AND_MUON.md)：核对闭集/开放域配方、监督与梯度证据，给出待验证的局部候选及公平对照；当前保留 AdamW，权重继续冻结。
 - **3060 第一阶段训练定型（已停止）**：[执行计划与状态](optimization/training/STAGE1_PLAN.md) 记录用户要求停止、worker 退出和任务注销。S0 审计已完成，S1 首个锚点只保留了生成结果，正式 E/P 训练未开始；不自动恢复，也不再写成等待 Qwen/F7 后启动。
-- **4090 R4.1 训练优化探索**：[执行、快照与恢复](optimization/training/R4_1_IMPLEMENTATION.md) · [候选配置](optimization/training/r4_config.json) · [原版回退配置](optimization/training/r4_original.json)。运行快照与已知缺口只在 runbook 维护；远端队列独立长跑，不增加持续轮询。调参结束后才筛选最佳点并另存三联图。
+- **4090 R4.1 训练优化探索（已归档）**：[执行设计与历史快照](optimization/training/R4_1_IMPLEMENTATION.md) · [完整结果](../performance/protocol_comparison/r4_recipe_tuning_20261130/R4_RECIPE_TUNING_20261130.md)。最终状态`COMPLETE_WITH_GAPS`；11月29日RUNNING/PENDING状态只作历史快照，完整矩阵有未实现/失败臂，不表示当前远端仍在跑或已经全面超过原版。
+- **现役 Final 训练配方与资产生产链**：[E/P 配方和上游资产](TRAINING_RECIPE.md)，区分训练监督、离线教师/缓存和部署推理，并注明可复现边界。
+- **JSON 驱动的 V35 训练入口**：[入口与配置说明](../1130/README.md)，命令统一为 `python train.py --config <json>`；历史阶段脚本仍用于对应归档实验复现。
 - **仓库代码与文档维护**：[维护与探查计划](maintenance/PLAN.md) 是唯一待办与提交台账；本地重构不覆盖运行中远端源码、配置或 manifest。
 
 原始完整报告：[V35 Final](../archive/historical/v35/V35_FINAL_REPORT.md) · [专家资产与调用链](../archive/historical/v35/EXPERT_OPTIMIZATION_DOSSIER.md) · [P8 JSON](../archive/historical/v35/data/p8_final_report.json) · [P9 JSON](../archive/historical/v35/data/p9_paper_audit_report.json)。历史文件保持原件，跨目录失效链接可从[归档前快照](https://github.com/KiritoFD/WEAVE/tree/0e314629099b18d7f4a91ec4ca69507549eb279f/docs/v35)查阅。

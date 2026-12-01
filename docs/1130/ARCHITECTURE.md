@@ -1,0 +1,31 @@
+# V35 训练入口与参数映射
+
+> 接口快照：2026-11-30本地训练入口，2026-12-01整理；本文的默认值和参数映射不代表后续R5矩阵的已采用配置或实时训练状态。依赖与代码整合边界见[入口说明](README.md)。
+
+## 命令
+
+```powershell
+python train.py --config configs/training/p_core_v35.json --check
+python train.py --config configs/training/p_core_v35.json
+python train.py --config configs/training/e_core_v35.json --check
+python train.py --config configs/training/e_core_v35.json
+```
+
+修改 JSON 中的 `p` 或 `e` 字段即可调整对应训练参数。若一次按 E 再 P 训练，将 `cores` 改成 `["E", "P"]`；共享 `run_name` 和输出目录，分别存于 `e/` 与 `p/`。
+
+## P-Core
+
+- 通过稳定入口 `src.train.core.p_core.train_pcore_v35` 调用原始训练循环（历史 `train_pcore_v34` 名称保留为兼容别名），`base_dim=208`、`cond_dim=384`、K8、无 adapter、`analytic_mode=A0`。
+- 从随机 step 0 初始化；P 的 C2 checkpoint 路径不属于此接口。C2 是已训练最终基线，不会被当作训练初始化。训练不进入 R4 optimizer、burn-in 或 continuation 分支。
+- 关键 JSON 参数 `p`：更新数、AdamW 学习率/betas/weight decay、全局 batch、microbatch、warmup、最低学习率、EMA、clip norm 和随机种子偏移。
+- 原始目标与采样不变：每批默认 109 个五风格真实自配对 + 19 个 Pool C 真实端点，Pseudo-Huber velocity、Y16 与可开关的稀疏高 tau Patch-SWD；24GB 4090 默认 micro 64×2。JSON `micro` 可显式覆盖 microbatch，`null` 采用自动显存策略。SWD-off 消融使用 `configs/training/p_core_v35_swd_off.json`，其余配方不变。
+
+## E-Core
+
+- 直接调用 `src.train.core.e_core.train_ecore_nodino` 原始 GAN 训练循环，网络结构、V22 teacher pool 2-tier supervision、S10/VGG/ConvNeXt 及结构目标沿用 V35 原配方。
+- 原版基础参数：2,800 updates，batch 96、micro 32、pixel micro 4；AdamW G 为 4.5e-4、betas 0.5/0.99、weight decay 1.5e-4；EMA 0.994。D 为 AdamW 2e-4、betas 0.5/0.99、weight decay 1e-4。学习率 150 步 warmup 后 cosine 到初始率的 0.08；latent/global clip 1.5，D clip 2.0；RGB/结构辅助权重 0.38，对抗项最高 0.05，从 step 350 经 300 步渐入。
+- `e` 区块逐项覆盖这些原始参数。E 从现役初始化流程开始：V32 raw_stats/priors；optimizer、teacher sampling、loss 和判别器都在同一 trainer 内初始化。
+
+## 预检与归档
+
+`--check` 核对当前分支实际使用的缓存、pool 字段及 trainer callable signature；不创建 CUDA context，也不检查未使用的 C2 P checkpoint。SWD-off 的训练预检不要求 S10/VGG/ConvNeXt critic 权重；若启用 test750 评测，仍会检查其实际使用的 S10 解码器。训练目录保存原始 JSON、effective JSON、资产列表、状态和 E/P 结果；最终 checkpoint 与 resume 文件保存在核心训练输出树内。重复的 `run_name` 通过锁与已有状态检查拒绝覆盖。

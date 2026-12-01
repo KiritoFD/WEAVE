@@ -16,6 +16,8 @@
 | 4090 R4.1 配方队列、时间快照、恢复与阻塞项 | [执行 runbook](system/optimization/training/R4_1_IMPLEMENTATION.md)；调参结束后再选最佳点更新图 |
 | 现役 Final 训练配方及前置资产来源 | [E/P 配方与资产生产链](system/TRAINING_RECIPE.md) |
 | 本地代码重构、仓库探查及提交记录 | [唯一维护计划](system/maintenance/PLAN.md) · [代码包索引](../exp/README.md) |
+| 已归档补充评测和训练调参结果 | [Dense E/P](performance/dense_knob/REPORT.md) · [SWD消融](performance/swd_ablation/README.md) · [R4.1结果](performance/protocol_comparison/r4_recipe_tuning_20261130/R4_RECIPE_TUNING_20261130.md) |
+| 历史资产清理考古及事故证据 | [2026-11-30归档](1130clean/README.md)，不代表新的清理授权或实时磁盘状态 |
 
 运行快照保留在对应 runbook，维护待办保留在维护计划；本页负责导航，不重复复制运行计数或 ETA。
 

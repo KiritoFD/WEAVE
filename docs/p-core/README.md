@@ -1,5 +1,7 @@
 # P-Core｜目标流形上的条件重绘
 
+> 新的 JSON 驱动训练统一使用 [`train.py`](../1130/README.md)；本文记录已训练 Final checkpoint 的架构、证据和历史配方。旧 `exp/v34_frontier/` 脚本用于复现历史阶段，不是新训练配置入口。
+
 > 44,540,532 参数，PCoreSLFUNet base_dim=208、cond_dim=384；当前 C2 3500-step EMA。它不是 E 的替代品，也不是44M完整系统。E 与 P 的因果协作见 [E-Core](../e-core/README.md)。
 
 ## 1. 架构与训练目标
@@ -71,5 +73,5 @@ P5 原 checkpoint 没有 optimizer/online，使用重新预热 AdamW 续训；�
 - V34 D_merged 高方差桥接训练将35%样本速度换成 (z1-z_start)/(1-tau0)，残差在 tau=.6–.8 被放大约2.5–5倍，loss 约.82→1.25，Top-1 损失13–17pp。保持干净 FM，用 A3 作为解析起点。
 - V33 Q64+/高分辨率控制、V30 区域损失、V31 EditFlow/NeutralBridge 未推动现役前沿；不再用复杂注入补偿错误训练目标。
 - 最终权重：runs/v34_frontier/stage_c/C2_44m_q32/C2_44m_q32_final.pt（EMA，3500步）。V32 22M、C0–C3、P3/P4、Unified58M 均进入论文复现冷档，不删唯一副本。
-- [训练与加载入口](../../exp/v35_final/) · [积分器](../../exp/v33_semantic_control/models.py) · [V34训练](../../exp/v34_frontier/)；PCoreSLFUNet 依赖的 exp/v29_biglittle 源码未随当前 main 提交，复现前须从实际节点补齐。
+- [JSON训练入口](../1130/README.md) · [V35模型与评测加载](../../exp/v35_final/) · [积分器](../../exp/v33_semantic_control/models.py) · [历史V34阶段训练](../../exp/v34_frontier/)；旧阶段脚本用于复现对应历史实验，不作为新运行的配置入口。
 - 原始证据：[P3](../archive/historical/v35/data/p3_stiefel_poolc_report.json) · [P5](../archive/historical/v35/data/p5_duration_report.json) · [P6](../archive/historical/v35/data/p6_hyper_report.json) · [P8](../archive/historical/v35/data/p8_final_report.json) · [P9](../archive/historical/v35/data/p9_paper_audit_report.json)。
