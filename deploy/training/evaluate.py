@@ -157,7 +157,7 @@ def main():
     parser.add_argument("--stage", required=True, choices=("generate", "measure"))
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--bundle", type=Path, required=True)
-    parser.add_argument("--arm", choices=("swd_on", "swd_off"), required=True)
+    parser.add_argument("--arm", choices=("rgb_no_swd", "no_gan", "no_gss", "no_moments", "latent_only"), required=True)
     parser.add_argument("--level", type=float, default=.75)
     parser.add_argument("--config", type=Path, default=ROOT / "deploy/configs/compile_ps.json")
     args = parser.parse_args()

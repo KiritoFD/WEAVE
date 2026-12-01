@@ -31,17 +31,23 @@ def load_assets(config, device):
     priors = {k: assets["foundation"]["priors"][k].to(device).float() for k in ("P_Y", "P_C", "mu_c", "std_c")}
     return assets, assets["stats"]["raw_stats"].to(device).float(), priors
 
-def critic_factory(assets, bundle, vgg, device):
+def critic_factory(assets, bundle, vgg, device, *, disable_patch_swd=False,
+                   disable_moment_matching=False, disable_gss=False,
+                   include_vgg_discriminator=True, include_cnx_discriminator=True):
     from src.train.core.duel import _DuelPerceptualCritic
     keys = inspect.signature(_DuelPerceptualCritic).parameters
-    flags = ({"disable_patch_swd": False, "disable_moment_matching": False, "include_vgg_discriminator": True}
-             if "disable_patch_swd" in keys else {"disable_swd": False})
+    flags = ({"disable_patch_swd": disable_patch_swd,
+              "disable_moment_matching": disable_moment_matching, "disable_gss": disable_gss,
+              "include_vgg_discriminator": include_vgg_discriminator,
+              "include_cnx_discriminator": include_cnx_discriminator}
+             if "disable_patch_swd" in keys else {"disable_swd": disable_patch_swd})
     luma = {key: torch.as_tensor(value) for key, value in assets["ccf"]["luma_proj"].items()}
     critic = _DuelPerceptualCritic(luma, device=device,
               convnext_path=bundle / "convnext_tiny.pth", vgg16_path=vgg,
               s10_path=bundle / "s10b_decoder.pt", share_frozen_features=True, **flags)
-    cross = (~assets["teacher"]["same"].bool()).nonzero().flatten()
-    critic.set_moment_scale(assets["teacher"]["hiS"][cross[::125][:48]])
+    if not disable_moment_matching:
+        cross = (~assets["teacher"]["same"].bool()).nonzero().flatten()
+        critic.set_moment_scale(assets["teacher"]["hiS"][cross[::125][:48]])
     return critic
 
 def models(config, stats_dim, device):
@@ -51,50 +57,17 @@ def models(config, stats_dim, device):
     model = build_student_model("unet", stats_dim, device=device)
     torch.manual_seed(config["discriminator_seed"])
     disc = ProjectedMultiScaleD(seed=config["discriminator_seed"], include_vgg=True).to(device)
-    if len(disc.specs) != 6: raise ValueError("Both arms require all six VGG/CNX discriminator heads")
     return model, disc
 
 def weights(config, arm):
-    return {key: (0.0 if arm == "swd_off" and key in {"w_vgg_swd", "w_cnx_swd"} else config[key])
-            for key in ("w_mom", "w_vgg_swd", "w_cnx_swd", "w_gss", "w_lcn")}
-
-def probe(critic, assets, config, device):
-    """Prove SWD contributes loss/gradient while full feature paths remain intact."""
-    from src.train.core.checkpoint import capture_rng_state, restore_rng_state
-    pairs, tr = assets["teacher"], assets["ccf"]["train"]
-    idx = (~pairs["same"].bool()).nonzero().flatten()[:1]
-    source = tr["z"][pairs["src"][idx]].to(device).float()
-    target = pairs["hiS"][idx].to(device).float()
-    prediction = source.lerp(target, 0.37).detach().requires_grad_(True)
-    gen = torch.Generator(device=device).manual_seed(config["seed"] + 7001)
-    projections = tuple(torch.linalg.qr(torch.randn(c, 64, generator=gen, device=device), mode="reduced").Q for c in (64, 128, 256))
-    rng = capture_rng_state(); results = {}; gradients = {}
-    for arm in ("swd_on", "swd_off"):
-        restore_rng_state(rng)
-        loss, _, _, _ = critic.compute_pixel_and_struct(prediction, target, source,
-              torch.zeros(1, device=device, dtype=torch.bool), torch.ones(1, device=device), projections,
-              disable_swd=False, **weights(config, arm))
-        gradients[arm] = torch.autograd.grad(loss, prediction)[0].detach()
-        results[arm] = {"loss": loss.item(), "grad_norm": gradients[arm].norm().item()}
-    difference = (gradients["swd_on"] - gradients["swd_off"]).norm().item()
-    if not (results["swd_on"]["loss"] > results["swd_off"]["loss"] and difference > 0
-            and all(math.isfinite(v) for row in results.values() for v in row.values())):
-        raise ValueError("SWD objective probe failed: " + repr(results))
-    results["gradient_difference_norm"] = difference
-    results["moment_matching"] = "retained in both arms"
-    # Check all D features and an actual D backward before the 350-step GAN ramp.
-    from src.train.core.duel import ProjectedMultiScaleD
-    disc = ProjectedMultiScaleD(seed=config["discriminator_seed"], include_vgg=True).to(device)
-    rgb = critic._decode(target).detach()
-    features = {key: value.detach() for key, value in critic.extract_d_feats(rgb).items()}
-    if set(features) != {spec[0] for spec in disc.specs}: raise ValueError("Full D feature heads missing")
-    value = disc(features, pairs["tid"][idx].to(device)).mean()
-    value.backward()
-    results["discriminator_grad_norm"] = sum(p.grad.float().square().sum() for p in disc.parameters() if p.grad is not None).sqrt().item()
-    if not math.isfinite(results["discriminator_grad_norm"]) or results["discriminator_grad_norm"] <= 0:
-        raise ValueError("Discriminator backward probe failed")
-    del disc; restore_rng_state(rng)
-    return results
+    arm_cfg = config["objective_arms"][arm]
+    return {
+        "w_mom": 0.0 if arm_cfg["disable_moment_matching"] else config["w_mom"],
+        "w_vgg_swd": 0.0 if arm_cfg["disable_patch_swd"] else config["w_vgg_swd"],
+        "w_cnx_swd": 0.0 if arm_cfg["disable_patch_swd"] else config["w_cnx_swd"],
+        "w_gss": 0.0 if arm_cfg["disable_gss"] else config["w_gss"],
+        "w_lcn": config["w_lcn"],
+    }
 
 def train(config, arm, output, bundle, vgg, provenance, smoke=False, resume=False, device="cuda"):
     from src.train.core.checkpoint import atomic_torch_save, capture_rng_state, restore_rng_state
@@ -113,26 +86,62 @@ def train(config, arm, output, bundle, vgg, provenance, smoke=False, resume=Fals
     seed_all(config["seed"] + 10)
     torch.backends.cudnn.benchmark = True
     torch.backends.cudnn.allow_tf32 = torch.backends.cuda.matmul.allow_tf32 = True
+    arm_cfg = config["objective_arms"][arm]
+    latent_only = bool(arm_cfg["disable_pixel_level"] or config.get("disable_pixel_level", False))
+    if latent_only != bool(arm_cfg["disable_pixel_level"]):
+        raise ValueError("global disable_pixel_level disagrees with the selected objective arm")
+    gan_enabled = bool(arm_cfg["gan_enabled"])
+    disable_swd = bool(arm_cfg["disable_patch_swd"])
     assets, raw_stats, priors = load_assets(config, device)
-    critic = critic_factory(assets, bundle, vgg, device)
-    if smoke:
+    critic = None if latent_only else critic_factory(
+        assets, bundle, vgg, device,
+        disable_patch_swd=disable_swd,
+        disable_moment_matching=bool(arm_cfg["disable_moment_matching"]),
+        disable_gss=bool(arm_cfg["disable_gss"]),
+        include_vgg_discriminator=bool(arm_cfg["gan_enabled"]),
+        include_cnx_discriminator=bool(arm_cfg["gan_enabled"]),
+    )
+    if disable_swd and not latent_only and critic.swd_ext is not None:
+        raise RuntimeError("SWD-off arms must disable SWD feature extraction")
+    if smoke and arm in {"swd_on", "swd_off"}:
         write(run / "objective_probe.json", probe(critic, assets, config, device))
-    model, disc = models(config, raw_stats.shape[-1], device)
+    if latent_only or not gan_enabled:
+        from src.model.student import build_student_model
+        torch.manual_seed(config["generator_seed"])
+        model = build_student_model("unet", raw_stats.shape[-1], device=device)
+        disc = None
+    else:
+        model, disc = models(config, raw_stats.shape[-1], device)
     shared = output / "step_zero.pt"
     if shared.exists():
         initial = torch.load(shared, map_location="cpu", weights_only=False)
         if initial["provenance"] != provenance: raise ValueError("Shared step-zero contract differs")
-        model.load_state_dict(initial["g"], strict=True); disc.load_state_dict(initial["d"], strict=True)
+        model.load_state_dict(initial["g"], strict=True)
+        if disc is not None:
+            disc.load_state_dict(initial["d"], strict=True)
     else:
+        if disc is None:
+            from src.train.core.duel import ProjectedMultiScaleD
+            torch.manual_seed(config["discriminator_seed"])
+            d_init = ProjectedMultiScaleD(seed=config["discriminator_seed"], include_vgg=True)
+            d_state = cpu_state(d_init)
+            del d_init
+        else:
+            d_state = cpu_state(disc)
         seed_all(config["train_rng_seed"])
-        initial = {"g": cpu_state(model), "d": cpu_state(disc), "rng": capture_rng_state(), "provenance": provenance}
+        initial = {"g": cpu_state(model), "d": d_state, "rng": capture_rng_state(), "provenance": provenance}
         initial["state_sha256"] = state_sha256(initial["g"], initial["d"])
         atomic_torch_save(shared, initial)
-    if state_sha256(model.state_dict(), disc.state_dict()) != initial["state_sha256"]:
+    if disc is None:
+        if state_sha256(model.state_dict(), initial["d"]) != initial["state_sha256"]:
+            raise ValueError("G initialization differs from shared G/D step-zero")
+    elif state_sha256(model.state_dict(), disc.state_dict()) != initial["state_sha256"]:
         raise ValueError("G/D shared initialization state differs")
     ema = copy.deepcopy(model).eval().requires_grad_(False)
     opt_g = torch.optim.AdamW(model.parameters(), lr=config["lr"], betas=tuple(config["betas"]), weight_decay=config["weight_decay"])
-    opt_d = torch.optim.AdamW(disc.parameters(), lr=config["discriminator_lr"], betas=tuple(config["betas"]), weight_decay=config["discriminator_weight_decay"])
+    opt_d = (None if latent_only or not arm_cfg["gan_enabled"] else torch.optim.AdamW(
+        disc.parameters(), lr=config["discriminator_lr"], betas=tuple(config["betas"]),
+        weight_decay=config["discriminator_weight_decay"]))
     sampler = torch.Generator().manual_seed(config["seed"] + 33)
     restore_rng_state(initial["rng"])
     checkpoint = run / "resume.pt"; start = 0; sample_stream_sha = hashlib.sha256(b"cleave_e_swd_samples_v1").hexdigest()
@@ -140,17 +149,33 @@ def train(config, arm, output, bundle, vgg, provenance, smoke=False, resume=Fals
         if not resume: raise FileExistsError("Resume exists; use --resume explicitly: " + str(checkpoint))
         saved = torch.load(checkpoint, map_location="cpu", weights_only=False)
         if saved["provenance"] != provenance or saved["arm"] != arm: raise ValueError("Resume contract mismatch")
-        model.load_state_dict(saved["model"]); disc.load_state_dict(saved["disc"]); ema.load_state_dict(saved["ema"])
-        opt_g.load_state_dict(saved["opt_g"]); opt_d.load_state_dict(saved["opt_d"])
+        model.load_state_dict(saved["model"])
+        if disc is not None:
+            disc.load_state_dict(saved["disc"])
+        elif saved.get("disc") is not None:
+            raise ValueError("D-disabled resume unexpectedly contains discriminator state")
+        if opt_d is not None:
+            opt_d.load_state_dict(saved["opt_d"])
+        elif saved.get("opt_d") is not None:
+            raise ValueError("D-disabled resume unexpectedly contains optimizer state")
+        ema.load_state_dict(saved["ema"])
+        opt_g.load_state_dict(saved["opt_g"])
         start = saved["step"]; sampler.set_state(saved["sampler_rng"]); restore_rng_state(saved["rng"])
         sample_stream_sha = saved["samples_sha256"]
     pair, tr = assets["teacher"], assets["ccf"]["train"]
     same = pair["same"].bool().nonzero().flatten(); cross = (~pair["same"].bool()).nonzero().flatten()
+    if latent_only:
+        from exp.v19.aniso_teacher import latent_lcn_cost
+        luma = assets["ccf"]["luma_proj"]
+        luma_w = luma["w"].to(device).float()
+        luma_b = luma["b"].to(device).float()
     target_steps = 2 if smoke else config["updates"]
-    torch.cuda.reset_peak_memory_stats(device); started = time.monotonic()
+    if str(device).startswith("cuda"):
+        torch.cuda.reset_peak_memory_stats(device)
+    started = time.monotonic()
     def save(step):
-        atomic_torch_save(checkpoint, {"model": model.state_dict(), "disc": disc.state_dict(), "ema": ema.state_dict(),
-            "opt_g": opt_g.state_dict(), "opt_d": opt_d.state_dict(), "step": step, "arm": arm,
+        atomic_torch_save(checkpoint, {"model": model.state_dict(), "disc": disc.state_dict() if disc is not None else None, "ema": ema.state_dict(),
+            "opt_g": opt_g.state_dict(), "opt_d": opt_d.state_dict() if opt_d is not None else None, "step": step, "arm": arm,
             "sampler_rng": sampler.get_state(), "rng": capture_rng_state(), "provenance": provenance,
             "samples_sha256": sample_stream_sha, "init_sha256": initial["state_sha256"]})
     for step in range(start + 1, target_steps + 1):
@@ -159,12 +184,15 @@ def train(config, arm, output, bundle, vgg, provenance, smoke=False, resume=Fals
             fraction = (step - config["warmup"]) / (config["updates"] - config["warmup"])
             multiplier = config["minimum_lr_ratio"] + (1 - config["minimum_lr_ratio"]) * .5 * (1 + math.cos(math.pi * fraction))
         for optimizer, rate in ((opt_g, config["lr"]), (opt_d, config["discriminator_lr"])):
-            for group in optimizer.param_groups: group["lr"] = rate * multiplier
+            if optimizer is not None:
+                for group in optimizer.param_groups: group["lr"] = rate * multiplier
         indices, levels, tiers = _sample_duel_batch(pair, same, cross, step, config["effective_batch"], config["pixel_micro"], sampler)
         step_hash = hashlib.sha256()
         for value in (indices, levels, tiers): step_hash.update(value.contiguous().numpy().tobytes())
-        pg = torch.Generator(device=device).manual_seed(config["seed"] + 7000 + step)
-        projections = tuple(torch.linalg.qr(torch.randn(c, 64, generator=pg, device=device), mode="reduced").Q for c in (64, 128, 256))
+        projections = ()
+        if not latent_only and not disable_swd:
+            pg = torch.Generator(device=device).manual_seed(config["seed"] + 7000 + step)
+            projections = tuple(torch.linalg.qr(torch.randn(c, 64, generator=pg, device=device), mode="reduced").Q for c in (64, 128, 256))
         opt_g.zero_grad(set_to_none=True); pixel_value = latent_value = adv_value = 0.0
         for begin in range(0, config["effective_batch"], config["micro"]):
             end = min(begin + config["micro"], config["effective_batch"]); idx = indices[begin:end]
@@ -177,29 +205,45 @@ def train(config, arm, output, bundle, vgg, provenance, smoke=False, resume=Fals
             latent = _latent_loss_ecore(pred, target, lv, sm) * ((end - begin) / config["effective_batch"])
             if begin == 0:
                 pix = slice(0, config["pixel_micro"])
-                sw = torch.where(lv[pix] > .6, torch.full_like(lv[pix], 1.8), torch.ones_like(lv[pix]))
-                pixel, fake, real, _ = critic.compute_pixel_and_struct(pred[pix], target[pix], zs[pix], sm[pix], lv[pix], projections,
-                          sample_weights=sw, disable_swd=False, **weights(config, arm))
-                ramp = ((lv[pix] - .35) / .40).clamp(0, 1) * (~sm[pix]).float()
-                adv_weight = config["gan_weight"] * max(0.0, min(1.0, (step - config["gan_start"]) / config["gan_ramp"]))
-                if adv_weight:
-                    disc.requires_grad_(False)
-                    adv = -(ramp * disc(critic.extract_d_feats(fake), tid[pix])).mean()
-                    disc.requires_grad_(True)
-                else: adv = torch.zeros((), device=device)
-                (latent + config["pixel_weight"] * pixel + adv_weight * adv).backward()
+                if latent_only:
+                    active = (~sm[pix]).float() * (lv[pix] > .15).float()
+                    lcn = latent_lcn_cost(pred[pix], zs[pix], luma_w, luma_b)
+                    pixel = (active * config["w_lcn"] * lcn).mean()
+                    adv = torch.zeros((), device=device)
+                    (latent + config["pixel_weight"] * pixel).backward()
+                    cached = None
+                else:
+                    sw = torch.where(lv[pix] > .6, torch.full_like(lv[pix], 1.8), torch.ones_like(lv[pix]))
+                    pixel, fake, real, _ = critic.compute_pixel_and_struct(
+                        pred[pix], target[pix], zs[pix], sm[pix], lv[pix], projections,
+                        sample_weights=sw, disable_swd=disable_swd,
+                        disable_gss=bool(arm_cfg["disable_gss"]),
+                        return_real_rgb=bool(arm_cfg["gan_enabled"]), **weights(config, arm))
+                    ramp = ((lv[pix] - .35) / .40).clamp(0, 1) * (~sm[pix]).float()
+                    adv_weight = (config["gan_weight"] * max(0.0, min(1.0, (step - config["gan_start"]) / config["gan_ramp"]))
+                                  if arm_cfg["gan_enabled"] else 0.0)
+                    if adv_weight:
+                        disc.requires_grad_(False)
+                        adv = -(ramp * disc(critic.extract_d_feats(fake), tid[pix])).mean()
+                        disc.requires_grad_(True)
+                    else:
+                        adv = torch.zeros((), device=device)
+                    (latent + config["pixel_weight"] * pixel + adv_weight * adv).backward()
+                    cached = ((real.detach(), fake.detach(), tid[pix].detach(), ramp.detach())
+                              if arm_cfg["gan_enabled"] else None)
                 pixel_value = pixel.item(); adv_value = adv.item()
-                cached = real.detach(), fake.detach(), tid[pix].detach(), ramp.detach()
-            else: latent.backward()
+            else:
+                latent.backward()
             latent_value += latent.item()
         norm = torch.nn.utils.clip_grad_norm_(model.parameters(), config["generator_grad_clip"], error_if_nonfinite=True)
         opt_g.step(); update_ema(ema, model, config["ema_decay"])
-        opt_d.zero_grad(set_to_none=True); real, fake, tid, ramp = cached
         dloss = torch.zeros((), device=device)
-        if ramp.sum().item() > 0:
-            dr = disc(critic.extract_d_feats(real), tid); df = disc(critic.extract_d_feats(fake), tid)
-            dloss = (ramp * (F.relu(1 - dr) + F.relu(1 + df))).mean(); dloss.backward()
-            torch.nn.utils.clip_grad_norm_(disc.parameters(), config["discriminator_grad_clip"], error_if_nonfinite=True); opt_d.step()
+        if opt_d is not None:
+            opt_d.zero_grad(set_to_none=True); real, fake, tid, ramp = cached
+            if ramp.sum().item() > 0:
+                dr = disc(critic.extract_d_feats(real), tid); df = disc(critic.extract_d_feats(fake), tid)
+                dloss = (ramp * (F.relu(1 - dr) + F.relu(1 + df))).mean(); dloss.backward()
+                torch.nn.utils.clip_grad_norm_(disc.parameters(), config["discriminator_grad_clip"], error_if_nonfinite=True); opt_d.step()
         sample_stream_sha = digest([sample_stream_sha, step, step_hash.hexdigest()])
         if step == 1 or step % 25 == 0 or step == target_steps:
             seconds = (time.monotonic() - started) / (step - start)
@@ -208,15 +252,30 @@ def train(config, arm, output, bundle, vgg, provenance, smoke=False, resume=Fals
                 "adv": adv_value, "D": dloss.item(), "grad_norm": norm.item(), "provenance": provenance}
             print(json.dumps(progress), flush=True); write(run / "progress.json", progress)
         if step % config["checkpoint_interval"] == 0 or step == target_steps: save(step)
-    torch.cuda.synchronize(device)
+    if str(device).startswith("cuda"):
+        torch.cuda.synchronize(device)
     if not smoke:
         atomic_torch_save(run / "final.pt", {"ema": cpu_state(ema), "raw_stats": raw_stats.cpu(),
             "priors": {k: v.cpu() for k, v in priors.items()}, "arch": "unet", "nodino": True,
             "step": target_steps, "weight_type": "fixed_994", "init_sha256": initial["state_sha256"],
             "provenance": provenance, "arm": arm})
+    objective = {"latent_huber_haar": True, "moments": not arm_cfg["disable_moment_matching"],
+                 "patch_swd": not disable_swd, "gss": not arm_cfg["disable_gss"],
+                 "gan": bool(arm_cfg["gan_enabled"]), "latent_lcn": True}
+    peak_alloc = torch.cuda.max_memory_allocated(device) if str(device).startswith("cuda") else 0
     report = {"status": "smoke" if smoke else "trained", "arm": arm, "updates": target_steps,
         "init_sha256": initial["state_sha256"], "step_zero_file_sha256": sha(shared), "provenance": provenance,
-        "elapsed_seconds": time.monotonic() - started, "peak_allocated_bytes": torch.cuda.max_memory_allocated(device),
+        "elapsed_seconds": time.monotonic() - started, "peak_allocated_bytes": peak_alloc,
         "samples_sha256": sample_stream_sha, "loss_weights": weights(config, arm),
-        "full_vgg_cnx_discriminator": True, "swd_computation_retained": True}
+        "disable_pixel_level": latent_only,
+        "full_vgg_cnx_discriminator": disc is not None,
+        "swd_computation_retained": not disable_swd and not latent_only,
+        "swd_computation_disabled": disable_swd or latent_only,
+        "rgb_decoder_used_during_training": not latent_only,
+        "rgb_objectives_disabled": [name for name, off in (
+            ("moments", bool(arm_cfg["disable_moment_matching"])),
+            ("Patch-SWD", disable_swd), ("GSS", bool(arm_cfg["disable_gss"])),
+            ("RGB-feature GAN", not bool(arm_cfg["gan_enabled"]))) if off],
+        "latent_lcn_retained": True,
+        "objective": objective}
     write(report_path, report); return report

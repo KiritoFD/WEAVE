@@ -1,5 +1,5 @@
 {
-  "schema": "cleave_e_swd_pair_v1",
+  "schema": "cleave_e_pixel_objective_ablation_v1",
   "updates": 2800,
   "seed": 20261132,
   "generator_seed": 420042,
@@ -29,6 +29,15 @@
   "w_lcn": 1.8,
   "checkpoint_interval": 200,
   "eval_levels": [0.75],
+  "disable_pixel_level": false,
+  "default_arms": ["rgb_no_swd", "no_gan", "no_gss", "no_moments", "latent_only"],
+  "objective_arms": {
+    "rgb_no_swd": {"disable_pixel_level": false, "disable_patch_swd": true, "disable_moment_matching": false, "disable_gss": false, "gan_enabled": true},
+    "no_gan": {"disable_pixel_level": false, "disable_patch_swd": true, "disable_moment_matching": false, "disable_gss": false, "gan_enabled": false},
+    "no_gss": {"disable_pixel_level": false, "disable_patch_swd": true, "disable_moment_matching": false, "disable_gss": true, "gan_enabled": true},
+    "no_moments": {"disable_pixel_level": false, "disable_patch_swd": true, "disable_moment_matching": true, "disable_gss": false, "gan_enabled": true},
+    "latent_only": {"disable_pixel_level": true, "disable_patch_swd": true, "disable_moment_matching": true, "disable_gss": true, "gan_enabled": false}
+  },
   "teacher_sha256": "d572da4987763ffba68b1afcc6fb373f67e4348829ac5131b559158a2213f591",
   "assets": {
     "ccf": "runs/v18/cache/ccf_pool_cache.pt",

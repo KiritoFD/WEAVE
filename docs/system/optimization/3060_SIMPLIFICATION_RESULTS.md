@@ -51,8 +51,29 @@ Core筛选属于离线建库过程；线上归一化场景向量仅在目标画�
 
 本轮仅覆盖P s=.72，没有证明四步在其他档位、源域或实例参考设置同样非劣，也没有改变当前发布包默认值。
 
-## E-Core SWD训练对照
+## E-Core RGB辅助目标逐项消融
 
-[独立训练入口](../../../deploy/training/README.md)已实现并提交。它冻结本地依赖闭包，避开正在重构的主线训练入口。两臂共享G/D步零权重、RNG、训练采样和噪声；各2,800步、effective batch96、micro8、pixel micro4。只将VGG-SWD和CNX-SWD权重置零，保留moments、结构项、GAN及六个VGG/CNX判别头。SWD计算暂时保留，因此该实验测质量影响，不测删除计算后的训练加速。
+[隔离训练入口](../../../deploy/training/README.md)现将 RGB 目标拆成独立开关，避免历史 `disable_swd` 语义把损失权重、特征提取和判别器揉成一个开关。这里的 RGB/pixel-space 指通过 S10 解码后计算的感知/结构目标，并非RGB像素L1。latent Huber+Haar 每步覆盖全batch；感知项只对4个cross样本运行。
 
-17:49（UTC+8）实时状态：两臂两步GPU smoke通过，共享G/D初始化SHA `09f5a1b7…e3a41c`、step-zero SHA `930155bd…037f15`与样本序列SHA相同；两臂SWD权重外的配置、teacher与资产SHA一致。相同输入loss为on=.4593/off=.3147，像素输出梯度差范数=.0188；moments保留；六个VGG/CNX判别头存在，D反传梯度范数约16.62。tmux `cleave-deploy-e-swd`运行`swd_on`正式训练，已到第400/2800步、实测平均2.83秒/步，预计本臂剩余约6,799秒（1.89小时）；第400步断点已落盘，远端tmux仍运行。随后依次训练第二臂并对两模型使用冻结RGB流程做Test750评分和bootstrap。目前尚无正式质量结论。
+### 证据结论
+
+- **已测 P-Core SWD-off**：统一 test750 下风格 Top-1 的差异区间五个强度档均包含0，内容/LPIPS有小幅交易。支持在 P 侧关闭 Patch-SWD 的候选决策，**不能直接外推 E-Core 的moments/GSS/GAN**。[P-Core历史SWD对照](../../../performance/swd_ablation/README.md)
+- **E-Core旧版本尚无有效配对 SWD-on/off 质量结果**。历史 `pair_v1` `swd_on` 训练被SIGINT中断，最后保存第1800步；它没有final checkpoint。因此不把进度或单臂结果写成E的SWD消融结论。
+- **纯latent pilot 已完成**，固定λ=.75，Cross600 DINO-C `.7538`、DINO-S `.3732`、CSD Top-1 `29.00%`、LPIPS `.4990`，Same150 Top-1 `99.33%`。训练4067s，峰值分配显存4.06GiB。其目标是latent Huber+Haar+latent LCN，明显保内容但风格转移弱。它说明 latent teacher 回归本身无法达到现役 E 的风格读数；由于 step-zero 与本轮 RGB 基线不同，它**不是 pixel-space 目标的因果估计**。
+- 因此 RGB 感知目标“值得保留”的依据目前是任务监督缺口与纯latent pilot的风格弱化；moments/GSS/GAN各自净贡献仍未识别。下面四臂做同合同leave-one-out。
+
+### 逐项隔离设计
+
+所有新臂固定 seed、G/D step-zero、teacher、数据索引/随机噪声、optimizer、EMA、更新数、完整Test750生成与相同S10裁判；SWD loss和运算**每臂都关闭**。`rgb_no_swd`是完整余下RGB基线；其他三臂各只删一项。历史latent结果作为非匹配参考另列，不能纳入配对CI。
+
+| 臂 | Moments | GSS | LCN | Feature GAN | 目的 |
+|---|---:|---:|---:|---:|---|
+| `rgb_no_swd` | ✓ | ✓ | ✓ | ✓ | SWD-off RGB辅助基线 |
+| `no_gan` | ✓ | ✓ | ✓ | — | GAN生成器目标与判别器整体贡献 |
+| `no_gss` | ✓ | — | ✓ | ✓ | 灰度空间自相似结构约束 |
+| `no_moments` | — | ✓ | ✓ | ✓ | Oklab/VGG通道矩统计 |
+| 历史 `latent_only` | — | — | latent LCN | — | Huber+Haar+latent LCN，不解码 |
+
+消融是三个分别对完整RGB基线的单因素比较，不能把各臂差分直接相加成组合删项预测；LCN同时有 latent 路径与解码后 latent-LCN结构项，当前no_gss/no_moments臂仍保留两者。feature GAN按整体“G对抗项 + D训练”停用，不单独切G/D。
+
+每臂完整训练约2800步并产出S10解码图，指标差按150个source聚类bootstrap 2000次；CI是任务样本不确定度，不覆盖单seed训练方差。最终结论看Cross600内容/风格/Top-1/LPIPS、Same150以及ER/Uki切片，也同时比较实测训练时间和峰值显存。Test750已经用于研发筛选，不能将其称作盲测holdout。
