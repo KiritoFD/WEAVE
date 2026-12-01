@@ -151,8 +151,8 @@ def measure(pipe, batch, mode, strength, tasks, warmup, repeats):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--bundle", type=Path, default=ROOT / "runs/deploy_3060/bundle")
-    parser.add_argument("--config", type=Path, default=ROOT / "deploy/configs/compile_ps.json")
+    parser.add_argument("--bundle", type=Path, default=ROOT / "runs/deploy_3060/package/bundle")
+    parser.add_argument("--config", type=Path, default=ROOT / "runs/deploy_3060/package/config.json")
     parser.add_argument("--out", type=Path, default=ROOT / "runs/deploy_3060/components/profile.json")
     parser.add_argument("--warmup", type=int, default=8)
     parser.add_argument("--repeats", type=int, default=20)
