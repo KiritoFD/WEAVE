@@ -35,10 +35,18 @@ def summary(values, batch):
 class Stages:
     def __init__(self):
         self.pending = []
+        self.events = {}
+        for name in ("h2d", "d2h", "a0_encoder", "conditioning", "ecore",
+                     "pcore_trajectory", "s10_decoder", "target_routing", "a3", "total"):
+            pair = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+            for event in pair:
+                event.record()
+            self.events[name] = pair
+        torch.cuda.synchronize()
 
     @contextmanager
     def record(self, name):
-        start, end = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+        start, end = self.events[name]
         start.record()
         try:
             yield
@@ -104,8 +112,13 @@ def measure(pipe, batch, mode, strength, tasks, warmup, repeats):
         samples, total, instrumented_wall = [], [], []
         pipe.stats.reset()
         try:
+            for _ in range(3):
+                invoke(stages)
+                torch.cuda.synchronize()
+                stages.read()
+            pipe.stats.reset()
             for _ in range(repeats):
-                start, end = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+                start, end = stages.events["total"]
                 started = time.perf_counter()
                 start.record()
                 invoke(stages)
@@ -157,6 +170,10 @@ def main():
                     "frozen_manifest_sha256": sha(FROZEN / "freeze_manifest.json"),
                     "config_sha256": sha(args.config), "runtime_sha256": sha(Path(__file__).with_name("runtime.py")),
                     "profiler_sha256": sha(Path(__file__))}
+        contract["config_semantic_sha256"] = hashlib.sha256(json.dumps(
+            load_config(args.config), sort_keys=True).encode()).hexdigest()
+        contract["runtime_lf_sha256"] = hashlib.sha256(
+            Path(__file__).with_name("runtime.py").read_bytes().replace(b"\r\n", b"\n")).hexdigest()
         tasks = json.loads((ROOT / "eval_protocol/tasks_750.json").read_text())["tasks"]
         result = {"schema": "cleave_deploy_components_v1", "contract": contract,
                   "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
