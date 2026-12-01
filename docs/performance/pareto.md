@@ -20,6 +20,14 @@
 3. 外部虚线仅连接已观测的外部非支配点，不向观测范围外延伸。WEAVE 旋钮曲线连接实测档位，线段之间没有额外的实测工作点。恒等、错标签和 Same150 控制另行报告。
 4. 报告“超越前沿”时，写清所用轴、工作点和相同内容或风格水位。二维图只支持对该二维指标的判断。速度图按硬件、批量、分辨率和缓存或 RGB-to-RGB 口径单独画。当前 4090 新结果不沿用历史 3060 速度。估计耗时和实测耗时分别标注。
 
+RTX 3060 的冻结 checkpoint 简化对照保存在 [`3060_simplifications.json`](data/3060_simplifications.json)，必须逐点显示 `original6`、`steps4`、`rebuild_core8`、`unfiltered8` 和 `unfiltered4` 的完整 Test750 读数。坐标来自 Cross600，Same150 参与 paired non-inferiority gate。它们是不同求解器或原型资产配置，不能连成旋钮曲线；用颜色/符号区分 pass、reject、inconclusive 和原始六步参照，未完成的臂只列状态而不绘制坐标。K8 Core 重建用于控制持久特征精度和重聚类；`unfiltered8` 对照它估计 Core 筛选效应，`unfiltered4` 对照 `unfiltered8` 估计原型数效应。
+
+```bash
+python docs/performance/plot_cleave_pareto.py --simplification-results
+```
+
+该专用入口仅更新独立 `3060_simplifications.svg/html` 分面，并将其链接追加至 canonical `cleave_pareto_latest.svg/html`，不重新生成或改写其他实验点。输入 JSON、每臂评测 SHA、任务数和比较状态均会校验；点估计前沿不会替代 paired quality gate。
+
 ## 复现入口
 
 当前 PRISM-1-Unified 与外部文献的对照图来自以下命令。历史轨迹同图保留为内部参照。[图与结果](../archive/historical/exp1123/single_q32/unified/README.md)

@@ -127,8 +127,8 @@ cd /mnt/i/Latent_Style/WEAVE
 export WEAVE_ROOT=/mnt/i/Latent_Style/WEAVE
 export CLEAVE_FROZEN_ROOT=/mnt/i/Latent_Style/WEAVE/runs/deploy_3060/isolated_release_test/cleave_3060_compile_ps/frozen
 python -m deploy.profile \
-  --bundle runs/deploy_3060/package/bundle \
-  --config runs/deploy_3060/package/config.json \
+  --bundle runs/deploy_3060/isolated_release_test/cleave_3060_compile_ps/bundle \
+  --config runs/deploy_3060/isolated_release_test/cleave_3060_compile_ps/config.json \
   --out runs/deploy_3060/components/profile_repeat.json \
   --warmup 8 --repeats 12
 ```
@@ -137,13 +137,17 @@ The shown command mirrors the accepted `profile_final` source and configuration 
 
 ## Isolated simplification trials
 
-The fixed-checkpoint 4/6-step and training-bank comparisons live under `deploy/trials/`; they do not change the accepted package or production configuration. The resumable Test750 queue and its immutable generation contracts are described in `deploy/trials/matrix.json`. Launch it only on an idle 3060, with the accepted package bundle and the queue lock enabled:
+The fixed-checkpoint 4/6-step and training-bank comparisons live under `deploy/trials/`; they do not change the accepted package or production configuration. The completed five-arm results are summarized in [`docs/system/optimization/3060_SIMPLIFICATION_RESULTS.md`](../docs/system/optimization/3060_SIMPLIFICATION_RESULTS.md) and full evidence is [`docs/performance/data/3060_simplifications.json`](../docs/performance/data/3060_simplifications.json). The resumable Test750 queue and its immutable generation contracts are described in `deploy/trials/matrix.json`. Launch it only on an idle 3060, with the accepted package bundle and the queue lock enabled:
 
 ```bash
 cd /mnt/i/Latent_Style/WEAVE
+export WEAVE_ROOT=/mnt/i/Latent_Style/WEAVE
+export CLEAVE_FROZEN_ROOT=/mnt/i/Latent_Style/WEAVE/runs/deploy_3060/isolated_release_test/cleave_3060_compile_ps/frozen
 tmux new-session -d -s cleave-deploy-simplifications \
   'python3 -u -m deploy.trials.run --stage queue --bundle runs/deploy_3060/isolated_release_test/cleave_3060_compile_ps/bundle'
 ```
+
+The separate E-Core SWD loss ablation uses [`deploy/training/`](training/README.md), an immutable dependency snapshot, shared initialization/RNG and a two-arm GPU-serialized queue. It is a quality ablation: the SWD tensors remain computed when their loss weights are zero, so it does not claim a training speed gain. Checkpoint generation, same-path RGB Test750 evaluation and bootstrap reporting happen in that queue; follow its `status.json` before resuming.
 
 Results are written below `runs/deploy_3060/simplifications_v1/`. A changed solver or reconstructed bank is a separate candidate, and only its complete Test750 quality gate can establish non-inferiority. The K8-to-K4 and core-filter comparisons describe compatibility with the frozen checkpoint; they do not prove that future K8 bank training can be removed.
 

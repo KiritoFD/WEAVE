@@ -1494,5 +1494,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    from docs.performance.plot_f1_extension import cli
+    from docs.performance.plot_simplification_extension import cli
     cli(main, REPO, FIG_DIR)

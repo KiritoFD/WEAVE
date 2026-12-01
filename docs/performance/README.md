@@ -16,6 +16,8 @@
 | [3060 优化结果](../system/optimization/RESULTS.md) / [兼容蒸馏验收](../system/optimization/DISTILLATION_RESULTS.md) | 双路径测速、实际 NFE 与完整质量门控；新F7组合另待验收 |
 | [3060 独立部署结果](../system/optimization/3060_DEPLOYMENT_RESULT.md) | 最终 `compile_ps` 两路750非劣门、同快照B1/B4常驻速度与可复现包 |
 | [3060 最终快照分段 Profile](data/3060_deploy_components.json) | 最终 `compile_ps` 配置同SHA、E/P两路B1/B4事件计时与各层占比；文档说明计时开销边界 |
+| [3060 四/六步与原型精简](../system/optimization/3060_SIMPLIFICATION_RESULTS.md) | 五臂各750项；四步在容差内通过，移除Core精选未通过；附配对CI和同轮B1/B4测速 |
+| [E-Core SWD损失训练消融](../system/optimization/3060_SIMPLIFICATION_RESULTS.md#e-core-swd训练对照) | 同初始化两臂独立训练；保留moments/结构/GAN/全判别器，仅关闭两项SWD损失权重；运行状态与最终质量统计随报告更新 |
 | [Dense E/P 曲线](dense_knob/REPORT.md) | 167个完整750任务档位；速度沿用历史记录，本次没有重测 |
 | [P-Core SWD 消融](swd_ablation/README.md) | 单种子、相同推理设置的五档配对统计；训练侧结论不当作推理提速 |
 | [R4.1 配方结果](protocol_comparison/r4_recipe_tuning_20261130/R4_RECIPE_TUNING_20261130.md) | 2026-11-30完整报告与仍缺项；与11月29日运行快照区分 |
