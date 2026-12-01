@@ -1,0 +1,92 @@
+{
+  "status": "SCOPED_CLEANUP_COMPLETED",
+  "timezone": "Asia/Shanghai",
+  "started_at": "2026-11-30T18:50:07+08:00",
+  "completed_at": "2026-11-30T19:02:46+08:00",
+  "hash_used": false,
+  "mounts_are_separate": true,
+  "root_overlay": {
+    "mount": "/",
+    "preflight_at": "2026-11-30T18:50:07+08:00",
+    "free_before_bytes": 20007161856,
+    "free_after_operation_bytes": 43633971200,
+    "operation_free_delta_bytes": 23626809344,
+    "final_observed_at": "2026-11-30T19:02:46+08:00",
+    "final_free_bytes": 43633758208,
+    "files_removed": 3506,
+    "items": {
+      "pip_cache": {
+        "allocated_bytes_before": 18070941696,
+        "files_before": 2735,
+        "files_after": 14,
+        "allocated_bytes_after": 57344,
+        "method": "pip cache purge; preserve installed packages and remaining wheel artifacts"
+      },
+      "conda_tarballs": {
+        "allocated_bytes_before": 3372777472,
+        "files_removed": 234,
+        "method": "conda clean --tarballs after dry-run; each listed archive path/type/device/link count rechecked"
+      },
+      "pip_unpack": {
+        "allocated_bytes_before": 2164666368,
+        "directories_removed": 238,
+        "files_before": 274,
+        "method": "remove only old /tmp/pip-unpack-* trees; every path older than 7 days and inode/stat rechecked immediately before removal"
+      }
+    },
+    "install_or_download_processes_or_holders_before_cleanup": 0,
+    "pip_version_after": "26.2.1",
+    "conda_version_after": "22.11.1",
+    "conda_environments_modified": false,
+    "pretrained_weights_modified": false
+  },
+  "workspace_png_galleries": {
+    "mount": "/root/Workspace",
+    "source_roots": [
+      "/root/Workspace/WEAVE/runs/v22/png_750",
+      "/root/Workspace/WEAVE/runs/v23/png_750",
+      "/root/Workspace/WEAVE/runs/v25/png_750"
+    ],
+    "versions": {
+      "v22": {"arms": 56, "files": 42000, "logical_bytes": 17512878324},
+      "v23": {"arms": 78, "files": 58500, "logical_bytes": 24588508147},
+      "v25": {"arms": 72, "files": 54000, "logical_bytes": 22045744246}
+    },
+    "z_archive": "Z:/WEAVE/archives/4090_nonrebuildable_png_backup_20261130",
+    "z_verification_manifest": "Z:/WEAVE/archives/4090_nonrebuildable_png_backup_20261130/remote_png_verified_manifest_20261130_1853.json",
+    "verification": {
+      "relative_path_and_size_matches": 154500,
+      "png_full_decode_and_512_square_dimensions": 154500,
+      "direct_source_byte_compared_samples": 10,
+      "previously_repaired_png_rechecked": true,
+      "verification_method": "No hashes. Exact path and length inventory; Pillow PNG verify and dimensions for all files; direct byte comparison for 10 source samples."
+    },
+    "workspace_free_before_bytes": 486236524544,
+    "allocated_bytes_unlinked": 64465240064,
+    "workspace_free_after_operation_bytes": 550724702208,
+    "workspace_df_observed_free_delta_bytes": 64488177664,
+    "deleted_files": 154500,
+    "deleted_roots_absent_after": true,
+    "other_run_files_preserved": true,
+    "raw_deleted": 0,
+    "cache_deleted": 0,
+    "checkpoints_deleted": 0,
+    "models_deleted": 0,
+    "measured_deleted": 0,
+    "pools_deleted": 0
+  },
+  "final_remote_check": {
+    "observed_at": "2026-11-30T19:02:46+08:00",
+    "overlay_free_bytes": 43633758208,
+    "workspace_free_bytes": 550724702208,
+    "install_or_download_processes": 0,
+    "pip_cache_files": 14,
+    "conda_archive_files": 0,
+    "pip_unpack_directories": 0,
+    "png_750_roots_present": {"v22": false, "v23": false, "v25": false},
+    "remaining_raw_directories": 39,
+    "remaining_raw_allocated_gib": 370.696,
+    "gpu_memory_used_mib": 15,
+    "gpu_utilization_percent": 0
+  }
+}

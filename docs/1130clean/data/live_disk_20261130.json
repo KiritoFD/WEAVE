@@ -1,0 +1,240 @@
+{
+  "observed_at": "2026-11-30T17:33:31+08:00",
+  "mounts": {
+    "/": {
+      "capacity_bytes": 1888578551808,
+      "used_bytes": 1772560289792,
+      "available_bytes": 20008165376
+    },
+    "/root/Workspace": {
+      "capacity_bytes": 3779302944768,
+      "used_bytes": 3100622520320,
+      "available_bytes": 486625853440
+    }
+  },
+  "groups": {
+    "pip_download": {
+      "roots": 1,
+      "files": 2735,
+      "allocated_bytes": 18070941696,
+      "logical_bytes": 18064046957,
+      "multi_link_inodes": 0,
+      "latest": "2026-11-28T14:55:19.973353",
+      "open_fds": 0
+    },
+    "pip_unpack": {
+      "roots": 238,
+      "files": 274,
+      "allocated_bytes": 2164666368,
+      "logical_bytes": 2164040415,
+      "multi_link_inodes": 0,
+      "latest": "2026-11-05T14:41:52.258130",
+      "open_fds": 0
+    },
+    "conda_archives": {
+      "roots": 234,
+      "files": 234,
+      "allocated_bytes": 3372777472,
+      "logical_bytes": 3372271598,
+      "multi_link_inodes": 0,
+      "latest": "2026-11-28T15:27:19.063820",
+      "open_fds": 0
+    },
+    "inductor_tmp": {
+      "roots": 1,
+      "files": 251668,
+      "allocated_bytes": 4337152000,
+      "logical_bytes": 3716997244,
+      "multi_link_inodes": 0,
+      "latest": "2026-11-27T14:53:03.526558",
+      "open_fds": 0
+    },
+    "inductor_home": {
+      "roots": 1,
+      "files": 104783,
+      "allocated_bytes": 1828974592,
+      "logical_bytes": 1572946753,
+      "multi_link_inodes": 0,
+      "latest": "2026-10-30T23:36:20.930845",
+      "open_fds": 0
+    },
+    "weave_png_backup_sources": {
+      "roots": 3,
+      "files": 154500,
+      "allocated_bytes": 64465240064,
+      "logical_bytes": 64147130717,
+      "multi_link_inodes": 0,
+      "latest": "2026-11-20T14:01:43.211953",
+      "open_fds": 0,
+      "z_backup": {
+        "root": "Z:/WEAVE/archives/4090_nonrebuildable_png_backup_20261130",
+        "files": 154500,
+        "logical_bytes": 64147130717,
+        "path_and_size_match_remote": true,
+        "remote_deleted": 0,
+        "g_copy_incomplete": true
+      }
+    }
+  },
+  "raw_by_run": {
+    "v30_decoupled": [
+      443,
+      10842443776
+    ],
+    "v34_frontier": [
+      1508,
+      36780408832
+    ],
+    "r4_recipe_tuning": [
+      192,
+      7471104
+    ],
+    "v20": [
+      670,
+      15365177344
+    ],
+    "v21": [
+      248,
+      4916903936
+    ],
+    "v27": [
+      1116,
+      22126067712
+    ],
+    "v24": [
+      500,
+      9732063232
+    ],
+    "v19": [
+      329,
+      8604467200
+    ],
+    "v35_final": [
+      2476,
+      157622870016
+    ],
+    "v26": [
+      959,
+      18848759808
+    ],
+    "v33_semantic_control": [
+      1121,
+      27299164160
+    ],
+    "v27_mainline": [
+      3422,
+      42171506688
+    ],
+    "v31_editflow": [
+      715,
+      17333719040
+    ],
+    "v32_nodino": [
+      804,
+      19619856384
+    ],
+    "v18": [
+      344,
+      6761132032
+    ]
+  },
+  "raw_by_parent": {
+    "other_raw": [
+      14509,
+      382055899136
+    ],
+    "holdout": [
+      178,
+      6144876544
+    ],
+    "calib": [
+      160,
+      9831235584
+    ]
+  },
+  "large_deleted_open": [],
+  "tmp_large_files": [
+    [
+      "/tmp/train256_full.tar",
+      6328098816
+    ],
+    [
+      "/tmp/style_matrix_inputs_20261026.tar",
+      6075846656
+    ],
+    [
+      "/tmp/s32c_best_80000.pt",
+      1206452224
+    ],
+    [
+      "/tmp/src_payload.tar.gz",
+      1098199040
+    ],
+    [
+      "/tmp/code_sync.tar.gz",
+      1098104832
+    ],
+    [
+      "/tmp/sync_src.tgz",
+      1097940992
+    ],
+    [
+      "/tmp/eval10000.tar.gz",
+      847552512
+    ],
+    [
+      "/tmp/font_slots.tgz",
+      544456704
+    ]
+  ],
+  "status": "HISTORICAL_PRE_CLEANUP_SNAPSHOT",
+  "later_cleanup": {
+    "completed_at": "2026-11-30T19:01:00+08:00",
+    "root_overlay": {
+      "actions": ["pip cache purge", "conda clean --tarballs (exact archives only)", "remove 238 stale /tmp/pip-unpack-* directories"],
+      "install_download_processes_before_cleanup": 0,
+      "pip_cache_remaining_files": 14,
+      "conda_archives_removed": 234,
+      "pip_unpack_dirs_removed": 238,
+      "free_before_bytes": 20007161856,
+      "free_after_bytes": 43633971200,
+      "free_delta_bytes": 23626809344,
+      "pip_version_after": "26.2.1",
+      "conda_version_after": "22.11.1"
+    },
+    "workspace_png_gallery": {
+      "versions": ["v22", "v23", "v25"],
+      "files_removed": 154500,
+      "allocated_bytes_removed": 64465240064,
+      "z_archive_manifest": "Z:/WEAVE/archives/4090_nonrebuildable_png_backup_20261130/remote_png_verified_manifest_20261130_1853.json",
+      "z_files_path_size_matched": 154500,
+      "z_png_decode_and_dimensions_verified": 154500,
+      "direct_byte_compared_samples": 10,
+      "workspace_free_before_bytes": 486236524544,
+      "workspace_free_after_bytes": 550724702208,
+      "workspace_df_delta_bytes": 64488177664,
+      "png_roots_remain": false
+    },
+    "final_remote_check": {
+      "observed_at": "2026-11-30T19:02:46+08:00",
+      "root_free_bytes": 43633758208,
+      "workspace_free_bytes": 550724702208,
+      "pip_cache_files": 14,
+      "conda_archive_files": 0,
+      "pip_unpack_dirs": 0,
+      "png_roots_present": {"v22": false, "v23": false, "v25": false},
+      "remaining_raw_directories": 39,
+      "remaining_raw_allocated_gib": 370.696,
+      "install_download_processes": 0
+    }
+  },
+  "mounts_observed_at": "2026-11-30T17:57:47+08:00",
+  "workspace_and_overlay_selected_tree_allocations_bytes": {
+    "WEAVE_total": 591532183552,
+    "WEAVE_runs": 580881620992,
+    "DiT_nvme": 510501638144,
+    "overlay_workspace_xy_data": 160673771520,
+    "overlay_conda": 90545799168,
+    "overlay_tmp": 52167229440
+  }
+}

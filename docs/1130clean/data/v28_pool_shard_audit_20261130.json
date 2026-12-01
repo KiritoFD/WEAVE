@@ -1,0 +1,71 @@
+{
+  "status": "READ_ONLY_V28_POOL_AUDIT",
+  "hash_used": false,
+  "deleted": 0,
+  "pools": [
+    {
+      "pool": "A",
+      "aggregate_rows": 7500,
+      "shards": 24,
+      "shard_cross_ids": 6000,
+      "recipe_id_match": true,
+      "ordered_cross_ids_match": true,
+      "shard_bytes": 1180925952,
+      "payload_keys": [
+        "hiC",
+        "mid",
+        "hiS",
+        "rand_hiC",
+        "rand_mid",
+        "rand_hiS"
+      ],
+      "payload_tensors_match": true
+    },
+    {
+      "pool": "B",
+      "aggregate_rows": 7500,
+      "shards": 24,
+      "shard_cross_ids": 6000,
+      "recipe_id_match": true,
+      "ordered_cross_ids_match": true,
+      "shard_bytes": 591101952,
+      "payload_keys": [
+        "hiC",
+        "mid",
+        "hiS"
+      ],
+      "payload_tensors_match": true
+    },
+    {
+      "pool": "V22_clean",
+      "aggregate_rows": 7500,
+      "shards": 24,
+      "shard_cross_ids": 6000,
+      "recipe_id_match": true,
+      "ordered_cross_ids_match": true,
+      "shard_bytes": 394493952,
+      "payload_keys": [
+        "hiC",
+        "hiS"
+      ],
+      "payload_tensors_match": true
+    },
+    {
+      "pool": "C",
+      "aggregate_rows": 1200,
+      "shards": 7,
+      "candidate_source_ids": 1760,
+      "selected_ids": 1200,
+      "filtered_candidate_ids": 560,
+      "recipe_id_match": true,
+      "aggregate_selection_is_subset": true,
+      "shard_bytes": 57815040,
+      "payload_tensors_match": false,
+      "note": "The shard tensors preserve all 1,760 real candidates; the aggregate contains only 1,200 selected candidate IDs and must not replace this provenance. Keep all Pool C shards."
+    }
+  ],
+  "observed_utc": "2026-11-30T07:45:00Z",
+  "validation_method": "Read all pools and shards with torch.load(mmap=True,map_location=cpu,weights_only=True); compare recipe_hash, full ordered cross-ID list, and torch.equal per-row for each teacher supervision tensor. No file content hashes.",
+  "executor": "docs/1130clean/scripts/verify_v28_pool_shards.py",
+  "root_visible_to_container": "/root/Workspace/WEAVE"
+}

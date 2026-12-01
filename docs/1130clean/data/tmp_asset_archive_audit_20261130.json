@@ -1,0 +1,468 @@
+{
+  "observed_at": "2026-11-30T17:50:54.377397+08:00",
+  "hash_used": false,
+  "archives": {
+    "train256_full.tar": {
+      "allocated_bytes": 6328098816,
+      "logical_archive_bytes": 6328094720,
+      "members": 140004,
+      "files": 124486,
+      "expanded_logical_bytes": 6224730387,
+      "top_prefixes": {
+        "train256": 124486
+      },
+      "sample_paths": [
+        "train256/train/颜真卿/楷/貽/new_1024053.png",
+        "train256/train/颜真卿/楷/貽/new_1027246.png",
+        "train256/train/颜真卿/楷/貽/new_1015430.png",
+        "train256/train/颜真卿/楷/貽/new_1072090.png",
+        "train256/train/颜真卿/楷/觀/new_1068427.png",
+        "train256/train/颜真卿/楷/觀/new_1025750.png"
+      ],
+      "comparison": [
+        {
+          "directory": "/root/Workspace/DiT_clean_v5_20261128/output/train256",
+          "files": 124486,
+          "matching_relative_paths_and_sizes": 124486,
+          "archive_files": 124486,
+          "missing_or_size_mismatch_sample": [],
+          "extra_paths_count": 0
+        }
+      ]
+    },
+    "style_matrix_inputs_20261026.tar": {
+      "allocated_bytes": 6075846656,
+      "logical_archive_bytes": 6075842560,
+      "members": 53627,
+      "files": 53620,
+      "expanded_logical_bytes": 6034535738,
+      "top_prefixes": {
+        "data": 38583,
+        "assets": 15037
+      },
+      "sample_paths": [
+        "assets/u100_p1p2_20261025/p1_runs/20261025-113332-Unet-flow/checkpoints/0010000.pt",
+        "assets/u100_p1p2_20261025/p2.json",
+        "assets/u100_p1p2_20261025/p2_train.csv",
+        "assets/u100_pretrain_20261024/tables/char_remap.json",
+        "assets/u100_pretrain_20261024/tables/callig_remap.json",
+        "assets/u100_pretrain_20261024/tables/callig_table.npy"
+      ],
+      "comparison": [
+        {
+          "directory": "/root/Workspace/xy/DiT",
+          "archive_files": 53620,
+          "matching_relative_paths_and_sizes": 53619,
+          "unmatched_archive_logical_bytes": 1824677314,
+          "missing_or_size_mismatch_sample": [
+            "assets/u100_p1p2_20261025/p1_runs/20261025-113332-Unet-flow/checkpoints/0010000.pt"
+          ]
+        }
+      ]
+    },
+    "src_payload.tar.gz": {
+      "allocated_bytes": 1098199040,
+      "logical_archive_bytes": 1098191439,
+      "members": 23841,
+      "files": 23351,
+      "expanded_logical_bytes": 1229718833,
+      "top_prefixes": {
+        "tools": 22839,
+        "src": 457,
+        "tests": 55
+      },
+      "sample_paths": [
+        "src/eval_all_classifiers.py",
+        "src/exp_px_s_scratch.json",
+        "src/glyph_classifier.py",
+        "src/train_glyph_classifier.py",
+        "src/train_pixel_classifier.py",
+        "src/train_pixel_classifier_v2.py"
+      ]
+    },
+    "code_sync.tar.gz": {
+      "allocated_bytes": 1098104832,
+      "logical_archive_bytes": 1098097237,
+      "members": 23792,
+      "files": 23303,
+      "expanded_logical_bytes": 1229388269,
+      "top_prefixes": {
+        "tools": 22843,
+        "src": 460
+      },
+      "sample_paths": [
+        "src/eval_all_classifiers.py",
+        "src/exp_px_s_scratch.json",
+        "src/glyph_classifier.py",
+        "src/train_glyph_classifier.py",
+        "src/train_pixel_classifier.py",
+        "src/train_pixel_classifier_v2.py"
+      ]
+    },
+    "sync_src.tgz": {
+      "allocated_bytes": 1097940992,
+      "logical_archive_bytes": 1097935734,
+      "members": 23744,
+      "files": 23258,
+      "expanded_logical_bytes": 1228974442,
+      "top_prefixes": {
+        "tools": 22822,
+        "src": 421,
+        "tests": 15
+      },
+      "sample_paths": [
+        "src/eval_all_classifiers.py",
+        "src/exp_px_s_scratch.json",
+        "src/glyph_classifier.py",
+        "src/train_glyph_classifier.py",
+        "src/train_pixel_classifier.py",
+        "src/train_pixel_classifier_v2.py"
+      ]
+    },
+    "eval10000.tar.gz": {
+      "allocated_bytes": 847552512,
+      "logical_archive_bytes": 847545194,
+      "members": 10010,
+      "files": 10000,
+      "expanded_logical_bytes": 853697641,
+      "top_prefixes": {
+        "eval_0001000": 1000,
+        "eval_0002000": 1000,
+        "eval_0003000": 1000,
+        "eval_0004000": 1000,
+        "eval_0005000": 1000,
+        "eval_0006000": 1000,
+        "eval_0007000": 1000,
+        "eval_0008000": 1000,
+        "eval_0009000": 1000,
+        "eval_0010000": 1000
+      },
+      "sample_paths": [
+        "eval_0001000/pred_0423.png",
+        "eval_0001000/pred_0537.png",
+        "eval_0001000/pred_0250.png",
+        "eval_0001000/pred_0156.png",
+        "eval_0001000/pred_0245.png",
+        "eval_0001000/pred_0275.png"
+      ]
+    },
+    "font_slots.tgz": {
+      "allocated_bytes": 544456704,
+      "logical_archive_bytes": 544451671,
+      "members": 72807,
+      "files": 72790,
+      "expanded_logical_bytes": 557540000,
+      "top_prefixes": {
+        "data": 72790
+      },
+      "sample_paths": [
+        "data/font_slots/font_slots.csv",
+        "data/font_slots/font_slots_meta.json",
+        "data/font_slots/imgs/yuan_simyou/04e00.png",
+        "data/font_slots/imgs/yuan_simyou/04e01.png",
+        "data/font_slots/imgs/yuan_simyou/04e03.png",
+        "data/font_slots/imgs/yuan_simyou/04e07.png"
+      ],
+      "comparison": [
+        {
+          "directory": "/root/Workspace/xy/DiT/data/font_slots",
+          "archive_files": 72790,
+          "matching_relative_paths_and_sizes": 72790,
+          "unmatched_archive_logical_bytes": 0,
+          "missing_or_size_mismatch_sample": []
+        }
+      ]
+    }
+  },
+  "large_tmp_dirs": [
+    {
+      "path": "/tmp/torchinductor_root",
+      "allocated_bytes": 4337152000,
+      "files_gt512MiB": [],
+      "metadata_files": []
+    },
+    {
+      "path": "/tmp/smoke_a1",
+      "allocated_bytes": 587468800,
+      "files_gt512MiB": [
+        {
+          "path": "/tmp/smoke_a1/out/20260923-005243-v17-s2z-ada1-ln/checkpoints/0000020.pt",
+          "allocated_bytes": 587436032,
+          "logical_bytes": 587430466
+        }
+      ],
+      "metadata_files": [
+        {
+          "path": "/tmp/smoke_a1/out/_active_ckpt_dir.txt",
+          "bytes": 62,
+          "mtime": 1790095963.2746825
+        }
+      ]
+    },
+    {
+      "path": "/tmp/smoke_sb",
+      "allocated_bytes": 679219200,
+      "files_gt512MiB": [
+        {
+          "path": "/tmp/smoke_sb/out/20260923-004750-v17-s2-s2z-baseline/checkpoints/0000040.pt",
+          "allocated_bytes": 632696832,
+          "logical_bytes": 632689643
+        }
+      ],
+      "metadata_files": [
+        {
+          "path": "/tmp/smoke_sb/train.log",
+          "bytes": 9814,
+          "mtime": 1790095899.3478117
+        },
+        {
+          "path": "/tmp/smoke_sb/out/_active_ckpt_dir.txt",
+          "bytes": 66,
+          "mtime": 1790095670.219807
+        }
+      ]
+    },
+    {
+      "path": "/tmp/_smoke_base",
+      "allocated_bytes": 2373353472,
+      "files_gt512MiB": [
+        {
+          "path": "/tmp/_smoke_base/20260917-203558-v13-base-50k/checkpoints/0000003.pt",
+          "allocated_bytes": 586575872,
+          "logical_bytes": 586570804
+        },
+        {
+          "path": "/tmp/_smoke_base/20260917-203558-v13-base-50k/checkpoints/0000006.pt",
+          "allocated_bytes": 586575872,
+          "logical_bytes": 586570804
+        },
+        {
+          "path": "/tmp/_smoke_base/20260917-204049-v13-base-50k/checkpoints/0000003.pt",
+          "allocated_bytes": 586575872,
+          "logical_bytes": 586570804
+        },
+        {
+          "path": "/tmp/_smoke_base/20260917-204049-v13-base-50k/checkpoints/0000006.pt",
+          "allocated_bytes": 586575872,
+          "logical_bytes": 586570804
+        }
+      ],
+      "metadata_files": [
+        {
+          "path": "/tmp/_smoke_base/_active_ckpt_dir.txt",
+          "bytes": 58,
+          "mtime": 1789648849.9119205
+        }
+      ]
+    },
+    {
+      "path": "/tmp/_smoke_v48c",
+      "allocated_bytes": 845615104,
+      "files_gt512MiB": [
+        {
+          "path": "/tmp/_smoke_v48c/20261003-201810-v48-inject-A_adaln/checkpoints/0000002.pt",
+          "allocated_bytes": 686653440,
+          "logical_bytes": 686647210
+        }
+      ],
+      "metadata_files": [
+        {
+          "path": "/tmp/_smoke_v48c/_active_ckpt_dir.txt",
+          "bytes": 64,
+          "mtime": 1791029890.3625646
+        }
+      ]
+    },
+    {
+      "path": "/tmp/_diag12ch",
+      "allocated_bytes": 2952642560,
+      "files_gt512MiB": [
+        {
+          "path": "/tmp/_diag12ch/20260917-205523-v13-12ch-post/checkpoints/0000003.pt",
+          "allocated_bytes": 586969088,
+          "logical_bytes": 586964724
+        },
+        {
+          "path": "/tmp/_diag12ch/20260917-210056-v13-12ch-post/checkpoints/0000003.pt",
+          "allocated_bytes": 586969088,
+          "logical_bytes": 586964724
+        },
+        {
+          "path": "/tmp/_diag12ch/20260917-205837-v13-12ch-post/checkpoints/0000003.pt",
+          "allocated_bytes": 586969088,
+          "logical_bytes": 586964724
+        },
+        {
+          "path": "/tmp/_diag12ch/20260917-204702-v13-12ch-post/checkpoints/0000003.pt",
+          "allocated_bytes": 586969088,
+          "logical_bytes": 586964724
+        },
+        {
+          "path": "/tmp/_diag12ch/20260917-205140-v13-12ch-post/checkpoints/0000003.pt",
+          "allocated_bytes": 586969088,
+          "logical_bytes": 586964724
+        }
+      ],
+      "metadata_files": [
+        {
+          "path": "/tmp/_diag12ch/_active_ckpt_dir.txt",
+          "bytes": 57,
+          "mtime": 1789650056.4977882
+        }
+      ]
+    },
+    {
+      "path": "/tmp/_stylegrid",
+      "allocated_bytes": 591003648,
+      "files_gt512MiB": [
+        {
+          "path": "/tmp/_stylegrid/run1/checkpoints/0150000.pt",
+          "allocated_bytes": 589770752,
+          "logical_bytes": 589766064
+        }
+      ],
+      "metadata_files": []
+    },
+    {
+      "path": "/tmp/_smoke_12ch",
+      "allocated_bytes": 1180520448,
+      "files_gt512MiB": [
+        {
+          "path": "/tmp/_smoke_12ch/20260917-204239-v13-12ch-post/checkpoints/0000003.pt",
+          "allocated_bytes": 586969088,
+          "logical_bytes": 586964788
+        },
+        {
+          "path": "/tmp/_smoke_12ch/20260917-204239-v13-12ch-post/checkpoints/0000006.pt",
+          "allocated_bytes": 586969088,
+          "logical_bytes": 586964788
+        }
+      ],
+      "metadata_files": [
+        {
+          "path": "/tmp/_smoke_12ch/_active_ckpt_dir.txt",
+          "bytes": 59,
+          "mtime": 1789648959.1343336
+        }
+      ]
+    },
+    {
+      "path": "/tmp/bench_real",
+      "allocated_bytes": 680964096,
+      "files_gt512MiB": [
+        {
+          "path": "/tmp/bench_real/out/20260923-010731-v17-s2z-ada12_ln_rank64/checkpoints/0000030.pt",
+          "allocated_bytes": 632696832,
+          "logical_bytes": 632689643
+        }
+      ],
+      "metadata_files": [
+        {
+          "path": "/tmp/bench_real/main.log",
+          "bytes": 9440,
+          "mtime": 1790097077.164164
+        },
+        {
+          "path": "/tmp/bench_real/out/_active_ckpt_dir.txt",
+          "bytes": 72,
+          "mtime": 1790096851.8602161
+        }
+      ]
+    },
+    {
+      "path": "/tmp/mid_clean_tmp",
+      "allocated_bytes": 682930176,
+      "files_gt512MiB": [],
+      "metadata_files": []
+    },
+    {
+      "path": "/tmp/audit_ck",
+      "allocated_bytes": 951541760,
+      "files_gt512MiB": [
+        {
+          "path": "/tmp/audit_ck/0090000.pt",
+          "allocated_bytes": 951541760,
+          "logical_bytes": 951536296
+        }
+      ],
+      "metadata_files": []
+    },
+    {
+      "path": "/tmp/pip-unpack-85z8a74p",
+      "allocated_bytes": 766693376,
+      "files_gt512MiB": [
+        {
+          "path": "/tmp/pip-unpack-85z8a74p/torch-2.6.0-cp310-cp310-manylinux1_x86_64.whl",
+          "allocated_bytes": 766693376,
+          "logical_bytes": 766685561
+        }
+      ],
+      "metadata_files": []
+    },
+    {
+      "path": "/tmp/smoke_unfreeze",
+      "allocated_bytes": 2624008192,
+      "files_gt512MiB": [
+        {
+          "path": "/tmp/smoke_unfreeze/20260904-012832-smoke-unfreeze-save/checkpoints/0000001.pt",
+          "allocated_bytes": 1312002048,
+          "logical_bytes": 1311995878
+        },
+        {
+          "path": "/tmp/smoke_unfreeze/20260904-012832-smoke-unfreeze-save/checkpoints/0000002.pt",
+          "allocated_bytes": 1312002048,
+          "logical_bytes": 1311995878
+        }
+      ],
+      "metadata_files": [
+        {
+          "path": "/tmp/smoke_unfreeze/_active_ckpt_dir.txt",
+          "bytes": 67,
+          "mtime": 1788456512.6581275
+        }
+      ]
+    },
+    {
+      "path": "/tmp/aladin_repo",
+      "allocated_bytes": 666181632,
+      "files_gt512MiB": [],
+      "metadata_files": [
+        {
+          "path": "/tmp/aladin_repo/README.md",
+          "bytes": 2426,
+          "mtime": 1794154354.277963
+        }
+      ]
+    },
+    {
+      "path": "/tmp/_eval155",
+      "allocated_bytes": 588980224,
+      "files_gt512MiB": [
+        {
+          "path": "/tmp/_eval155/20260918-080349-v13-base-50k/checkpoints/0156000.pt",
+          "allocated_bytes": 586575872,
+          "logical_bytes": 586570932
+        }
+      ],
+      "metadata_files": [
+        {
+          "path": "/tmp/_eval155/_active_ckpt_dir.txt",
+          "bytes": 55,
+          "mtime": 1789689829.0462162
+        }
+      ]
+    }
+  ],
+  "open_fd_check": {
+    "observed_at": "2026-11-30T17:53:04+08:00",
+    "open_fds": 0,
+    "scope": "Seven listed archives and inspected temporary training/output directories"
+  },
+  "s32c_best_80000_pt": {
+    "logical_bytes": 1206447517,
+    "same_basename_matches": [
+      "/tmp/s32c_best_80000.pt"
+    ],
+    "decision": "keep; no alternate copy verified"
+  }
+}

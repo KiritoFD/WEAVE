@@ -1,10 +1,10 @@
 # WEAVE 缓存用途与清理判断
 
-> 全盘文件元数据快照：2026-11-30 04:07 CST；评分与 R4 读取关系核对：2026-11-30 10:30 CST。共检查 38,210 个模型/张量文件、101 个 run root、1,065 个缓存/raw 目录、173 个代表 tensor schema。只读取 stat、小 JSON 和 CPU mmap shape/dtype；不做内容 hash、不启动 CUDA。
+> 历史快照：原始文件清单为2026-11-30 04:07 CST；4090 cache/进程检查16:48 CST；V28张量检查15:45 CST。后续另发生清理和raw删除事故，详见[磁盘报告](03_disk_git_cleanup.md)。本次只整理文档，不表示当前磁盘状态。
 
-本页区分缓存对当前 R4 的作用和历史复现实验价值。旧版本目录仍可能是现役训练输入；raw 结果则可能没有运行时依赖，但仍有已测指标或论文证据价值。当前删除数为 **0**，所有处置先列为提案。
+本页区分缓存对当前 R4 的作用和历史复现实验价值。旧版本目录仍可能是现役训练输入；raw 结果则可能没有运行时依赖，但仍有已测指标或论文证据价值。Sparse16 的 103.07 GiB raw 已删除；132 个旧 raw 臂的意外删批次事件在磁盘报告记录。除此之外，本轮只清理根盘下载缓存和指定 PNG 图库，未清其他 Workspace cache、raw 或模型。
 
-逐文件用途、主线读取、生成脚本、measured 结果和建议处置见 [cache_disposition.csv](data/cache_disposition.csv)；可机读清单见 [cache_cleanup_plan.json](data/cache_cleanup_plan.json)。台账共 **39,266 行**：38,212 个精确文件行、1,054 个目录汇总行。1,065 个 raw/cache 目录中 1,030 个找到评分 JSON，35 个暂未匹配，其中两个未测 raw arm 单独标记。
+逐文件用途、主线读取、measured 结果和建议处置见 [cache_disposition.csv.gz](data/cache_disposition.csv.gz)；机读历史审计见 [cache_cleanup_plan.json.gz](data/cache_cleanup_plan.json.gz)，是历史路径清单，不是当前删除清单。原始inventory记录39,266行，后续审计版本的行数和stat字段略有调整；各计数以对应归档JSON/CSV中的具体版本为准，不能视为当前磁盘计数。
 
 ## 决策口径
 
@@ -12,14 +12,14 @@
 |---|---|---|
 | 核心保留 | 当前 R4 train/eval/inference 显式读取，或支撑最终 P/E 权重条件 | 保留 |
 | 历史实验/训练复现 | 旧臂的 teacher endpoint、真实/乱配 pairs、模型特征或 checkpoint 输入 | 不因版本旧而删除；先留训练复现资产 |
-| 可重建候选 | 可由保留原图、任务表、权重和代码重算，且没有活动主线读取 | 精确列入候选，执行前仍核对脚本引用 |
-| 评分完整的 raw | `batch_*.pt` 含 RGB+latent，配套有 750 任务 measured | 先留 measured/meta/selected 图；普通 sweep raw 可释放 |
+| 可重建候选 | 可由保留原图、任务表、权重和代码重算，且没有活动主线读取 | 只记录候选；关闭复现路线后再做删除决定 |
+| 评分完整的 raw | `batch_*.pt` 含 RGB+latent，配套有 750 任务 measured | measured 不能替代生成图；逐臂审阅结论和样图后再决定，禁止按 sweep 标签整体清理 |
 | holdout/calib | 独立泛化评估或参数选择数据 | 保留，不与 ordinary test raw 混算 |
 | 预训练权重 | Transformers/VAE backbone 下载资产 | 本地或离线备份真实可加载之前，不删除 |
 
-## R4 主线仍读的缓存
+## 原审计快照中的 R4 缓存依赖
 
-这些文件或目录被配置/代码直接引用，不能因名字叫 cache 就清：
+这些文件或目录在2026-11-30审计时被配置/代码直接引用，不能因名字叫cache就清。引用在 `exp/r4_recipe_tuning/config.py`、`configs/training/*_r4_template.json` 和 `docs/system/optimization/training/r4_config.json` 中可见。下表标注的是该时点依赖；此后配置/队列有变化，当前用途仍须以新的manifest/代码检查，不能按表直接删：
 
 | 4090 路径 | 大小 | 内容与生成方式 | R4/主线读取证据 | 决定 |
 |---|---:|---|---|---|
@@ -35,7 +35,7 @@
 | `runs/v34_frontier/cache/v34_analytic_priors.pt` | 0.002 GiB | 五画派 analytic priors。 | R4 conditioning 与 P evaluation 显式读取。 | **核心保留** |
 | `runs/v34_frontier/cache/v34_style_instances.pt` | 0.067 GiB | 4400 train 的 CNX417/texture684/knn8/style representatives。 | R4 asset audit、V34 P-Core builder 与 K8 身份检查关联。 | 先保留；R4 结束后检查 checkpoint/bundle 是否已自包含，再定是否删除重建件 |
 
-R4 训练目录 `runs/r4_recipe_tuning/**`、条件缓存、校准与运行中评价输出全部活动保护。R4 队列结束并写好完成状态前，不列入清理候选。
+R4训练目录`runs/r4_recipe_tuning/**`、条件缓存、校准与评价输出在历史检查时全部保留。其后R4.1 continuation于2026-11-30归档为`COMPLETE_WITH_GAPS`，状态与未实现项详见[完整结果报告](../performance/protocol_comparison/r4_recipe_tuning_20261130/R4_RECIPE_TUNING_20261130.md)。旧PID与工作目录均为历史记录，不能用于判断当前是否在跑或当前cache消费者。
 
 ## 旧训练缓存和 pool
 
@@ -45,55 +45,57 @@ R4 训练目录 `runs/r4_recipe_tuning/**`、条件缓存、校准与运行中�
 | `runs/v18/cache/pool_manifest.json` | 极小 | V18 pool 的 split、源 ID、配方记录。 | provenance 和 pool 重建。 | 保留。 |
 | `runs/v19/cache/v19_sweet_pairs_hybrid_500.pt` | 极小 | V19 hybrid 500 pairs 与 endpoint。 | R4 不读；V19 训练复现。 | 保留历史监督对。 |
 | `runs/v20/cache/core_knn_bank.pt` | 0.034 GiB | K8 core indices/submode/exemplar feature bank。 | V32 builder、V29 audit、R4 K8 identity audit 仍会检查。 | 保留。 |
-| `runs/v20/cache/vivid_submode_bank.pt` | 0.034 GiB | vivid submode prototypes 与 exemplar tokens。 | 当前 R4 不读；旧 V20 solver。 | **可重建候选**，先检查有无继续 V20 服务任务。 |
+| `runs/v20/cache/vivid_submode_bank.pt` | 0.034 GiB | vivid submode prototypes 与 exemplar tokens。 | 当前 R4 不读；旧 V20 solver。 | 可重建但仅约35 MiB，暂留。 |
 | `runs/v20/cache/flash_distill_pairs_core.pt` | 0.076 GiB | 2500 条 Flash student teacher pairs。 | 当前 R4 不读；V20 Flash 重训输入。 | 留训练复现；它是监督目标，不是普通特征 cache。 |
 | `runs/v20/cache/t4_latents_750.pt` | 0.023 GiB | 固定 T4 的 750 endpoint latents。 | V26/V22 decoder 对照有复用价值。 | 留论文输入。 |
-| `runs/v22/cache/t4_latents_750.pt` | 0.023 GiB | V22 目录下 T4 750 latent 副本。 | 当前无直接主线读取。 | **重复副本候选**；执行前对照任务序列和来源，未证实相同前不删。 |
+| `runs/v22/cache/t4_latents_750.pt` | 0.023 GiB | V22 目录下 T4 750 latent 副本。 | 当前无直接主线读取。 | 来源/逐项同一性未核实，暂留。 |
 | `runs/v24/cache` | 0.675 GiB | V24 p0 latents、CNX features、M5 bridge pairs、reference teacher pairs。 | R4 不读；V24 One-shot/reference teacher 复现。 | teacher pairs 留历史；普通 features/latent 可在关闭 V24 重跑后删。 |
-| `runs/v25/cache/train_latents_4400.pt` | 0.684 GiB | V25 训练 latent 的单独副本。 | R4 从 V18 pool 读取。 | **可重建可删**：来源是 V18 z，但先确认 V25 任务归档。 |
+| `runs/v25/cache/train_latents_4400.pt` | 0.537 GiB | 包含 `z_p1_tr/z_d6_tr` teacher endpoints、anchor latent 与 `teacher_spec`。 | V25 Mechanism A/B 读取；V26 GPU causal audit 也直接载入；不是 V18 z 的普通重复副本。 | **历史监督资产，保留或先备份**；重算要重新跑 endpoint teachers。 |
 | `runs/v25/cache/ref_feats/` | 2.794 GiB | 1778 个 ref-keyed reference encoder 特征文件。 | V25 reference inference 用，R4 不读。 | **可重建可删**：固定 reference 图片和 encoder 可重算；关闭 V25 inference 后释放。 |
 | `runs/v25/cache/*teacher*` | 余量 | 多版本 reference teacher pair/endpoints。 | R4 不读；V25 方法复现。 | 留监督数据；确认路线冻结后转冷备。 |
 | `runs/v26/cache/l1_teacher_v22dual_crossstyle.pt` | 0.983 GiB | V22Dual cross-style teacher 输出 latent。 | R4 不读；V26 L1/因果审计。 | 留历史 teacher endpoint。 |
 | `runs/v26/cache/sd0_vae_full/` | 0.312 GiB | SD0 VAE safetensors 和配置。 | R4 用 S10/现役 backbone，不读取；V26 解码器对照需要。 | 先验证本地或离线备份可真实加载；之后可只删除远端副本。 |
 | `runs/v27_mainline/cache` | 1.882 GiB | cheap anchors、dir1 teacher endpoint 和 Part Bank。 | R4 不读；V27 stage2 蒸馏重训。 | teacher input 留历史复现。 |
 | `runs/v27_mainline/prism1_unified/cache` | 0.536 GiB | 23 个统一学生 teacher-condition 输出切片。 | R4 不读；V27 student 重训。 | teacher targets 计算成本高，留历史复现。 |
-| `runs/v28_unified/cache/pure_train_subschool_bank_k12.pt` | 0.091 GiB | K12 train-only exemplar 的 VGG/CNX/Q32/Oklab/Haar features。 | 只给 TTO ablation 使用，R4 默认不用。 | **可重建可删候选**。 |
+| `runs/v28_unified/cache/pure_train_subschool_bank_k12.pt` | 0.091 GiB | K12 train-only exemplar 的 VGG/CNX/Q32/Oklab/Haar features。 | 只给 TTO ablation 使用，R4 默认不用。 | 可重建；低优先级暂留。 |
 | `runs/v29_biglittle/cache` | 0.028 GiB | E latent 与 4400×417 RGB-DINO K8 bank。 | R4 使用 CNX417 而不是这个 RGB-DINO bank；V29 复现读取。 | 留旧实验，明确与 V32 bank 不同。 |
-| `runs/v30_decoupled/cache/v30_edge_interior_cache.pt` | 0.003 GiB | 4400 条 edge/inside energy 与路由。 | R4 不读；V30 p12 builder。 | **可重建可删候选**，有 V18/V21/Pool C 来源。 |
+| `runs/v30_decoupled/cache/v30_edge_interior_cache.pt` | 0.003 GiB | 4400 条 edge/inside energy 与路由。 | R4 不读；V30 p12 builder。 | 仅3 MiB，可重建；不列清理优先级。 |
 | `runs/v31_editflow/cache` | 1.757 GiB | 五画派 Pool C 和 RCSM region bank。 | R4 不读；V31 EditFlow/NeutralBridge 训练。 | 留历史监督复现。 |
-| `runs/v33_semantic_control/cache` | 1.346 GiB | Q64/hi32、routing/energy、perturbation features。 | R4 不读；V33 六臂消融重建。 | **可重建候选**；arm_report/measured 已记录结果。 |
-| `runs/v35_final/cache/content_ablation_reps.pt` | 0.249 GiB | train-only content ablation representatives。 | R4 不读；V35 ablation。 | **可重建可删候选**，先保留报告和生成代码。 |
+| `runs/v33_semantic_control/cache` | 1.346 GiB | Q64/hi32、routing/energy、perturbation features。 | `p_core.py` 的 adapter ablation 路径读取；当前 R4 runner 设 `use_adapter=False`，默认续跑不读。 | V33 新消融可重建，但三项仅累计约 1.35 GiB；留着对继续复现有用，低优先级再议。 |
+| `runs/v35_final/cache/content_ablation_reps.pt` | 0.249 GiB | train-only content ablation representatives。 | R4 不读；V35 ablation。 | 可重建；暂留，报告和生成代码保留。 |
 
 ## V28 pool 分片
 
-分片不都是主训练数据。R4 读聚合的 `pool_C.pt` 和 `pool_V22_clean.pt`，V28 构建脚本用 shard 断点续跑。磁盘账面分片约 3.02 GiB：
+分片不都是主训练数据。R4 读聚合的 `pool_C.pt` 和 `pool_V22_clean.pt`，V28 构建脚本用 shard 断点续跑。四组分片合计约 2.07 GiB，聚合池另计：
 
-| 路径 | 大小 | 内容 | 现在能否删除 |
+| 路径 | 大小 | 内容 | 验收状态 | 建议处置 |
 |---|---:|---|---|
-| `runs/v28_unified/pools/shards_pool_A/` | 1.100 GiB | 24 个 T1/T4 Pool A teacher shards。 | Pool A 聚合文件已有 7500 rows 和 recipe_hash；shard 可删，但会失去 builder 断点续跑。 |
-| `runs/v28_unified/pools/shards_pool_B/` | 0.551 GiB | 24 个 T2 Pool B teacher shards。 | 先检查 pool_B 记录完整且 recipe_hash 匹配，再删。 |
-| `runs/v28_unified/pools/shards_pool_C/` | 0.054 GiB | 7 个 Pool C synthetic endpoint shards。 | 完整 1200-row Pool C 已有；shard 可删，pool_C 本体必须留给 R4。 |
-| `runs/v28_unified/pools/shards_pool_V22_clean/` | 0.367 GiB | 24 个 V22_clean endpoint shards。 | 聚合池是 R4 E 训练输入；shard 只供构建恢复，完整性确认后可删。 |
+| `runs/v28_unified/pools/shards_pool_A/` | 1.100 GiB | 24 个 T1/T4 Pool A teacher shards。 | 4090 CPU mmap 实测：7500行 aggregate、24 shards、6000有序 cross-ID、recipe ID、逐行监督张量均一致。 | 与完整 `pool_A.pt` 重复；池本体保留。shards 可在确认不再需要 build resume 后评估释放。 |
+| `runs/v28_unified/pools/shards_pool_B/` | 0.551 GiB | 24 个 T2 Pool B teacher shards。 | 4090 CPU mmap 实测：7500行 aggregate、24 shards、6000有序 cross-ID、recipe ID、逐行监督张量均一致。 | 与完整 `pool_B.pt` 重复；聚合池保留。 |
+| `runs/v28_unified/pools/shards_pool_C/` | 0.054 GiB | 7 个 Pool C real-to-synthetic candidate shards。 | 4090 CPU mmap 核对1760 candidate IDs、1200 selected IDs和recipe ID；选中集是严格子集。 | **保留**；560个筛掉来源不能由聚合池恢复。 |
+| `runs/v28_unified/pools/shards_pool_V22_clean/` | 0.367 GiB | 24 个 V22_clean endpoint shards。 | 4090 CPU mmap：7500 行 aggregate、24 shards、6000 有序 cross-ID、recipe ID、逐行监督张量均一致。 | 0.367 GiB 可回收候选，保留聚合池。 |
 
 ## 已评分 raw 输出
 
-raw batch 文件结构一般为 `ids`、`rgb_u8 [N,3,512,512]`、`z_final [N,4,64,64]`。图片/latent 能用保留 checkpoint、任务 seed 和 S10 再生成；**逐任务 measured scores、meta、任务 manifest、特别的 teacher/真实配对关系和代表图不能随 raw 一起丢**。
+raw batch文件结构通常是 `ids`、`rgb_u8 [N,3,512,512]`、`z_final [N,4,64,64]`。2026-11-30事故前统计`runs/**/raw`约370.70GiB，含核心模型输出、holdout、校准和历史sweep。Sparse16的103.07GiB是早前计划清理，并保留完整750任务评分；之后另有132个已评分普通臂的3,322个batch意外丢失，约55.42GiB。原始RGB/latent未找到备份；measured/meta和少量代表batch仍留。任何旧清单不可重入。原图和checkpoint理论上能重新生成新样例，但不能恢复原始像素/latent/随机realization。**逐任务分数、meta、task manifest、teacher/真实配对关系和代表图不能由measured替代**。
 
 评分检查匹配了 1,030 个 raw 目录。历史臂通常配 test750 Cross600+Same150；V35 `calib/raw` 中 40 个臂属于 300-task 参数校准，不是正式 test750。暂缓两个已确认的未匹配 raw：`runs/v27_mainline/raw/D1_2_g10_rk2_4`、`runs/v31_editflow/raw/A3_PStar_RegionalCorr_a50_s075`。其余 33 个未匹配项属于 cache/pools/其他结构目录，已记录用途，不按 missing score 判断。
 
 | 路径 | raw 大小 | 已测目录 | 初步决定 |
 |---|---:|---:|---|
 | `runs/sparse16_cleave_16h/raw` | ~~103.07 GiB~~ 已释放 | 180/180 有 750 任务分数 | 2026-11-30 已删除 17,100 个 batch/meta 文件，释放分配块 110,675,312,640 bytes；measured、latents、traces、state、REPORT、DECISIONS 和 frontier 均保留。执行记录见 [sparse16_raw_deletion.json](data/sparse16_raw_deletion.json)。 |
-| `runs/v35_final/raw` | 146.07 GiB | 286 个普通目录外另有 calib/holdout 特殊集合 | P8/P9、正式 final、P5 过峰曲线、wrong-target 和 decoder 对照先留；普通扫参输出可按 paper/report 引用逐臂筛掉。 |
-| `runs/v34_frontier/raw` | 38.93 GiB | 74/74 已配测量 | D_merged_winner、A3、capacity frontiers、wrong-target 留代表；普通 s-level sweep 可删。 |
-| `runs/v33_semantic_control/raw` | 32.63 GiB | 57/57 已配测量 | 每臂代表端点和 wrong-id 需留；冗余 tau/config sweep 的 RGB+latent 可释放。 |
-| `runs/v32_nodino/raw` | 22.32 GiB | 39/39 已配测量 | E/P winners、K8/Q32 控制和 wrong-id 证据留；其余旧诊断图片可删。 |
-| `runs/v31_editflow/raw` | 22.90 GiB | 38/39 有评分 | 保留代表正负例；1 个未评分目录暂缓，其余可按 measured 清理。 |
-| `runs/v30_decoupled/raw` | 11.45 GiB | 20/20 有评分 | B0/B1/B2/B3 核心对照保一组图；同臂多强度重复输出可删。 |
-| `runs/v27_mainline/raw` | 46.60 GiB | 81/82 有评分 | teacher/aligned/shuffled 和 sharp bridge 是核心因果证据；其余普通 sweep 可删。 |
-| `runs/v19`–`runs/v27/raw` 历史目录 | 余下约 100+ GiB | 绝大多数有旧评测 JSON | 留已发表/主结论基线、wrong labels 和论文样图；普通重复 sweeps 冷备后删除。 |
+| `runs/v35_final/raw` | 135.35 GiB | 主raw + 独立 calib/holdout | 36 臂共丢失 414 批；全量 measured/meta 和代表 batch 仍在。 |
+| `runs/v34_frontier/raw` | 30.82 GiB | 74/74 有测量 | 18 臂共丢失 342 批；D_merged_winner/A3/wrong-target/capacity对照未触及。 |
+| `runs/v33_semantic_control/raw` | 25.42 GiB | 57/57 有测量 | 16 臂共丢失 304 批；measured/meta与代表batch仍在。 |
+| `runs/v32_nodino/raw` | 18.27 GiB | 39/39 有测量 | 9 臂共丢失 171 批；E/P winner、K8/Q32及wrong-id对照未触及。 |
+| `runs/v31_editflow/raw` | 16.14 GiB | 38/39 有评分 | 15 臂共丢失 285 批；唯一缺评分arm未触及、暂缓。 |
+| `runs/v30_decoupled/raw` | 10.10 GiB | 20/20 有评分 | 3 臂共丢失 57 批；其它对照未触及。 |
+| `runs/v27_mainline/raw` | 39.28 GiB | 81/82 有评分 | 14 臂共丢失 1,224 批；joint/structure现各留10/6批；对齐/乱配/teacher/Stage2对照未触及。 |
+| `runs/v24/raw`、`runs/v26/raw` | V24 9.06 GiB；V26 17.55 GiB | V24 11 臂共 275 批；V26 10 臂共 250 批 | measured、基线与代表样例留存；受影响臂其余 raw 无法恢复。 |
 
-Sparse16 raw 的 **103.07 GiB 已实删**。剩余历史普通 sweep raw 粗略约 382.94 GiB；包含 selected 模型、因果对照、论文图示和脚本引用，不能当作安全可删量，也未进入删除路径。下一批先按具体 arm 留少量代表图和关键对照，再生成精确文件清单。缓存计划 `execute_file_paths` 仍为空；除 Sparse16 外没有删除 cache/raw。
+Sparse16 raw 的 **103.07 GiB 已实删**。另有 V24、V26、V27 Mainline、V30–V35 的 **132 个普通旧评测臂**被误删3,322个raw batch，Workspace空闲增加55.42GiB；这属于事故损失，不能记作清理收益。每臂meta/measured仍保留task分数，但被删RGB/latent无远端备份。逐项inode/mtime/bytes、缺失和剩余batch见[事故清单](data/old_raw_cleanup_plan_20261130.json)和[执行记录](data/old_raw_cleanup_execution_20261130.json)。这些清单是审计证据，禁止重放。完整raw/measured保留规则见[清理归档说明](README.md)。
+
+V35 的受影响 sweep arm 不含 P5/P7/P8/P9、wrong-target、tau0、最终点和 decoder/teacher 对照；V27 的 aligned/shuffled/teacher、sharp-bridge 与 Stage2 对照未触及。132臂完整逐任务评分仍在；代表样本各臂约25–50 task。其余候选 batch 无备份。
 
 ## Measured、calib 和 holdout
 
@@ -102,10 +104,29 @@ Sparse16 raw 的 **103.07 GiB 已实删**。剩余历史普通 sweep raw 粗略�
 - `runs/v35_final/calib`：P6 train-calib 300 tasks 和校准参数证据，保留。
 - `runs/v34_frontier/holdout`、`runs/v35_final/holdout`：独立作品/seed holdout task spec、RGB/latent 和 measured，保留。
 - `runs/v29_biglittle/measured`、`runs/v34_frontier/measured`、`runs/v35_final/measured`：报告所用逐任务裁判结果，保留或做本地冷备份后再考虑远端移除。
-- `runs/v27_mainline/raw/followup_*`：aligned/shuffled/teacher 与时钟/起点干预配对；保留每个条件的指标和代表图，普通完整 batch 可删除。
+- `runs/v27_mainline/raw/followup_*`：aligned/shuffled/teacher 与时钟/起点干预配对；全量 batch 未触及，继续保留。
 
 ## 完整逐文件清单
 
-[cache_disposition.csv](data/cache_disposition.csv) 对每个 raw 文件记录其目录、大小、评分路径、任务量、推荐去留和需要检查的下游脚本；对 cache/pool 同样列出 exact path、来源、主线读取、建议和理由。目录汇总行便于空间汇总，但不能作为删除指令。
+[cache_disposition.csv.gz](data/cache_disposition.csv.gz) 对 raw 文件记录目录、评分路径、measured 状态与事故备注；cache/pool 记录来源、主线读取和重建关系。目录汇总行只供统计，不能作为删除路径。当前 live stat/open-FD 复核见 [live_cache_candidate_audit_20261130.json](data/live_cache_candidate_audit_20261130.json)：1,853 个候选全部匹配原 stat，0 个打开 FD；这证明当时没有文件占用，不能替代用途与科学价值判断。完整 tensor 逐项复核见 [v28_pool_shard_audit_20261130.json](data/v28_pool_shard_audit_20261130.json)。
 
-机器清理提案状态 `PROPOSED_ONLY_NOT_EXECUTED`，删除执行路径目前为空。[preview_cache_cleanup.py](scripts/preview_cache_cleanup.py) 默认只读，只允许未来在计划状态改为 `APPROVED_FOR_EXECUTION` 并填入逐文件路径后运行；不支持目录递归删除，并会核对 inode、mtime、逻辑大小、分配块、硬链接数和保护路径。当前运行的 R4 文件不会进入清理清单。
+审计数据 `data/reclaim_audit_20261130.json` 与旧 raw 清理计划仅用于事故记录；不能重建/执行旧 raw 清理清单。事故发生后 `execute_raw_cleanup.py`、`preview_cache_cleanup.py`、`preview_cleanup.py` 均拒绝执行删除。
+
+## 当前去向与可释放容量
+
+| 类别 | 当前占用 | 删除后信息损失 | 建议 |
+|---|---:|---|---|
+| 当前 R4 cache 与聚合 pool | 已列出的 11 个显式/关联资产约 **5.05 GiB**；其余历史 teacher 另计 | 会失去当前训练、验证、条件控制或历史主线复现输入 | **留存**，不列候选 |
+| V28 Pool A/B/V22_clean shards | **2.02 GiB / 72 files** | 不损失聚合张量；失去分片断点续跑能力。Pool A/B/V22 shards 与聚合池内容重复，不重新训练学生也可从聚合池恢复 | 张量与聚合池逐项完全一致；只有决定关闭 Pool rebuild 后才考虑删除。Pool C shards 另保 560 个落选候选，**留存**。 |
+| V33 cache | **1.35 GiB / 3 files** | features 重建需重新跑 V33 诊断预计算；未来如果新开诊断仍可复用 | R4 当前不读、来源明确、输入组件可重建；路线关闭并保留报告后，列为可释放候选。 |
+| V25 ref features | **2.79 GiB / 1,778 files** | 失去即时 V25 reference inference 命中；可从参考图+encoder 重编码，且该 V25 路径会回写相同目录 | 当前 R4 不读，4090 当前没有 WEAVE runner；若未来重新做 V25 inference，清后会付重编码成本。可释放，但应先归档 cache metadata/文件名 provenance 或重跑时重建。 |
+| Conda archive 包 | 盘前 **3.14 GiB / 234 archives** | 下载包须联网重下；conda 环境和已展开包保留 | 已移除 dry-run 指定的 234 个归档；`conda --version` 正常。 |
+| pip 下载缓存 + stale pip-unpack | 盘前 **18.85 GiB / 3,009 files** | 丢失 wheel/http 下载缓存；需要时可重新下载 | 已清空大部分 pip cache，并移除 238 个旧解包目录；pip CLI 正常。详细释放量见[执行记录](data/cleanup_execution_20261130.json)。 |
+
+17:57 CST 清理前复核：V25、V28、V33 在 Workspace（当时余 453.21 GiB），pip/Conda 在根 overlay（当时余 18.63 GiB）。Workspace cache 不会缓解根盘空间。根盘另有两处 Inductor 编译缓存共 5.74 GiB，继续保留；HF、Torch hub 中的预训练权重也保留。
+
+## 评测图库备份
+
+远端 V22/V23/V25 图库原有 **154,500 张 / 59.74 GiB 逻辑字节 / 60.04 GiB 分配空间**，目前已移除。删除之前再次对照远端 inode、大小、mtime 与 Z 盘清单；Z 盘路径/大小全匹配，154,500 张均可解码为 512×512 PNG，并取 10 张与远端逐字节比较。Z 盘归档在 `Z:/WEAVE/archives/4090_nonrebuildable_png_backup_20261130/`，包括之前修复的截断 PNG。G 盘部分副本不作备份。详见 [执行记录](data/cleanup_execution_20261130.json) 和 [Z 盘核对记录](data/png_z_recheck_20261130.json)。
+
+V22/V23/V25 原始 raw 已不在对应目录，PNG 是保留的全量展示副本，不能从评分重建。4090 图库已删除；需要人工审阅时从 Z 盘读取。V19/V20/V21/V24 的相应图库可从仍保留的 raw 导出，未列入这一批冷备。
