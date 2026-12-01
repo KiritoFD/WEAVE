@@ -14,7 +14,7 @@ from pathlib import Path
 import torch
 from src.eval.runner import run_measure_subprocess
 from src.utils import decode_s10, load_s10_decoder
-from src.utils.raw_io import RawWriter
+from src.utils.raw_io import RawWriter, load_raw_payload
 from src.utils.runtime import (
     REPO as ROOT,
     read_json,

@@ -29,7 +29,8 @@
   "w_lcn": 1.8,
   "checkpoint_interval": 200,
   "eval_levels": [0.75],
-  "disable_pixel_level": false,
+  "bootstrap_seed": 20261201,
+  "bootstrap_draws": 2000,
   "default_arms": ["rgb_no_swd", "no_gan", "no_gss", "no_moments", "latent_only"],
   "objective_arms": {
     "rgb_no_swd": {"disable_pixel_level": false, "disable_patch_swd": true, "disable_moment_matching": false, "disable_gss": false, "gan_enabled": true},
@@ -38,7 +39,10 @@
     "no_moments": {"disable_pixel_level": false, "disable_patch_swd": true, "disable_moment_matching": true, "disable_gss": false, "gan_enabled": true},
     "latent_only": {"disable_pixel_level": true, "disable_patch_swd": true, "disable_moment_matching": true, "disable_gss": true, "gan_enabled": false}
   },
-  "teacher_sha256": "d572da4987763ffba68b1afcc6fb373f67e4348829ac5131b559158a2213f591",
+  "source": "runs/deploy_3060/e_swd/pixel_ablation_source",
+  "bundle": "runs/deploy_3060/isolated_release_test/cleave_3060_compile_ps/bundle",
+  "vgg": "~/.cache/torch/hub/checkpoints/vgg16-397923af.pth",
+  "output": "runs/deploy_3060/e_swd/pixel_ablation_v1",
   "assets": {
     "ccf": "runs/v18/cache/ccf_pool_cache.pt",
     "cnx": "runs/v32_nodino/cache/cnx_stiefel_cache.pt",

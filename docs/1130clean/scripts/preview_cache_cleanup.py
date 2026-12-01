@@ -74,6 +74,8 @@ def inspect(root: Path, entry: dict) -> dict:
 
 def main() -> int:
     args = parse_args()
+    if args.execute:
+        raise SystemExit('cache cleanup is disabled after the 2026-11-30 incident; this script is retained as evidence only')
     root = args.root.resolve()
     plan = json.loads(args.plan.read_text(encoding='utf-8'))
     if plan.get('status') != 'APPROVED_FOR_EXECUTION' and args.execute:

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R5 interim paired Cross600 frontiers</title>
+<style>
+:root { color-scheme: light dark; --ink: #475569; --blue:#2563eb; --green:#059669; --red:#dc2626; --orange:#d97706; --muted:#64748b; }
+body { margin:0; font:14px/1.45 system-ui,sans-serif; color:var(--foreground); }
+.wrap { width:100%; display:grid; gap:10px; }
+.controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+button { border:1px solid var(--border); background:var(--secondary); color:var(--foreground); padding:6px 10px; border-radius:var(--radius); cursor:pointer; }
+button[aria-pressed=true] { background:var(--primary); color:var(--primary-foreground); }
+.note { color:var(--muted-foreground); font-size:12px; }
+svg { width:100%; height:auto; overflow:visible; }
+.axis { stroke:var(--muted-foreground); stroke-width:1; }
+.grid { stroke:var(--border); stroke-width:1; stroke-dasharray:3 4; }
+.tick { fill:var(--muted-foreground); font-size:11px; }
+.xlabel,.ylabel { fill:var(--foreground); font-size:12px; font-weight:600; }
+.curve { fill:none; stroke-width:2; opacity:.62; }
+.frontier { fill:none; stroke:var(--foreground); stroke-width:2.1; stroke-dasharray:5 4; opacity:.9; }
+.point { stroke:var(--background); stroke-width:1.7; cursor:pointer; }
+.label { fill:var(--foreground); font-size:9px; pointer-events:none; }
+.legend { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:11px; }
+.key { display:inline-flex; align-items:center; gap:5px; color:var(--muted-foreground); }
+.swatch { width:10px; height:10px; border-radius:50%; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="controls" role="group" aria-label="Pareto axes">
+    <strong>R5 interim · fixed_996 · Cross600</strong>
+    <button data-metric="style" aria-pressed="true">DINO-C vs DINO-S</button>
+    <button data-metric="top1" aria-pressed="false">DINO-C vs Target Top-1</button>
+    <button data-metric="lpips" aria-pressed="false">DINO-C vs LPIPS</button>
+  </div>
+  <svg id="plot" viewBox="0 0 760 430" role="img" aria-label="Interactive interim Pareto curves"></svg>
+  <div class="legend" id="legend"></div>
+  <div class="note">E00/E01/E02 and P00/P04/P05 are separate system families; frontier is the union of these observed candidate points for this two-metric view only. Each plotted point has 600 paired Cross600 tasks. Source-cluster bootstrap intervals are in R5_INTERIM_ANALYSIS.md. Single training seed; not a holdout or production-selection result.</div>
+</div>
+<script>
+const DATA = [{"arm":"E00","core":"E","level":"l050","dino_c":0.8090901500483354,"dino_s":0.4177941110668083,"target_top1":33.0,"lpips":0.4148490133322775,"n":600},{"arm":"E00","core":"E","level":"l075","dino_c":0.7243341988821824,"dino_s":0.46618560190002123,"target_top1":43.0,"lpips":0.4583733895048499,"n":600},{"arm":"E00","core":"E","level":"l100","dino_c":0.5426455071320136,"dino_s":0.507141364812851,"target_top1":66.0,"lpips":0.6108506720761459,"n":600},{"arm":"E01","core":"E","level":"l050","dino_c":0.8149876846869787,"dino_s":0.4170348148792982,"target_top1":31.5,"lpips":0.41187351865073046,"n":600},{"arm":"E01","core":"E","level":"l075","dino_c":0.729094065874815,"dino_s":0.464254385655125,"target_top1":43.0,"lpips":0.450380070945248,"n":600},{"arm":"E01","core":"E","level":"l100","dino_c":0.5397626161451141,"dino_s":0.5072332516188423,"target_top1":70.16666666666667,"lpips":0.6075658569236596,"n":600},{"arm":"E02","core":"E","level":"l050","dino_c":0.8090422668556372,"dino_s":0.4193918927758932,"target_top1":31.666666666666664,"lpips":0.4192429125619431,"n":600},{"arm":"E02","core":"E","level":"l075","dino_c":0.7112198757380247,"dino_s":0.4640075438655913,"target_top1":47.833333333333336,"lpips":0.4743848251986007,"n":600},{"arm":"E02","core":"E","level":"l100","dino_c":0.5513879325737556,"dino_s":0.49856407028933364,"target_top1":67.16666666666666,"lpips":0.6072563180327415,"n":600},{"arm":"E03","core":"E","level":"l050","dino_c":0.8099491709470749,"dino_s":0.42155139669775965,"target_top1":32.5,"lpips":0.4161728568933904,"n":600},{"arm":"E03","core":"E","level":"l075","dino_c":0.7176561762640874,"dino_s":0.46669217782095074,"target_top1":45.33333333333333,"lpips":0.46397694598262507,"n":600},{"arm":"E03","core":"E","level":"l100","dino_c":0.5410241135209799,"dino_s":0.5030210658162833,"target_top1":66.66666666666666,"lpips":0.6118169598778089,"n":600},{"arm":"P00","core":"P","level":"s060","dino_c":0.7778345453242461,"dino_s":0.4656327209776888,"target_top1":38.166666666666664,"lpips":0.47067103736102583,"n":600},{"arm":"P00","core":"P","level":"s100","dino_c":0.5547564459343751,"dino_s":0.5477771032601595,"target_top1":52.5,"lpips":0.5951082499821981,"n":600},{"arm":"P00","core":"P","level":"s150","dino_c":0.38790779834923644,"dino_s":0.5687362483267983,"target_top1":61.5,"lpips":0.7015211779375871,"n":600},{"arm":"P04","core":"P","level":"s060","dino_c":0.7786302987237771,"dino_s":0.4659817336499691,"target_top1":36.666666666666664,"lpips":0.4699979714304209,"n":600},{"arm":"P04","core":"P","level":"s100","dino_c":0.5518247613062461,"dino_s":0.562148992717266,"target_top1":56.99999999999999,"lpips":0.5935766696433227,"n":600},{"arm":"P04","core":"P","level":"s150","dino_c":0.36572415721757956,"dino_s":0.5914518472055594,"target_top1":73.5,"lpips":0.7090394737323126,"n":600},{"arm":"P05","core":"P","level":"s060","dino_c":0.7701567577322325,"dino_s":0.46790273383570213,"target_top1":39.166666666666664,"lpips":0.4761243294427792,"n":600},{"arm":"P05","core":"P","level":"s100","dino_c":0.5437830242638787,"dino_s":0.5484045925736427,"target_top1":53.5,"lpips":0.605268281797568,"n":600},{"arm":"P05","core":"P","level":"s150","dino_c":0.38326797996337214,"dino_s":0.5648315948992968,"target_top1":59.0,"lpips":0.7022209506730238,"n":600}];
+const colors={E00:'#64748b',E01:'#2563eb',E02:'#d97706',E03:'#9333ea',P00:'#64748b',P04:'#059669',P05:'#dc2626'};
+const names={E00:'E00 G LR 4.5e-4',E01:'E01 G LR 3e-4',E02:'E02 G LR 6e-4',E03:'E03 G beta1 .9',P00:'P00 LR 3e-4',P04:'P04 LR 1.5e-4',P05:'P05 LR 4.5e-4'};
+const svg=document.querySelector('#plot'), NS='http://www.w3.org/2000/svg'; let metric='style';
+function el(tag,attrs={},text=''){const n=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text)n.textContent=text;return n;}
+function front(rows,key,lower=false){return rows.filter(p=>!rows.some(q=>q!==p&&q.dino_c>=p.dino_c&&(lower?q[key]<=p[key]:q[key]>=p[key])&&(q.dino_c>p.dino_c||(lower?q[key]<p[key]:q[key]>p[key])))).sort((a,b)=>a.dino_c-b.dino_c);}
+function draw(){
+ while(svg.firstChild)svg.removeChild(svg.firstChild);
+ const ykey=metric==='style'?'dino_s':metric==='top1'?'target_top1':'lpips';
+ const lower=metric==='lpips';
+ const xlabel='DINO-C (content preservation)';
+ const ylabel=metric==='style'?'DINO-S (style similarity)':metric==='top1'?'Target Top-1 (%)':'LPIPS (source difference; lower = less change)';
+ const W=760,H=430,L=76,R=22,T=24,B=62,pw=W-L-R,ph=H-T-B;
+ let xmin=Math.min(...DATA.map(d=>d.dino_c)),xmax=Math.max(...DATA.map(d=>d.dino_c));
+ let ymin=Math.min(...DATA.map(d=>d[ykey])),ymax=Math.max(...DATA.map(d=>d[ykey]));
+ const xp=Math.max(.012,(xmax-xmin)*.09),yp=Math.max(metric==='top1'?2:.012,(ymax-ymin)*.12);xmin-=xp;xmax+=xp;ymin-=yp;ymax+=yp;
+ const X=x=>L+(x-xmin)/(xmax-xmin)*pw;
+ const Y=y=>T+(ymax-y)/(ymax-ymin)*ph;
+ for(let i=0;i<=5;i++){
+  const xv=xmin+(xmax-xmin)*i/5,yv=ymin+(ymax-ymin)*i/5;
+  svg.append(el('line',{x1:X(xv),y1:T,x2:X(xv),y2:T+ph,class:'grid'}));
+  svg.append(el('text',{x:X(xv),y:T+ph+18,'text-anchor':'middle',class:'tick'},xv.toFixed(3)));
+  svg.append(el('line',{x1:L,y1:Y(yv),x2:L+pw,y2:Y(yv),class:'grid'}));
+  svg.append(el('text',{x:L-9,y:Y(yv)+4,'text-anchor':'end',class:'tick'},metric==='top1'?yv.toFixed(0):yv.toFixed(3)));
+ }
+ svg.append(el('line',{x1:L,y1:T+ph,x2:L+pw,y2:T+ph,class:'axis'}));svg.append(el('line',{x1:L,y1:T,x2:L,y2:T+ph,class:'axis'}));
+ svg.append(el('text',{x:L+pw/2,y:H-12,'text-anchor':'middle',class:'xlabel'},xlabel));
+ const yl=el('text',{x:17,y:T+ph/2,'text-anchor':'middle',transform:`rotate(-90 17 ${T+ph/2})`,class:'ylabel'},ylabel);svg.append(yl);
+ for(const arm of Object.keys(names)){
+  const rows=DATA.filter(d=>d.arm===arm).sort((a,b)=>parseFloat(a.level.slice(1))-parseFloat(b.level.slice(1)));
+  if(!rows.length)continue;
+  svg.append(el('polyline',{points:rows.map(p=>`${X(p.dino_c)},${Y(p[ykey])}`).join(' '),class:'curve',stroke:colors[arm]}));
+  for(const p of rows){
+   const c=el('circle',{cx:X(p.dino_c),cy:Y(p[ykey]),r:5.5,fill:colors[arm],class:'point'});
+   c.append(el('title',{},`${arm} ${p.level}: C=${p.dino_c.toFixed(4)}, ${ylabel}=${p[ykey].toFixed(metric==='top1'?2:4)}, Cross600 n=${p.n}`));svg.append(c);
+   const lbl=`${p.core==='E'?'λ':'s'}=${(parseFloat(p.level.slice(1))/100).toFixed(2)}`;
+   svg.append(el('text',{x:X(p.dino_c)+5,y:Y(p[ykey])-6,class:'label'},lbl));
+  }
+ }
+ const f=front(DATA,ykey,lower);
+ svg.append(el('polyline',{points:f.map(p=>`${X(p.dino_c)},${Y(p[ykey])}`).join(' '),class:'frontier'}));
+ document.querySelectorAll('button[data-metric]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.metric===metric)));
+}
+const leg=document.querySelector('#legend');for(const [id,name]of Object.entries(names)){const s=document.createElement('span');s.className='key';s.innerHTML=`<i class="swatch" style="background:${colors[id]}"></i>${name}`;leg.append(s)}
+document.querySelectorAll('button[data-metric]').forEach(b=>b.addEventListener('click',()=>{metric=b.dataset.metric;draw()}));draw();
+</script>
+</body></html>

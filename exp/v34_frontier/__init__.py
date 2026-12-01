@@ -38,10 +38,11 @@ SEED_V34 = 20261134
 class RawWriterV34(RawWriterV33):
     """RawWriter saving batches directly under runs/v34_frontier/raw/<arm>."""
 
-    def __init__(self, arm_name: str, dec=None, device: str = "cuda", *, expected_tasks: int = 750):
+    def __init__(self, arm_name: str, dec=None, device: str = "cuda", *, expected_tasks: int = 750,
+                 raw_root: Path | None = None):
         super().__init__(arm_name, dec=dec, device=device)
         self.expected_tasks = expected_tasks
-        self.path = OUT / "raw" / arm_name
+        self.path = (raw_root or (OUT / "raw")) / arm_name
         self.path.mkdir(parents=True, exist_ok=True)
 
 
@@ -89,9 +90,10 @@ def enrich_metrics_v34(arm_name: str, meas_dir: Path | None = None) -> dict[str,
     }
 
 
-def measure_and_summarize_v34(arm_name: str, *, device: str = "cuda", force: bool = False) -> dict[str, Any]:
-    raw_dir = OUT / "raw" / arm_name
-    m_dir = OUT / "measured" / arm_name
+def measure_and_summarize_v34(arm_name: str, *, device: str = "cuda", force: bool = False,
+                              output_root: Path = OUT) -> dict[str, Any]:
+    raw_dir = output_root / "raw" / arm_name
+    m_dir = output_root / "measured" / arm_name
     if force or not (m_dir / "summary_v34.json").exists():
         summary = run_measure_subprocess(raw_dir, m_dir, arm_name=arm_name, device=device, force=force)
         save_json(m_dir / "summary_v34.json", summary)

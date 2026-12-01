@@ -1,0 +1,75 @@
+{
+  "kind": "r5_matrix",
+  "schema_version": 1,
+  "run_name": "r5_optional_original_swd_factorial_seed42",
+  "output_dir": "runs/r5_scratch_search",
+  "device": "cuda:0",
+  "seed": 42,
+  "defaults": {
+    "p": {
+      "updates": 3500,
+      "lr": 0.0003,
+      "batch_size": 128,
+      "micro": 64,
+      "betas": [0.9, 0.99],
+      "weight_decay": 0.0001,
+      "ema_decay": 0.996,
+      "warmup_steps": 200,
+      "min_lr": 0.00002,
+      "grad_clip": 1.0,
+      "checkpoint_interval": 500,
+      "disable_s10_swd": false,
+      "optimizer": "adamw",
+      "y16_full_batch": false,
+      "swd_policy": "first6",
+      "pixel_cap_ratio": 0.25
+    },
+    "e": {},
+    "assets": {}
+  },
+  "evaluation": {
+    "protocol": "test750",
+    "same_bypass": false,
+    "weights": {
+      "P": ["fixed_996", "ramp_998"],
+      "E": ["fixed_994", "fixed_996"]
+    },
+    "levels": {
+      "P": [0.6, 1.0, 1.5],
+      "E": [0.5, 0.75, 1.0]
+    }
+  },
+  "arms": [
+    {
+      "id": "P00",
+      "core": "P",
+      "config": {},
+      "enabled": true,
+      "notes": "Optional original R5 SWD-on control; this file is not part of the default SWD-off queue."
+    },
+    {
+      "id": "P01",
+      "core": "P",
+      "extends": "P00",
+      "config": {"y16_full_batch": true},
+      "enabled": true,
+      "notes": "Only full-batch Y16 normalization changes."
+    },
+    {
+      "id": "P02",
+      "core": "P",
+      "extends": "P00",
+      "config": {"swd_policy": "uniform6"},
+      "enabled": true,
+      "notes": "Only SWD sample selection changes to uniform without replacement."
+    },
+    {
+      "id": "P03",
+      "core": "P",
+      "extends": "P01",
+      "config": {"swd_policy": "uniform6"},
+      "enabled": true,
+      "notes": "Both Y16 normalization and SWD sampling changes; use fixed_996 for the original factorial."
+    }
+  ]
+}

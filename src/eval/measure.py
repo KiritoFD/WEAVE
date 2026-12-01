@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import json
+import hashlib
 import sys
 import time
 
@@ -44,10 +45,11 @@ def _measure_with_context(
     write_png: bool,
     limit: int,
     micro_batch: int,
+    save_features: bool = True,
 ) -> list[dict]:
     from PIL import Image
     from .metrics import enrich_rows, summarize_rows
-    from src.utils.raw_io import save_png_batch_fast
+    from src.utils.raw_io import load_raw_batch, load_raw_file, save_png_batch_fast
 
     raw_dir, out = Path(raw_dir), Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -57,15 +59,39 @@ def _measure_with_context(
     meta = json.loads((raw_dir / "meta.json").read_text(encoding="utf-8"))
     rows, feats = [], {"dino": [], "csd": [], "clip": []}
     t0 = time.time()
+    png_root = meta.get("png_dir")
+    if png_root is not None:
+        png_root = Path(png_root)
+        if not png_root.is_absolute():
+            png_root = REPO / png_root
+
     for entry in meta["batches"]:
         if limit and len(rows) >= limit:
             break
-        payload = torch.load(raw_dir / entry["file"], map_location="cpu", weights_only=False)
-        group = [by_id[i] for i in payload["ids"]]
-        if "rgb_u8" not in payload:
-            raise ValueError("raw batch has no rgb_u8; re-run inference with decoding enabled")
-        u8 = payload["rgb_u8"]
-        imgs = [Image.fromarray(a) for a in u8.permute(0, 2, 3, 1).numpy()]
+        if png_root is None:
+            payload = load_raw_file(raw_dir / entry["file"])
+            batch_ids = payload["ids"]
+            if "rgb_u8" not in payload:
+                raise ValueError("raw batch has no rgb_u8; re-run inference with decoding enabled")
+            u8 = payload["rgb_u8"]
+            imgs = [Image.fromarray(a) for a in u8.permute(0, 2, 3, 1).numpy()]
+        else:
+            batch_ids = entry["ids"]
+            arrays = []
+            expected_hashes = entry.get("pixel_sha256", [])
+            if len(expected_hashes) != len(batch_ids):
+                raise ValueError(f"PNG integrity manifest missing in {raw_dir / 'meta.json'}")
+            for task_id, expected in zip(batch_ids, expected_hashes):
+                path = png_root / f"{task_id.replace('/', '__')}.png"
+                with Image.open(path) as image:
+                    array = np.asarray(image.convert("RGB"), dtype=np.uint8).copy()
+                actual = hashlib.sha256(array.tobytes()).hexdigest()
+                if actual != expected:
+                    raise ValueError(f"PNG is not pixel-exact vs S10 uint8 output: {path}")
+                arrays.append(array)
+            u8 = torch.from_numpy(np.stack(arrays)).permute(0, 3, 1, 2).contiguous()
+            imgs = [Image.fromarray(array) for array in arrays]
+        group = [by_id[i] for i in batch_ids]
         if write_png:
             save_png_batch_fast(u8, [t["task_id"] for t in group], out / "images")
 
@@ -100,8 +126,9 @@ def _measure_with_context(
                 "target_margin": float(cs[i, ts] - np.delete(cs[i], ts).max()),
                 "dT": float(cs[i, ts] - src["raw_csd"][t["source_stem"]] @ proto[ts]),
             })
-        feats["dino"].append(df.cpu()); feats["csd"].append(torch.from_numpy(cf))
-        feats["clip"].append(clf.cpu())
+        if save_features:
+            feats["dino"].append(df.cpu()); feats["csd"].append(torch.from_numpy(cf))
+            feats["clip"].append(clf.cpu())
         print(f"  measure [{raw_dir.name}] {len(rows)} {time.time() - t0:.1f}s", flush=True)
 
     rows = enrich_rows(rows, styles=STYLES)
@@ -111,9 +138,10 @@ def _measure_with_context(
         "n_total": len(rows), "n_cross": sum(r["is_cross"] for r in rows),
         "n_same": sum(not r["is_cross"] for r in rows), "rows": rows,
         "summary": summary}, ensure_ascii=False), encoding="utf-8")
-    torch.save({"task_ids": [r["task_id"] for r in rows],
-                "dino": torch.cat(feats["dino"]), "csd": torch.cat(feats["csd"]),
-                "clip": torch.cat(feats["clip"])}, out / "features.pt")
+    if save_features:
+        torch.save({"task_ids": [r["task_id"] for r in rows],
+                    "dino": torch.cat(feats["dino"]), "csd": torch.cat(feats["csd"]),
+                    "clip": torch.cat(feats["clip"])}, out / "features.pt")
     return rows
 
 

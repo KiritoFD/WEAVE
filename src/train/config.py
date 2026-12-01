@@ -1,0 +1,298 @@
+"""Validated JSON configuration for the original V35 E/P training paths."""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field, fields
+import math
+from pathlib import Path
+import os
+
+
+@dataclass(frozen=True)
+class AssetPaths:
+    eval_ecore_checkpoint: str = "runs/v32_nodino/ecore/ECore_NoDINO/ECore_NoDINO_final.pt"
+    s10: str = "deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt"
+    pool_c: str = "runs/v28_unified/pools/pool_C.pt"
+    convnext: str = "@asset/eval_cache/torch/hub/checkpoints/convnext_tiny-983f1562.pth"
+    vgg16: str = "@asset/eval_cache/torch/hub/checkpoints/vgg16-397923af.pth"
+
+    def resolve(self, root: Path) -> dict[str, Path]:
+        import paths
+        torch_home = Path(os.environ.get("TORCH_HOME", "").strip() or Path.home() / ".cache/torch")
+        def resolve_weight(value: str) -> Path:
+            filename = value[len("@weights/"):]
+            candidates = (Path(paths.eval_cache_root()) / "torch/hub/checkpoints" / filename,
+                          torch_home / "hub/checkpoints" / filename)
+            return next((candidate for candidate in candidates if candidate.is_file()), candidates[0])
+        return {key: (resolve_weight(value) if value.startswith("@weights/")
+                      else Path(paths.resolve_config_path(value)) if value.startswith("@asset/")
+                      else Path(value) if Path(value).is_absolute() else root / value)
+                for key, value in asdict(self).items()}
+
+    def validate(self) -> None:
+        if any(not isinstance(value, str) or not value for value in asdict(self).values()):
+            raise TypeError("asset paths must be nonempty JSON strings")
+
+
+@dataclass(frozen=True)
+class PCoreConfig:
+    updates: int = 3500
+    lr: float = 3e-4
+    batch_size: int = 128
+    micro: int | None = None
+    betas: tuple[float, float] = (0.9, 0.99)
+    weight_decay: float = 1e-4
+    ema_decay: float = 0.996
+    warmup_steps: int = 200
+    min_lr: float = 2e-5
+    grad_clip: float = 1.0
+    seed_offset: int = 200
+    checkpoint_interval: int = 500
+    # Ablation switch: skip the high-t S10/VGG/ConvNeXt image-space SWD branch.
+    disable_s10_swd: bool = True
+    optimizer: str = "adamw"
+    muon_calibration_path: str | None = None
+    muon_control_arm: str = "P00"
+    muon_control_lr: float | None = None
+    muon_scale: float = 1.0
+    muon_momentum: float = 0.95
+    muon_ns_steps: int = 5
+    muon_mode: str = "relative_rms"
+    muon_weight_decay_mode: str = "adamw_matched"
+    y16_full_batch: bool = False
+    swd_policy: str = "first6"
+    pixel_cap_ratio: float = 0.25
+
+    def validate(self) -> None:
+        _validate_optimization(self)
+        if not isinstance(self.disable_s10_swd, bool):
+            raise TypeError("P disable_s10_swd must be a JSON boolean")
+        if not isinstance(self.y16_full_batch, bool):
+            raise TypeError("P y16_full_batch must be a JSON boolean")
+        if self.optimizer not in {"adamw", "muon_adamw"}:
+            raise ValueError("unsupported P optimizer")
+        if self.muon_calibration_path is not None and not isinstance(self.muon_calibration_path, str):
+            raise TypeError("P muon_calibration_path must be a string")
+        if self.muon_control_lr is not None and (not math.isfinite(self.muon_control_lr) or self.muon_control_lr <= 0):
+            raise ValueError("P muon_control_lr must be finite and positive")
+        if self.optimizer == "muon_adamw" and self.muon_control_lr is None:
+            raise ValueError("P Muon requires a declared control LR")
+        if not math.isfinite(self.muon_scale) or self.muon_scale <= 0:
+            raise ValueError("P muon_scale must be finite and positive")
+        if self.optimizer == "muon_adamw" and not self.disable_s10_swd:
+            raise ValueError("R5 P Muon arms must keep S10 SWD disabled")
+        if self.optimizer == "muon_adamw" and self.muon_control_arm not in {"P00", "P01"}:
+            raise ValueError("P Muon control must be P00 or P01")
+        if not isinstance(self.muon_control_arm, str) or not self.muon_control_arm:
+            raise TypeError("P muon_control_arm must name an AdamW control arm")
+        if (not 0 < self.muon_momentum < 1 or self.muon_ns_steps <= 0
+                or self.muon_mode != "relative_rms"
+                or self.muon_weight_decay_mode not in {"none", "adamw_matched"}):
+            raise ValueError("invalid P Muon momentum, Newton-Schulz steps or decay mode")
+        if self.swd_policy not in {"first6", "uniform6"} or not 0 <= self.pixel_cap_ratio <= 1:
+            raise ValueError("invalid P SWD policy or pixel_cap_ratio")
+        if self.micro is not None and (self.micro <= 0 or self.batch_size % self.micro):
+            raise ValueError("P micro must be positive and divide batch_size")
+        if not 0 <= self.min_lr <= self.lr:
+            raise ValueError("P min_lr must be between zero and lr")
+
+
+@dataclass(frozen=True)
+class ECoreConfig:
+    updates: int = 2800
+    lr: float = 4.5e-4
+    discriminator_lr: float = 2e-4
+    batch_size: int = 96
+    micro: int = 32
+    pixel_micro: int = 4
+    betas: tuple[float, float] = (0.5, 0.99)
+    discriminator_betas: tuple[float, float] = (0.5, 0.99)
+    weight_decay: float = 1.5e-4
+    discriminator_weight_decay: float = 1e-4
+    ema_decay: float = 0.994
+    warmup_steps: int = 150
+    min_lr_ratio: float = 0.08
+    grad_clip: float = 1.5
+    discriminator_grad_clip: float = 2.0
+    pixel_weight: float = 0.38
+    adversarial_weight: float = 0.05
+    adversarial_start: int = 350
+    adversarial_ramp: int = 300
+    seed_offset: int = 0
+    optimizer: str = "adamw"
+    muon_calibration_path: str | None = None
+    muon_control_arm: str = "E00"
+    muon_control_lr: float | None = None
+    muon_scale: float = 1.0
+    muon_momentum: float = 0.95
+    muon_ns_steps: int = 5
+    muon_mode: str = "relative_rms"
+    muon_weight_decay_mode: str = "adamw_matched"
+    disable_patch_swd: bool = False
+    disable_moment_matching: bool = False
+    include_vgg_discriminator: bool = True
+    style_scale: float = 1.0
+    checkpoint_interval: int = 200
+
+    def validate(self) -> None:
+        _validate_optimization(self)
+        if self.optimizer not in {"adamw", "muon_adamw"} or self.style_scale < 0:
+            raise ValueError("invalid E optimizer or style_scale")
+        if self.muon_calibration_path is not None and not isinstance(self.muon_calibration_path, str):
+            raise TypeError("E muon_calibration_path must be a string")
+        if self.muon_control_lr is not None and (not math.isfinite(self.muon_control_lr) or self.muon_control_lr <= 0):
+            raise ValueError("E muon_control_lr must be finite and positive")
+        if self.optimizer == "muon_adamw" and self.muon_control_lr is None:
+            raise ValueError("E Muon requires a declared control LR")
+        if not math.isfinite(self.muon_scale) or self.muon_scale <= 0:
+            raise ValueError("E muon_scale must be finite and positive")
+        if self.optimizer == "muon_adamw" and not self.disable_patch_swd:
+            raise ValueError("R5 E Muon arms must keep Patch-SWD disabled")
+        if self.optimizer == "muon_adamw" and (self.disable_moment_matching or not self.include_vgg_discriminator):
+            raise ValueError("R5 E Muon must preserve E00 moment matching and VGG discriminator objectives")
+        if self.optimizer == "muon_adamw" and self.muon_control_arm != "E00":
+            raise ValueError("E Muon control must be E00")
+        if not isinstance(self.muon_control_arm, str) or not self.muon_control_arm:
+            raise TypeError("E muon_control_arm must name an AdamW control arm")
+        if (not 0 < self.muon_momentum < 1 or self.muon_ns_steps <= 0
+                or self.muon_mode != "relative_rms"
+                or self.muon_weight_decay_mode not in {"none", "adamw_matched"}):
+            raise ValueError("invalid E Muon momentum, Newton-Schulz steps or decay mode")
+        if (not isinstance(self.disable_patch_swd, bool)
+                or not isinstance(self.disable_moment_matching, bool)
+                or not isinstance(self.include_vgg_discriminator, bool)):
+            raise TypeError("E texture objectives and discriminator feature flags must be JSON booleans")
+        if self.micro <= 0 or self.batch_size % self.micro or not 0 < self.pixel_micro <= self.micro:
+            raise ValueError("E batch must divide into microbatches; pixel_micro must fit micro")
+        if self.discriminator_lr <= 0 or self.discriminator_weight_decay < 0:
+            raise ValueError("invalid E discriminator learning rate or weight decay")
+        if len(self.discriminator_betas) != 2 or any(not 0 <= b < 1 for b in self.discriminator_betas):
+            raise ValueError("invalid E discriminator betas")
+        if not 0 <= self.min_lr_ratio <= 1 or self.discriminator_grad_clip <= 0:
+            raise ValueError("invalid E LR floor or discriminator gradient clip")
+        if min(self.pixel_weight, self.adversarial_weight, self.adversarial_start) < 0 or self.adversarial_ramp <= 0:
+            raise ValueError("invalid E pixel/adversarial weights or ramp")
+
+
+def _validate_optimization(config) -> None:
+    integer_fields = {"updates", "batch_size", "micro", "pixel_micro", "warmup_steps",
+                      "seed_offset", "checkpoint_interval", "adversarial_start", "adversarial_ramp",
+                      "muon_ns_steps"}
+    for key, value in asdict(config).items():
+        if key in integer_fields and value is not None and type(value) is not int:
+            raise TypeError(f"{key} must be a JSON integer")
+        values = value if isinstance(value, (list, tuple)) else (value,)
+        if any(isinstance(v, (int, float)) and not math.isfinite(v) for v in values):
+            raise ValueError(f"non-finite training option: {key}")
+    if min(config.updates, config.batch_size, config.lr, config.grad_clip) <= 0:
+        raise ValueError("updates, batch_size, lr and grad_clip must be positive")
+    if config.warmup_steps < 0 or config.weight_decay < 0 or not 0 <= config.ema_decay < 1:
+        raise ValueError("invalid warmup, weight decay or EMA")
+    if len(config.betas) != 2 or any(not 0 <= beta < 1 for beta in config.betas):
+        raise ValueError("AdamW betas must be a pair in [0,1)")
+    if config.checkpoint_interval <= 0:
+        raise ValueError("checkpoint_interval must be positive")
+
+
+def _parse(cls, payload):
+    if not isinstance(payload, dict):
+        raise TypeError(f"{cls.__name__} must be a JSON object")
+    values = dict(payload)
+    if cls is ECoreConfig and "disable_swd" in values:
+        if "disable_patch_swd" in values:
+            raise ValueError("use only disable_patch_swd; disable_swd is a legacy alias")
+        values["disable_patch_swd"] = values.pop("disable_swd")
+    unknown = set(values) - {item.name for item in fields(cls)}
+    if unknown:
+        raise ValueError(f"unknown {cls.__name__} fields: {sorted(unknown)}")
+    for name in ("betas", "discriminator_betas"):
+        if name in values:
+            values[name] = tuple(values[name])
+    result = cls(**values)
+    if hasattr(result, "validate"):
+        result.validate()
+    return result
+
+
+@dataclass(frozen=True)
+class TrainingRequest:
+    run_name: str
+    cores: tuple[str, ...] = ("P",)
+    device: str = "cuda:0"
+    output_dir: str = "runs/training"
+    evaluate: bool = True
+    smoke_steps: int = 0
+    schema_version: int = 1
+    scratch: bool = False
+    seed: int = 42
+    eval_weights: tuple[str, ...] = ()
+    eval_levels: tuple[float, ...] = ()
+    provenance: dict[str, str] = field(default_factory=dict)
+    shared_init_dir: str | None = None
+    shared_init_provenance: dict[str, str] | None = None
+    p: PCoreConfig = field(default_factory=PCoreConfig)
+    e: ECoreConfig = field(default_factory=ECoreConfig)
+    assets: AssetPaths = field(default_factory=AssetPaths)
+
+    def validate(self) -> None:
+        if self.schema_version != 1:
+            raise ValueError("unsupported configuration schema_version")
+        if not self.run_name or self.run_name in {".", ".."} or any(c in self.run_name for c in "/\\"):
+            raise ValueError("run_name must be a nonempty path-safe name")
+        if not self.cores or len(set(self.cores)) != len(self.cores) or set(self.cores) - {"E", "P"}:
+            raise ValueError("cores must contain E and/or P without duplicates")
+        if not isinstance(self.evaluate, bool) or self.smoke_steps < 0 or not self.device or not self.output_dir:
+            raise ValueError("invalid evaluation, smoke, device or output settings")
+        if type(self.smoke_steps) is not int or type(self.seed) is not int or not isinstance(self.scratch, bool):
+            raise TypeError("smoke_steps/seed must be integers and scratch must be boolean")
+        if self.scratch and self.seed != 42:
+            raise ValueError("R5 shared scratch initialization currently requires seed=42")
+        if any(not isinstance(name, str) or not name or any(c in name for c in '/\\.')
+               for name in self.eval_weights):
+            raise ValueError("eval_weights must contain path-safe weight names")
+        if any(type(level) not in (int, float) or not math.isfinite(level) or level <= 0
+               for level in self.eval_levels):
+            raise ValueError("eval_levels must be finite positive numbers")
+        if not isinstance(self.provenance, dict) or any(
+                not isinstance(key, str) or not isinstance(value, str) for key, value in self.provenance.items()):
+            raise TypeError("provenance must map string names to string digests")
+        if self.shared_init_dir is not None and (not isinstance(self.shared_init_dir, str) or not self.shared_init_dir):
+            raise TypeError("shared_init_dir must be a nonempty repository-relative path")
+        if self.shared_init_provenance is not None and (
+                not isinstance(self.shared_init_provenance, dict)
+                or any(not isinstance(k, str) or not isinstance(v, str)
+                       for k, v in self.shared_init_provenance.items())):
+            raise TypeError("shared_init_provenance must map strings to strings")
+        if not self.scratch:
+            active = set(self.cores)
+            if (("P" in active and (self.p.optimizer != "adamw"
+                                    or self.p.y16_full_batch or self.p.swd_policy != "first6"
+                                    or self.p.pixel_cap_ratio != .25 or self.p.muon_calibration_path))
+                    or ("E" in active and (self.e.optimizer != "adamw" or self.e.disable_patch_swd
+                                           or self.e.disable_moment_matching or not self.e.include_vgg_discriminator
+                                           or self.e.style_scale != 1 or self.e.muon_calibration_path
+                                           or self.e.muon_control_lr is not None))):
+                raise ValueError("R5 recipe options require scratch=true")
+        self.p.validate()
+        self.e.validate()
+        self.assets.validate()
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, payload: dict) -> "TrainingRequest":
+        if not isinstance(payload, dict):
+            raise TypeError("configuration root must be a JSON object")
+        values = dict(payload)
+        unknown = set(values) - {item.name for item in fields(cls)}
+        if unknown:
+            raise ValueError(f"unknown training fields: {sorted(unknown)}")
+        values["p"] = _parse(PCoreConfig, values.get("p", {}))
+        values["e"] = _parse(ECoreConfig, values.get("e", {}))
+        values["assets"] = _parse(AssetPaths, values.get("assets", {}))
+        values["cores"] = tuple(values.get("cores", ("P",)))
+        values["eval_weights"] = tuple(values.get("eval_weights", ()))
+        values["eval_levels"] = tuple(values.get("eval_levels", ()))
+        result = cls(**values)
+        result.validate()
+        return result

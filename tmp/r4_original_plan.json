@@ -1,0 +1,48 @@
+{
+  "profile": "original",
+  "switches": {
+    "continuous_schedule": false,
+    "p_a3_router": false,
+    "p_full_batch_y16": false,
+    "p_swd_sampling": false,
+    "p_endpoint_jacobian": false,
+    "e_endpoint_barycenter": false,
+    "e_raw_pixel_target": false,
+    "e_pixel_gradient_cap": false,
+    "e_mid_lambda_weight": false,
+    "p_warmstart_training": false,
+    "e_warmstart_training": false,
+    "optimizer_tuning": false,
+    "zero_lr_burn_in": false,
+    "tail_swa": false,
+    "muon": false
+  },
+  "arm_plan": [
+    {
+      "id": "R0-preflight",
+      "kind": "diagnostic",
+      "required": true,
+      "implemented": true
+    },
+    {
+      "id": "R0-P-original",
+      "kind": "baseline_p",
+      "required": true,
+      "implemented": true
+    },
+    {
+      "id": "R0-E-original",
+      "kind": "baseline_e",
+      "required": true,
+      "implemented": true
+    },
+    {
+      "id": "R1-schedule-legacy",
+      "kind": "frozen_eval",
+      "required": true,
+      "implemented": true,
+      "variant": "legacy"
+    }
+  ],
+  "scope": "original frozen baseline"
+}

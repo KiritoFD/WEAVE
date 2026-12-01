@@ -76,9 +76,10 @@ def extract_dino_rgb_moments_768d(dino_model, rgb01: torch.Tensor, batch: int = 
 class UnnormalizedVGGFeatureExtractor(nn.Module):
     """Frozen ImageNet VGG-16 (no norm layers!) extracting 1st-order moments + projected 2nd-order Gram + Oklab."""
 
-    def __init__(self, gram_rank: int = 48, seed: int = 20261119):
+    def __init__(self, gram_rank: int = 48, seed: int = 20261119,
+                 checkpoint_path: str | Path | None = None):
         super().__init__()
-        vgg = load_vgg16_features_offline("cpu")
+        vgg = load_vgg16_features_offline("cpu", checkpoint_path=checkpoint_path)
         # relu1_2: [:4], relu2_2: [4:9], relu3_3: [9:16], relu4_3: [16:23]
         self.s1 = vgg[:4]
         self.s2 = vgg[4:9]

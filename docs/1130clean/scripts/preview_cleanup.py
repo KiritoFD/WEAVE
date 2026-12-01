@@ -150,6 +150,8 @@ def write_log(path: Path, rows: list[dict], before_available: int, after_availab
 
 def main() -> int:
     args = parse_args()
+    if args.execute:
+        raise SystemExit("checkpoint cleanup is disabled for this audit; this script is retained as evidence only")
     root = args.root.resolve()
     plan = json.loads(args.plan.read_text(encoding="utf-8"))
     entries = plan.get("delete", [])

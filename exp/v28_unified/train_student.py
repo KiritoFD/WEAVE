@@ -31,6 +31,7 @@ from src.utils import load_s10_decoder
 from src.utils.protocol import EVAL_SEED, pick_wrong_cross_tid
 from src.utils.runtime import read_json, sanitize_cuda_env, save_json, seed_all
 from src.utils.structure import dwt2_haar
+from src.train.core.training.data_sampling import _compute_targets, _sample_strengths_and_targets
 
 # 7 evaluation levels spanning content -> balanced -> strong -> extrapolation
 EVAL_LEVELS_V28 = (0.0, 0.25, 0.40, 0.60, 0.75, 1.00, 1.15)
@@ -38,59 +39,8 @@ MODE_PATTERN_2TIER = torch.tensor([0, 0, 0, 1, 1, 1, 2, 2, 3, 3])
 MODE_PATTERN_3TIER = torch.tensor([0, 0, 0, 1, 1, 1, 2, 2, 2, 3])
 
 
-def _sample_strengths_and_targets(
-    modes_base: torch.Tensor,
-    n_cross: int,
-    gen: torch.Generator,
-    interp_mode: str,
-) -> tuple[torch.Tensor, torch.Tensor]:
-    """Return (strengths (n_cross,), tier_code (n_cross,)) for cross tasks.
-
-    For 2tier: 0->0.45(hiC), 1->1.00(hiS), 2->[0.05,0.45](low lerp), 3->[0.45,1.00](mid lerp).
-    For 3tier: 0->0.40±0.03(hiC), 1->0.75±0.04(mid), 2->1.00[-0.04,0](hiS), 3->[0.04,0.40](low lerp).
-    """
-    r = torch.rand(n_cross, generator=gen)
-    jit = torch.rand(n_cross, generator=gen)
-    exact_flag = torch.rand(n_cross, generator=gen) < 0.55
-    if interp_mode == "2tier":
-        s = torch.where(
-            modes_base == 0, 0.45,
-            torch.where(modes_base == 1, 1.00,
-                        torch.where(modes_base == 2, 0.05 + 0.40 * r, 0.45 + 0.55 * r)),
-        )
-        return s, modes_base
-    # 3tier: anchor around real endpoints {0.40, 0.75, 1.00} + low-end [0.04, 0.40]
-    s0 = torch.where(exact_flag, torch.full_like(r, 0.40), 0.37 + 0.06 * jit)
-    s1 = torch.where(exact_flag, torch.full_like(r, 0.75), 0.71 + 0.08 * jit)
-    s2 = torch.where(exact_flag, torch.full_like(r, 1.00), 0.96 + 0.04 * jit)
-    s3 = 0.04 + 0.36 * r
-    s = torch.where(
-        modes_base == 0, s0,
-        torch.where(modes_base == 1, s1, torch.where(modes_base == 2, s2, s3)),
-    )
-    return s, modes_base
 
 
-def _compute_targets(
-    source: torch.Tensor,
-    hi_c: torch.Tensor,
-    mid: torch.Tensor | None,
-    hi_s: torch.Tensor,
-    strength: torch.Tensor,
-    tier_code: torch.Tensor,
-    interp_mode: str,
-) -> torch.Tensor:
-    alpha = strength[:, None, None, None]
-    if interp_mode == "2tier":
-        low = source.lerp(hi_c, (alpha / 0.45).clamp(0.0, 1.0))
-        high = hi_c.lerp(hi_s, ((alpha - 0.45) / 0.55).clamp(0.0, 1.0))
-        return torch.where(alpha <= 0.45, low, high)
-    # 3tier: zero blind interpolation between hiC/mid/hiS!
-    low = source.lerp(hi_c, (alpha / 0.40).clamp(0.0, 1.0))
-    t0 = torch.where(tier_code[:, None, None, None] == 0, hi_c,
-         torch.where(tier_code[:, None, None, None] == 1, mid if mid is not None else hi_c.lerp(hi_s, 0.55),
-         torch.where(tier_code[:, None, None, None] == 2, hi_s, low)))
-    return t0
 
 
 def _latent_loss_terms(

@@ -57,14 +57,15 @@ Core筛选属于离线建库过程；线上归一化场景向量仅在目标画�
 
 ### 证据结论
 
-- **已测 P-Core SWD-off**：统一 test750 下风格 Top-1 的差异区间五个强度档均包含0，内容/LPIPS有小幅交易。支持在 P 侧关闭 Patch-SWD 的候选决策，**不能直接外推 E-Core 的moments/GSS/GAN**。[P-Core历史SWD对照](../../../performance/swd_ablation/README.md)
-- **E-Core旧版本尚无有效配对 SWD-on/off 质量结果**。历史 `pair_v1` `swd_on` 训练被SIGINT中断，最后保存第1800步；它没有final checkpoint。因此不把进度或单臂结果写成E的SWD消融结论。
-- **纯latent pilot 已完成**，固定λ=.75，Cross600 DINO-C `.7538`、DINO-S `.3732`、CSD Top-1 `29.00%`、LPIPS `.4990`，Same150 Top-1 `99.33%`。训练4067s，峰值分配显存4.06GiB。其目标是latent Huber+Haar+latent LCN，明显保内容但风格转移弱。它说明 latent teacher 回归本身无法达到现役 E 的风格读数；由于 step-zero 与本轮 RGB 基线不同，它**不是 pixel-space 目标的因果估计**。
-- 因此 RGB 感知目标“值得保留”的依据目前是任务监督缺口与纯latent pilot的风格弱化；moments/GSS/GAN各自净贡献仍未识别。下面四臂做同合同leave-one-out。
+- **P-Core SWD-off 的实测范围只限 P。** 在五个匹配强度上，No-SWD−SWD-on 的 Top-1 差及 source-cluster 95% CI 分别为：s060 `+.17pp [−.83,+1.33]`、s085 `+.67 [−1.17,+2.50]`、s100 `+1.83 [−.50,+4.17]`、s125 `+.17 [−1.83,+2.17]`、s150 `−1.50 [−3.50,+.50]`；区间均含零。s150 同时 DINO-C `+.0136 [+.0082,+.0188]`、LPIPS `−.0127 [−.0154,−.0100]`，呈现质量取舍。CI 描述固定 checkpoint 的任务样本不确定性，不是训练种子方差。此结果不估计 E-Core 的 moments、GSS 或 GAN 收益。[P-Core SWD 对照](../../../performance/swd_ablation/README.md)
+- **旧 E-Core 没有有效配对的 SWD-on/off 结果。** `pair_v1` 的 `swd_on` 训练被 SIGINT 中断，最后只保存第 1800 步，没有 final checkpoint；不得把训练进度或单臂分数当成 E 的 SWD 消融。
+- **历史纯 latent pilot 是非匹配参考，不是下面计划中的 matched arm。** 该 pilot 固定 λ=.75，Cross600 DINO-C `.7538`、DINO-S `.3732`、CSD Top-1 `29.00%`、LPIPS `.4990`，Same150 Top-1 `99.33%`；训练 4067s，峰值分配显存 4.06 GiB。目标为 latent Huber+Haar+latent LCN，不解码；step-zero 与 RGB 基线不同，因此读数只能说明这次 pilot 保内容而风格转移较弱，不能估计 RGB 目标的因果贡献。
+- **V28 Adv1NFE 是另一条有量化读数、但无法分解的联合改动证据。** 对比 V28 Final_5k seed0，λ=1 Top-1 从 `58.67%` 到 `66.83%`（`+8.17pp`，95% CI `[+5.50,+10.83]`），DINO-S `.4792→.5079`，LPIPS `.6146→.5833`。Adv1NFE 以该模型热启动，同时放松高强度 latent L1、保留 GSS/LCN 结构约束并加入 Projected GAN；不能将收益单独归因于 GAN，也不能当作当前 V32 E 的同条件消融。[V28→V32 E 证据](../../performance-final/01_E_CORE.md#91-v28-的目标一致性与-2-tier-决策)
+- 因而，现有量化证据支持继续测量这些 E-Core 目标，但尚未识别当前 E 的 moments、GSS、GAN 或整组 RGB 感知目标的独立净贡献。
 
 ### 逐项隔离设计
 
-所有新臂固定 seed、G/D step-zero、teacher、数据索引/随机噪声、optimizer、EMA、更新数、完整Test750生成与相同S10裁判；SWD loss和运算**每臂都关闭**。`rgb_no_swd`是完整余下RGB基线；其他三臂各只删一项。历史latent结果作为非匹配参考另列，不能纳入配对CI。
+五个计划臂固定 seed、G/D step-zero、teacher、数据索引/随机噪声、optimizer、EMA、更新数、完整 Test750 生成与相同 S10 裁判；SWD loss 和运算**每臂都关闭**。`rgb_no_swd` 是完整余下 RGB 基线；`no_gan`、`no_gss`、`no_moments` 分别相对该基线只删一项；新加入的 matched `latent_only` 去掉所有解码后 RGB 目标，仅保留 latent Huber+Haar+latent LCN。历史 pilot 的设置不同，单独列出且不纳入配对 CI。本节记录设计与既有历史证据，不表示这些计划臂已启动或完成。
 
 | 臂 | Moments | GSS | LCN | Feature GAN | 目的 |
 |---|---:|---:|---:|---:|---|
@@ -72,8 +73,8 @@ Core筛选属于离线建库过程；线上归一化场景向量仅在目标画�
 | `no_gan` | ✓ | ✓ | ✓ | — | GAN生成器目标与判别器整体贡献 |
 | `no_gss` | ✓ | — | ✓ | ✓ | 灰度空间自相似结构约束 |
 | `no_moments` | — | ✓ | ✓ | ✓ | Oklab/VGG通道矩统计 |
-| 历史 `latent_only` | — | — | latent LCN | — | Huber+Haar+latent LCN，不解码 |
+| `latent_only` | — | — | latent LCN | — | 匹配臂：Huber+Haar+latent LCN，不解码 |
 
-消融是三个分别对完整RGB基线的单因素比较，不能把各臂差分直接相加成组合删项预测；LCN同时有 latent 路径与解码后 latent-LCN结构项，当前no_gss/no_moments臂仍保留两者。feature GAN按整体“G对抗项 + D训练”停用，不单独切G/D。
+另外保留独立的历史 pilot 记录：`latent_only`，非匹配、不能进入上述配对统计（见证据结论）。三个 leave-one-out 分别对完整 RGB 基线作单因素比较；`latent_only` 则比较整组解码后 RGB 目标与无 RGB 目标的差异。不能把各臂差分直接相加成组合删项预测。LCN 同时有 latent 路径与解码后 latent-LCN 结构项；`no_gss`/`no_moments` 仍保留两者。Feature GAN 按整体“G 对抗项 + D 训练”停用，不单独切 G/D。
 
-每臂完整训练约2800步并产出S10解码图，指标差按150个source聚类bootstrap 2000次；CI是任务样本不确定度，不覆盖单seed训练方差。最终结论看Cross600内容/风格/Top-1/LPIPS、Same150以及ER/Uki切片，也同时比较实测训练时间和峰值显存。Test750已经用于研发筛选，不能将其称作盲测holdout。
+每个计划臂完整训练约 2800 步并产出 S10 解码图；指标差按 150 个 source 聚类 bootstrap 2000 次，CI 是任务样本不确定度，不覆盖单 seed 训练方差。结论应同时比较 Cross600 内容/风格/Top-1/LPIPS、Same150、ER/Uki 切片、实测训练时间与峰值显存。Test750 已用于研发筛选，不能称作盲测 holdout。

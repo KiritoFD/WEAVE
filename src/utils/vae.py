@@ -94,19 +94,21 @@ def _build_s10_decoder(widths: list[int], layers_per_block: int = 2, norm_groups
     )
 
 
-def load_s10_decoder(device: str = "cuda"):
+def load_s10_decoder(device: str = "cuda", *, dtype: torch.dtype = torch.float16,
+                     checkpoint_path: str | Path | None = None):
     """Load S10 pruned decoder (10.66M) + bundled post_quant_conv without legacy import side effects.
 
     Always decode scaled latents through ``decode_s10(s10, z_scaled)``, which handles
     division by ``s10_scaling_factor()`` (0.18215) and maps [-1, 1] -> [0, 1].
     """
     import torch.nn as nn
-    ck = torch.load(S10_DECODER, map_location="cpu", weights_only=False)
+    ck = torch.load(Path(checkpoint_path) if checkpoint_path is not None else S10_DECODER,
+                    map_location="cpu", weights_only=False)
     pqc = nn.Conv2d(4, 4, 1)
     pqc.load_state_dict(ck["post_quant_conv"])
     dec = _build_s10_decoder(list(ck["meta"]["widths_forward"]))
     dec.load_state_dict(ck["state_dict"])
-    return StudentDecoder(pqc, dec).to(device).eval().half()
+    return StudentDecoder(pqc, dec).to(device=device, dtype=dtype).eval()
 
 
 def s10_scaling_factor() -> float:

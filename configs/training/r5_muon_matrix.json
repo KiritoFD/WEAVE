@@ -1,0 +1,171 @@
+{
+  "kind": "r5_matrix",
+  "schema_version": 1,
+  "output_dir": "runs/r5_scratch_search",
+  "device": "cuda:0",
+  "seed": 42,
+  "defaults": {
+    "p": {
+      "updates": 3500,
+      "seed_offset": 0,
+      "lr": 0.0003,
+      "batch_size": 384,
+      "micro": 64,
+      "betas": [
+        0.9,
+        0.99
+      ],
+      "weight_decay": 0.0001,
+      "ema_decay": 0.996,
+      "warmup_steps": 200,
+      "min_lr": 2e-05,
+      "grad_clip": 1.0,
+      "checkpoint_interval": 500,
+      "disable_s10_swd": true,
+      "optimizer": "adamw",
+      "y16_full_batch": false,
+      "swd_policy": "first6",
+      "pixel_cap_ratio": 0.25,
+      "muon_scale": 1.0
+    },
+    "e": {
+      "updates": 2800,
+      "lr": 0.00045,
+      "discriminator_lr": 0.0002,
+      "batch_size": 192,
+      "micro": 32,
+      "pixel_micro": 4,
+      "betas": [
+        0.5,
+        0.99
+      ],
+      "discriminator_betas": [
+        0.5,
+        0.99
+      ],
+      "weight_decay": 0.00015,
+      "discriminator_weight_decay": 0.0001,
+      "ema_decay": 0.994,
+      "warmup_steps": 150,
+      "min_lr_ratio": 0.08,
+      "grad_clip": 1.5,
+      "discriminator_grad_clip": 2.0,
+      "pixel_weight": 0.38,
+      "adversarial_weight": 0.05,
+      "adversarial_start": 350,
+      "adversarial_ramp": 300,
+      "checkpoint_interval": 400,
+      "optimizer": "adamw",
+      "style_scale": 1.0,
+      "disable_patch_swd": true,
+      "disable_moment_matching": false,
+      "include_vgg_discriminator": true,
+      "muon_scale": 1.0
+    }
+  },
+  "evaluation": {
+    "protocol": "test750",
+    "same_bypass": false,
+    "weights": {
+      "P": [
+        "fixed_996",
+        "ramp_998"
+      ],
+      "E": [
+        "fixed_994",
+        "fixed_996"
+      ]
+    },
+    "levels": {
+      "P": [
+        0.6,
+        1.0,
+        1.5
+      ],
+      "E": [
+        0.5,
+        0.75,
+        1.0
+      ]
+    }
+  },
+  "run_name": "r5_muon_swd_off_seed42",
+  "arms": [
+    {
+      "id": "P06",
+      "core": "P",
+      "extends": null,
+      "config": {
+        "optimizer": "muon_adamw",
+        "muon_control_arm": "P00",
+        "muon_scale": 0.5,
+        "muon_weight_decay_mode": "none",
+        "disable_s10_swd": true,
+        "updates": 3500,
+        "lr": 0.0003,
+        "batch_size": 384,
+        "micro": 64,
+        "betas": [
+          0.9,
+          0.99
+        ],
+        "weight_decay": 0.0001,
+        "ema_decay": 0.996,
+        "warmup_steps": 200,
+        "min_lr": 2e-05,
+        "grad_clip": 1.0,
+        "y16_full_batch": true,
+        "swd_policy": "first6",
+        "pixel_cap_ratio": 0.25,
+        "muon_control_lr": 0.0003
+      },
+      "enabled": true,
+      "notes": "Run after the 14-arm matrix and export the P01 control contract first; same P01 init/provenance and no-SWD recipe."
+    },
+    {
+      "id": "E05",
+      "core": "E",
+      "extends": null,
+      "config": {
+        "optimizer": "muon_adamw",
+        "disable_patch_swd": true,
+        "disable_moment_matching": false,
+        "include_vgg_discriminator": true,
+        "muon_control_arm": "E00",
+        "muon_control_lr": 0.00045,
+        "muon_scale": 0.5,
+        "muon_weight_decay_mode": "none",
+        "updates": 2800,
+        "lr": 0.00045,
+        "discriminator_lr": 0.0002,
+        "batch_size": 192,
+        "micro": 32,
+        "pixel_micro": 4,
+        "betas": [
+          0.5,
+          0.99
+        ],
+        "discriminator_betas": [
+          0.5,
+          0.99
+        ],
+        "weight_decay": 0.00015,
+        "discriminator_weight_decay": 0.0001,
+        "ema_decay": 0.994,
+        "warmup_steps": 150,
+        "min_lr_ratio": 0.08,
+        "grad_clip": 1.5,
+        "discriminator_grad_clip": 2.0,
+        "pixel_weight": 0.38,
+        "adversarial_weight": 0.05,
+        "adversarial_start": 350,
+        "adversarial_ramp": 300,
+        "checkpoint_interval": 400,
+        "style_scale": 1.0
+      },
+      "enabled": true,
+      "notes": "Run after the 14-arm matrix. E00 same G/D recipe and SWD-off loss; D remains AdamW."
+    }
+  ],
+  "init_dir": "runs/r5_scratch_search/r5_scratch_seed42_all_swd_off/init"
+}

@@ -6,13 +6,11 @@ and a single set of statistics.
 """
 from __future__ import annotations
 
-from pathlib import Path
-
 import torch
 
 from tools.v6.canonicalize import ContentCanonicalizer  # noqa: F401
 
-REPO = Path(__file__).resolve().parents[2]
+from paths import WEAVE_ROOT as REPO
 CANON_STATS = REPO / "runs/v6/cache/canonicalizer_stats.pt"
 
 

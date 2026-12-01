@@ -1,0 +1,279 @@
+{
+  "profile": "r4_candidate",
+  "switches": {
+    "continuous_schedule": true,
+    "p_a3_router": false,
+    "p_full_batch_y16": true,
+    "p_swd_sampling": true,
+    "p_endpoint_jacobian": true,
+    "e_endpoint_barycenter": true,
+    "e_raw_pixel_target": false,
+    "e_pixel_gradient_cap": true,
+    "e_mid_lambda_weight": true,
+    "p_warmstart_training": true,
+    "e_warmstart_training": true,
+    "optimizer_tuning": true,
+    "zero_lr_burn_in": true,
+    "tail_swa": true,
+    "muon": true
+  },
+  "arm_plan": [
+    {
+      "id": "R0-preflight",
+      "kind": "diagnostic",
+      "required": true,
+      "implemented": true
+    },
+    {
+      "id": "R0-P-original",
+      "kind": "baseline_p",
+      "required": true,
+      "implemented": true
+    },
+    {
+      "id": "R0-E-original",
+      "kind": "baseline_e",
+      "required": true,
+      "implemented": true
+    },
+    {
+      "id": "R1-schedule-legacy",
+      "kind": "frozen_eval",
+      "required": true,
+      "implemented": true,
+      "variant": "legacy"
+    },
+    {
+      "id": "R1-schedule-lambda",
+      "kind": "frozen_eval",
+      "required": true,
+      "implemented": true,
+      "variant": "continuous_lambda"
+    },
+    {
+      "id": "R1-schedule-tau0",
+      "kind": "frozen_eval",
+      "required": true,
+      "implemented": true,
+      "variant": "continuous_tau0"
+    },
+    {
+      "id": "R1-schedule-both",
+      "kind": "frozen_eval",
+      "required": true,
+      "implemented": true,
+      "variant": "continuous_both"
+    },
+    {
+      "id": "R2-P-F0",
+      "kind": "p_train",
+      "required": true,
+      "implemented": true,
+      "updates": 600,
+      "lr": 1.5e-05,
+      "burn": 25,
+      "swd_policy": "first6",
+      "jacobian_power": 0.0,
+      "y_full": false,
+      "schedule": "legacy"
+    },
+    {
+      "id": "R2-P-F1",
+      "kind": "p_train",
+      "required": true,
+      "implemented": true,
+      "updates": 600,
+      "lr": 1.5e-05,
+      "burn": 25,
+      "swd_policy": "first6",
+      "jacobian_power": 0.0,
+      "y_full": true
+    },
+    {
+      "id": "R2-P-F2",
+      "kind": "p_train",
+      "required": true,
+      "implemented": true,
+      "updates": 600,
+      "lr": 1.5e-05,
+      "burn": 25,
+      "swd_policy": "random6",
+      "jacobian_power": 0.0,
+      "y_full": true
+    },
+    {
+      "id": "R2-P-F3",
+      "kind": "p_train",
+      "required": true,
+      "implemented": true,
+      "updates": 600,
+      "lr": 1.5e-05,
+      "burn": 25,
+      "swd_policy": "stratified6",
+      "jacobian_power": 0.0,
+      "y_full": true
+    },
+    {
+      "id": "R2-P-F4",
+      "kind": "p_train",
+      "required": true,
+      "implemented": true,
+      "updates": 600,
+      "lr": 1.5e-05,
+      "burn": 25,
+      "swd_policy": "stratified6",
+      "jacobian_power": 0.0,
+      "y_full": true,
+      "pool_mode": "skip_pool"
+    },
+    {
+      "id": "R2-P-J1",
+      "kind": "p_train",
+      "required": true,
+      "implemented": true,
+      "updates": 500,
+      "lr": 1.5e-05,
+      "burn": 25,
+      "swd_policy": "stratified6",
+      "jacobian_power": 0.5,
+      "y_full": true
+    },
+    {
+      "id": "R3-E-F0",
+      "kind": "e_train",
+      "required": true,
+      "implemented": true,
+      "updates": 500,
+      "style_target": "interpolated"
+    },
+    {
+      "id": "R3-E-Cap",
+      "kind": "e_train",
+      "required": true,
+      "implemented": true,
+      "updates": 500,
+      "style_target": "interpolated",
+      "pixel_cap_ratio": 0.35
+    },
+    {
+      "id": "R3-E-F6b-S",
+      "kind": "e_train",
+      "required": true,
+      "implemented": true,
+      "updates": 500,
+      "style_target": "endpoint_barycenter"
+    },
+    {
+      "id": "R3-E-StyleRamp",
+      "kind": "e_train",
+      "required": true,
+      "implemented": true,
+      "updates": 500,
+      "style_target": "interpolated",
+      "mid_loss_type": "style_ramp"
+    },
+    {
+      "id": "R4-P-LR-low",
+      "kind": "p_optimizer",
+      "required": true,
+      "implemented": true,
+      "updates": 600,
+      "lr": 5e-06,
+      "burn": 25,
+      "swd_policy": "stratified6",
+      "jacobian_power": 0.5,
+      "y_full": true
+    },
+    {
+      "id": "R4-P-LR-high",
+      "kind": "p_optimizer",
+      "required": true,
+      "implemented": true,
+      "updates": 600,
+      "lr": 3e-05,
+      "burn": 25,
+      "swd_policy": "stratified6",
+      "jacobian_power": 0.5,
+      "y_full": true
+    },
+    {
+      "id": "R4-P-Burn0",
+      "kind": "p_optimizer",
+      "required": true,
+      "implemented": true,
+      "burn": 0
+    },
+    {
+      "id": "R4-P-Beta",
+      "kind": "p_optimizer",
+      "required": true,
+      "implemented": true,
+      "betas": [
+        0.5,
+        0.99
+      ]
+    },
+    {
+      "id": "R4-P-Mu-Rel1",
+      "kind": "p_muon",
+      "required": true,
+      "implemented": false,
+      "optimizer": "muon_adamw",
+      "block_reason": "requires recipe-matched P shadow calibration artifact"
+    },
+    {
+      "id": "R5-E-LR-low",
+      "kind": "e_optimizer",
+      "required": true,
+      "implemented": true,
+      "lr": 1e-05
+    },
+    {
+      "id": "R5-E-LR-high",
+      "kind": "e_optimizer",
+      "required": true,
+      "implemented": true,
+      "lr": 0.0001
+    },
+    {
+      "id": "R5-E-Burn0",
+      "kind": "e_optimizer",
+      "required": true,
+      "implemented": true,
+      "burn": 0
+    },
+    {
+      "id": "R5-E-Beta",
+      "kind": "e_optimizer",
+      "required": true,
+      "implemented": true,
+      "betas": [
+        0.0,
+        0.99
+      ]
+    },
+    {
+      "id": "R5-E-Mu-Rel1",
+      "kind": "e_muon",
+      "required": true,
+      "implemented": false,
+      "optimizer": "muon_adamw",
+      "block_reason": "requires recipe-matched E shadow calibration artifact"
+    },
+    {
+      "id": "R6-winner-extension",
+      "kind": "extend",
+      "required": false,
+      "implemented": false,
+      "block_reason": "depends on verified R4/R5 winner checkpoint"
+    },
+    {
+      "id": "R6-joint-eval",
+      "kind": "joint_eval",
+      "required": true,
+      "implemented": false,
+      "block_reason": "requires verified E/P winner assets"
+    }
+  ],
+  "scope": "R4 candidate experiment"
+}

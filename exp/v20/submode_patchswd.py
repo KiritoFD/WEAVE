@@ -32,10 +32,10 @@ from exp.v19.fiber_duality import StyleFiberEncoder, build_or_load_v19_foundatio
 from exp.v18 import tasks_and_sources
 
 
-def load_convnext_tiny_offline(device: str = "cuda") -> nn.Module:
+def load_convnext_tiny_offline(device: str = "cuda", checkpoint_path: str | Path | None = None) -> nn.Module:
     import paths
     fname = "convnext_tiny-983f1562.pth"
-    candidates = [
+    candidates = ([Path(checkpoint_path)] if checkpoint_path is not None else []) + [
         Path(torch.hub.get_dir()) / "checkpoints" / fname,
         paths.eval_cache_root("torch") / "hub/checkpoints" / fname,
         paths.weights_root(fname),
@@ -74,9 +74,10 @@ def sliced_wasserstein_1d(a: torch.Tensor, b: torch.Tensor, projs: torch.Tensor)
 class MultiScalePatchSWDExtractor(nn.Module):
     """Frozen ImageNet ConvNeXt-Tiny + RGB 3x3 patch extractor for sharp brushstroke SWD."""
 
-    def __init__(self, n_slices: int = 96, seed: int = 20261120):
+    def __init__(self, n_slices: int = 96, seed: int = 20261120,
+                 convnext_path: str | Path | None = None):
         super().__init__()
-        cnx = load_convnext_tiny_offline("cpu")
+        cnx = load_convnext_tiny_offline("cpu", checkpoint_path=convnext_path)
         # ConvNeXt-Tiny stages: [0..1]=96ch (64x64 @256px), [2..3]=192ch (32x32), [4..5]=384ch (16x16)
         self.s1 = cnx[:2]
         self.s2 = cnx[2:4]

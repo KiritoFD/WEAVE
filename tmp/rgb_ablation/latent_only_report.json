@@ -1,0 +1,85 @@
+{
+  "status": "trained",
+  "arm": "latent_only",
+  "updates": 2800,
+  "init_sha256": "09f5a1b7234785712d71cdf27f436eea2f0cbbd7530d403514d7fd6424e3a41c",
+  "step_zero_file_sha256": "2575dd11a8e1e8d2a231d6f09359380cac00779565efa595f82a94c9174a6b08",
+  "provenance": {
+    "snapshot_tree_sha256": "08e2821898dc4d59cb50bb2c78b37c06e08dac92737ac4f265223a10b870eff7",
+    "config_sha256": "939f3a9bdd55516beda560634a238e0959610a62b6dd6a968dadb3479674c728",
+    "source_sha256": {
+      "engine.py": "af381bc27058765b6d1d14b66448f830092437d14be0bb8ace5934502318c9e7",
+      "evaluate.py": "573c638390248652991f9340080807eadc6058182a5c1d50a36fd44024703ab0",
+      "run.py": "476283b935df3b0de14584a5d22d88d48c182abc47f1ddba5ef45e158f076a64",
+      "snapshot.py": "eacd450575cb097c12c2e95ae9ff85714a089125fcbcf97db478dcbe9234eb52",
+      "__init__.py": "8c3f00752db7660dad60b6b95e169bd8bb338727aa1a7d041be2f264477538ff"
+    },
+    "assets": {
+      "ccf": {
+        "bytes": 1426688822,
+        "sha256": "1da54ebb4f084818487aebe894430808aba74766c7fb16943ed3aa0f1ad1fdd2"
+      },
+      "cnx": {
+        "bytes": 1101876204,
+        "sha256": "6ff639b1a8f584fc58c765b4470ebbfa2c30a910eee4e93d502246c7cfb652da"
+      },
+      "stats": {
+        "bytes": 9703,
+        "sha256": "345efe5da633e3996077b0f9caea6998c2a94a4030635d4a637d59955d5cc293"
+      },
+      "foundation": {
+        "bytes": 23754782,
+        "sha256": "4eb2e981d7ead0d5129535cff5f4def4dca2c37b1dcabc9f3269f3011fd6711a"
+      },
+      "teacher": {
+        "bytes": 491649830,
+        "sha256": "d572da4987763ffba68b1afcc6fb373f67e4348829ac5131b559158a2213f591"
+      },
+      "vgg": {
+        "bytes": 553433881,
+        "sha256": "397923af8e79cdbb6a7127f12361acd7a2f83e06b05044ddf496e83de57a5bf0"
+      },
+      "cnx_weights": {
+        "bytes": 114419221,
+        "sha256": "983f1562536e84ff750a1576fb08e54de751dbf2e17c0d8a4a13704341fdcd3d"
+      },
+      "s10": {
+        "bytes": 42682134,
+        "sha256": "ac0bf25007d28b2234aa6afcfeab3dd35242f5aef69f9ed49194a9a2ba83a58d"
+      },
+      "tasks": {
+        "bytes": 547742,
+        "sha256": "8b578c2bc421f954fba2d76c64ed763d1a91c01522c29181d88f1231b83bbb12"
+      }
+    },
+    "same_bypass": false,
+    "disable_pixel_level": true,
+    "single_variable": "pure latent Huber+Haar+LCN only (all pixel-level computation disabled)",
+    "arms": [
+      "latent_only"
+    ]
+  },
+  "elapsed_seconds": 4067.1734954880085,
+  "peak_allocated_bytes": 4358360576,
+  "samples_sha256": "88d6d8a5232d2c91c1a8b0e40e78a9c17963304b2cefa891207dd4d60a8465b9",
+  "loss_weights": {
+    "w_mom": 0.25,
+    "w_vgg_swd": 0.0,
+    "w_cnx_swd": 0.0,
+    "w_gss": 1.6,
+    "w_lcn": 1.8
+  },
+  "disable_pixel_level": true,
+  "full_vgg_cnx_discriminator": false,
+  "swd_computation_retained": false,
+  "swd_computation_disabled": true,
+  "rgb_decoder_used_during_training": false,
+  "rgb_objectives_disabled": [
+    "moments",
+    "VGG/ConvNeXt Patch-SWD",
+    "GSS",
+    "RGB-feature GAN"
+  ],
+  "latent_lcn_retained": true,
+  "objective": "latent Huber + Haar + latent LCN (all pixel-level computation disabled)"
+}

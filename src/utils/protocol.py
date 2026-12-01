@@ -30,13 +30,13 @@ def pick_wrong_cross_tid(sid: torch.Tensor, tid: torch.Tensor, num_styles: int =
     return torch.where(same, tid, cand)
 
 
-def load_vgg16_features_offline(device: str = "cuda"):
+def load_vgg16_features_offline(device: str = "cuda", checkpoint_path: str | Path | None = None):
     """Load ImageNet VGG-16 features preferring local cached checkpoints before torchvision hub."""
     import paths
     import torchvision.models as tvm
 
     fname = "vgg16-397923af.pth"
-    candidates = [
+    candidates = ([Path(checkpoint_path)] if checkpoint_path is not None else []) + [
         Path(torch.hub.get_dir()) / "checkpoints" / fname,
         paths.eval_cache_root("torch") / "hub/checkpoints" / fname,
         paths.weights_root(fname),

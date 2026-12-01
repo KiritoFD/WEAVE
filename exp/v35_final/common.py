@@ -102,8 +102,25 @@ def make_v35_schedule(
     return kw
 
 
-def load_v32_ecore_and_priors(device: str = "cuda") -> tuple[torch.nn.Module, torch.Tensor, dict[str, torch.Tensor], dict[str, torch.Tensor]]:
-    ec_sv = torch.load(V32_ECORE_CKPT, map_location="cpu", weights_only=False)
+def make_v35_schedule_components(
+    knob_s: float,
+    *,
+    lambda_value: float | None = None,
+    tau0_value: float | None = None,
+) -> dict[str, Any]:
+    """R4-only override seam for lambda and/or tau0; all other V35 values stay frozen."""
+    result = make_v35_schedule(knob_s)
+    if lambda_value is not None:
+        result["draft_lambda"] = float(lambda_value)
+    if tau0_value is not None:
+        if float(result.get("tau0", 0.0)) <= 0.0:
+            raise ValueError("R4 tau0 override cannot turn a zero-tau identity schedule into a draft path")
+        result["tau0"] = max(0.05, min(0.95, float(tau0_value)))
+    return result
+
+
+def load_v32_ecore_and_priors(device: str = "cuda", *, checkpoint: Path | None = None) -> tuple[torch.nn.Module, torch.Tensor, dict[str, torch.Tensor], dict[str, torch.Tensor]]:
+    ec_sv = torch.load(checkpoint or V32_ECORE_CKPT, map_location="cpu", weights_only=False)
     raw_stats = ec_sv["raw_stats"].to(device).float()
     priors_ec = {k: v.to(device).float() for k, v in ec_sv["priors"].items()}
     ecore = build_student_model(ec_sv.get("arch", "unet"), raw_stats.shape[-1], device=device).eval().requires_grad_(False)
@@ -210,19 +227,25 @@ def eval_pcore_test750(
     q_mode: str = "correct",
     q32_override: torch.Tensor | None = None,
     shared_drafts: dict[tuple[float, bool], torch.Tensor] | None = None,
+    schedule_override=None,
+    output_root: Path | None = None,
+    ecore_checkpoint: Path | None = None,
+    s10_path: Path | None = None,
+    draft_transform=None,
     device: str = "cuda",
 ) -> dict[str, Any]:
     """Unified parameterized test750 evaluator covering P0, P1, P3, P4, P5, P6, P7, and P8."""
     sanitize_cuda_env()
+    eval_root = output_root or OUT
     assets = build_or_load_cnx_assets(device=device)
     stiefel, cnx_bank = assets["stiefel"], assets["bank"]
     q16_base = (q32_override if q32_override is not None else stiefel["test750"]["q32"]).float()
     cnx_gray_750 = stiefel["test750"]["cnx_gray"].float()
 
-    ecore, raw_stats, priors_ec, priors_a = load_v32_ecore_and_priors(device=device)
+    ecore, raw_stats, priors_ec, priors_a = load_v32_ecore_and_priors(device=device, checkpoint=ecore_checkpoint)
     v18 = load_cache("runs/v18/cache/ccf_pool_cache.pt")
     ts = load_cache("runs/v18/cache/test750_struct_cache.pt")
-    dec = load_s10_decoder(device)
+    dec = load_s10_decoder(device, checkpoint_path=s10_path)
 
     tasks, z_src, _ = tasks_and_sources()
     sid_750 = torch.tensor([t["source_style_id"] for t in tasks], dtype=torch.long)
@@ -234,12 +257,15 @@ def eval_pcore_test750(
 
     eval_specs: list[tuple[str, dict[str, Any], bool, bool]] = []
     for kv in knob_list:
-        kw = make_v35_schedule(kv, ws_mul=ws_mul, wc_mul=wc_mul, dtau0=dtau0)
+        kw = (schedule_override(kv) if schedule_override is not None else
+              make_v35_schedule(kv, ws_mul=ws_mul, wc_mul=wc_mul, dtau0=dtau0))
         eval_specs.append((f"s{int(round(kv * 100)):03d}", kw, wrong_draft, wrong_pcore))
     if include_tau0:
         eval_specs.append(("tau0", {"tau0": 0.0, "ws": round(4.5 * ws_mul, 4), "wc": round(1.8 * wc_mul, 4), "wsp": 1.35, "rescale_phi": 0.40, "gamma": 0.35, "lscale": 0.72, "draft_lambda": 0.75}, False, False))
     if eval_wrong:
-        eval_specs.append(("s085_wrong", make_v35_schedule(0.85, ws_mul=ws_mul, wc_mul=wc_mul, dtau0=dtau0), True, True))
+        wrong_schedule = (schedule_override(0.85) if schedule_override is not None else
+                          make_v35_schedule(0.85, ws_mul=ws_mul, wc_mul=wc_mul, dtau0=dtau0))
+        eval_specs.append(("s085_wrong", wrong_schedule, True, True))
 
     draft_cache = shared_drafts if shared_drafts is not None else {}
     infer_bs = auto_infer_batch(device)
@@ -247,7 +273,7 @@ def eval_pcore_test750(
 
     for lvl_tag, kw, wd_flag, wp_flag in eval_specs:
         full_tag = f"{arm_name}_{lvl_tag}"
-        m_dir = OUT / "measured" / full_tag
+        m_dir = eval_root / "measured" / full_tag
         if not (m_dir / "summary_v34.json").exists():
             t0_v = float(kw["tau0"])
             lam = round(float(kw.get("draft_lambda", 0.75)), 3)
@@ -285,7 +311,7 @@ def eval_pcore_test750(
             ze_pool = draft_cache.get((lam, wd_flag)) if need_ecore else None
             self_x1_pool = draft_cache.get(("self_x1", wd_flag)) if need_self_draft else None
 
-            writer = RawWriterV35(full_tag, dec=dec, device=device)
+            writer = RawWriterV35(full_tag, dec=dec, device=device, raw_root=eval_root / "raw")
             kw_call = {k: v for k, v in kw.items() if k != "draft_lambda"}
             for st in range(0, len(tasks), infer_bs):
                 sl = slice(st, min(st + infer_bs, len(tasks)))
@@ -317,7 +343,10 @@ def eval_pcore_test750(
                     kw_call_eff = kw_call
                 else:
                     assert ze_pool is not None
-                    ze_start = build_pcore_startpoint(ze_pool[sl].to(device).float(), ti_d, priors_a, alpha_y=alpha_y, alpha_c=alpha_c)
+                    ze_raw = ze_pool[sl].to(device).float()
+                    ze_start = (draft_transform(ze_raw, ti_d, cnx_gray_750[sl].to(device).float(), cnx_bank, priors_a)
+                                if draft_transform is not None else
+                                build_pcore_startpoint(ze_raw, ti_d, priors_a, alpha_y=alpha_y, alpha_c=alpha_c))
                     kw_call_eff = kw_call
 
                 zo = integrate_v33_trajectory(
@@ -337,7 +366,7 @@ def eval_pcore_test750(
     gc.collect()
     torch.cuda.empty_cache()
 
-    batch_res = measure_and_summarize_batch_v35([ft for _, ft in pending_meas], device=device)
+    batch_res = measure_and_summarize_batch_v35([ft for _, ft in pending_meas], device=device, output_root=eval_root)
     levels: dict[str, Any] = {}
     for lvl_tag, full_tag in pending_meas:
         res = batch_res[full_tag]

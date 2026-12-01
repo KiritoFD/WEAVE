@@ -13,6 +13,9 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from src.utils.raw_batch import PNG_KEY, RawPayload, pack_rgb_png, install_legacy_torch_load_adapter
+
+install_legacy_torch_load_adapter()
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "runs/v18"
@@ -164,7 +167,7 @@ class RawWriterV18:
     def append(self, ids: list[str], rgb01: torch.Tensor, z_final: torch.Tensor | None = None):
         fname = f"batch_{self.n:05d}.pt"
         u8 = (rgb01.detach().cpu().float() * 255.0).round().clamp(0, 255).byte()
-        payload = {"ids": list(ids), "rgb_u8": u8}
+        payload = RawPayload({"ids": list(ids), PNG_KEY: pack_rgb_png(u8)})
         if z_final is not None:
             payload["z_final"] = z_final.detach().cpu().half()
         tmp = self.path / (fname + ".tmp")

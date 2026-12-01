@@ -1,5 +1,7 @@
 # R5 scratch JSON 训练矩阵
 
+速度、资源开销、SWD-off 的准确范围及代码级瓶颈审计见 [R5 4090 训练速度与开销审计](R5_TRAINING_COST.md)。
+
 > 2026-12-01 接口文档快照：本文记录本地JSON入口、已记录的配置与smoke边界，不报告R5正式训练的实时进度。矩阵是否启动、每臂是否完成及最终指标须由对应运行manifest、checkpoint和完整评测文件确认。`train.py`、`src/train/`和`configs/training/`当前在本地工作区，待独立代码提交整合。
 
 R5 使用仓库根入口 `train.py --json`。配置写在 r5_matrix.json（`configs/training/r5_matrix.json`，本地工作副本），训练配方依据 [R5.1 计划](../../../../CLEAVE_R5.1_SCRATCH_4090_16H.md)。先运行配置展开、资产检查和独立 smoke；本文提供完整队列的调用方式，不表示完整矩阵已经启动或通过质量验收。
@@ -15,7 +17,7 @@ python train.py --json configs/training/r5_matrix.json --only E00 --smoke-steps 
 
 ## 默认矩阵与用户决策
 
-本轮主矩阵对 P-Core 与 E-Core 全部关闭 SWD。P 关闭稀疏高 t 的 S10/VGG/ConvNeXt SWD 分支；E 关闭像素损失中的 VGG 与 ConvNeXt 切片 Wasserstein 项，同时保留 Oklab/VGG 矩匹配、结构约束、像素权重和 GAN。E 配置显式设置 `disable_swd: true`。
+本轮主矩阵对 P-Core 与 E-Core 全部关闭 SWD。P 关闭稀疏高 t 的 S10/VGG/ConvNeXt SWD 分支；E 的 `disable_patch_swd: true` 只关闭像素损失中的 VGG 与 ConvNeXt 切片 Wasserstein 项。E 的 Oklab/VGG 矩匹配独立由 `disable_moment_matching` 控制（默认 false），判别器 VGG 特征头独立由 `include_vgg_discriminator` 控制（默认 true）。训练代码不再用 Patch-SWD 开关隐式删除矩匹配或判别器 VGG 路径。旧 JSON 的 `disable_swd` 仍作为 Patch-SWD 兼容别名读取；新配置应使用 `disable_patch_swd`。
 
 | 核心 | 注册臂 | 实际变化 |
 |---|---|---|
@@ -24,8 +26,8 @@ python train.py --json configs/training/r5_matrix.json --only E00 --smoke-steps 
 | P | P04 / P05 | 相对 P00，整条 LR 曲线为 .5× / 1.5× |
 | P | P06 | Muon 延后；本轮不训练、不占 4090 时间 |
 | P | P2500 / P5000 | 相对 P00，仅完整训练周期与余弦 horizon 改为 2500 / 5000 |
-| E | E00 | seed42、2800 G updates、原配方控制；batch192、micro32（4090 已做两步 smoke） |
-| E | E01 / E02 | 只改 G peak LR 为 3e-4 / 6e-4，D 不变 |
+| E | E00 | seed42、2800 G updates、原配方控制；batch192、micro32；Patch-SWD-off，矩匹配保留，判别器六头保留 |
+| E | E01 / E02 | 只改 G peak LR 为 3e-4 / 6e-4，D 不变；两个固定step0臂均执行 test750 |
 | E | E03 | 只改 G beta1 为 .9，D 不变 |
 | E | E04 | 只改 D peak LR 为 1e-4，G 不变 |
 | E | E05 | Muon 延后；本轮不训练、不占 4090 时间 |

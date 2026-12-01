@@ -55,14 +55,21 @@ from src.utils.structure import extract_color_fiber_27d, local_contrast_norm, rg
 class FrozenVGG16Rollout(nn.Module):
     """Frozen ImageNet VGG-16 extracting relu1_2, relu2_2, relu3_3, relu4_3 (style) & relu4_2 (gray self-sim)."""
 
-    def __init__(self):
+    def __init__(self, *, features: nn.Module | None = None):
         super().__init__()
-        vgg = load_vgg16_features_offline("cpu")
-        self.s1 = vgg[:4]     # relu1_2 (64ch, 256x256)
-        self.s2 = vgg[4:9]    # relu2_2 (128ch, 128x128)
-        self.s3 = vgg[9:16]   # relu3_3 (256ch, 64x64)
-        self.s4_2 = vgg[16:21]  # relu4_2 (512ch, 32x32)
-        self.s4_3 = vgg[21:23]  # relu4_3 (512ch, 32x32)
+        if features is None:
+            vgg = load_vgg16_features_offline("cpu")
+            self.s1 = vgg[:4]     # relu1_2 (64ch, 256x256)
+            self.s2 = vgg[4:9]    # relu2_2 (128ch, 128x128)
+            self.s3 = vgg[9:16]   # relu3_3 (256ch, 64x64)
+            self.s4_2 = vgg[16:21]  # relu4_2 (512ch, 32x32)
+            self.s4_3 = vgg[21:23]  # relu4_3 (512ch, 32x32)
+        else:
+            # The E-Core pixel bridge already owns the identical frozen ImageNet
+            # VGG weights. Share the feature modules instead of loading a second
+            # 14.7M-parameter copy for the gray self-similarity term.
+            self.s1, self.s2, self.s3 = features.s1, features.s2, features.s3
+            self.s4_2, self.s4_3 = features.s4[:5], features.s4[5:7]
         self.register_buffer("im_mean", torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1))
         self.register_buffer("im_std", torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1))
         for p in self.parameters():

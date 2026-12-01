@@ -18,7 +18,7 @@ from PIL import Image
 
 from .metrics import enrich_rows, summarize_rows
 from src.utils.protocol import STYLES
-from src.utils.raw_io import save_png_batch_fast
+from src.utils.raw_io import load_raw_batch, load_raw_file, save_png_batch_fast
 from src.utils.runtime import REPO, auto_referee_batch, run_isolated_python, save_json
 
 CALIB_SPEC_PATH = REPO / "runs/v35_final/calib/train_calib_300_spec.pt"
@@ -175,7 +175,7 @@ def measure_calib_batch(
         rows = []
         t0 = time.time()
         for entry in meta["batches"]:
-            payload = torch.load(raw_dir / entry["file"], map_location="cpu", weights_only=False)
+            payload = load_raw_file(raw_dir / entry["file"])
             group = [by_id[i] for i in payload["ids"]]
             u8 = payload["rgb_u8"]
             imgs = [Image.fromarray(a) for a in u8.permute(0, 2, 3, 1).numpy()]

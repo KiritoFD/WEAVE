@@ -120,22 +120,25 @@ def build_pcore_startpoint(
     return zf + delta
 
 
-def measure_and_summarize_batch_v35(arms: list[str], *, device: str = "cuda", force: bool = False) -> dict[str, dict[str, Any]]:
+def measure_and_summarize_batch_v35(arms: list[str], *, device: str = "cuda", force: bool = False,
+                                    output_root: Path | None = None) -> dict[str, dict[str, Any]]:
     """Measure multiple test750 arms in ONE isolated FeatureStack subprocess and enrich metrics."""
     pending_items: list[tuple[Path, Path, str]] = []
     for arm in arms:
-        m_dir = OUT / "measured" / arm
+        base = output_root or OUT
+        m_dir = base / "measured" / arm
         if force or not (m_dir / "summary_v34.json").exists():
-            pending_items.append((OUT / "raw" / arm, m_dir, arm))
+            pending_items.append((base / "raw" / arm, m_dir, arm))
     if pending_items:
         summaries = run_measure_batch_subprocess(pending_items, device=device, force=force)
         for arm, summary in summaries.items():
-            save_json(OUT / "measured" / arm / "summary_v34.json", summary)
-    return {arm: enrich_metrics_v34(arm, OUT / "measured" / arm) for arm in arms}
+            save_json((output_root or OUT) / "measured" / arm / "summary_v34.json", summary)
+    return {arm: enrich_metrics_v34(arm, (output_root or OUT) / "measured" / arm) for arm in arms}
 
 
-def measure_and_summarize_v35(arm_name: str, *, device: str = "cuda", force: bool = False) -> dict[str, Any]:
-    return measure_and_summarize_batch_v35([arm_name], device=device, force=force)[arm_name]
+def measure_and_summarize_v35(arm_name: str, *, device: str = "cuda", force: bool = False,
+                              output_root: Path | None = None) -> dict[str, Any]:
+    return measure_and_summarize_batch_v35([arm_name], device=device, force=force, output_root=output_root)[arm_name]
 
 
 def summarize_matched_c(levels: dict[str, dict[str, Any]], c_grid: tuple[float, ...] = (0.50, 0.61, 0.70)) -> dict[str, Any]:

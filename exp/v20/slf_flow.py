@@ -27,44 +27,11 @@ from .submode_patchswd import (
     match_scene_submode,
 )
 from exp.v18 import tasks_and_sources
-from exp.v18.ccf_model import BottleneckAttention, SPADEStyleBlock, sinusoidal_time_emb
+from src.model.blocks import BottleneckAttention, SPADEStyleBlock, sinusoidal_time_emb, PureStyleResBlock, coarse_y16_lcn, project_latent_y16_lcn
 from exp.v18.structure import local_contrast_norm
 from exp.v19.aniso_teacher import AnisotropicS10Teacher, aniso_rms_direction, latent_lcn_cost, project_anisotropic_trust, _smooth_grad_3x3
 
 
-def coarse_y16_lcn(y64: torch.Tensor) -> torch.Tensor:
-    """Pool 64x64 luminance to 16x16 (32px blocks) and apply LCN_3 so 0 micro-brushstroke edges survive!"""
-    y16 = F.avg_pool2d(y64.float(), kernel_size=4, stride=4)  # (B, 1, 16, 16)
-    return local_contrast_norm(y16, kernel=3, eps=0.04)
-
-
-def project_latent_y16_lcn(z: torch.Tensor, w_luma: torch.Tensor, b_luma: torch.Tensor) -> torch.Tensor:
-    w = w_luma.to(z.device).float().view(1, 4, 1, 1)
-    b = b_luma.to(z.device).float()
-    y64 = ((z.float() * w).sum(dim=1, keepdim=True) + b).clamp(0.0, 1.0)
-    return coarse_y16_lcn(y64)
-
-
-class PureStyleResBlock(nn.Module):
-    """64x64 / 32x32 generative block modulated ONLY by style+time (ZERO source edge straightjacket!)."""
-
-    def __init__(self, ch: int, cond_dim: int):
-        super().__init__()
-        self.norm1 = nn.GroupNorm(16, ch, affine=False)
-        self.film1 = nn.Linear(cond_dim, ch * 2)
-        self.conv1 = nn.Conv2d(ch, ch, 3, padding=1)
-        self.norm2 = nn.GroupNorm(16, ch, affine=False)
-        self.film2 = nn.Linear(cond_dim, ch * 2)
-        self.conv2 = nn.Conv2d(ch, ch, 3, padding=1)
-
-    def forward(self, x: torch.Tensor, cond: torch.Tensor) -> torch.Tensor:
-        g1, b1 = self.film1(cond).chunk(2, dim=-1)
-        h = F.silu(self.norm1(x) * (1.0 + g1[:, :, None, None]) + b1[:, :, None, None])
-        h = self.conv1(h)
-        g2, b2 = self.film2(cond).chunk(2, dim=-1)
-        h = F.silu(self.norm2(h) * (1.0 + g2[:, :, None, None]) + b2[:, :, None, None])
-        h = self.conv2(h)
-        return x + h
 
 
 class SLFUNet(nn.Module):

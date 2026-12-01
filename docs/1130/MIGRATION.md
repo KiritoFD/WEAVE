@@ -1,18 +1,16 @@
-# V35 JSON 训练入口
+# V35 JSON 训练入口与代码组织迁移
 
-> 历史实现记录：2026-11-30本地接口迁移，2026-12-01仅整理文档。下文记录当时的实现合同，不替代后续JSON配置和运行manifest；源码是否进入当前提交须按[入口说明](README.md)核对。
+根目录 `train.py` 统一分发 E/P 训练配置；`src/train/` 提供 typed JSON schema、矩阵展开、资产与 trainer 预检、配置 provenance、训练/评测分发和运行状态。配置位于 `configs/training/`。标准命令为 `python train.py --config <json>`，`--json` 为兼容别名；`--check` 只校验，不启动训练。
 
-仓库根 `train.py` 是 E/P 的统一调用入口，配置格式为严格校验的 JSON：
+E/P 活跃模型实现位于 `src/model/`，训练核心位于 `src/train/core/`；`exp/` 训练入口保留为历史兼容与实验入口。旧的 `src/model/` 平铺文件改为 shim，避免破坏现存 import。部署 evaluator 位于 `deploy/training/`，可在没有训练端依赖的独立进程中校验完整 test750 结果并复用已有输出。
 
-```powershell
-python train.py --config configs/training/p_core_v35.json --check
-python train.py --config configs/training/p_core_v35.json
-python train.py --config configs/training/p_core_v35_swd_off.json
-python train.py --config configs/training/e_core_v35.json --check
-```
+## 配置和运行合同
 
-P 配置只暴露更新数、优化器日程、batch/micro、checkpoint 间隔和 `disable_s10_swd` 开关；SWD-off 示例与默认训练 JSON 使用完全相同的其他配方。P 从随机 step 0 初始化。E 沿用既有初始化与原训练目标。可被 JSON 指定的资产仅限实际传入 trainer/evaluator 的 Pool C、S10、评测 E checkpoint 和 SWD critic 权重；训练器固定消费的项目缓存由入口按规范路径检查。
+- `configs/training/p_core_v35.json`、`e_core_v35.json` 定义单核心训练参数；`r5_matrix.json` 与独立消融配置通过 `extends` 展开每个独立臂。未知参数、错误类型及无效组合在 GPU 更新前失败。
+- scratch run 记录输入和解析后配置、资产与源码 provenance、step0 初始化合同、resume、EMA 与 RNG 状态。矩阵臂使用独立的 run directory 和锁；运行中不得覆盖远端源码、JSON 或 manifest。
+- R5 固定 seed42 scratch、test750、Same150 无 bypass 和 S10。关闭 E/P Patch-SWD 不等于关闭全部 E 图像损失；当前 R5 目标与开关见 [R5 JSON 矩阵](../system/optimization/training/R5_JSON.md)。实际启用臂和结果必须以远端每臂 manifest、checkpoint 与 `eval.json` 为准。
+- 训练进程与部署 evaluator 分开，报告保留 task-level rows、Cross600/Same150 计数及裁判输出。训练后评测耗时单独记账。
 
-`--check` 不建 CUDA context、不训练；它检查配置类型、必需文件、池字段和 Python trainer 签名。训练运行将 input/effective JSON、资产清单、状态、checkpoint 和评测记录写入 `runs/training/<run_name>/`。每个 `run_name` 使用目录锁，避免覆盖或并发启动。
+## 核验
 
-底层 P 函数的正式名称为 `train_pcore_v35`；历史 `train_pcore_v34` 名称保留为兼容别名。R4 参数映射和 R4 调度器不属于该入口。
+本次代码交付按根目录新入口配置和训练实现组织。提交前运行 R5 JSON / switch / core 测试及文档链接检查；运行期间的性能结论以具备源码 provenance 的远端状态和定点速度审计为准。当前 R5 4090 实测开销与尚未部署的性能候选见[训练速度与开销审计](../system/optimization/training/R5_TRAINING_COST.md)。

@@ -7,7 +7,13 @@ from pathlib import Path
 from PIL import Image
 import torch
 
+from .raw_batch import (PNG_KEY, RawPayload, load_raw_batch, load_raw_file,
+                        load_raw_payload, pack_rgb_png,
+                        install_legacy_torch_load_adapter)
 from .runtime import read_json, save_json
+
+
+install_legacy_torch_load_adapter()
 
 
 def save_png_batch_fast(
@@ -38,7 +44,7 @@ def export_raw_pngs(raw_dir: Path | str, out_dir: Path | str, *, max_workers: in
     meta = read_json(raw_p / "meta.json")
     total = 0
     for b in meta["batches"]:
-        payload = torch.load(raw_p / b["file"], map_location="cpu", weights_only=False)
+        payload = load_raw_batch(raw_p / b["file"])
         total += save_png_batch_fast(payload["rgb_u8"], list(payload["ids"]), out_dir, max_workers=max_workers)
     return total
 
@@ -47,11 +53,13 @@ class RawWriter:
     """Atomic batch writer compatible with src.eval.measure across V15-V19."""
 
     def __init__(self, arm_name: str, raw_root: Path | str, *, kind: str = "weave",
-                 expected_tasks: int = 750, batch_digits: int = 5):
+                 expected_tasks: int = 750, batch_digits: int = 5,
+                 png_compress_level: int | None = 1):
         self.arm_name = arm_name
         self.kind = kind
         self.expected_tasks = expected_tasks
         self.batch_digits = batch_digits
+        self.png_compress_level = png_compress_level
         self.path = Path(raw_root) / arm_name
         self.path.mkdir(parents=True, exist_ok=True)
         self.batches: list[dict] = []
@@ -60,7 +68,12 @@ class RawWriter:
     def append(self, ids: list[str], rgb01: torch.Tensor, z_final: torch.Tensor | None = None) -> None:
         fname = f"batch_{self.n:0{self.batch_digits}d}.pt"
         u8 = (rgb01.detach().cpu().float() * 255.0).round().clamp(0, 255).byte()
-        payload = {"ids": list(ids), "rgb_u8": u8}
+        payload = {"ids": list(ids)}
+        if self.png_compress_level is None:
+            payload["rgb_u8"] = u8
+        else:
+            payload[PNG_KEY] = pack_rgb_png(u8, level=self.png_compress_level)
+            payload = RawPayload(payload)
         if z_final is not None:
             payload["z_final"] = z_final.detach().cpu().half()
         tmp = self.path / (fname + ".tmp")

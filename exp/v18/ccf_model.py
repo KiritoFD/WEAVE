@@ -18,57 +18,9 @@ import torch.nn.functional as F
 
 from . import EVAL_SEED, OUT, RawWriterV18, autocast, save_json, seed_all, tasks_and_sources
 from .structure import augment_structure, project_latent_lcn
+from src.model.blocks import BottleneckAttention, SPADEStyleBlock, sinusoidal_time_emb
 
 
-def sinusoidal_time_emb(tau: torch.Tensor, dim: int = 64) -> torch.Tensor:
-    half = dim // 2
-    freqs = torch.exp(
-        -math.log(10000.0) * torch.arange(half, device=tau.device, dtype=torch.float32) / half
-    )
-    args = tau.float().unsqueeze(-1) * freqs.unsqueeze(0) * 1000.0
-    return torch.cat([torch.sin(args), torch.cos(args)], dim=-1)
-
-
-class SPADEStyleBlock(nn.Module):
-    """Spatial structure modulation (SPADE) + global style/time modulation (AdaLN-FiLM)."""
-
-    def __init__(self, ch: int, struct_ch: int, cond_dim: int):
-        super().__init__()
-        self.norm1 = nn.GroupNorm(min(16, ch), ch, affine=False)
-        self.spade = nn.Sequential(
-            nn.Conv2d(struct_ch, 64, 3, padding=1),
-            nn.SiLU(inplace=True),
-            nn.Conv2d(64, ch * 2, 3, padding=1),
-        )
-        self.conv1 = nn.Conv2d(ch, ch, 3, padding=1)
-        self.norm2 = nn.GroupNorm(min(16, ch), ch, affine=False)
-        self.film = nn.Linear(cond_dim, ch * 2)
-        self.conv2 = nn.Conv2d(ch, ch, 3, padding=1)
-        self.act = nn.SiLU(inplace=True)
-
-    def forward(self, x: torch.Tensor, s_map: torch.Tensor, cond: torch.Tensor) -> torch.Tensor:
-        h = self.norm1(x)
-        gc, bc = self.spade(s_map).chunk(2, dim=1)
-        h = self.conv1(self.act(h * (1.0 + gc) + bc))
-
-        h = self.norm2(h)
-        gs, bs = self.film(cond).chunk(2, dim=-1)
-        h = self.conv2(self.act(h * (1.0 + gs[:, :, None, None]) + bs[:, :, None, None]))
-        return x + h
-
-
-class BottleneckAttention(nn.Module):
-    def __init__(self, dim: int, heads: int = 8):
-        super().__init__()
-        self.norm = nn.LayerNorm(dim)
-        self.attn = nn.MultiheadAttention(dim, heads, batch_first=True)
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        B, C, H, W = x.shape
-        xf = x.flatten(2).transpose(1, 2)
-        xn = self.norm(xf)
-        out, _ = self.attn(xn, xn, xn, need_weights=False)
-        return x + out.transpose(1, 2).reshape(B, C, H, W)
 
 
 class CCFUNet(nn.Module):
