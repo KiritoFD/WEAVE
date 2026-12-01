@@ -19,16 +19,16 @@
 
 ### 当前打包快照的分段耗时
 
-随后在同一 final_v2 冻结源码、bundle、`compile_ps` 配置与GPU上补测了分段计时（profile合同SHA见 `runs/deploy_3060/components/profile_v2.json`；[精简汇总](../../performance/data/3060_deploy_components.json)及[逐次计时原始记录](../../performance/data/3060_deploy_components_raw.json)）。此版本和端到端质量/速度合同完全绑定。每档8次预热，另做3次插桩预热；12次分段样本使用预分配的非嵌套CUDA event，每个完整请求后同步。`host_uninstrumented` 是分段插桩前同一进程的host RGB→CPU RGB对照，`host_instrumented` 和 `stream_instrumented` 明确保留用于评估采样开销。占比以分段event平均时间总和归一化，**不是可相加的host请求wall时间**。
+随后在同一 final_v2 冻结源码、bundle、`compile_ps` 配置与GPU上补测了分段计时（profile合同SHA见 `runs/deploy_3060/components/profile_final.json`；[精简汇总](../../performance/data/3060_deploy_components.json)及[逐次计时原始记录](../../performance/data/3060_deploy_components_raw.json)）。profile_final的bundle/frozen/config/runtime SHA逐项与final_v2验收合同一致。每档8次预热，另做3次插桩预热；12次分段样本使用预分配的非嵌套CUDA event，每个完整请求后同步。`host_uninstrumented` 是分段插桩前同一进程的CPU RGB→CPU RGB对照，`host_instrumented` 和 `stream_instrumented` 明确保留用于评估采样开销。占比以分段event平均时间总和归一化，**不是可相加的host请求wall时间**。
 
 | 路径 / batch | 不插桩Host P50 (ms/图) | 插桩Host P50 | 分段Stream P50 | 占插桩stream时间较大的阶段 |
 |---|---:|---:|---:|---|
-| E-only / B1 | 113.00 | 114.28 | 113.26 | A0编码 63.9%；S10解码 27.9%；E-Core 4.6%；Conditioning 2.0%；其余输入输出传输约1.6% |
-| E-only / B4 | 108.23 | 108.43 | 108.17 | A0编码 64.1%；S10解码 30.2%；E-Core 3.3%；Conditioning 1.5%；H2D+D2H 1.0% |
-| E→P / B1 | 227.03 | 226.82 | 225.73 | P轨迹 49.7%；A0编码 31.9%；S10解码 14.2%；E-Core 2.4%；其余各段约1.8% |
-| E→P / B4 | 209.95 | 211.11 | 210.82 | P轨迹 48.7%；A0编码 32.8%；S10解码 15.5%；E-Core 1.7%；Conditioning/传输合计约1.3% |
+| E-only / B1 | 115.23 | 115.70 | 114.49 | A0编码 64.3%；S10解码 27.2%；E-Core 4.7%；Conditioning 2.3%；其余输入输出传输约1.5% |
+| E-only / B4 | 109.85 | 109.92 | 109.66 | A0编码 63.8%；S10解码 30.5%；E-Core 3.2%；Conditioning 1.4%；H2D+D2H 1.0% |
+| E→P / B1 | 230.07 | 230.31 | 229.32 | P轨迹 50.1%；A0编码 32.3%；S10解码 13.5%；E-Core 2.3%；其余各段约1.8% |
+| E→P / B4 | 216.22 | 217.48 | 217.17 | P轨迹 49.0%；A0编码 32.5%；S10解码 15.5%；E-Core 1.7%；Conditioning/传输合计约1.3% |
 
-这些是按模块包围的device stream时间，主机launch、依赖同步、分配与事件边界并不严格属于某个模块。B1的P分段约112.2 ms，与总P stream约225.7 ms之差包含模块间框架及调度成本。第二轮插桩后Host P50相对未插桩相差约0.1–1.3ms。分段比例不是host端到端的严格分账；本次第二轮B1/P中A0/P/S10占比约32%/50%/14%，E-only主要耗时在A0/S10。瓶颈顺序是继续评估A0与P trajectory；S10已有compile但仍占P路径14–16%。更激进的A0 TRT、跨分支重用/融合等需单独守质量门。
+各段是按模块包围的device stream时间；主机launch、依赖同步和事件边界开销不能唯一归属某个模块。第二轮Profile中，B1 P-Core事件约114.9ms、完整E→P stream约229.3ms；其余时间分布于A0、解码、其他前向和框架/调度，不可解释为测漏的一个阶段。插桩后的host P50与未插桩相比漂移不超过约1.3ms。两轮Profile均指出A0和P轨迹是最大阶段；S10占P路径约13.5–15.5%，已经compile但仍值得进一步评估。A0/TRT、跨分支重用或融合尚未在质量合同下验证。
 
 ## 完整750任务验收
 

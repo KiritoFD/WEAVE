@@ -120,6 +120,33 @@ Evidence and hash-bound acceptance record are under `runs/deploy_3060/`. The pac
 
 All configs preserve midpoint startup, six P-Core steps, four CFG branches, FP16 inference precision, source preprocessing, and the S10 decoder. The completed comparison covers the S3 baseline, NCHW eager, S10-only compilation and P-Core+S10 compilation. Full compilation and CUDA Graph configs are available experiments without release acceptance. Compilation warm-up is excluded from steady-state samples; cold compile time is not measured by this speed table. Only `compile_ps` with the two tested E/P settings is accepted.
 
+For a repeatable component profile on the exact accepted release, first ensure the 3060 is idle, then run from the release/repository environment with its bundle, frozen sources and pinned dependencies:
+
+```bash
+cd /mnt/i/Latent_Style/WEAVE
+export WEAVE_ROOT=/mnt/i/Latent_Style/WEAVE
+export CLEAVE_FROZEN_ROOT=/mnt/i/Latent_Style/WEAVE/runs/deploy_3060/isolated_release_test/cleave_3060_compile_ps/frozen
+python -m deploy.profile \
+  --bundle runs/deploy_3060/package/bundle \
+  --config runs/deploy_3060/package/config.json \
+  --out runs/deploy_3060/components/profile_repeat.json \
+  --warmup 8 --repeats 12
+```
+
+The shown command mirrors the accepted `profile_final` source and configuration contract, using the isolated release's actual frozen tree, the accepted bundle/configuration, eight warm-up calls and twelve measured calls. The profiler checks the GPU lock and bundle/frozen/config/runtime SHA values, uses fixed real Cross tasks and CUDA events, and writes a `.partial.json` after each setting. For a new profile, the CLI defaults to 8 warm-ups and 20 measured calls. Report `host_uninstrumented`, `host_instrumented` and `stream_instrumented` separately; compute stage shares only from event time. Stage shares diagnose where time goes and are not additive host-wall accounting.
+
+## Isolated simplification trials
+
+The fixed-checkpoint 4/6-step and training-bank comparisons live under `deploy/trials/`; they do not change the accepted package or production configuration. The resumable Test750 queue and its immutable generation contracts are described in `deploy/trials/matrix.json`. Launch it only on an idle 3060, with the accepted package bundle and the queue lock enabled:
+
+```bash
+cd /mnt/i/Latent_Style/WEAVE
+tmux new-session -d -s cleave-deploy-simplifications \
+  'python3 -u -m deploy.trials.run --stage queue --bundle runs/deploy_3060/isolated_release_test/cleave_3060_compile_ps/bundle'
+```
+
+Results are written below `runs/deploy_3060/simplifications_v1/`. A changed solver or reconstructed bank is a separate candidate, and only its complete Test750 quality gate can establish non-inferiority. The K8-to-K4 and core-filter comparisons describe compatibility with the frozen checkpoint; they do not prove that future K8 bank training can be removed.
+
 ## Acceptance gates
 
 Compare each candidate with the S3 accepted baseline using fixed task IDs, source images, target IDs, noise, checkpoint hashes, output size, and S10 decoding. Before a full quality run, require layer-wise parity on a five-style stratified sample including same-style, wrong-style, zero-strength, and `tau0=0` controls. Record latent and RGB max/mean absolute error, RMSE, cosine similarity, output finite checks, NFE, peak allocated/reserved/driver memory, and warm steady-state B1/B4 latency with compile/warm-up excluded. Report both GPU-event and host RGB-to-RGB timing.
