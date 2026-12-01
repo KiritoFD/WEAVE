@@ -158,7 +158,13 @@ def main():
     parser.add_argument("--repeats", type=int, default=20)
     args = parser.parse_args()
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    lock_path = ROOT / "runs/paper_evidence_r3/f1/queue.lock"
+    lock_env = os.environ.get("CLEAVE_DEPLOY_GPU_LOCK")
+    if lock_env:
+        lock_path = Path(lock_env)
+    else:
+        repo_lock = ROOT / "runs/paper_evidence_r3/f1/queue.lock"
+        package_lock = ROOT / "runs/deploy_3060/queue.lock"
+        lock_path = repo_lock if repo_lock.exists() else package_lock
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     with lock_path.open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
