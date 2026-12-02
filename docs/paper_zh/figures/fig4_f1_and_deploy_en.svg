@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 595" width="1380" height="595">
+  <title>Independent Artist-Holdout-750 Generalization &amp; RTX 3060/4090 Stage Latency</title>
+  <defs>
+    <style>
+      .t-title { font-family: 'Inter', 'Helvetica Neue', 'Arial', sans-serif; font-weight: 700; }
+      .t-sub { font-family: 'Inter', 'Helvetica Neue', 'Arial', sans-serif; font-weight: 500; }
+      .t-sec { font-family: 'Inter', 'Helvetica Neue', 'Arial', sans-serif; font-weight: 700; letter-spacing: 0.45px; }
+      .t-lbl { font-family: 'Inter', 'Helvetica Neue', 'Arial', sans-serif; font-weight: 600; }
+      .t-body { font-family: 'Inter', 'Helvetica Neue', 'Arial', sans-serif; font-weight: 400; }
+      .t-mono { font-family: 'JetBrains Mono', 'SFMono-Regular', 'Consolas', monospace; font-weight: 600; }
+      .t-small { font-family: 'Inter', 'Helvetica Neue', 'Arial', sans-serif; font-weight: 500; }
+    </style>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1B365D"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0F766E"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#B45309"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-plum" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#6D28D9"/>
+    </marker>
+    <filter id="card-shadow" x="-3%" y="-3%" width="106%" height="110%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1380" height="595" fill="#FFFFFF"/>
+  <text x="30.0" y="32.0" font-size="17.5" class="t-title" text-anchor="start" fill="#111827">Independent Unseen-Artist Generalization (F1 Artist-Holdout-750) &amp; Hardware Efficiency</text>
+  <text x="30.0" y="52.0" font-size="11.5" class="t-sub" text-anchor="start" fill="#6B7280">Fresh 2026-11-30 F1 benchmark (38 held-out artists, 29 non-Core-5 movements, zero overlap) &amp; RTX 3060 12GB CUDA-event profiling</text>
+  <line x1="30.0" y1="64.0" x2="1350.0" y2="64.0" stroke="#D1D5DB" stroke-width="1.0"/>
+  <text x="82.0" y="92.0" font-size="12.4" class="t-lbl" text-anchor="start" fill="#1B365D">(a) F1 Artist-Holdout-750 (n=750, 38 Unseen Artists): Content vs. Target Top-1</text>
+  <rect x="82.0" y="106.0" width="560.0" height="386.0" rx="4" fill="#FAF9F6" stroke="#D1D5DB" stroke-width="1.1" />
+  <line x1="132.9" y1="106.0" x2="132.9" y2="492.0" stroke="#E5E7EB" stroke-width="0.9"/>
+  <text x="132.9" y="510.0" font-size="10.2" class="t-mono" text-anchor="middle" fill="#6B7280">0.40</text>
+  <line x1="234.7" y1="106.0" x2="234.7" y2="492.0" stroke="#E5E7EB" stroke-width="0.9"/>
+  <text x="234.7" y="510.0" font-size="10.2" class="t-mono" text-anchor="middle" fill="#6B7280">0.50</text>
+  <line x1="336.5" y1="106.0" x2="336.5" y2="492.0" stroke="#E5E7EB" stroke-width="0.9"/>
+  <text x="336.5" y="510.0" font-size="10.2" class="t-mono" text-anchor="middle" fill="#6B7280">0.60</text>
+  <line x1="438.4" y1="106.0" x2="438.4" y2="492.0" stroke="#E5E7EB" stroke-width="0.9"/>
+  <text x="438.4" y="510.0" font-size="10.2" class="t-mono" text-anchor="middle" fill="#6B7280">0.70</text>
+  <line x1="540.2" y1="106.0" x2="540.2" y2="492.0" stroke="#E5E7EB" stroke-width="0.9"/>
+  <text x="540.2" y="510.0" font-size="10.2" class="t-mono" text-anchor="middle" fill="#6B7280">0.80</text>
+  <line x1="642.0" y1="106.0" x2="642.0" y2="492.0" stroke="#E5E7EB" stroke-width="0.9"/>
+  <text x="642.0" y="510.0" font-size="10.2" class="t-mono" text-anchor="middle" fill="#6B7280">0.90</text>
+  <line x1="82.0" y1="462.3" x2="642.0" y2="462.3" stroke="#E5E7EB" stroke-width="0.9"/>
+  <text x="72.0" y="466.3" font-size="10.2" class="t-mono" text-anchor="end" fill="#6B7280">40%</text>
+  <line x1="82.0" y1="402.9" x2="642.0" y2="402.9" stroke="#E5E7EB" stroke-width="0.9"/>
+  <text x="72.0" y="406.9" font-size="10.2" class="t-mono" text-anchor="end" fill="#6B7280">50%</text>
+  <line x1="82.0" y1="343.5" x2="642.0" y2="343.5" stroke="#E5E7EB" stroke-width="0.9"/>
+  <text x="72.0" y="347.5" font-size="10.2" class="t-mono" text-anchor="end" fill="#6B7280">60%</text>
+  <line x1="82.0" y1="284.2" x2="642.0" y2="284.2" stroke="#E5E7EB" stroke-width="0.9"/>
+  <text x="72.0" y="288.2" font-size="10.2" class="t-mono" text-anchor="end" fill="#6B7280">70%</text>
+  <line x1="82.0" y1="224.8" x2="642.0" y2="224.8" stroke="#E5E7EB" stroke-width="0.9"/>
+  <text x="72.0" y="228.8" font-size="10.2" class="t-mono" text-anchor="end" fill="#6B7280">80%</text>
+  <line x1="82.0" y1="165.4" x2="642.0" y2="165.4" stroke="#E5E7EB" stroke-width="0.9"/>
+  <text x="72.0" y="169.4" font-size="10.2" class="t-mono" text-anchor="end" fill="#6B7280">90%</text>
+  <line x1="82.0" y1="106.0" x2="642.0" y2="106.0" stroke="#E5E7EB" stroke-width="0.9"/>
+  <text x="72.0" y="110.0" font-size="10.2" class="t-mono" text-anchor="end" fill="#6B7280">100%</text>
+  <text x="362.0" y="531.0" font-size="11.5" class="t-lbl" text-anchor="middle" fill="#374151">DINO-C Content Preservation ↑</text>
+  <text x="32" y="299.0" font-size="11.5" class="t-lbl" fill="#374151" text-anchor="middle" transform="rotate(-90 32 299.0)">CSD Target Top-1 Accuracy (%) ↑</text>
+  <polyline points="464.2,448.8 253.2,361.8 130.5,307.9" fill="none" stroke="#6D28D9" stroke-width="2.0" stroke-dasharray="5,4"/>
+  <rect x="460.0" y="444.6" width="8.4" height="8.4" fill="#FFFFFF" stroke="#6D28D9" stroke-width="2.0" transform="rotate(45 464.2 448.8)"/>
+  <text x="456.2" y="461.8" font-size="9.0" class="t-mono" text-anchor="end" fill="#6D28D9">τ=.65</text>
+  <rect x="249.0" y="357.6" width="8.4" height="8.4" fill="#FFFFFF" stroke="#6D28D9" stroke-width="2.0" transform="rotate(45 253.2 361.8)"/>
+  <text x="245.2" y="374.8" font-size="9.0" class="t-mono" text-anchor="end" fill="#6D28D9">τ=.50</text>
+  <rect x="126.3" y="303.7" width="8.4" height="8.4" fill="#FFFFFF" stroke="#6D28D9" stroke-width="2.0" transform="rotate(45 130.5 307.9)"/>
+  <text x="122.5" y="320.9" font-size="9.0" class="t-mono" text-anchor="end" fill="#6D28D9">τ=.35</text>
+  <polyline points="605.3,419.6 534.6,373.6 367.5,265.9" fill="none" stroke="#0F766E" stroke-width="2.5"/>
+  <circle cx="605.3" cy="419.6" r="5.0" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="597.3" y="435.6" font-size="9.2" class="t-mono" text-anchor="end" fill="#0F766E">λ=.50</text>
+  <circle cx="534.6" cy="373.6" r="5.0" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="543.6" y="386.6" font-size="9.2" class="t-mono" text-anchor="start" fill="#0F766E">λ=.75</text>
+  <circle cx="367.5" cy="265.9" r="5.0" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="376.5" y="259.9" font-size="9.2" class="t-mono" text-anchor="start" fill="#0F766E">λ=1.0</text>
+  <polyline points="561.6,378.4 445.6,325.3 334.0,271.5 131.6,142.4" fill="none" stroke="#1B365D" stroke-width="3.0"/>
+  <circle cx="561.6" cy="378.4" r="5.8" fill="#1B365D" stroke="#FFFFFF" stroke-width="1.7"/>
+  <text x="571.6" y="372.4" font-size="9.3" class="t-mono" text-anchor="start" fill="#1B365D">s=.60</text>
+  <circle cx="445.6" cy="325.3" r="5.8" fill="#1B365D" stroke="#FFFFFF" stroke-width="1.7"/>
+  <text x="455.6" y="316.3" font-size="9.3" class="t-mono" text-anchor="start" fill="#1B365D">s=.85</text>
+  <circle cx="334.0" cy="271.5" r="5.8" fill="#1B365D" stroke="#FFFFFF" stroke-width="1.7"/>
+  <text x="324.0" y="285.5" font-size="9.3" class="t-mono" text-anchor="end" fill="#1B365D">s=1.0</text>
+  <circle cx="131.6" cy="142.4" r="5.8" fill="#1B365D" stroke="#FFFFFF" stroke-width="1.7"/>
+  <text x="141.6" y="146.4" font-size="9.3" class="t-mono" text-anchor="start" fill="#1B365D">s=1.5</text>
+  <polygon points="505.3,390.6 499.3,402.4 511.3,402.4" fill="#475569" stroke="#FFFFFF" stroke-width="1.3"/>
+  <text x="495.3" y="411.4" font-size="9.8" class="t-lbl" text-anchor="end" fill="#475569">StyTr²</text>
+  <polygon points="333.2,434.9 327.2,446.7 339.2,446.7" fill="#B45309" stroke="#FFFFFF" stroke-width="1.3"/>
+  <text x="343.2" y="445.7" font-size="9.8" class="t-lbl" text-anchor="start" fill="#B45309">AesPA</text>
+  <polygon points="437.8,375.5 431.8,387.3 443.8,387.3" fill="#9F1239" stroke="#FFFFFF" stroke-width="1.3"/>
+  <text x="427.8" y="392.3" font-size="9.8" class="t-lbl" text-anchor="end" fill="#9F1239">StyleGallery</text>
+  <rect x="358.0" y="120.0" width="270.0" height="110.0" rx="6" fill="#FFFFFF" stroke="#1B365D" stroke-width="1.1" fill-opacity="0.96"/>
+  <text x="370.0" y="138.0" font-size="9.6" class="t-lbl" text-anchor="start" fill="#1B365D">Equal-Content Paired Bootstrap (95% CI)</text>
+  <text x="370.0" y="156.0" font-size="9.0" class="t-mono" text-anchor="start" fill="#1B365D">P vs StyleGallery: +10.24pp [+6.8, +13.4]</text>
+  <text x="370.0" y="171.0" font-size="8.8" class="t-body" text-anchor="start" fill="#374151">  ΔDINO-S +0.0023 (tied) | ΔLPIPS −0.018</text>
+  <text x="370.0" y="188.0" font-size="9.0" class="t-mono" text-anchor="start" fill="#0F766E">P vs AesPA:  +28.75pp | ΔS +0.1092</text>
+  <text x="370.0" y="204.0" font-size="9.0" class="t-mono" text-anchor="start" fill="#0F766E">P vs StyTr²: +7.54pp  | ΔS +0.0555</text>
+  <text x="370.0" y="220.0" font-size="8.7" class="t-small" text-anchor="start" fill="#B45309">Causal Wrong Control: +60.8pp (72.1 vs 11.3%)</text>
+  <text x="700.0" y="92.0" font-size="12.4" class="t-lbl" text-anchor="start" fill="#1B365D">(b) RTX 3060 12GB Stage Latency Breakdown &amp; Verified End-to-End Throughput</text>
+  <rect x="700.0" y="106.0" width="650.0" height="386.0" rx="4" fill="#FAF9F6" stroke="#D1D5DB" stroke-width="1.1" />
+  <text x="718.0" y="132.0" font-size="10.6" class="t-lbl" text-anchor="start" fill="#111827">CUDA-Event Stage Decomposition (RTX 3060 12GB, compile_ps, CPU RGB→RGB)</text>
+  <text x="806.0" y="172.0" font-size="10.2" class="t-lbl" text-anchor="end" fill="#111827">E-Only (B1)</text>
+  <rect x="816.0" y="154.0" width="134.3" height="28.0" rx="2" fill="#475569" stroke="#FFFFFF" stroke-width="1.0" />
+  <text x="883.2" y="172.0" font-size="9.2" class="t-mono" text-anchor="middle" fill="#FFFFFF">73.7ms</text>
+  <rect x="950.3" y="154.0" width="56.7" height="28.0" rx="2" fill="#6D28D9" stroke="#FFFFFF" stroke-width="1.0" />
+  <text x="978.7" y="172.0" font-size="9.2" class="t-mono" text-anchor="middle" fill="#FFFFFF">31.1ms</text>
+  <rect x="1007.1" y="154.0" width="9.9" height="28.0" rx="2" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.0" />
+  <rect x="1017.0" y="154.0" width="8.0" height="28.0" rx="2" fill="#B45309" stroke="#FFFFFF" stroke-width="1.0" />
+  <text x="1033.0" y="172.0" font-size="9.8" class="t-mono" text-anchor="start" fill="#111827">115.2 ms</text>
+  <text x="806.0" y="226.0" font-size="10.2" class="t-lbl" text-anchor="end" fill="#111827">E→A3→P (B1)</text>
+  <rect x="816.0" y="208.0" width="134.8" height="28.0" rx="2" fill="#475569" stroke="#FFFFFF" stroke-width="1.0" />
+  <text x="883.4" y="226.0" font-size="9.2" class="t-mono" text-anchor="middle" fill="#FFFFFF">74.0ms</text>
+  <rect x="950.8" y="208.0" width="209.3" height="28.0" rx="2" fill="#1B365D" stroke="#FFFFFF" stroke-width="1.0" />
+  <text x="1055.5" y="226.0" font-size="9.2" class="t-mono" text-anchor="middle" fill="#FFFFFF">114.9ms</text>
+  <rect x="1160.1" y="208.0" width="56.6" height="28.0" rx="2" fill="#6D28D9" stroke="#FFFFFF" stroke-width="1.0" />
+  <text x="1188.4" y="226.0" font-size="9.2" class="t-mono" text-anchor="middle" fill="#FFFFFF">31.1ms</text>
+  <rect x="1216.7" y="208.0" width="9.6" height="28.0" rx="2" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.0" />
+  <rect x="1226.3" y="208.0" width="7.5" height="28.0" rx="2" fill="#B45309" stroke="#FFFFFF" stroke-width="1.0" />
+  <text x="1241.8" y="226.0" font-size="9.8" class="t-mono" text-anchor="start" fill="#111827">230.1 ms</text>
+  <rect x="720.0" y="255.0" width="10.0" height="10.0" rx="2" fill="#475569" stroke="none" stroke-width="1.2" />
+  <text x="735.0" y="264.0" font-size="9.1" class="t-body" text-anchor="start" fill="#374151">A0 Enc (64.3% / 32.3%)</text>
+  <rect x="884.0" y="255.0" width="10.0" height="10.0" rx="2" fill="#1B365D" stroke="none" stroke-width="1.2" />
+  <text x="899.0" y="264.0" font-size="9.1" class="t-body" text-anchor="start" fill="#374151">P-Core (50.1%)</text>
+  <rect x="1002.0" y="255.0" width="10.0" height="10.0" rx="2" fill="#6D28D9" stroke="none" stroke-width="1.2" />
+  <text x="1017.0" y="264.0" font-size="9.1" class="t-body" text-anchor="start" fill="#374151">S10B Dec (27.2% / 13.5%)</text>
+  <rect x="1178.0" y="255.0" width="10.0" height="10.0" rx="2" fill="#0F766E" stroke="none" stroke-width="1.2" />
+  <text x="1193.0" y="264.0" font-size="9.1" class="t-body" text-anchor="start" fill="#374151">E-Core (4.7% / 2.3%)</text>
+  <text x="720.0" y="282.0" font-size="9.0" class="t-small" text-anchor="start" fill="#B45309">■ Analytic A3 = 0.21 ms (0.09% share) + Conditioning CNX/Stiefel = 2.35 ms (1.02%) + H2D/D2H = 1.49 ms</text>
+  <line x1="718.0" y1="296.0" x2="1332.0" y2="296.0" stroke="#E5E7EB" stroke-width="1.0"/>
+  <text x="718.0" y="320.0" font-size="10.6" class="t-lbl" text-anchor="start" fill="#111827">Accepted Warm Throughput Comparison (RGB→RGB img/s ↑, 6/6 Quality Gate Verified)</text>
+  <text x="866.0" y="346.0" font-size="9.4" class="t-body" text-anchor="end" fill="#111827">4090 E-Only (B16)</text>
+  <rect x="874.0" y="336.0" width="250.0" height="13.0" rx="2.5" fill="#ECEFF4" stroke="none" stroke-width="1.2" />
+  <rect x="874.0" y="336.0" width="236.4" height="13.0" rx="2.5" fill="#0F766E" stroke="none" stroke-width="1.2" />
+  <text x="1132.0" y="346.0" font-size="8.7" class="t-mono" text-anchor="start" fill="#0F766E">33.10 (30.2ms (77.1 cached))</text>
+  <text x="866.0" y="367.5" font-size="9.4" class="t-body" text-anchor="end" fill="#111827">3060 A0-TRT E-Only (B4)</text>
+  <rect x="874.0" y="357.5" width="250.0" height="13.0" rx="2.5" fill="#ECEFF4" stroke="none" stroke-width="1.2" />
+  <rect x="874.0" y="357.5" width="116.8" height="13.0" rx="2.5" fill="#0F766E" stroke="none" stroke-width="1.2" />
+  <text x="1132.0" y="367.5" font-size="8.7" class="t-mono" text-anchor="start" fill="#0F766E">16.35 (61.2ms (6/6 PASS))</text>
+  <text x="866.0" y="389.0" font-size="9.4" class="t-body" text-anchor="end" fill="#111827">4090 E→A3→P (B16)</text>
+  <rect x="874.0" y="379.0" width="250.0" height="13.0" rx="2.5" fill="#ECEFF4" stroke="none" stroke-width="1.2" />
+  <rect x="874.0" y="379.0" width="102.1" height="13.0" rx="2.5" fill="#1B365D" stroke="none" stroke-width="1.2" />
+  <text x="1132.0" y="389.0" font-size="8.7" class="t-mono" text-anchor="start" fill="#1B365D">14.30 (69.8ms (6.52 GB))</text>
+  <text x="866.0" y="410.5" font-size="9.4" class="t-body" text-anchor="end" fill="#111827">3060 PyTorch-Opt E (B2)</text>
+  <rect x="874.0" y="400.5" width="250.0" height="13.0" rx="2.5" fill="#ECEFF4" stroke="none" stroke-width="1.2" />
+  <rect x="874.0" y="400.5" width="87.9" height="13.0" rx="2.5" fill="#14B8A6" stroke="none" stroke-width="1.2" />
+  <text x="1132.0" y="410.5" font-size="8.7" class="t-mono" text-anchor="start" fill="#14B8A6">12.31 (81.2ms (6/6 PASS))</text>
+  <text x="866.0" y="432.0" font-size="9.4" class="t-body" text-anchor="end" fill="#111827">3060 A0-TRT E→P (B4)</text>
+  <rect x="874.0" y="422.0" width="250.0" height="13.0" rx="2.5" fill="#ECEFF4" stroke="none" stroke-width="1.2" />
+  <rect x="874.0" y="422.0" width="44.4" height="13.0" rx="2.5" fill="#1B365D" stroke="none" stroke-width="1.2" />
+  <text x="1132.0" y="432.0" font-size="8.7" class="t-mono" text-anchor="start" fill="#1B365D"> 6.22 (160.9ms (6/6 PASS))</text>
+  <text x="866.0" y="453.5" font-size="9.4" class="t-body" text-anchor="end" fill="#111827">3060 PyTorch-Opt P (B4)</text>
+  <rect x="874.0" y="443.5" width="250.0" height="13.0" rx="2.5" fill="#ECEFF4" stroke="none" stroke-width="1.2" />
+  <rect x="874.0" y="443.5" width="39.2" height="13.0" rx="2.5" fill="#3B6296" stroke="none" stroke-width="1.2" />
+  <text x="1132.0" y="453.5" font-size="8.7" class="t-mono" text-anchor="start" fill="#3B6296"> 5.49 (182.0ms (6/6 PASS))</text>
+  <text x="866.0" y="475.0" font-size="9.4" class="t-body" text-anchor="end" fill="#111827">StyleGallery (Heavy Ref)</text>
+  <rect x="874.0" y="465.0" width="250.0" height="13.0" rx="2.5" fill="#ECEFF4" stroke="none" stroke-width="1.2" />
+  <rect x="874.0" y="465.0" width="3.5" height="13.0" rx="2.5" fill="#9F1239" stroke="none" stroke-width="1.2" />
+  <text x="1132.0" y="475.0" font-size="8.7" class="t-mono" text-anchor="start" fill="#9F1239"> 0.03 (30,400ms (0.03 img/s))</text>
+  <rect x="82.0" y="542.0" width="1268.0" height="34.0" rx="6" fill="#F4F6F9" stroke="#D1D5DB" stroke-width="1.0" />
+  <text x="716.0" y="563.0" font-size="10.1" class="t-body" text-anchor="middle" fill="#111827">F1 Key Finding: Closed-set CLEAVE generalizes to 38 unseen source artists (+10.24pp vs StyleGallery at matched content); 3060 bottlenecks are A0 (64%) &amp; P-Core (50%), with A3 &lt; 0.1%.</text>
+</svg>

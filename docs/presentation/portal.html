@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLEAVE Research Portal — 最新中文论文、12 页 PPT 与英文矢量插图</title>
+  <meta name="description" content="CLEAVE 阶段非对称信息控制与双核潜空间画作风格迁移：最新中文论文、12 页学术演示文稿（PPT）与精进英文论文矢量插图工作台。" />
+  <meta property="og:title" content="CLEAVE Research Portal" />
+  <meta property="og:description" content="CLEAVE 阶段非对称信息控制与双核潜空间画作风格迁移：最新中文论文、12 页学术演示文稿（PPT）与精进英文论文矢量插图工作台。" />
+  <style>
+    :root {
+      --bg: #F6F3ED;
+      --paper: #FBF9F5;
+      --white: #FFFFFF;
+      --ink: #16181D;
+      --ink2: #3F4652;
+      --muted: #6E7480;
+      --hair: #DED8CE;
+      --navy: #1B365D;
+      --teal: #0F766E;
+      --amber: #B45309;
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", "Inter", sans-serif;
+      --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top Institutional Navigation Rail */
+    header {
+      height: 54px;
+      background: var(--white);
+      border-bottom: 1px solid var(--hair);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      flex-shrink: 0;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.06em;
+      color: var(--navy);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .tabs {
+      display: flex;
+      align-items: stretch;
+      height: 54px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      padding: 0 16px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink2);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--navy);
+    }
+
+    .tab-btn.active {
+      color: var(--navy);
+      border-bottom-color: var(--navy);
+    }
+
+    .dl-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .dl-a {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink2);
+      border: 1px solid var(--hair);
+      background: var(--paper);
+      padding: 5px 10px;
+      border-radius: 4px;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .dl-a:hover {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    /* Main Panel Views */
+    main {
+      flex: 1;
+      position: relative;
+      min-height: 0;
+    }
+
+    .view {
+      display: none;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* View 1: PPT Iframe */
+    #view-ppt {
+      overflow: hidden;
+    }
+
+    #ppt-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* View 2: Editorial Paper Reader */
+    .paper-shell {
+      max-width: 880px;
+      margin: 28px auto 64px;
+      background: var(--white);
+      border: 1px solid var(--hair);
+      padding: 48px 56px;
+      box-shadow: 0 8px 28px rgba(18, 25, 38, 0.05);
+    }
+
+    .paper-body h1 {
+      font-size: 28px;
+      line-height: 1.32;
+      color: var(--navy);
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1.5px solid var(--navy);
+    }
+
+    .paper-body h2 {
+      font-size: 20px;
+      color: var(--navy);
+      margin: 30px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .paper-body h3 {
+      font-size: 16px;
+      color: var(--ink);
+      margin: 20px 0 8px;
+    }
+
+    .paper-body h4 {
+      font-size: 14.5px;
+      color: var(--teal);
+      margin: 16px 0 6px;
+    }
+
+    .paper-body p {
+      font-size: 14.8px;
+      line-height: 1.82;
+      color: var(--ink2);
+      margin-bottom: 12px;
+    }
+
+    .paper-body blockquote {
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background: var(--paper);
+      padding: 12px 16px;
+      margin: 14px 0 20px;
+      font-size: 13.2px;
+      color: var(--ink2);
+    }
+
+    .paper-body ul, .paper-body ol {
+      padding-left: 22px;
+      margin-bottom: 14px;
+    }
+
+    .paper-body li {
+      font-size: 14.5px;
+      line-height: 1.76;
+      color: var(--ink2);
+      margin-bottom: 6px;
+    }
+
+    .paper-body code {
+      font-family: var(--font-mono);
+      font-size: 12.6px;
+      background: #F1F5F9;
+      color: var(--navy);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    .paper-body .math-block {
+      background: var(--paper);
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      padding: 12px 16px;
+      margin: 14px 0;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      color: var(--navy);
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .paper-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 18px 0 20px;
+      font-size: 12.6px;
+      font-variant-numeric: tabular-nums;
+      display: block;
+      overflow-x: auto;
+    }
+
+    .paper-body th {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 8px 10px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .paper-body td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--hair);
+      color: var(--ink2);
+      vertical-align: top;
+    }
+
+    .paper-body figure {
+      margin: 22px 0 24px;
+      background: var(--paper);
+      border: 1px solid var(--hair);
+      padding: 14px;
+      border-radius: 6px;
+    }
+
+    .paper-body figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #FFFFFF;
+    }
+
+    .paper-body figcaption {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .paper-body hr {
+      border: none;
+      border-top: 1px solid var(--hair);
+      margin: 22px 0;
+    }
+
+    /* View 3: Vector Figures Gallery */
+    .gallery-shell {
+      max-width: 1360px;
+      margin: 24px auto 60px;
+      padding: 0 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .fig-card {
+      background: var(--white);
+      border: 1px solid var(--hair);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(18, 25, 38, 0.05);
+    }
+
+    .fig-card-head {
+      padding: 14px 20px;
+      background: var(--paper);
+      border-bottom: 1px solid var(--hair);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .fig-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .fig-card-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .fig-card-body {
+      padding: 18px;
+      background: #FFFFFF;
+      overflow-x: auto;
+    }
+
+    .fig-card-body img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    @media (max-width: 900px) {
+      .brand-sub, .dl-links { display: none; }
+      .paper-shell { padding: 24px 20px; margin: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-mark">CLEAVE</span>
+      <span class="brand-sub">V35 Final + R3/F1 · 2026-12-01</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-target="view-ppt" role="tab" aria-selected="true">演示文稿 PPT（12页）</button>
+      <button class="tab-btn" data-target="view-paper" role="tab" aria-selected="false">中文完整论文</button>
+      <button class="tab-btn" data-target="view-figs" role="tab" aria-selected="false">英文论文矢量图（4张）</button>
+    </nav>
+    <div class="dl-links">
+      <a class="dl-a" href="/docs/paper_zh/CLEAVE_paper_zh.md?download=1">下载 Markdown</a>
+      <a class="dl-a" href="/docs/paper_zh/CLEAVE_paper_zh.tex?download=1">下载 XeLaTeX</a>
+      <a class="dl-a" href="/docs/presentation/cleave_presentation.html?download=1">下载独立 PPT</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Tab 1: Interactive 12-Slide PPT -->
+    <section id="view-ppt" class="view active">
+      <iframe id="ppt-frame" src="/docs/presentation/cleave_presentation.html" title="CLEAVE 12-Slide Presentation"></iframe>
+    </section>
+
+    <!-- Tab 2: Rendered Updated Chinese Paper -->
+    <section id="view-paper" class="view">
+      <article class="paper-shell">
+        <div id="paper-content" class="paper-body">正在加载中文论文正文…</div>
+      </article>
+    </section>
+
+    <!-- Tab 3: English Publication SVG Figures Gallery -->
+    <section id="view-figs" class="view">
+      <div class="gallery-shell">
+        <div class="fig-card">
+          <div class="fig-card-head">
+            <div>
+              <div class="fig-card-title">Fig. 1 — Main System Architecture (English, Publication Vector SVG)</div>
+              <div class="fig-card-sub">docs/paper_zh/figures/fig1_cleave_architecture_en.svg · Stage-Asymmetric Information Control &amp; E→A3→P Dual-Core Transport</div>
+            </div>
+            <a class="dl-a" href="/docs/paper_zh/figures/fig1_cleave_architecture_en.svg?download=1">下载 SVG</a>
+          </div>
+          <div class="fig-card-body">
+            <img src="/docs/paper_zh/figures/fig1_cleave_architecture_en.svg" alt="CLEAVE Main Architecture (English)" />
+          </div>
+        </div>
+
+        <div class="fig-card">
+          <div class="fig-card-head">
+            <div>
+              <div class="fig-card-title">Fig. 2 — Cross600 2-Panel Pareto Frontier (DINO-C vs DINO-S &amp; CSD Top-1)</div>
+              <div class="fig-card-sub">docs/paper_zh/figures/fig2_pareto_frontier_en.svg · Closed-Set E/P &amp; Open-Reference CLEAVE-One vs Tier 1 &amp; Tier 2 External Baselines</div>
+            </div>
+            <a class="dl-a" href="/docs/paper_zh/figures/fig2_pareto_frontier_en.svg?download=1">下载 SVG</a>
+          </div>
+          <div class="fig-card-body">
+            <img src="/docs/paper_zh/figures/fig2_pareto_frontier_en.svg" alt="Cross600 Pareto Frontier" />
+          </div>
+        </div>
+
+        <div class="fig-card">
+          <div class="fig-card-head">
+            <div>
+              <div class="fig-card-title">Fig. 3 — Four Groups of Controlled Mechanistic Evidence (Cross600)</div>
+              <div class="fig-card-sub">docs/paper_zh/figures/fig3_mechanistic_evidence_en.svg · Stiefel Q32, Draft+A3 Source-Lock Breaking, Specialization vs Unified58M, S10B vs enc20</div>
+            </div>
+            <a class="dl-a" href="/docs/paper_zh/figures/fig3_mechanistic_evidence_en.svg?download=1">下载 SVG</a>
+          </div>
+          <div class="fig-card-body">
+            <img src="/docs/paper_zh/figures/fig3_mechanistic_evidence_en.svg" alt="Mechanistic Evidence" />
+          </div>
+        </div>
+
+        <div class="fig-card">
+          <div class="fig-card-head">
+            <div>
+              <div class="fig-card-title">Fig. 4 — Independent F1 Artist-Holdout-750 &amp; RTX 3060/4090 Efficiency Profiling</div>
+              <div class="fig-card-sub">docs/paper_zh/figures/fig4_f1_and_deploy_en.svg · 38 Unseen Artists Zero-Overlap Benchmark &amp; CUDA-Event Latency Breakdown</div>
+            </div>
+            <a class="dl-a" href="/docs/paper_zh/figures/fig4_f1_and_deploy_en.svg?download=1">下载 SVG</a>
+          </div>
+          <div class="fig-card-body">
+            <img src="/docs/paper_zh/figures/fig4_f1_and_deploy_en.svg" alt="F1 Artist Holdout and 3060 Profiling" />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Tab switching
+    const buttons = document.querySelectorAll('.tab-btn');
+    const views = document.querySelectorAll('.view');
+    let paperLoaded = false;
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.target;
+        buttons.forEach(b => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-selected', String(b === btn));
+        });
+        views.forEach(v => v.classList.toggle('active', v.id === targetId));
+        if (targetId === 'view-paper' && !paperLoaded) {
+          loadPaper();
+        }
+      });
+    });
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function formatInline(text) {
+      let s = escapeHtml(text);
+      // Inline code
+      s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+      // Bold
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      // Italic
+      s = s.replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
+      // Clean inline TeX wrappers for readable display
+      s = s.replace(/\$([^$]+)\$/g, (_, expr) => {
+        const clean = expr
+          .replace(/\\%/g, '%')
+          .replace(/\\text\{([^}]+)\}/g, '$1')
+          .replace(/\\mathrm\{([^}]+)\}/g, '$1')
+          .replace(/\\mathcal\{([^}]+)\}/g, '$1')
+          .replace(/\\mathbf\{([^}]+)\}/g, '$1')
+          .replace(/\\hat\{([^}]+)\}/g, '$1̂')
+          .replace(/\\tilde\{([^}]+)\}/g, '$1̃')
+          .replace(/\\top\b/g, 'ᵀ')
+          .replace(/\\to\b/g, '→')
+          .replace(/\\times\b/g, '×')
+          .replace(/\\le\b/g, '≤')
+          .replace(/\\ge\b/g, '≥')
+          .replace(/\\in\b/g, '∈')
+          .replace(/\\uparrow\b/g, '↑')
+          .replace(/\\downarrow\b/g, '↓')
+          .replace(/\\lambda\b/g, 'λ')
+          .replace(/\\tau\b/g, 'τ')
+          .replace(/\\sigma\b/g, 'σ')
+          .replace(/\\Sigma\b/g, 'Σ')
+          .replace(/\\mu\b/g, 'μ')
+          .replace(/\\gamma\b/g, 'γ')
+          .replace(/\\delta\b/g, 'δ')
+          .replace(/\\Delta\b/g, 'Δ')
+          .replace(/\\alpha\b/g, 'α')
+          .replace(/\\epsilon\b/g, 'ε')
+          .replace(/\\theta\b/g, 'θ')
+          .replace(/\\cdot\b/g, '·')
+          .replace(/\\dots\b/g, '…')
+          .replace(/\\left|\\right/g, '')
+          .replace(/\\[,!;]/g, ' ')
+          .replace(/\\\{/g, '{')
+          .replace(/\\\}/g, '}')
+          .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1)/($2)')
+          .replace(/\\sqrt\{([^}]+)\}/g, '√$1')
+          .replace(/_\{([^}]+)\}/g, '<sub>$1</sub>')
+          .replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>')
+          .replace(/_([A-Za-z0-9]+)/g, '<sub>$1</sub>')
+          .replace(/\^([A-Za-z0-9ᵀ]+)/g, '<sup>$1</sup>');
+        return `<span style="font-family:var(--font-mono);font-size:0.93em;color:#1B365D;">${clean}</span>`;
+      });
+      return s;
+    }
+
+    function renderMarkdown(md) {
+      const lines = md.split(/\r?\n/);
+      const out = [];
+      let i = 0;
+
+      while (i < lines.length) {
+        const line = lines[i];
+
+        // Blank line
+        if (!line.trim()) { i++; continue; }
+
+        // Horizontal rule
+        if (/^---+$/.test(line.trim())) {
+          out.push('<hr/>');
+          i++;
+          continue;
+        }
+
+        // Block math $$...$$
+        if (line.trim().startsWith('$$')) {
+          let expr = line.trim().replace(/^\$\$/, '').replace(/\$\$$/, '');
+          if (!line.trim().endsWith('$$') || line.trim() === '$$') {
+            i++;
+            while (i < lines.length && !lines[i].trim().endsWith('$$')) {
+              expr += ' ' + lines[i].trim();
+              i++;
+            }
+            if (i < lines.length) expr += ' ' + lines[i].trim().replace(/\$\$$/, '');
+          }
+          out.push(`<div class="math-block">${formatInline('$' + expr.trim() + '$')}</div>`);
+          i++;
+          continue;
+        }
+
+        // Image + optional italic caption on next line
+        const imgMatch = line.trim().match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+        if (imgMatch) {
+          const alt = escapeHtml(imgMatch[1]);
+          let src = imgMatch[2];
+          if (src.startsWith('figures/')) src = '/docs/paper_zh/' + src;
+          let cap = '';
+          if (i + 1 < lines.length && lines[i + 1].trim().startsWith('*') && lines[i + 1].trim().endsWith('*')) {
+            cap = formatInline(lines[i + 1].trim().slice(1, -1));
+            i++;
+          }
+          out.push(`<figure><img src="${escapeHtml(src)}" alt="${alt}"/>${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`);
+          i++;
+          continue;
+        }
+
+        // Headings
+        const hMatch = line.match(/^(#{1,4})\s+(.+)$/);
+        if (hMatch) {
+          const lvl = hMatch[1].length;
+          out.push(`<h${lvl}>${formatInline(hMatch[2])}</h${lvl}>`);
+          i++;
+          continue;
+        }
+
+        // Blockquote
+        if (line.startsWith('> ')) {
+          const bq = [];
+          while (i < lines.length && lines[i].startsWith('> ')) {
+            bq.push(formatInline(lines[i].slice(2)));
+            i++;
+          }
+          out.push(`<blockquote>${bq.join('<br/>')}</blockquote>`);
+          continue;
+        }
+
+        // Markdown Table
+        if (line.trim().startsWith('|') && i + 1 < lines.length && /^\|[\s:|-]+\|/.test(lines[i + 1].trim())) {
+          const parseRow = (r) => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+          const headers = parseRow(line);
+          i += 2; // skip header & separator
+          const rows = [];
+          while (i < lines.length && lines[i].trim().startsWith('|')) {
+            rows.push(parseRow(lines[i]));
+            i++;
+          }
+          let tbl = '<table><thead><tr>' + headers.map(h => `<th>${formatInline(h)}</th>`).join('') + '</tr></thead><tbody>';
+          for (const r of rows) {
+            tbl += '<tr>' + r.map(c => `<td>${formatInline(c.replace(/<br>/g, ' '))}</td>`).join('') + '</tr>';
+          }
+          tbl += '</tbody></table>';
+          out.push(tbl);
+          continue;
+        }
+
+        // Unordered list
+        if (/^[-*]\s+/.test(line.trim())) {
+          const items = [];
+          while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+            items.push(`<li>${formatInline(lines[i].trim().replace(/^[-*]\s+/, ''))}</li>`);
+            i++;
+          }
+          out.push(`<ul>${items.join('')}</ul>`);
+          continue;
+        }
+
+        // Ordered list
+        if (/^\d+\.\s+/.test(line.trim())) {
+          const items = [];
+          while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+            items.push(`<li>${formatInline(lines[i].trim().replace(/^\d+\.\s+/, ''))}</li>`);
+            i++;
+          }
+          out.push(`<ol>${items.join('')}</ol>`);
+          continue;
+        }
+
+        // Paragraph
+        const para = [];
+        while (
+          i < lines.length &&
+          lines[i].trim() &&
+          !/^(#{1,4}\s|>\s|\||[-*]\s|\d+\.\s|---|\$\$|!\[)/.test(lines[i].trim())
+        ) {
+          para.push(formatInline(lines[i].trim()));
+          i++;
+        }
+        out.push(`<p>${para.join(' ')}</p>`);
+      }
+      return out.join('\n');
+    }
+
+    async function loadPaper() {
+      const container = document.getElementById('paper-content');
+      try {
+        const res = await fetch('/docs/paper_zh/CLEAVE_paper_zh.md');
+        const md = await res.text();
+        container.innerHTML = renderMarkdown(md);
+        paperLoaded = true;
+      } catch (err) {
+        container.textContent = '加载论文失败：' + String(err);
+      }
+    }
+  </script>
+</body>
+</html>

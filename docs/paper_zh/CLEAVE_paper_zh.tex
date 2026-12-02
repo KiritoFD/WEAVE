@@ -1,0 +1,158 @@
+% !TEX program = xelatex
+\documentclass[10pt,twocolumn]{ctexart}
+\usepackage[a4paper,margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,multirow,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{caption}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=teal!60!black,
+  urlcolor=blue!55!black
+}
+\captionsetup{font=small,labelfont=bf}
+\newtheorem{proposition}{命题}
+
+\title{\textbf{CLEAVE：面向轻量化潜空间画作风格迁移的阶段非对称信息控制与双核流传输}}
+\author{WEAVE / CLEAVE 研究组\thanks{最新全量实证版本（2026-12-01），整合 V35 Final 闭集双核 P0--P9、V36/V37 开放域扩展 CLEAVE-One、R3 审稿核查 S1/S2/S3、独立未见艺术家基准 F1 Artist-Holdout-750 及 RTX 3060/4090 阶段剖析。配套英文插图见 \texttt{docs/paper\_zh/figures/}（建议使用 \texttt{svg} 或转换为 \texttt{pdf} 插入）。}}
+\date{2026年12月}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+高分辨率艺术画作风格迁移面临一个被忽视的结构性悖论：盲目扩大生成模型容量或保持高带宽直通通道，反而可能保留错误的源画派统计信息，诱发“源风格锁定”（Source-Lock）。在潜空间流匹配实证中，将自配对单流网络扩容 $260\times$（$0.13\text{M}\!\to\!34.2\text{M}$）虽可将纯噪声生成（$\tau_0=0$）的目标流派识别率从 $20.0\%$ 提升至 $49.3\%$，却在保结构的跨画派编辑点（$\tau_0=0.7$）反使目标识别率由 $10.67\%$ 跌至 $6.67\%$（$59\%$ 陷入源锁定）。为此，本文提出 \textbf{CLEAVE} 框架，确立\textbf{阶段非对称信息控制}（Stage-Asymmetric Information Control）原则：（1）\textbf{阶段 0（保真编码）}保留冻结艺术微调编码器 \texttt{A0}（$34.16\text{M}$；裁剪负对照 \texttt{enc20} 在 $4/6$ 质量门被拒）；（2）\textbf{Filter I（选择性二阶商过滤）}采用零 DINOv2 推理依赖的冻结 \texttt{ConvNeXt-Tiny} Stage-3（$12.35\text{M}$）与 Stiefel 极分解商投影 $Q_{32}^{\mathrm{cnx}}=\sqrt{N}UV^\top$，在满行秩条件下严格满足 $\frac{1}{N}Q Q^\top=I_{32}$，将线性 5 类通道 Gram 风格探针从 $91.33\%/95.67\%$ 压制至随机底噪 $20.67\%$（保留 $76.33\%$ 空间布局），配合 417 维 $K=8$ 子画派原型库进行场景路由；（3）\textbf{Filter II（非对称双核传输 $\text{E-Core}\!\to\!\text{Analytic A3}\!\to\!\text{P-Core}$）}解耦高内容单步快速路径（\texttt{E-Core} $11.13\text{M}$，1-NFE，零 \texttt{P-Core} 调用）与深度重绘路径（零参数 \texttt{Analytic A3} 正交频色对齐 + 去除 $64^2/32^2$ 高频跳连的 $44.54\text{M}$ \texttt{P-Core}，共 29 次流评估）；（4）\textbf{Filter III（紧凑剪枝解码）}将 SD-VAE 解码器裁剪 $78.5\%$ 参数量至 $10.66\text{M}$（\texttt{S10B}），在相同潜变量上反而提升 $+7.33\text{--}12.17\text{pp}$ CSD Top-1 并实现 $3.43\times$ 独立解码加速。在 \texttt{Cross600} 上，闭集 CLEAVE（生成+解码 $66.33\text{M}$）单步 \texttt{E-Core}（$\lambda=0.75$）即以 $45.33\%$ Top-1 超越 Seedream~4.5（$37.33\%$）与 StyTr$^2$（$39.50\%$），\texttt{E$\to$A3$\to$P} 达到 $69.67\%/91.17\%$（$s=1.00/1.50$），在 StyleGallery 内容锚点（$C=0.6113$）上领先 $+10.02\text{pp}$ Top-1（DINO-S 落后 $-0.0210$）。在 38 位未见艺术家的独立零重叠基准 \texttt{F1 Artist-Holdout-750} 上，\texttt{P} 分支在等内容上全面领先 StyTr$^2$（$+7.54\text{pp}$）与 AesPA-Net（$+28.75\text{pp}$），并与 StyleGallery 追平 DINO-S（$+0.0023$）的同时显著领先 $+10.24\text{pp}$ Top-1（95\% CI $[+6.81,+13.44]\text{pp}$）。系统在 RTX 4090 达 $33.1/14.3\text{ img/s}$，在 12GB RTX 3060 经 \texttt{A0 TRT FP16} 达 $16.35/6.22\text{ img/s}$ 并通过全部 $6/6$ 质量验收门。
+\end{abstract}
+
+\noindent\textbf{关键词：}画作风格迁移；潜空间流匹配；阶段非对称信息控制；Stiefel 极分解商空间；双核架构；解码器剪枝
+
+\section{引言}
+高分辨率画作风格迁移长期分化为两极：以 AdaIN~\cite{huang2017arbitrary}、StyTr$^2$~\cite{deng2022stytr2}、AesPA-Net~\cite{hong2023aespa} 为代表的轻量前馈模型虽速度快，却多局限于浅层统计对齐，难以完成写实油画向浮世绘木版或极简几何的跨画派重构；而以 StyleID~\cite{chung2024style}、StyleShot~\cite{gao2024styleshot}、StyleGallery~\cite{he2026stylegallery} 及大型编辑模型（Seedream~4.5、Qwen-Image-2.1T）为代表的扩散路线则需 $5\text{--}30\text{ s}$/图，难以在消费级单卡实时运行。
+
+我们在潜空间流匹配（Latent Flow Matching）~\cite{lipman2023flow} 中系统诊断了轻量与高质量难以兼得的根源，揭示了\textbf{“更多容量可能保留错误信息”}的三大反直觉现象：
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{$260\times$ 自配对扩容悖论}：将自配对单流网络从 $0.13\text{M}$ 扩至 $34.2\text{M}$ 时，$\tau_0=0$ 无源图生成 Top-1 由 $20.0\%$ 升至 $49.3\%$，但 $\tau_0=0.7$ 保结构跨画派编辑反由 $10.67\%$ 降至 $6.67\%$（$59\%$ 源风格锁定）。
+  \item \textbf{条件二阶 Gram 泄漏}：灰度化并做 32 维 PCA 或对角白化后，通道 $32\times 32$ 协方差的线性 5 类风格探针仍高达 $95.00\%\text{--}95.67\%$。
+  \item \textbf{编解码压缩的极端非对称性}：裁剪编码器 \texttt{enc20}（$19.23\text{M}$）导致 $4/6$ 质量门失败（$\Delta\mathrm{DINO\text{-}C}$ 达 $-0.0092$）；而裁剪解码器 \texttt{S10B}（$10.66\text{M}$，参数量 $-78.5\%$）在同潜变量上反使目标 Top-1 提升 $+7.33\text{--}12.17\text{pp}$ 且解码加速 $3.43\times$。
+\end{enumerate}
+
+基于此，本文提出 \textbf{CLEAVE} 阶段非对称信息控制框架，主要贡献包括：（i）确立编解码与条件传输的四阶段非对称容量配置规律；（ii）提出零 DINOv2 依赖的 \texttt{ConvNeXt-S3} Stiefel 极分解商过滤（Filter I）及 NS10 数值审计；（iii）设计解耦高内容单步与深度重绘的非对称双核 $\text{E-Core}\!\to\!\text{Analytic A3}\!\to\!\text{P-Core}$（Filter II）；（iv）在 \texttt{Cross600}、38 位未见艺术家 \texttt{F1 Artist-Holdout-750}、开放域 \texttt{CLEAVE-One} 与 RTX 3060/4090 上完成全链路统计与工程验证。
+
+\section{方法论：阶段非对称信息控制}
+CLEAVE 全常驻参数为 $112.84\text{M}$（生成+解码仅 $66.33\text{M}$，独立 E-Only 常驻 $68.3\text{M}$，推理零 DINOv2 依赖），总体英文架构见配套矢量图 \texttt{figures/fig1\_cleave\_architecture\_en.svg}。
+
+\subsection{阶段 0：保真潜空间编码（A0, 34.16M）}
+源图 $x_{\mathrm{src}}\in[0,1]^{3\times 512^2}$ 经冻结艺术微调 SD-VAE 编码器 \texttt{A0} 映射至缩放潜空间 $z_{\mathrm{src}}=0.18215\,\mathcal{E}_{\mathrm{A0}}(x_{\mathrm{src}})\in\mathbb{R}^{4\times 64\times 64}$。负对照 \texttt{enc20}（$19.23\text{M}$）在 \texttt{test750} 上导致 $\Delta\mathrm{DINO\text{-}C}\in[-0.0092,-0.0064]$、$\Delta\mathrm{LPIPS}\in[+0.0044,+0.0108]$（$4/6$ 门拒绝），证明编码端必须保留全容量并通过 \texttt{A0 TRT FP16} 提速。
+
+\subsection{阶段 1（Filter I）：Stiefel 极分解商空间与场景路由}
+从源图单通道亮度 $Y$ 提取高频结构图 $C_{64}$（$Y_{64}$+Sobel+LCN，供 \texttt{E-Core}）与粗布局图 $Y_{16}$（供 \texttt{P-Core}）；同时将 $[Y,Y,Y]_{256^2}$ 送入冻结 \texttt{ConvNeXt-Tiny} Stage-3（$12.35\text{M}$）得到 $F\in\mathbb{R}^{384\times 256}$，经训练集 PCA 基 $W_{32}^{\mathrm{cnx}}$ 投影并空间中心化得 $\tilde{Z}=U\Sigma V^\top\in\mathbb{R}^{32\times 256}$，定义 Stiefel 极因子：
+\begin{equation}
+  Q_{32}^{\mathrm{cnx}} = \sqrt{N}\, U V^\top \in \mathbb{R}^{32\times N}, \quad N=256.
+\end{equation}
+
+\begin{proposition}[二阶通道 Gram 精确中和]
+当 $\mathrm{rank}(\tilde{Z})=32$ 时，$Q_{32}^{\mathrm{cnx}}$ 是 $\min_{Q}\|Q-\tilde{Z}\|_F^2$ 约束于 $\frac{1}{N}QQ^\top=I_{32}$ 的唯一极小解，且自动满足 $Q_{32}^{\mathrm{cnx}}\mathbf{1}=\mathbf{0}$。
+\end{proposition}
+
+需要明确边界：$Q_{32}^{\mathrm{cnx}}$ 严格中和的是\textbf{二阶中心化通道 Gram 协方差}（将 5 类线性探针由 $95.67\%$ 压降至 $20.67\%$，同时保留 $76.33\%$ 空间布局），而非宣称消除高阶构图中的全部语义风格线索。部署态采用 10 步 Newton-Schulz（NS10）替代 SVD，R3 S3 的 650 样本数值审计确认全部满行秩、零非有限值，同 FP32 输入下 NS10 vs SVD 的 RMSE 均值仅 $5.118\times 10^{-5}$（P95 $9.135\times 10^{-5}$），FP16 部署态 vs 全 FP32 SVD 为 $0.004296$。
+
+目标流派条件由训练集内部 $k$-NN-30 核心流形上的 $K=8$ 球面聚类原型库提供（417 维：27 维 Oklab + 6 维 3 层 Haar + 384 维 RGB \texttt{ConvNeXt-S3} 均值），推理期由源图 $4\times 4$ 灰度键路由最适配子原型 $p_k$ 及统计先验。
+
+\subsection{阶段 2（Filter II）：非对称双核传输（E $\to$ A3 $\to$ P）}
+\textbf{独立 E-Core（$11.13\text{M}$，1-NFE）}：采用 2,800 步 EMA 的 \texttt{UnifiedHybridUNet}，以残差形式 $z_E(\lambda)=z_{\mathrm{src}}+\lambda\Delta z_E(z_{\mathrm{src}},C_{64},Q_{32}^{\mathrm{cnx}},p_k)$ 输出。在 $\lambda\le 0.75$ 高内容区间直接独立解码（0 次 \texttt{P-Core} 调用，精确 $\lambda=0$ 恒等性）；在深度重绘路径则充当毫秒级目标流形初稿，将潜变量移出源画派吸引盆。
+
+\textbf{零参数 Analytic A3}：以潜空间单位亮度向量 $\hat{w}_Y$ 定义正交投影 $P_Y=\hat{w}_Y\hat{w}_Y^\top$ 与色度投影 $P_C=I_4-P_Y$，用可分离 $19\times 19$ 高斯核（$\sigma=4.5$）拆分亮度高低频，完整保留高频 $L_{\mathrm{high}}$ 并对 $L_{\mathrm{low}}$ 与 $P_C z_E$ 执行目标子画派仿射匹配，仅耗 $0.21\text{ ms}$（RTX 3060 占比 $0.09\%$）。
+
+\textbf{瓶颈单点注入 P-Core（$44.54\text{M}$）}：\texttt{PCoreSLFUNet}（3,500 步 EMA）\textbf{去除全部 $64^2/32^2$ 编码器跳连}，仅在 $16\times 16$ 瓶颈层注入 $(Y_{16},\gamma Q_{32}^{\mathrm{cnx}},p_k)$，以 Noise-to-Data FM + Pseudo-Huber（$\delta=0.05$）+ 85\% 核心 $k$-NN / 15\% Pool~C 反向真实配对 + 可微 \texttt{S10} 像素 VGG/CNX Patch-SWD 联合训练。推理采用四分支解耦 CFG（\texttt{ws\_mul=1, wc\_mul=1.2, dtau0=-0.05}）与名义 6 步 DPM-2M（含首步中点修正，精确计为 $7\times 4=28$ 次 P 评估 + $1$ 次 E 评估 = \textbf{29 次总流评估}）。E-Only 与 E$\to$P 交界为离散切换（$\mathrm{RMSE}=0.1935$），不宣称无缝连续。
+
+\subsection{阶段 3（Filter III）与开放域扩展 CLEAVE-One}
+\textbf{紧凑解码器 S10B（$10.66\text{M}$）}：由 $49.49\text{M}$ SD-VAE 解码器经 Taylor 结构化剪枝（\textbf{参数量 $-78.5\%$}，通道宽度 $[64,128,192,256]$）与 L1/LPIPS 恢复得到，内置且恰好应用一次 \texttt{post\_quant\_conv}（输入潜变量先 $/0.18215$）。在相同 P8 潜变量上实现 $+7.33\text{--}12.17\text{pp}$ Top-1 增益与 $3.43\times$ 独立解码加速（注：R3 S3 方向对比度差为 $-0.0148$，故严谨表述为固定潜变量目标识别率实证提升）。
+
+\textbf{开放域扩展 CLEAVE-One（V36）}：在剔除全部 Core-5 画派的 131 流派 $76{,}319$ 张画作上训练 $45.22\text{M}$ P-Core + $0.94\text{M}$ \texttt{StyleMLPEncoder}，配免训练 \texttt{Reference-A3}（$6\times 3=18$ 次 P 评估）。
+
+\section{实验与核心结果}
+
+\subsection{Cross600 主基准与外部方法对比}
+表~\ref{tab:cross600} 汇报完整 \texttt{Cross600} 与单独拆分的 \texttt{Same150} 结果（对应英文前沿图 \texttt{figures/fig2\_pareto\_frontier\_en.svg}）。独立 \texttt{E-Core}（$\lambda=0.75$）以 $45.33\%$ Top-1 / $0.7204$ DINO-C 超越商用 Seedream~4.5（$37.33\%$）与 StyTr$^2$（$39.50\%$）；\texttt{E$\to$A3$\to$P} 在 $s=0.72$（R3 S1 配对自助法）显著胜过 Qwen-Image-2.1T（$\Delta\mathrm{DINO\text{-}S}=+0.0342$ $[+0.0109,+0.0554]$，$\Delta\mathrm{Top\text{-}1}=+9.17\text{pp}$），在 $s=1.00/1.50$ 达 $69.67\%/91.17\%$（$s=0.85$ 错标签对照仅 $1.50\%$，因果差 $+56.33\text{pp}$）。在 StyleGallery 的 \texttt{Cross600} 内容锚点（$C=0.6113$）上，闭集 CLEAVE 达 $62.52\%$ Top-1（\textbf{$+10.02\text{pp}$}，R3 抽样差 $+10.05\text{pp}$ $[+7.08,+13.01]$），但 DINO-S 落后 $-0.0210$（$0.5394$ vs $0.5604$）。
+
+\begin{table}[t]
+\centering
+\caption{\texttt{Cross600}（512$^2$）主基准核心对比（完整表见 Markdown 版）。}
+\label{tab:cross600}
+\setlength{\tabcolsep}{3.0pt}
+\scriptsize
+\begin{tabular}{@{}lccccr@{}}
+\toprule
+\textbf{方法 / 工作点} & \textbf{Top-1}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \textbf{DINO-C}$\uparrow$ & \textbf{LPIPS}$\downarrow$ & \textbf{img/s} \\
+\midrule
+StyTr$^2$ (Tier 1) & 39.50\% & 0.4074 & 0.7023 & 0.7386 & 0.33 \\
+AesPA-Net (Tier 1) & 31.00\% & 0.4661 & 0.6075 & 0.6247 & 0.54 \\
+Seedream 4.5 (Tier 2) & 37.33\% & 0.3885 & 0.7343 & 0.5202 & 0.05 \\
+Qwen-Img-2.1T (Tier 2) & 42.17\% & 0.4660 & 0.7016 & 0.6256 & 0.06 \\
+StyleGallery (Tier 2) & 52.50\% & 0.5604 & 0.6113 & 0.5576 & 0.03 \\
+StyleShot (Tier 2) & \textbf{92.62\%} & 0.5750 & 0.3569 & 0.7697 & 0.04 \\
+\midrule
+CLEAVE-One ($\tau_0=0.50$) & 43.83\% & 0.4836 & 0.6399 & 0.5756 & 14.05 \\
+CLEAVE-One ($\tau_0=0.35$) & 54.83\% & 0.5047 & 0.5624 & 0.6323 & 14.05 \\
+\midrule
+E-Only ($\lambda=0.50$) & 31.67\% & 0.4210 & \textbf{0.8141} & \textbf{0.4041} & 33.1 \\
+E-Only ($\lambda=0.75$) & 45.33\% & 0.4671 & 0.7204 & 0.4734 & 33.1 \\
+E$\to$P ($s=0.60$) & 38.83\% & 0.4636 & 0.7813 & 0.4700 & 14.3 \\
+E$\to$P ($s=0.85$) & 57.83\% & 0.5261 & 0.6514 & 0.5473 & 14.3 \\
+E$\to$P ($s=1.00$) & 69.67\% & 0.5597 & 0.5502 & 0.5960 & 14.3 \\
+E$\to$P ($s=1.50$) & \textbf{91.17\%} & \textbf{0.5919} & 0.3435 & 0.7233 & 14.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{四组受控机制消融（图 3）}
+（1）\textbf{Stiefel $Q_{32}$ 双种子对照（P3/P4）}：线性 Gram 探针由 $95.67\%$（Whiten-32）降至 $20.67\%$，$s=1.00$ Top-1 稳定提升 $+4.83 / +6.67\text{pp}$（DINO-S $+0.0153/+0.0159$，CI 排除 0）；（2）\textbf{初稿与 A3 解锁源锁定（P1，固定 44.5M P）}：原始源起点 $10.17\%$、色度对齐 $17.17\%$、E 初稿跃升至 $66.17\%$（$+49.00\text{pp}$）、加 A3 至 $69.00\%$（$+0.0086$ DINO-S），$2\times 2$ 交叉错初稿跌至 $3.67\%$、错 P 跌至 $53.00\%$；（3）\textbf{容量与专一化（Stage C / P9e / R3 B3）}：22.3M$\to$44.5M 使 $s=1.50$ 由 $76.00\%$ 升至 $91.17\%$；专一化 E+P（$55.67\text{M}$）在 $C=0.50$（$76.47\%$ vs $55.63\%$）与 $s=1.50$（$91.17\%$ vs $74.67\%$）均大幅胜过等预算单核 \texttt{Unified58M}（$58.04\text{M}$）；R3 B3 $2\times 2$ 析因在 $s=1.00$ 检出显著正交互 $+4.83\text{pp}$ $[+2.33,+7.50]$（$s=0.85$ 跨零，属区间依赖）；（4）\textbf{固定潜变量解码（P9b）}：\texttt{S10B} 在 \texttt{l090/s085/s100/s150} 较 49.5M SD-VAE 分别提升 $+9.17/+7.33/+12.17/+8.33\text{pp}$，亦优于 49.5M WikiArt-FT。
+
+\subsection{独立未见艺术家基准：F1 Artist-Holdout-750（2026-11-30）}
+在 38 位未见艺术家、29 个非 Core-5 流派的 750 项零重叠任务上（表~\ref{tab:f1}），成对聚类自助法显示：闭集 \texttt{P} 分支在 StyleGallery 内容锚点（$C=0.6994$）上取得 \textbf{Target Top-1 $+10.24\text{pp}$ $[+6.81,+13.44]$}、\textbf{LPIPS $-0.0178$ $[-0.0277,-0.0081]$} 且 \textbf{DINO-S 持平 $+0.0023$ $[-0.0064,+0.0105]$}；同时显著支配 StyTr$^2$（$+7.54\text{pp}$ Top-1 / $+0.0555$ DINO-S）与 AesPA-Net（$+28.75\text{pp}$ / $+0.1092$）；错标签因果控制差达 $+60.80\text{pp}$（$72.13\%$ vs $11.33\%$）。开放域 \texttt{CLEAVE-One} 显著优于 AesPA-Net（$+7.91\text{pp}$），但仍在实例级指标落后于 StyleGallery（$\Delta\mathrm{Inst\text{-}DINO\text{-}S}=-0.0886$）；\texttt{V37} 单参考 E-Core 扩展因目标 $Q_{32}$ 梯度占比 $81.14\%$ 导致快捷坍缩而被拒绝。探索性 VLM（Qwen3.8-27B）显示闭集 $s=0.85$ 在内容（$4.547$）与洁净度（$3.893$）上高于 StyleGallery（$4.067/3.360$），但负于 Seedream~4.5（$9:27$），且 R3 N1 未过校准，故仅作探索性参考。
+
+\begin{table}[t]
+\centering
+\caption{\texttt{F1 Artist-Holdout-750}（38 未见艺术家，$n=750$）核心结果。}
+\label{tab:f1}
+\setlength{\tabcolsep}{3.0pt}
+\scriptsize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{F1 实验臂} & \textbf{DINO-C}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \textbf{Top-1}$\uparrow$ & \textbf{LPIPS}$\downarrow$ \\
+\midrule
+F1\_StyTr2 & 0.7657 & 0.4669 & 50.93\% & 0.5603 \\
+F1\_AesPA & 0.5967 & 0.4841 & 43.47\% & 0.5885 \\
+F1\_StyleGallery & 0.6994 & 0.5528 & 53.47\% & 0.5078 \\
+\midrule
+F1\_CLEAVE\_E ($\lambda=0.75 / 1.00$) & 0.7945 / 0.6304 & 0.4952 / 0.5327 & 54.93 / 73.07\% & 0.3657 / 0.5355 \\
+F1\_CLEAVE\_PE ($s=0.85 / 1.00$) & 0.7071 / 0.5975 & 0.5522 / \textbf{0.5932} & 63.07 / 72.13\% & 0.4854 / 0.5496 \\
+F1\_CLEAVE\_PE ($s=1.50$) & 0.3987 & \textbf{0.6183} & \textbf{93.87\%} & 0.7036 \\
+F1\_CLEAVE\_PE ($s=1.00$ 错控) & 0.6005 & 0.5167 & 11.33\% & 0.5491 \\
+F1\_CLEAVE\_One ($\tau_0=0.50$) & 0.5181 & 0.5182 & 56.93\% & 0.5923 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{端到端效率与 RTX 3060/4090 部署验收}
+在 RTX 4090 上，暖机 RGB$\to$RGB 端到端吞吐在 B16 下分别达 $33.1\text{ img/s}$（E-Only，$30.2\text{ ms}$）与 $14.3\text{ img/s}$（E$\to$P，$69.8\text{ ms}$，峰值显存 $6.52\text{ GB}$）。在 12GB RTX 3060 上，纯 PyTorch \texttt{Optimized} 达 $12.31/5.49\text{ img/s}$（$81.2/182.0\text{ ms}$），\texttt{A0 TRT FP16} 进一步提速至 \textbf{$16.35/6.22\text{ img/s}$}（$61.15/160.87\text{ ms}$），均通过全部 $6/6$ \texttt{test750} 非劣效质量门（$|\Delta\mathrm{DINO\text{-}C}|\le 0.0004$，$|\Delta\mathrm{Top\text{-}1}|\le 0.83\text{pp}$）。2026-12-01 的 CUDA-Event 阶段剖析显示：3060 上 E-Only（$115.2\text{ ms}$）瓶颈在 \texttt{A0}（$64.3\%$）与 \texttt{S10B}（$27.2\%$），\texttt{E-Core} 仅占 $4.7\%$；E$\to$P（$230.1\text{ ms}$）中 \texttt{P-Core} 占 $50.1\%$、\texttt{A0} 占 $32.3\%$、\texttt{S10B} 占 $13.5\%$，\texttt{Analytic A3} 仅占 $0.09\%$（$0.21\text{ ms}$）。我们明确拒绝 \texttt{enc20} 与单分支 CFG 蒸馏（质量门不通过），暂缓全量采用 \texttt{Fast-5}（Same150 置信区间跨阈）。
+
+\section{局限性与结论}
+CLEAVE 仍有四项清晰边界：（1）\texttt{Cross600} 上 DINO-S 落后 StyleGallery $-0.0210$，早期文艺复兴与浮世绘需较强重绘；（2）E$\to$P 交界呈离散切换（$\mathrm{RMSE}=0.1935$）；（3）开放域 \texttt{CLEAVE-One} 在内容分与实例风格上仍落后于重型扩散匹配；（4）VLM 盲评仍属未校准探索。总体而言，CLEAVE 证明了阶段非对称信息控制（保真编码、Stiefel 二阶商过滤、非对称双核传输与紧凑剪枝解码）能够在仅 $66.33\text{M}$ 生成+解码参数下，于标准基准、未见艺术家独立测试与消费级 GPU 部署上实现质量与效率的协同突破。
+
+\begin{thebibliography}{99}\scriptsize
+\bibitem{huang2017arbitrary} X. Huang and S. Belongie, ``Arbitrary style transfer in real-time with adaptive instance normalization,'' \emph{ICCV}, 2017.
+\bibitem{deng2022stytr2} Y. Deng et al., ``StyTr$^2$: Image style transfer with transformers,'' \emph{CVPR}, 2022.
+\bibitem{hong2023aespa} K. Hong et al., ``AesPA-Net: Aesthetic pattern-aware style transfer networks,'' \emph{ICCV}, 2023.
+\bibitem{chung2024style} J. Chung et al., ``Style injection in diffusion,'' \emph{CVPR}, 2024.
+\bibitem{gao2024styleshot} J. Gao et al., ``StyleShot: A snapshot on any style,'' \emph{arXiv:2407.01414}, 2024.
+\bibitem{he2026stylegallery} Z. He et al., ``StyleGallery: Training-free diffusion style transfer,'' 2026.
+\bibitem{lipman2023flow} Y. Lipman et al., ``Flow matching for generative modeling,'' \emph{ICLR}, 2023.
+\end{thebibliography}
+
+\end{document}

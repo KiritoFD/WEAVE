@@ -19,34 +19,34 @@ Supplementary Material for WEAVE
 The main paper directory is aaai2027_v4. The supplement                 are separated from diagnostic and historical runs retained for
 is aligned with the main-paper Table 1, Figure 5, and the               traceability.
 method/ablation narrative current as of the AAAI v4 packet.
-The formal source of record is:                                           · docs/reproduction/internal_dynamics_
+The formal source of record is:                                           ï¿½ docs/reproduction/internal_dynamics_
                                                                             early_stop.csv: compact internal-dynamics curve.
-  · aaai2027_v4/paper.tex: main claims, tables, and
+  ï¿½ aaai2027_v4/paper.tex: main claims, tables, and
     captions.                                                              All paths above are relative to <REPO_ROOT>/WEAVE.
                                                                         All artifacts are referred to by logical paths so that the supple-
-  · aaai2027_v4/fig_data/dino_main.json:                                ment is portable across storage layouts.
+  ï¿½ aaai2027_v4/fig_data/dino_main.json:                                ment is portable across storage layouts.
     DINO metric sidecar used by the figure scripts.
                                                                         Directory Audit and Cleanup Policy
-  · aaai2027_v4/fig_data/method_probes.
+  ï¿½ aaai2027_v4/fig_data/method_probes.
     json: model-probe sidecar.                                          Before writing this supplement, the paper directory and the
                                                                         full experiment tree were audited rather than treated as a
-  · experiments/architecture/hf_oriented_                               single opaque result folder. The audited exp tree contained
+  ï¿½ experiments/architecture/hf_oriented_                               single opaque result folder. The audited exp tree contained
     internal_early_stop.json: D5 paper training                         111 experiment directories, 662 JSON files, 482 CSV files,
     configuration.                                                      and 43 log files. The formal supplement only cites records
                                                                         that are needed to reproduce the paper packet. Historical and
-  · runs/submission/hf_oriented_internal_                               failed experiments are retained in the ledger as diagnostic
+  ï¿½ runs/submission/hf_oriented_internal_                               failed experiments are retained in the ledger as diagnostic
     early_stop/config.json: frozen merged run                           context, but they are not used as source-of-truth for the main
     configuration.                                                      claims. The source checkout was also audited and found to be
                                                                         an active research worktree rather than a clean release tree: it
-  · runs/submission/hf_oriented_internal_                               contained hundreds of uncommitted deletions, modifications,
+  ï¿½ runs/submission/hf_oriented_internal_                               contained hundreds of uncommitted deletions, modifications,
     early_stop/logs/training_*.csv: training                            and untracked probe/supplement artifacts. For that reason, this
     and internal-probe log.                                             supplement uses committed paper files, frozen run snapshots,
                                                                         and explicit probe summary sidecars as its source of record
-  · exp/model_probe/inf_timing/generation_                              instead of relying on the ambient working-tree state.
+  ï¿½ exp/model_probe/inf_timing/generation_                              instead of relying on the ambient working-tree state.
     only_timing_summary.json: generation-only
     timing record.
 
-  · docs/model_probe/target_hf_delta_
+  ï¿½ docs/model_probe/target_hf_delta_
     eval_summary.json: aggregate target-HF route
     probe metrics.
 
@@ -131,7 +131,7 @@ Paper Directory Contents                                        are compressed b
 
 The aaai2027_v4 directory contains the submission               R5-WikiArt. The broader WikiArt board evaluates style-
 source, generated figures, figure sidecars, and build scripts.  family generalization. The full evaluation space is all 20
-The 13 files in fig_data are treated as figure/data sidecars    WikiArt families with 20×20×30 = 12000 ordered pairs. For
+The 13 files in fig_data are treated as figure/data sidecars    WikiArt families with 20ï¿½20ï¿½30 = 12000 ordered pairs. For
 rather than raw experiment roots:                               the cross-method main table, external baselines are reported
                                                                 on the same 750-pair subset, while the WEAVE checkpoint
                                                                 is also used to validate broader family coverage.
@@ -217,10 +217,10 @@ Dataset integrity checks. The dataloader assumes every             Schedule     
 style directory contains latent tensors encoded with the same      Weight decay           96
 VAE, style labels are derived from directory names, and the        Gradient clipping      1
 train/test split is not mixed. A minimal integrity pass should     Precision              AdamW, fused when available
-check style directory names, count consistency, latent tensor      Channels-last layout   2.0 × 10-4
-shape and scale, absence of generated images in reference          Torch compile          1.0 × 10-5
+check style directory names, count consistency, latent tensor      Channels-last layout   2.0 ï¿½ 10-4
+shape and scale, absence of generated images in reference          Torch compile          1.0 ï¿½ 10-5
 caches, and whether the pairing cache was built from training      Workers                cosine
-latents rather than held-out test images. If a dataset is moved,   Checkpoint interval    1.0 × 10-4
+latents rather than held-out test images. If a dataset is moved,   Checkpoint interval    1.0 ï¿½ 10-4
 only root paths should change; style names, cache names,           Internal probe batch   1.0
 and board construction should remain byte-identical or be                                 bf16 AMP
 regenerated from the same scripts.                                                        enabled
@@ -306,7 +306,7 @@ Internal-Dynamics Probe                                                         
 For a fixed latent minibatch, the implementation performs one
 backward pass for the LL loss and one for the summed LH/HL                                          1.95
 loss. Gradients are aggregated over the shared input, attention,  loss
-AdaLN, and feed-forward modules. The target-HF route and                                                                LR ×104
+AdaLN, and feed-forward modules. The target-HF route and                                                                LR ï¿½104
 ordinary HF heads are measured separately. The model runs                                                                                                                           seconds
 in evaluation mode during the probe, no optimizer step is         1.30                              1.90                                                                                     10
 taken, and torch.random.fork_rng restores CPU and
@@ -362,7 +362,7 @@ evaluation.py   bone, oriented target-HF route, heads,          effect: VAE comp
 aaai2027_v4/*.  Implements Haar DWT/IDWT and sub-               or affine in latent coordinates.
 py              band packing/unpacking used by train-
                 ing and inference.                                 As a matched nonlinear check, we train the same four-
-                Generates ordered board outputs, de-            layer 1×1 conditional MLP in both representations for 1,500
+                Generates ordered board outputs, de-            layer 1ï¿½1 conditional MLP in both representations for 1,500
                 codes VAE latents, builds/loads caches,         optimizer steps and three seeds. Both versions use width
                 computes CLIP/LPIPS, and writes                 64, SiLU activations, identical request batches and sampled
                 summaries.                                      spatial positions, and the same RGB content/style means
@@ -372,35 +372,35 @@ py              band packing/unpacking used by train-
    Implementation details that materially affect reproduction
 are:                                                            Representation                 Endpoint NMSE
 
- · Latent scale: the VAE latent scale factor is 0.18215.        Pixel                          0.0327 ± 0.0004
-                                                                VAE latent                     0.3126 ± 0.0041
- · Subband contract: LL carries structure/color anchor
+ ï¿½ Latent scale: the VAE latent scale factor is 0.18215.        Pixel                          0.0327 ï¿½ 0.0004
+                                                                VAE latent                     0.3126 ï¿½ 0.0041
+ ï¿½ Subband contract: LL carries structure/color anchor
    information, while LH/HL/HH carry high-frequency style          The latent curve plateaus near its closed-form affine resid-
    statistics.                                                  ual, whereas Pixel continues toward the target.
 
- · Prediction target: training predicts latent-space veloc-        Figure 3(b) uses a spatial TinyUNet with approximately
+ ï¿½ Prediction target: training predicts latent-space veloc-        Figure 3(b) uses a spatial TinyUNet with approximately
    ity/endpoint transport rather than RGB pixels.               7.6M parameters, 480 training pairs, 30 epochs, and three
                                                                 seeds. All variants use the same global velocity MSE. Pixel
- · Output heads: the compact network supervises                 and plain latent transport use the RGB-AdaIN endpoint in
+ ï¿½ Output heads: the compact network supervises                 and plain latent transport use the RGB-AdaIN endpoint in
    LL/LH/HL heads in the audited paper config. HH partici-      their respective representations; the third variant changes only
    pates in target/statistics construction and endpoint align-  the latent endpoint to LL from the source and LH/HL/HH
    ment.                                                        from the style.
 
- · Evaluation separation: generation, VAE decode, CPU           Transport setting                      Final NMSE Seeds
+ ï¿½ Evaluation separation: generation, VAE decode, CPU           Transport setting                      Final NMSE Seeds
    image materialization, CLIP/DINO/LPIPS metrics, and
-   CSV writing are timed separately.                            Pixel, RGB-AdaIN endpoint      0.0418 ± 0.0029 3
+   CSV writing are timed separately.                            Pixel, RGB-AdaIN endpoint      0.0418 ï¿½ 0.0029 3
 
- · Cache safety: reference feature caches are derived from      VAE latent, RGB-AdaIN endpoint 0.3542 ± 0.0060 3
+ ï¿½ Cache safety: reference feature caches are derived from      VAE latent, RGB-AdaIN endpoint 0.3542 ï¿½ 0.0060 3
    held-out style banks and may be rebuilt; they should not
    be copied from generated-output folders.
 
-            Information-Flow Diagnosis                          VAE latent, spectral endpoint  0.0086 ± 0.0004 3
+            Information-Flow Diagnosis                          VAE latent, spectral endpoint  0.0086 ï¿½ 0.0004 3
 
-Closed-form Pixel­Latent Representability                          The frequency-decoupled endpoint is substantially easier
+Closed-form Pixelï¿½Latent Representability                          The frequency-decoupled endpoint is substantially easier
                                                                 for the same network to regress. This is an internal learnability
 We test whether appearance changes that are simple in RGB       result, not an external image-quality comparison.
 remain simple after VAE encoding, without training a net-
-work. The test uses 96 source-disjoint requests at 256×256      Latent Subband Statistics
+work. The test uses 96 source-disjoint requests at 256ï¿½256      Latent Subband Statistics
 resolution. For each request, we construct four RGB targets:
 a channel-wise color shift, AdaIN, WCT, and a channel-wise      We apply one-level orthonormal Haar decomposition to 5,000
 gamma curve. The target latent is the deterministic posterior-  deterministic SD1.5 EMA-VAE latents from five Distinct5
@@ -408,14 +408,14 @@ mean encoding of that same transformed image; posterior         styles. For each
 sampling is not used.                                           latent energy. Style separability uses 500 latents (100 per
                                                                 style): the scalar response is the per-image mean absolute
    In each representation, we independently solve the optimal   coefficient in each band, and the reported 2 is the one-way
-cross-channel 1×1 affine map by least squares over all spatial  ANOVA effect size of the style label.
+cross-channel 1ï¿½1 affine map by least squares over all spatial  ANOVA effect size of the style label.
 positions of each request. We report its squared endpoint
 residual divided by the true endpoint-displacement energy.
 Band  Mean energy        p5    p95     Style 2                    Route           Signal path          Probe reading
                                                                   Baseline style  style_id  style
 LL             0.659  0.459  0.904        0.436                   memory          memory  cross-       Coarse style prior.
 LH             0.115  0.032  0.184        0.270                                   attention            Gates stay near
-HL             0.125  0.038  0.201        0.375                   Global target-                       0.056­0.061, but re-
+HL             0.125  0.038  0.201        0.375                   Global target-                       0.056ï¿½0.061, but re-
 HH             0.101  0.021  0.171        0.499                   token fusion    target latent  all   moving this route
                                                                                   style tokens  back-  hurts full metrics,
    Because Haar is orthonormal, the energy shares are directly    Raw spatial     bone                 so it is useful but
@@ -437,9 +437,9 @@ over training.                                                                  
 
 LL    LL loss HF loss        gLL2 gHF 2
 
-0.3 3.03×10-2         1.144  0.592     1.611
-1.0 2.94×10-8                          2.113
-                      1.144 4.27×10-7
+0.3 3.03ï¿½10-2         1.144  0.592     1.611
+1.0 2.94ï¿½10-8                          2.113
+                      1.144 4.27ï¿½10-7
 
    Uniform weighting reaches a nearly zero LL residual and           The strongest negative control is the raw spatial target-HF
 LL gradient while its HF state is essentially unchanged. The      route. It raises DINO-S and CLIP-S, which shows that the
@@ -450,15 +450,15 @@ capacity as the cause.                                            improvement. I
                                                                   therefore compresses target high frequencies into coordinate-
 Boundary of the HH-path diagnostic. Across 50 cross-              free subband codes before they reach the HF velocity heads.
 style pairs, the directly comparable output correlations
-are 0.0245 ± 0.0108 for an HH-head reconstruction and             Probe Protocol and Result Ledger
-0.0238 ± 0.0115 for AdaIN; magnitude correlations are re-
-spectively 0.0316±0.0119 and 0.0294±0.0137. Thus this test        All probe rows below fine-tune from the same
+are 0.0245 ï¿½ 0.0108 for an HH-head reconstruction and             Probe Protocol and Result Ledger
+0.0238 ï¿½ 0.0115 for AdaIN; magnitude correlations are re-
+spectively 0.0316ï¿½0.0119 and 0.0294ï¿½0.0137. Thus this test        All probe rows below fine-tune from the same
 finds no meaningful increase in output-level target topology      brk_a_ll03_10ep checkpoint family and are evaluated
 from the HH head. Its velocity correlates with the supervised     on the D5-512 board with the canonical DINOv2-small met-
-HH displacement (0.2086 ± 0.1275), but AdaIN has no corre-        rics. The rows are diagnostic architecture probes; they are not
+HH displacement (0.2086 ï¿½ 0.1275), but AdaIN has no corre-        rics. The rows are diagnostic architecture probes; they are not
 sponding velocity variable, so these quantities should not be     mixed into the main table unless the corresponding architec-
 divided into a leakage factor. We therefore treat the HH-head     ture is fully rerun under the paper protocol.
-choice as the style­content trade-off reported by the ablation,
+choice as the styleï¿½content trade-off reported by the ablation,
 not as evidence of inevitable geometric leakage.
 
    The probe campaign was designed to answer a narrower
@@ -482,7 +482,7 @@ enter the velocity predictor as an image-specific condition.
 target_hf_delta_ft15, ep6           0.4827    0.7917  0.2950  0.7175        0.3986                                      rejects the idea that this residual should be moved to only
 target_hf_delta_ft15, ep15          0.4825    0.7913  0.2991  0.7180        0.3987    Path connected, but modest.       early or only late ODE steps. With normalized half-trajectory
 target_hf_delta_strong_ft6          0.4870    0.7991  0.2955  0.7176        0.4019    Longer fine-tune does not solve   windows, early-only and late-only residuals both give DINO-S
-target_hf_spatial_ft6               0.4901    0.4043  0.5382  0.7483               ­  the bottleneck.                   around 0.4866 and lower DINO-C around 0.7936, below the
+target_hf_spatial_ft6               0.4901    0.4043  0.5382  0.7483               ï¿½  the bottleneck.                   around 0.4866 and lower DINO-C around 0.7936, below the
 target_hf_subband_ft6               0.4886    0.7981  0.2966  0.7209        0.4039    First usable HF route.            full residual. Thus the branch is not merely a late texture
 subband residual ablated            0.4858    0.7888  0.3010  0.7205        0.4033    Reject: target geometry leak.     patch; it should remain a small full-path correction while its
 subband residual 1.25x              0.4873    0.7887  0.3007  0.7201        0.4045    Primary current architecture      basis or conditioning is improved.
@@ -576,7 +576,7 @@ selected WEAVE                                     126s         image and the so
 
                            seconds for 750 images
 
-Figure 5: Generation-only time for the selected WEAVE           IDT­TGT Evaluation Guideline
+Figure 5: Generation-only time for the selected WEAVE           IDTï¿½TGT Evaluation Guideline
 checkpoint on a single RTX 3060 (12 GB): 126.00 s for 750
 images. Latent caching and metric computation are excluded.     The guideline adds two source-independent reference outputs
                                                                 to the ordinary metric table. For a request with source image
@@ -647,17 +647,17 @@ ROOT>/eval_cache; they may be rebuilt as long as the             Table 3: D5-512
 image roots and model backbones are unchanged. The full-         S, and DINO-C and lower LPIPS are better. Dashes mark
 eval summaries record:                                           unavailable or withheld metadata rather than inferred values.
 
- · CLIP backend: HuggingFace transformers backend.               Method    D-S C-S LPIPS D-C Params Train Infer
+ ï¿½ CLIP backend: HuggingFace transformers backend.               Method    D-S C-S LPIPS D-C Params Train Infer
 
- · LPIPS network: AlexNet.                                       Identity  0.419 0.693 0.000 1.000      0 free 0 s
+ ï¿½ LPIPS network: AlexNet.                                       Identity  0.419 0.693 0.000 1.000      0 free 0 s
 
- · Reference-cache limit per style: 16 for the paper full-eval   Target Style 1.000 0.863 0.776 0.215   0 free 0 s
+ ï¿½ Reference-cache limit per style: 16 for the paper full-eval   Target Style 1.000 0.863 0.776 0.215   0 free 0 s
     records.
                                                                  SD-Turbo 0.484 0.693 0.003 0.922 0+1100 free 5 m
- · Source-feature cache: one cache per board/image-size
+ ï¿½ Source-feature cache: one cache per board/image-size
     setting.                                                     StyleAligned 0.675 0.780 0.869 0.239 0+1100 free 77 m
 
- · Metric postprocessing: disabled for the main records.         Z-STAR    0.449 0.784 0.347 0.549 0+1100 free 3 h
+ ï¿½ Metric postprocessing: disabled for the main records.         Z-STAR    0.449 0.784 0.347 0.549 0+1100 free 3 h
 
                                                                  StyleShot 0.563 0.787 0.765 0.377 0+2400 free 5.1 h
 
@@ -667,7 +667,7 @@ eval summaries record:                                           unavailable or 
 
                                                                  SaMam     0.476 0.590 0.321 0.812 8.8 436.0 17.6 m
 
-DINO Sidecar Coverage                                            Seedream 4.5 0.486 0.720 0.477 0.739   ­ API  ­
+DINO Sidecar Coverage                                            Seedream 4.5 0.486 0.720 0.477 0.739   ï¿½ API  ï¿½
 
 The DINO sidecar contains 37 board-method entries. D5-           Latent-WCT 0.362 0.673 0.441 0.559     0 free 18 s
 512 and P2A-256 each include 13 methods: Identity, SD-
@@ -677,17 +677,17 @@ and WEAVE as applicable. R5-WikiArt contains 11 entries          Baseline Accoun
 because not every diagnostic baseline was rerun on the R5
 board. The paper table is manually aligned to these sidecars     External baselines are separated into three accounting classes:
 and the CLIP/LPIPS summaries.
-                                                                   · Training-free diffusion/editing baselines: SD-Turbo,
+                                                                   ï¿½ Training-free diffusion/editing baselines: SD-Turbo,
 Metric interpretation caveats. DINO-S and CLIP-S are                 StyleAligned, Z-STAR, StyleShot, Seedream 4.5. Their
 style-reference similarities, not human preference labels.           large frozen backbones are reported with superscript
 DINO-C and LPIPS quantify source preservation, but they              parameter counts in the main table; training is marked as
 penalize different failure modes: LPIPS is sensitive to percep-      free or API.
 tual pixel/feature distance, whereas DINO-C is a semantic
-feature similarity. The paper therefore treats the result as a     · Learned style-transfer baselines: CUT, SaMST, SaMam.
+feature similarity. The paper therefore treats the result as a     ï¿½ Learned style-transfer baselines: CUT, SaMST, SaMam.
 multi-objective operating point. A method with high DINO-S           Their trainable parameter count and training minutes are
 and very high LPIPS is not considered a content-preserving           reported when measured in our runs.
 transfer method even if it appears strong on style alone.
-                                                                   · Analytic wavelet/statistics baseline: Latent-WCT. This
+                                                                   ï¿½ Analytic wavelet/statistics baseline: Latent-WCT. This
          Main Results Used by the Paper                              has zero trained parameters and is included to show that
                                                                      wavelet statistics alone do not explain the WEAVE result.
 The main table reports the following WEAVE rows:
@@ -728,7 +728,7 @@ StyleAligned 0.612 0.768  0.494 0.702 0.441 0.710                0.829 0.315 0+1
                           0.398 0.838 0.461 0.667                                                  10 m
 Z-STAR    0.514 0.786     0.205 0.870 0.503 0.712                0.384 0.526 0+1100 free         17.6 m
                           0.227 0.785 0.504 0.742
-StyleShot 0.552 0.774     0.585 0.386 0.414 0.710                0.795 0.380 0+2400 free               ­
+StyleShot 0.552 0.774     0.585 0.386 0.414 0.710                0.795 0.380 0+2400 free               ï¿½
                           0.312 0.861 0.523 0.775                                                   18 s
 CUT       0.539 0.754                                            0.620 0.795          7.0 322.6   126 s
 
@@ -736,7 +736,7 @@ SaMST     0.501 0.709                                            0.612 0.615    
 
 SaMam     0.505 0.677                                            0.227 0.925          8.8 436.0
 
-Seedream 4.5 0.517 0.752                                         0.486 0.725          ­ API
+Seedream 4.5 0.517 0.752                                         0.486 0.725          ï¿½ API
 
 Latent-WCT 0.338 0.738                                           0.444 0.553          0 free
 
@@ -813,7 +813,7 @@ Train                                                                      SaMam
                      D5
 
 Figure 6: Style, content, and cost across three benchmarks. The dashed boundary uses IDT on style axes and TGT on content axes.
-Each metric family is min­max normalized once across all reported methods and datasets; speed uses the same normalization
+Each metric family is minï¿½max normalized once across all reported methods and datasets; speed uses the same normalization
 after log10(1 + t), where t is seconds. Tables 3 and 4 reports raw values.
 
                  Ablation Summary                                HF codes; style memory supplies a useful coarse category
@@ -823,19 +823,19 @@ method:                                                          Ablation Direct
 
          W EAV E = Haar wavelet decomposition                    The 30 ablation directories are organized into:
             +endpoint velocity matching
-            +stepwise high frequency AdaIN.                        · destructive component removals, including no-flow, no-
+            +stepwise high frequency AdaIN.                        ï¿½ destructive component removals, including no-flow, no-
                                                                      wavelet, and no-AdaIN, and no-spectral-ODE settings;
    The component ablations and target-HF probes show that
-stepwise statistics and wavelet-domain transport are active,       · robust/sensitive hyperparameter sweeps, including LL
+stepwise statistics and wavelet-domain transport are active,       ï¿½ robust/sensitive hyperparameter sweeps, including LL
 while learned cross-attention memory acts as a coarse prior          weight, sigma, gate initialization, HH weight, learning
 rather than the main image-specific style injector. This is why      rate, loss type, endpoint scale, extrapolation, and ODE
 the paper frames WEAVE as a compact wavelet-flow model               step count;
 with an auxiliary style memory, not as a transformer-style
-memory architecture.                                               · style-path experiments, including stronger cross-attention,
+memory architecture.                                               ï¿½ style-path experiments, including stronger cross-attention,
                                                                      decoder AdaLN/AdaIN, region/global HF injection, and
    The cross-attention branch is treated as auxiliary. Probe         target-HF route variants;
-runs show near-closed gates around 0.056­0.061 and weak
-gradient mass on the style-memory branch, yet the no-memory        · seed checks for the board metrics.
+runs show near-closed gates around 0.056ï¿½0.061 and weak
+gradient mass on the style-memory branch, yet the no-memory        ï¿½ seed checks for the board metrics.
 subband run underperforms the standard subband route.
 The effective style movement comes mainly from stepwise             The consistent outcome is that endpoint-velocity matching,
 AdaIN/statistics, flow transport, and coordinate-free target-    wavelet decomposition, and stepwise high-frequency AdaIN
@@ -865,7 +865,7 @@ Latent-WCT                                                                      
                                                                                       0.713                                0.260                                                      the latent-channel projections are adapted to each VAE; the
                                                                                                                                                                                       D5 data, one-level Haar routing, and evaluation board are
                 DINO-S                                                                CLIP-S                     LPIPS                                     DINO-C                     retained. This cross-VAE experiment uses the learned HH
-                                                                                                                                                                                      variant, whose style­content trade-off is analyzed below.
+                                                                                                                                                                                      variant, whose styleï¿½content trade-off is analyzed below.
 Figure 7: D5-512 metric ledger as a heatmap. LPIPS cells
 are color-normalized after inversion for readability, while                                                                                                                              The three VAEs all yield comparable style-transfer results,
 annotations show raw values.                                                                                                                                                          showing that WEAVE does not depend on the older SD1.5
@@ -887,7 +887,7 @@ annotations show raw values.                                                    
                                                             0.3                                                                                                                       0.6740, while DINO-C rises from 0.8763 to 0.8888 and LPIPS
                                                                                                                                                     SaMST                             falls from 0.2359 to 0.2229. The intermediate weights follow
                                                                                                                                                                                       the same trend. Learning HH therefore provides a smooth
-                                                                 0.0             0.2  0.4     0.6                          0.8                                                        content­style trade-off rather than a uniformly beneficial or
+                                                                 0.0             0.2  0.4     0.6                          0.8                                                        contentï¿½style trade-off rather than a uniformly beneficial or
                                                                                                                                                                                       harmful route, consistent with retaining the simpler statistical
                                                                                  LPIPS content distance (lower is better)                                                             HH treatment in the main configuration.
 
@@ -908,13 +908,13 @@ PNG hashes differ from the full model. Removing AdaIN
 changes DINO-S from 0.4918 to 0.4821 and CLIP-S from
 0.7128 to 0.7005, while DINO-C increases from 0.8102 to
 0.8455 and LPIPS decreases from 0.2595 to 0.2258. Thus
-the operator is active and induces the intended style­content
+the operator is active and induces the intended styleï¿½content
 trade-off; the earlier no-effect result is not used.
 
    For the matched training control, changing LL from 0.3
 to 1.0 changes peak DINO-S only from 0.4917 to 0.4910. The
 1.0 run reaches its peak at epoch 3 and the frozen probe selects
-epoch 5 with regret 6.8 × 10-5. This supports robustness to
+epoch 5 with regret 6.8 ï¿½ 10-5. This supports robustness to
 a broad nonzero LL weight, not a claim that 0.3 is uniquely
                                     Learned-method training cost                                                                                                                     Inference cost vs content  SaMam
                                                                                    322.6 0.8
@@ -976,7 +976,7 @@ t-tests (p < 10-15). On all 750 pairs, DINO-S changes from
 0.4525 to 0.4613 and CLIP-S from 0.7476 to 0.7594, while
 LPIPS remains 0.3586/0.3588 and DINO-C changes from
 0.6583 to 0.6539. Timing over 720 completed requests gives
-4.9 ms per image for the DWT­AdaIN­IDWT operation. The
+4.9 ms per image for the DWTï¿½AdaINï¿½IDWT operation. The
 extension therefore isolates the portability of the frequency-
 domain operator; it is not used to equate the compact model
 with SD1.5.

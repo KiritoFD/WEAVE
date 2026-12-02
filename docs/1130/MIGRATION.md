@@ -4,8 +4,6 @@
 
 E/P 活跃模型实现位于 `src/model/`，训练核心位于 `src/train/core/`；`exp/` 训练入口保留为历史兼容与实验入口。旧的 `src/model/` 平铺文件改为 shim，避免破坏现存 import。部署 evaluator 位于 `deploy/training/`，可在没有训练端依赖的独立进程中校验完整 test750 结果并复用已有输出。
 
-R6.1 continues the same entrypoint and factors P's update/model helpers and E's test750 evaluation into role-specific `training/`, `inference/`, and `evaluation/` modules; `exp/v34_frontier/` imports the moved P helpers directly. The R6.1 matrix contract and measured smoke status are maintained in [CLEAVE R6.1](../CLEAVE_R6.1_4090_ZERO_COPY_TRAINING.md).
-
 ## 配置和运行合同
 
 - `configs/training/p_core_v35.json`、`e_core_v35.json` 定义单核心训练参数；`r5_matrix.json` 与独立消融配置通过 `extends` 展开每个独立臂。未知参数、错误类型及无效组合在 GPU 更新前失败。

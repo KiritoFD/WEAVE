@@ -28,11 +28,11 @@ WEAVE: Minute-Scale Style Transfer Beyond Identity via Wavelet-Routed Latent
    latent space and train in just 1.4 minutes on a single RTX          tent transport learnable.
    3060.
                                                                           A compact model can also obtain favorable content-
-   Furthermore, we introduce the IDT­TGT sandwich guideline,           oriented scores simply by staying close to the input; we
+   Furthermore, we introduce the IDTï¿½TGT sandwich guideline,           oriented scores simply by staying close to the input; we
    which places valid transfer between an identity floor and a         therefore evaluate WEAVE against an identity floor and a
-   source-independent target-style anchor. Under this protocol,        target-style copy anchor (IDT­TGT sandwich) to confirm its
+   source-independent target-style anchor. Under this protocol,        target-style copy anchor (IDTï¿½TGT sandwich) to confirm its
    WEAVE safely clears the identity baseline and occupies the          efficiency does not come from under-transferring. WEAVE
-   style­content Pareto frontier with only 1.04M trainable pa-         clears both style anchors while retaining substantially more
+   styleï¿½content Pareto frontier with only 1.04M trainable pa-         clears both style anchors while retaining substantially more
    rameters.                                                           content than comparable diffusion editors, at 1.04M param-
                                                                        eters and 1.4 minutes of training on a consumer GPU.
                      Introduction
@@ -51,12 +51,12 @@ representations can be cached, and the remaining transport             2. Wavele
 can in principle be modeled by a compact network (Rombach                 the Haar-induced decomposition to assign bounded LL
 et al. 2022). Yet VAE compression introduces a less visible               base motion, target-conditioned LH/HL vertical motion,
 obstacle: transformations that are simple in RGB space need               and fiber-preserving high-frequency statistical alignment.
-                                                                          This learned­analytic factorization makes lossy latent
+                                                                          This learnedï¿½analytic factorization makes lossy latent
 This is an anonymized submission for review purposes only. Dis-
 tribution, citation, or public sharing of this manuscript is strictly
 prohibited. Copyright and publication details will appear in the
 final version if accepted.
-Figure 1: IDT­TGT sandwich comparison on Distinct5-WikiArt. (a) Style affinity versus content preservation: the vertical axis
+Figure 1: IDTï¿½TGT sandwich comparison on Distinct5-WikiArt. (a) Style affinity versus content preservation: the vertical axis
 is mean style affinity (CLIP-S + DINO-S)/2, and bubble area denotes training time. (b) Mean style affinity versus ArtFID; the
 
 dashed line is a least-squares fit over the evaluated methods, excluding TGT. On this benchmark, ArtFID is strongly influenced
@@ -68,11 +68,11 @@ style affinity (r = -0.76, R2 = 0.58) reflects this limitation.
    ters.                                                         placements in Haar coordinates upstream of the solver.
 
 3. Valid transfer at minute-scale cost. We introduce the            Mamba-based state-space models have recently been ap-
-   IDT­TGT sandwich to verify that computational savings         plied to arbitrary style transfer to obtain global receptive
+   IDTï¿½TGT sandwich to verify that computational savings         plied to arbitrary style transfer to obtain global receptive
    do not arise from identity-like behavior. WEAVE clears        fields at linear cost (Gu and Dao 2023): Liu et al. (2025)
-   the identity anchor, occupies a competitive style­content     (SaMam) design a style-aware Mamba encoder­decoder over
+   the identity anchor, occupies a competitive styleï¿½content     (SaMam) design a style-aware Mamba encoderï¿½decoder over
    Pareto position, and--restricted to sandwich-valid meth-      flattened spatial tokens, operating on the full spatial token se-
-   ods with fully reported timing--delivers about an 18×         quence and leaving frequency content unchanged. A separate
+   ods with fully reported timing--delivers about an 18ï¿½         quence and leaving frequency content unchanged. A separate
    lower train+infer cost than the fastest such baseline on the  line of work targets multi-style scalability with lightweight
    750-image board.                                              non-Mamba backbones: Liu et al. (2024) (SaMST) decouple
                                                                  style representation learning from a compact convolutional
@@ -88,7 +88,7 @@ et al. 2024a; Zhang and Tang 2025). These works improve          and no single m
 the transform operator; WEAVE instead asks which parts           fidelity (Ioannou and Maddock 2024). ArtScore (Chen et al.
 of latent transport should be removed, learned, or imposed       2024) offers a learned, reference-free artness measure as a
 analytically before choosing capacity.                           further complement to ArtFID; we leave its integration to
-                                                                 future evaluation work. We use the IDT­TGT sandwich (Im-
+                                                                 future evaluation work. We use the IDTï¿½TGT sandwich (Im-
    Diffusion editors operate in compressed VAE spaces but        plementation Details) as a validity frame rather than a new
 still invoke a large denoiser at inference (Rombach et al.       aggregate score: WEAVE factorizes the task before approx-
 2022; Hertz et al. 2022; Meng et al. 2021; Chung, Hyun,          imating it.
@@ -100,11 +100,11 @@ diffusion U-Net from the transport itself, assigning motion      wavelets give e
 to a compact field plus an analytic update (tested as an SD1.5   and Tran 2023; Yoo et al. 2019; Daubechies 1992). Wavelet
 plug-in under Generalization and Robustness).                    decomposition has also been used to make latent diffu-
                                                                  sion more efficient at high resolution: Sadat et al. (2024)
-   Flow matching and Schrödinger-bridge methods regress          replace the VAE encoder with a wavelet-based design for
+   Flow matching and Schrï¿½dinger-bridge methods regress          replace the VAE encoder with a wavelet-based design for
 short paths between endpoints (Liu, Gong, and Liu 2023;          cheaper, higher-fidelity compression, and Sigillo, He, and
-Lipman et al. 2022; Léonard 2014; De Bortoli et al. 2021;        Comminiello (2025); Zhang et al. (2025) use wavelet en-
+Lipman et al. 2022; Lï¿½onard 2014; De Bortoli et al. 2021;        Comminiello (2025); Zhang et al. (2025) use wavelet en-
 Shi et al. 2023; Liu et al. 2023; Su et al. 2023; Cuturi 2013;   ergy maps to allocate a fixed diffusion backbone's capacity
-Peyré and Cuturi 2019). WEAVE does not change the flow-          during ultra-high-resolution synthesis. These methods de-
+Peyrï¿½ and Cuturi 2019). WEAVE does not change the flow-          during ultra-high-resolution synthesis. These methods de-
 Figure 2: WEAVE architecture. A single-level Haar transform exposes LL and three high-frequency bands. The compact
 velocity network predicts LL/LH/HL motion; a style-ID memory bank is injected via cross-attention in the shared trunk (the
 LL/LH/HL heads themselves are style-free); HH has no learned velocity head. After every Euler update, high-frequency AdaIN
@@ -126,7 +126,7 @@ WCT-style transform.                                                            
                          Method                                                                                                      VAE latent
                                                                                                                                      Pixel
 WEAVE formulates style transfer as bundle-respecting trans-                                                                          Latent + spectral
-port in Haar-trivialized VAE latents (Align­Route­Assign;
+port in Haar-trivialized VAE latents (Alignï¿½Routeï¿½Assign;
 Figure 2): align the base endpoint to the source, route residual  Figure 3: Pixel vs. VAE-latent endpoint fit. (a) Affine resid-
 motion into exact Haar coordinates, and assign base/LH/HL         ual. (b) Matched TinyUNet: frequency-structured latents re-
 motion to a compact field while high-frequency statistics--       cover learnability.
@@ -136,7 +136,7 @@ Why Direct Latent Transport Is Difficult                          Haar-Induced A
 
 For an RGB map T , the normalized residual of the best            A one-level orthonormal Haar map W(z) = (, h1, h2, h3)
 pointwise affine fit is                                           exposes LL and oriented HF bands (Daubechies 1992). On
-                                                                  each 2×2 block,
+                                                                  each 2ï¿½2 block,
 
 Rq (T  )  =  min   Aq(xc) + b - q(T (xc, xs))22  ,  (1)                   1 1 1 1  a
                       q(T (xc, xs)) - q(xc)22
@@ -160,13 +160,13 @@ ity.
 Figure 4: Extreme cross-domain stylization (Minimalism  Rococo). Diffusion editors alter structure; several lightweight
 outputs stay near identity. WEAVE keeps topology while adding the target appearance.
 
-and ZH := ker PL the fiber space; then Z  B × ZH via                      Fiber-Preserving Statistical Alignment
+and ZH := ker PL the fiber space; then Z  B ï¿½ ZH via                      Fiber-Preserving Statistical Alignment
 z  (L(z), PH z). This is a coordinate split for operators,
 not a semantic content/style partition: LL may still carry                For q=PH (z) and qs=PH (zs), channel-wise AdaIN (Huang
 limited style, and HF bands can retain geometric edges after              and Belongie 2017)
 decoding.
-                                                                          q - µ(q)
-                                                                          A(q; qs) = (q) (qs) + µ(qs)                        (9)
+                                                                          q - ï¿½(q)
+                                                                          A(q; qs) = (q) (qs) + ï¿½(qs)                        (9)
 
 Source-Aligned Bundle Endpoint                                            defines the fiber-preserving map
 
@@ -177,7 +177,7 @@ tination by                                                               s(q) =
 
 ~s = (1 - )c +  AdaIN(c, s),      = 0.3,                                  Since q, qs  ker PL, every local Haar block average of q
 z1 = W-1(~s, h1,s, h2,s, h3,s),                (4)                        (resp. qs) is zero, so the global channel-wise means satisfy
-                                                                          µ(q) = µ(qs) = 0; hence A(q; qs) = q · (qs)/(q) reduces
+                                                                          ï¿½(q) = ï¿½(qs) = 0; hence A(q; qs) = q ï¿½ (qs)/(q) reduces
 keeping target HF coordinates. Training uses a lightly noised             to a pure scaling, which ker PL is closed under.
 rectified path
                                                                           Proposition 1 (Base preservation). L(Ss(z)) = L(z) for
@@ -191,7 +191,7 @@ The field predicts only base and LH/HL vertical velocities,               moving
                                                                           makes alignment part of the dynamics, not post-processing.
 v(zt, t, s) = (v, vh1 , vh2 , 0),     (6)
 
-Because W is orthonormal, Parseval gives an exact subband                 Learned­Analytic Split Solver
+Because W is orthonormal, Parseval gives an exact subband                 Learnedï¿½Analytic Split Solver
 decomposition of any latent residual:
                                                                           Inference alternates a learned Euler step and Ss:
 z-z22 = -22 + h1-h1 22
@@ -208,19 +208,19 @@ LSFM = Et LLv -u22 +vh1 -uh1 22 +vh2 -uh2 22                              Implem
                                                                           Datasets. All benchmarks are built from publicly avail-
 weights LL explicitly, while HH never enters the learned                  able WikiArt images. D5 uses the five WikiArt families
 gradient (analytic path only). A width-64 residual trunk with             whose identity/target-style CLIP-S gap is largest (Early Re-
-separate 1×1 LL/LH/HL heads implements v; no HH head                      naissance, Impressionism, Minimalism, Rococo, Ukiyo-e).
+separate 1ï¿½1 LL/LH/HL heads implements v; no HH head                      naissance, Impressionism, Minimalism, Rococo, Ukiyo-e).
 is learned. Style enters via a (5, 256, 384) style-ID memory--            Training uses 5,000 images (1,000 per family) and testing
-one bank of 256 tokens ×384 channels per style ID, indexed                uses 150 images (30 per family); each test image is paired
-by the five D5 families--projected into cross-attention in                with one reference from every family, yielding 750 content­
-the trunk (heads are style-free); held-out styles clamp the ID            style pairs at 512×512 resolution. P2A is the standard photo-
-path and rely on the reference-driven analytic map Ss (R5).               to-art benchmark evaluated at 256 × 256. R5-WikiArt is a
+one bank of 256 tokens ï¿½384 channels per style ID, indexed                uses 150 images (30 per family); each test image is paired
+by the five D5 families--projected into cross-attention in                with one reference from every family, yielding 750 contentï¿½
+the trunk (heads are style-free); held-out styles clamp the ID            style pairs at 512ï¿½512 resolution. P2A is the standard photo-
+path and rely on the reference-driven analytic map Ss (R5).               to-art benchmark evaluated at 256 ï¿½ 256. R5-WikiArt is a
 Trainable size is 1.04M.                                                  held-out board of five styles drawn at random from WikiArt
                     D5-512                     P2A-256                          R5-WikiArt          Params Train Infer
 
 Method    DINO-S CLIP-S LPIPS DINO-C DINO-S CLIP-S LPIPS DINO-C DINO-S CLIP-S LPIPS DINO-C M min 750
 
-Identity  0.419     0.693 0.000  1.000  0.416  0.663 0.000        1.000  0.433  0.731 0.000  1.000     0      ­­
-                    0.855 0.756  0.220  1.000  0.835 0.800        0.169  1.000  0.796 0.747  0.230     0      ­­
+Identity  0.419     0.693 0.000  1.000  0.416  0.663 0.000        1.000  0.433  0.731 0.000  1.000     0      ï¿½ï¿½
+                    0.855 0.756  0.220  1.000  0.835 0.800        0.169  1.000  0.796 0.747  0.230     0      ï¿½ï¿½
 Target Style 1.000  0.693 0.003  0.922  0.341  0.674 0.603        0.279  0.505               0.538  0+1.1k  free 5m
                     0.780 0.869                                                 0.767 0.449  0.315  0+1.1k
 SD-Turbo 0.484                   0.239  0.612  0.768 0.786        0.310  0.649  0.824 0.829  0.526  0+1.1k  free 77m
@@ -234,8 +234,8 @@ StyleShot 0.563     0.714 0.374                0.754 0.494                      
 StyleID   0.548     0.590 0.321  0.145  0.501  0.677 0.205        0.838  0.461  0.712 0.227  0.725    8.8   436 17.6m
                                  0.812  0.505  0.722 0.495        0.870  0.503               0.553  35+13   1440 38m
 CUT       0.471     0.709 0.596  0.747         0.744 0.571        0.555  0.533  0.759 0.553         11+20
-SaMST     0.271     0.724 0.548  0.601  0.515  0.752 0.227        0.522  0.545  0.782 0.409                   ­ 23m
-                    0.720 0.477  0.739  0.498  0.738 0.585        0.785  0.504  0.742 0.486            ­    API ­
+SaMST     0.271     0.724 0.548  0.601  0.515  0.752 0.227        0.522  0.545  0.782 0.409                   ï¿½ 23m
+                    0.720 0.477  0.739  0.498  0.738 0.585        0.785  0.504  0.742 0.486            ï¿½    API ï¿½
 SaMam     0.476     0.673 0.441  0.559  0.517                     0.386  0.414  0.710 0.444                 free 18s
                                         0.338                                                          0
 StyTR-2   0.501
@@ -252,8 +252,8 @@ Table 1: Main comparison (/// for DINO-S/CLIP-S/LPIPS/DINO-C). Best two (excl. I
 images (RTX 3060 unless noted). WEAVE cost is the selected D5 config.
 
 (Cubism, Expressionism, Pop Art, Romanticism, Symbol-             Comparison with State-of-the-Art Methods
-ism), evaluated at 512 × 512 with the same 750-pair protocol
-as D5. It is distinct from Other5 below (a different five-family  D5 quality­compute operating point. Figure 1(a) evalu-
+ism), evaluated at 512 ï¿½ 512 with the same 750-pair protocol
+as D5. It is distinct from Other5 below (a different five-family  D5 qualityï¿½compute operating point. Figure 1(a) evalu-
 held-out set used only for zero-shot conditioning checks). For    ates the operating point jointly in style affinity, content fi-
 each request, the source content image and a target-style ref-    delity, and training cost. WEAVE clears IDT on both style
 erence image are given; the task is to render the content in      measures while retaining substantially more source content
@@ -292,7 +292,7 @@ reference (marked ); WEAVE occupies a different frontier           HF movement (
 point--higher content fidelity at modest style cost and much       than the learned LH/HL vertical movement (orange/green),
 lower train/infer budget.                                          and the learned LL base movement (blue) is the only nonzero
                                                                    base contribution. The analytic LL leakage (purple crosses)
-P2A and R5. WEAVE remains inside the bracket on P2A.               is at numerical-zero level ( 3.2×10-6), confirming Ss pre-
+P2A and R5. WEAVE remains inside the bracket on P2A.               is at numerical-zero level ( 3.2ï¿½10-6), confirming Ss pre-
 The margin over IDT is narrower than on D5, consistent             serves the base fiber. Right (normalized): the same quanti-
 with D5 family selection maximizing the identity/target-           ties divided by the initial LL/HF norms; the leakage curve
 style gap. On R5, it improves DINO-S over IDT, CUT, and            stays five orders of magnitude below the analytic HF curve.
@@ -300,21 +300,21 @@ SaMam while retaining substantially more source content            HH learned is
 than StyTR-2 and AesPA-Net. The stronger D5-512 profile            HH head). The two paths therefore carry qualitatively differ-
 is consistent with native high-frequency coefficients preserv-     ent motion, validating the operator splitting in Eq. (11).
 ing detail compressed at 256. Because D5 and P2A also differ
-in data, we treat this as scale potential rather than an isolated  facts stand out. First, LL leakage is at most 3.2×10-6 at every
+in data, we treat this as scale potential rather than an isolated  facts stand out. First, LL leakage is at most 3.2ï¿½10-6 at every
 resolution claim.                                                  step, i.e. the analytic operator preserves the base fiber to nu-
                                                                    merical precision throughout the trajectory. Second, the per-
 Cost. WEAVE trains in 1.4 min (batch 96 on a single                step analytic HF movement is an order of magnitude larger
 RTX 3060 12 GB) after latent caching and infers the 750-           than the learned vertical movement (haknalyticHF  11.5
 image D5 board in 126 s, for a total train+infer budget of         vs. hLleaHrn,ekd, hlHeaLrn,ekd  [0.6, 1.4]), while the learned
 about 3.5 min (Table 1). Restricting to methods that clear the     field alone carries the base motion (lkearned  [0.6, 1.1],
-IDT­TGT sandwich and report full timing, this is roughly           hlHeaHrn,ekd=0 by construction). The two paths therefore
-18× faster than the fastest such competitor (StyleID, 63 min       carry qualitatively different motion: the learned field trans-
+IDTï¿½TGT sandwich and report full timing, this is roughly           hlHeaHrn,ekd=0 by construction). The two paths therefore
+18ï¿½ faster than the fastest such competitor (StyleID, 63 min       carry qualitatively different motion: the learned field trans-
 inference alone); AesPA-Net's training cost is unreported          ports the base and a small organized vertical component,
 and is excluded from this comparison, and Latent-WCT is            while Ss injects target-style high-frequency statistics with-
 faster still but falls below IDT. Compact velocity plus frozen     out touching the base. This is the empirical signature of the
 VAE keep peak VRAM low enough for large consumer-GPU               operator splitting in Eq. (11) and rules out the alternative
 batches at inference as well. Together, the sandwich and the       interpretation of WEAVE as a learned model with redundant
-cost columns establish a quality­compute operating point           post-processing. This empirically confirms Proposition 1:
+cost columns establish a qualityï¿½compute operating point           post-processing. This empirically confirms Proposition 1:
 that is practical on commodity hardware while clearing the         the analytic step preserves the base fiber to numerical preci-
 identity anchor on style.                                          sion. Figure 5 visualizes the per-step diagnostics: the learned
                                                                    base/vertical curves stay flat and small while the analytic HF
@@ -332,7 +332,7 @@ a complementary plausibility measure.                              operating poi
 Ablation Study                                                     portability.
 
 Table 2 reports a transport-responsibility ablation: each vari-    Multiple seeds. The internal-dynamics stopping rule se-
-ant removes or reassigns one responsibility in Align­Route­        lects epochs 4, 4, and 3 for seeds 42, 7, and 123, respectively,
+ant removes or reassigns one responsibility in Alignï¿½Routeï¿½        lects epochs 4, 4, and 3 for seeds 42, 7, and 123, respectively,
 Assign. Source alignment matters most for content: replacing       close to the retrospective DINO-S peaks. The rule fires when
 it with a direct target endpoint increases LPIPS by 0.05 while     the mean LH/HL target-HF gate begins to expand and the
 leaving DINO-S nearly unchanged. HF conditioning and               shared-trunk LL/HF gradient-norm ratio contracts by at least
@@ -360,7 +360,7 @@ zero-velocity        0.4752  0.7028  0.2565  0.8558
 
 Table 2: Transport-responsibility ablation on the same 750      SD1.5 editor  DINO-S CLIP-S LPIPS DINO-C
 D5 requests. Each variant removes or reassigns one respon-
-sibility in Align­Route­Assign. Zero-velocity disables the      Base                   0.3974 0.7221 0.3591 0.6589
+sibility in Alignï¿½Routeï¿½Assign. Zero-velocity disables the      Base                   0.3974 0.7221 0.3591 0.6589
 learned field (pure analytic Ss).
                                                                 + wavelet alignment 0.4080 0.7366 0.3630 0.6531
 
@@ -372,8 +372,8 @@ FLUX.1               0.489   0.713   0.256   0.780              aligns LH/HL/HH 
 FLUX.2               0.492   0.717   0.239   0.873              On 600 cross-style D5 pairs, CLIP-S rises from 0.7221 to
 Qwen-Image           0.478   0.714   0.263   0.825              0.7366 and DINO-S from 0.3974 to 0.4080 (both p<10-15,
                                                                 paired t-test), while LPIPS changes from 0.3591 to 0.3630
-Table 3: Cross-VAE D5 results (best observed checkpoint per     (Table 5). The gains remain on all 750 pairs. The DWT­
-tokenizer).                                                     AdaIN­IDWT operation adds 4.9 ms per image and requires
+Table 3: Cross-VAE D5 results (best observed checkpoint per     (Table 5). The gains remain on all 750 pairs. The DWTï¿½
+tokenizer).                                                     AdaINï¿½IDWT operation adds 4.9 ms per image and requires
                                                                 no model update. This tests whether the analytic wavelet op-
 35% relative to the previous epoch; it does not generate im-    erator transfers independently of the compact learned trans-
 ages or consult DINO-S, CLIP-S, LPIPS, or DINO-C during         port.
@@ -385,7 +385,7 @@ Representation robustness. Table 3 replaces the frozen          problem, not fro
 SD1.5 EMA VAE with FLUX.1, FLUX.2, and Qwen-Image               plus frozen VAE, latent caching, and a short operator-split
 (only input/output channel projections adapted; Haar routing    solver (Eq. 11) fit large batches on a consumer GPU. On the
 unchanged) and retrains on D5. All three clear IDT on style     D5 board, total train+infer is about 3.5 min; among sandwich-
-with competitive content; FLUX.2 matches SD1.5 DINO-S           valid methods with fully reported timing this is about 18×
+with competitive content; FLUX.2 matches SD1.5 DINO-S           valid methods with fully reported timing this is about 18ï¿½
 while improving CLIP-S, LPIPS, and DINO-C. The factor-          faster than StyleID's inference-only 63 min (Table 1), while
 ization is not tied to one tokenizer, though the best epoch     methods that undercut this budget fail the sandwich (/).
 shifts with latent geometry (details in the supplement). Na-
@@ -408,12 +408,12 @@ The reference-conditioned path therefore generalizes beyond     fer, but by refo
 the five learned style IDs.                                     wavelet coordinates. Cross-dataset evaluation, held-out style
                                                                 families, alternative VAEs, and a frozen SD1.5 plug-in con-
 Operator portability. We apply the same Haar-domain             firm this principle transfers beyond one checkpoint. The same
-statistical alignment to a frozen SD1.5 image-to-image          appearance­geometry tension observed in synthetic-to-real
+statistical alignment to a frozen SD1.5 image-to-image          appearanceï¿½geometry tension observed in synthetic-to-real
 pipeline without updating its weights. The base editor uses an
 translation (Zang, Hu, and Song 2026) suggests structure-        Daubechies, I. 1992. Ten Lectures on Wavelets. SIAM.
 preserving latent augmentation as a natural extension.
                                                                  De Bortoli, V.; Thornton, J.; Heng, J.; and Doucet, A.
-             Reproducibility Statement                           2021. Diffusion Schrödinger Bridge with Applications
+             Reproducibility Statement                           2021. Diffusion Schrï¿½dinger Bridge with Applications
                                                                  to Score-Based Generative Modeling. arXiv preprint
 All experiments use public data (WikiArt) and a public VAE       arXiv:2106.01357.
 (Stable Diffusion v1.5 EMA VAE). The experiments section
@@ -474,7 +474,7 @@ Recognition (CVPR).                                              Kwon, J.; Kim, 
 Cuturi, M. 2013. Sinkhorn Distances: Lightspeed Computa-         In Proceedings of the AAAI Conference on Artificial Intelli-
 tion of Optimal Transport. Advances in Neural Information        gence.
 Processing Systems.
-                                                                 Léonard, C. 2014. A Survey of the Schrödinger Problem and
+                                                                 Lï¿½onard, C. 2014. A Survey of the Schrï¿½dinger Problem and
                                                                  Some of Its Connections with Optimal Transport. Discrete
                                                                  and Continuous Dynamical Systems - A.
 
@@ -488,7 +488,7 @@ preprint arXiv:2210.02747.                                         thesis. arXiv
 
 Liu, G.-H.; Vahdat, A.; Huang, D.-A.; Theodorou, E. A.;            Su, X.; Song, J.; Meng, C.; and Ermon, S. 2023. Dual
 Nie, W.; and Anandkumar, A. 2023. I2SB: Image-to-Image             Diffusion Implicit Bridges for Image-to-Image Translation.
-Schrödinger Bridge. In International Conference on Machine         In International Conference on Learning Representations.
+Schrï¿½dinger Bridge. In International Conference on Machine         In International Conference on Learning Representations.
 Learning.
                                                                    Wright, M.; and Ommer, B. 2022. ArtFID: Quantita-
 Liu, H.; Wang, L.; Guan, W.; Zhang, Y.; and Guo, Y.                tive Evaluation of Neural Style Transfer. arXiv preprint
@@ -525,7 +525,7 @@ trastive Learning for Unpaired Image-to-Image Translation.         the AAAI Conf
 In Proceedings of the European Conference on Computer
 Vision.                                                            Zhang, J.; Huang, Q.; Liu, J.; Guo, X.; and Huang, D. 2025.
                                                                    Diffusion-4K: Ultra-High-Resolution Image Synthesis with
-Peyré, G.; and Cuturi, M. 2019. Computational Optimal              Latent Diffusion Models. In Proceedings of the IEEE/CVF
+Peyrï¿½, G.; and Cuturi, M. 2019. Computational Optimal              Latent Diffusion Models. In Proceedings of the IEEE/CVF
 Transport. Foundations and Trends in Machine Learning.             Conference on Computer Vision and Pattern Recognition.
 
 Phung, H.; Dao, Q.; and Tran, A. 2023. Wavelet Diffusion           Zhang, R.; Isola, P.; Efros, A. A.; Shechtman, E.; and Wang,
@@ -551,6 +551,6 @@ Autoencoders for Latent Diffusion Models. In Advances in
 Neural Information Processing Systems.
 
 Shi, Y.; De Bortoli, V.; Campbell, A.; and Doucet, A. 2023.
-Diffusion Schrödinger Bridge Matching. In Advances in
+Diffusion Schrï¿½dinger Bridge Matching. In Advances in
 Neural Information Processing Systems.
 
