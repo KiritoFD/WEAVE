@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLEAVE — 中文顶会论文、英文精修架构图与学术答辩 PPT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Source+Serif+4:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --paper: #FFFFFF;
+      --tint: #FAF8F4;
+      --ink: #12151C;
+      --ink2: #323946;
+      --muted: #666F7D;
+      --rule: #DED8CD;
+      --rule-strong: #1A2230;
+      --navy: #1B365D;
+      --teal: #0F766E;
+      --amber: #B45309;
+      --font-serif: "Noto Serif SC", "Source Serif 4", "Songti SC", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 3-Zone Editorial Top Bar (58px, strictly single-row) */
+    header.topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      background: rgba(252, 250, 246, 0.96);
+      border-bottom: 1px solid var(--rule);
+      backdrop-filter: blur(10px);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 28px;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--navy);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      border-left: 1px solid var(--rule);
+      padding-left: 10px;
+    }
+
+    nav.tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 58px;
+    }
+
+    nav.tabs button {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      height: 58px;
+      padding: 0 18px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.16s, border-color 0.16s;
+    }
+
+    nav.tabs button:hover { color: var(--ink); }
+    nav.tabs button.active {
+      color: var(--navy);
+      border-bottom-color: var(--navy);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      position: relative;
+    }
+
+    .dl-trigger {
+      background: var(--navy);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 14px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s;
+    }
+    .dl-trigger:hover { background: #142847; }
+
+    .dl-menu {
+      position: absolute;
+      top: 44px;
+      right: 0;
+      width: 256px;
+      background: #FFFFFF;
+      border: 1px solid var(--rule);
+      box-shadow: 0 14px 36px rgba(15, 22, 34, 0.14);
+      border-radius: 6px;
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      z-index: 60;
+    }
+    .dl-menu.open { display: flex; }
+    .dl-menu a {
+      text-decoration: none;
+      color: var(--ink2);
+      font-size: 12.5px;
+      padding: 8px 10px;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dl-menu a:hover { background: var(--tint); color: var(--navy); }
+    .dl-menu .ext {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    main.viewport {
+      padding-top: 58px;
+      height: 100%;
+    }
+
+    .view {
+      display: none;
+      height: calc(100vh - 58px);
+      overflow-y: auto;
+    }
+    .view.active { display: block; }
+
+    /* ==================== TAB 1: PUBLICATION FIGURES GALLERY ==================== */
+    .gallery-wrap {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 32px 32px 64px;
+    }
+
+    .gallery-intro {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      border-bottom: 1.5px solid var(--rule-strong);
+      padding-bottom: 18px;
+      margin-bottom: 28px;
+    }
+
+    .gallery-intro h1 {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .gallery-intro p {
+      font-size: 13.5px;
+      color: var(--ink2);
+      max-width: 780px;
+      line-height: 1.55;
+    }
+
+    .gallery-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: right;
+      white-space: nowrap;
+      line-height: 1.6;
+    }
+
+    .fig-plate {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      margin-bottom: 28px;
+    }
+
+    .fig-plate-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      border-bottom: 1px solid #ECE7DE;
+      background: var(--tint);
+      gap: 16px;
+    }
+
+    .fig-plate-head h2 {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .fig-plate-head .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .fig-plate-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost {
+      background: #FFFFFF;
+      color: var(--navy);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-ghost:hover { border-color: var(--navy); background: #F4F7FB; }
+
+    .fig-plate-canvas {
+      padding: 18px 20px;
+      background: #FFFFFF;
+      display: flex;
+      justify-content: center;
+    }
+
+    .fig-plate-canvas img {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: zoom-in;
+    }
+
+    .fig-plate-caption {
+      padding: 12px 20px 14px;
+      border-top: 1px solid #EFECE6;
+      font-size: 12.5px;
+      color: var(--ink2);
+      line-height: 1.6;
+      background: #FCFAF7;
+    }
+
+    /* ==================== TAB 2: TOP-VENUE CHINESE PAPER ==================== */
+    .paper-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 28px 72px;
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    aside.toc-rail {
+      position: sticky;
+      top: 24px;
+      padding-right: 14px;
+      border-right: 1px solid var(--rule);
+    }
+
+    .toc-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .toc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toc-list a {
+      text-decoration: none;
+      font-size: 12.5px;
+      color: var(--ink2);
+      line-height: 1.45;
+      display: block;
+      padding: 3px 0;
+      transition: color 0.15s;
+    }
+    .toc-list a:hover { color: var(--navy); }
+    .toc-list a.lvl3 { padding-left: 12px; font-size: 12px; color: var(--muted); }
+
+    .paper-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .layout-toggle {
+      display: inline-flex;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+
+    .layout-toggle button {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: var(--font-sans);
+    }
+
+    .layout-toggle button.active {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    article.manuscript {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      box-shadow: 0 12px 38px rgba(15, 22, 34, 0.06);
+      padding: 52px 60px 64px;
+      font-family: var(--font-serif);
+      color: var(--ink);
+      line-height: 1.85;
+      font-size: 15.5px;
+    }
+
+    article.manuscript.two-col {
+      padding: 44px 48px 56px;
+      font-size: 13.8px;
+      line-height: 1.72;
+    }
+
+    article.manuscript.two-col .ms-body {
+      column-count: 2;
+      column-gap: 32px;
+      column-rule: 1px solid #EFECE6;
+    }
+
+    article.manuscript.two-col .span-all {
+      column-span: all;
+    }
+
+    .ms-header {
+      text-align: center;
+      border-bottom: 1.5px solid var(--rule-strong);
+      padding-bottom: 22px;
+      margin-bottom: 24px;
+    }
+
+    .ms-venue {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 12px;
+    }
+
+    .ms-header h1 {
+      font-family: var(--font-serif);
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.34;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .ms-en-title {
+      font-family: "Source Serif 4", Georgia, serif;
+      font-size: 15px;
+      font-style: italic;
+      color: var(--ink2);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .ms-author {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .ms-abstract {
+      background: var(--tint);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      padding: 18px 22px;
+      margin-bottom: 26px;
+      font-size: 14px;
+      line-height: 1.78;
+      color: var(--ink2);
+    }
+
+    .ms-abstract p + p { margin-top: 10px; }
+
+    article.manuscript h2 {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--navy);
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 6px;
+      margin: 28px 0 14px;
+      break-after: avoid;
+    }
+
+    article.manuscript h3 {
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 20px 0 8px;
+      break-after: avoid;
+    }
+
+    article.manuscript h4 {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--teal);
+      margin: 14px 0 6px;
+      break-after: avoid;
+    }
+
+    article.manuscript p {
+      margin-bottom: 12px;
+      text-align: justify;
+    }
+
+    article.manuscript ul, article.manuscript ol {
+      padding-left: 22px;
+      margin-bottom: 14px;
+    }
+
+    article.manuscript li {
+      margin-bottom: 6px;
+      text-align: justify;
+    }
+
+    article.manuscript code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: #F2EFE9;
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: var(--navy);
+    }
+
+    .callout-box {
+      background: #FAF9F6;
+      border: 1px solid var(--rule);
+      border-top: 2px solid var(--navy);
+      padding: 14px 18px;
+      margin: 16px 0;
+      font-size: 0.94em;
+      line-height: 1.72;
+      break-inside: avoid;
+    }
+
+    .callout-box.algo {
+      background: #FFFFFF;
+      border-left: none;
+      border-right: none;
+      border-top: 1.8px solid var(--rule-strong);
+      border-bottom: 1.8px solid var(--rule-strong);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .callout-box p { margin-bottom: 6px; }
+    .callout-box p:last-child { margin-bottom: 0; }
+
+    .math-block {
+      margin: 14px 0;
+      padding: 8px 4px;
+      overflow-x: auto;
+      text-align: center;
+      break-inside: avoid;
+    }
+
+    figure.ms-fig {
+      margin: 22px 0;
+      padding: 14px 16px;
+      background: #FFFFFF;
+      border: 1px solid var(--rule);
+      break-inside: avoid;
+    }
+
+    figure.ms-fig img {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: zoom-in;
+    }
+
+    figure.ms-fig figcaption {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #EFECE6;
+      font-family: var(--font-sans);
+      font-size: 12.2px;
+      line-height: 1.58;
+      color: var(--ink2);
+      text-align: justify;
+    }
+
+    .table-wrap {
+      margin: 20px 0;
+      overflow-x: auto;
+      break-inside: avoid;
+    }
+
+    table.booktabs {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+      border-top: 1.8px solid var(--rule-strong);
+      border-bottom: 1.8px solid var(--rule-strong);
+      background: #FFFFFF;
+    }
+
+    table.booktabs thead th {
+      background: var(--tint);
+      color: var(--ink);
+      font-weight: 700;
+      padding: 6px 5.5px;
+      border-bottom: 1px solid var(--rule-strong);
+      text-align: left;
+      white-space: normal;
+    }
+
+    table.booktabs tbody td {
+      padding: 5.5px 5.5px;
+      border-bottom: 1px solid #ECE7DE;
+      color: var(--ink2);
+      vertical-align: middle;
+    }
+
+    table.booktabs tbody tr:last-child td { border-bottom: none; }
+    table.booktabs td.center, table.booktabs th.center { text-align: center; }
+
+    .table-caption {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    /* ==================== TAB 3: PPT EMBED ==================== */
+    .ppt-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #E6E2DA;
+    }
+
+    /* Lightbox Zoom Modal */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 18, 26, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      z-index: 90;
+      cursor: zoom-out;
+    }
+    #lightbox.open { display: flex; }
+    #lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      background: #FFFFFF;
+      padding: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (max-width: 1040px) {
+      .paper-shell { grid-template-columns: 1fr; }
+      aside.toc-rail { display: none; }
+      article.manuscript { padding: 32px 24px; }
+      article.manuscript.two-col .ms-body { column-count: 1; }
+    }
+
+    @media print {
+      header.topbar, aside.toc-rail, .paper-toolbar { display: none !important; }
+      main.viewport, .view { height: auto !important; overflow: visible !important; padding: 0 !important; }
+      article.manuscript { border: none; box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">CLEAVE</span>
+      <span class="brand-sub">/present 交付集 · 2026</span>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button id="tab-figs" role="tab" aria-selected="true" class="active" data-target="view-figs">英文精修图表（5张）</button>
+      <button id="tab-paper" role="tab" aria-selected="false" data-target="view-paper">中文顶会论文</button>
+      <button id="tab-ppt" role="tab" aria-selected="false" data-target="view-ppt">学术答辩 PPT</button>
+    </nav>
+
+    <div class="actions">
+      <button id="dl-btn" class="dl-trigger" type="button">导出与源文件 ▾</button>
+      <div id="dl-menu" class="dl-menu">
+        <a href="/present/CLEAVE_paper_zh.md?download=1">中文论文 Markdown<span class="ext">.md</span></a>
+        <a href="/present/CLEAVE_paper_zh.tex?download=1">XeLaTeX 双栏顶会源码<span class="ext">.tex</span></a>
+        <a href="/present/cleave_presentation.html?download=1">学术答辩 PPT 离线版<span class="ext">.html</span></a>
+        <a href="/present/figures/fig1_pareto_triptych_en.svg?download=1">Fig. 1 三联帕累托与综合分<span class="ext">.svg</span></a>
+        <a href="/present/figures/fig2_cleave_architecture_en.svg?download=1">Fig. 2 英文主架构图<span class="ext">.svg</span></a>
+        <a href="/present/figures/fig3_mechanistic_evidence_en.svg?download=1">Fig. 3 四组因果消融图<span class="ext">.svg</span></a>
+        <a href="/present/figures/fig4_f1_and_deploy_en.svg?download=1">Fig. 4 未见艺术家与部署<span class="ext">.svg</span></a>
+        <a href="/present/figures/fig5_qualitative.svg?download=1">Fig. 5 真实视觉对比图<span class="ext">.svg</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="viewport">
+    <!-- ==================== VIEW 1: FIGURES ==================== -->
+    <section id="view-figs" class="view active">
+      <div class="gallery-wrap">
+        <div class="gallery-intro">
+          <div>
+            <h1>论文级英文矢量架构与实验图表（CVPR / ICME / TPAMI 规范）</h1>
+            <p>全部主架构与定量图表均保持英文大字出版规范，整合最新 167 点密集帕累托扫描、R3 S1–S3 2000 抽样配对审计与 2026-11-30 重建 15 臂 F1 未见艺术家基准，所有源文件均自包含归档于 <code>/present/</code>。</p>
+          </div>
+          <div class="gallery-meta">
+            5 PUBLICATION FIGURES<br />
+            SELF-CONTAINED IN /present/
+          </div>
+        </div>
+
+        <article class="fig-plate">
+          <div class="fig-plate-head">
+            <div>
+              <h2>Fig. 1 — Cross600 3-Panel Pareto Triptych &amp; Balanced Log-Composite Score (Page-1 Hero)</h2>
+              <div class="sub">(a) DINO-C vs DINO-S · (b) DINO-C vs CSD Top-1 · (c) Warm Speed (log) vs Balanced Log-Composite ln(C)+½[ln(S)+ln(Top-1)] ↑</div>
+            </div>
+            <div class="fig-plate-actions">
+              <a class="btn-ghost" href="/present/figures/fig1_pareto_triptych_en.svg?download=1">下载 SVG</a>
+            </div>
+          </div>
+          <div class="fig-plate-canvas">
+            <img src="/present/figures/fig1_pareto_triptych_en.svg" alt="Fig. 1 Cross600 3-Panel Pareto Triptych" data-zoom="1" />
+          </div>
+          <div class="fig-plate-caption">
+            <strong>图 1（论文第一页三联帕累托对比 + 167 点密集扫描）</strong>：完整保留 ICME 第一页三联对比布局并放大英文字号（≥11px + 白色描边防碰撞）。左、中两图展示 <code>DINO-S</code> 与 <code>CSD Top-1</code> 前沿及 Identity 红虚线（在 C=0.611 锚点 R3 2000 抽样领先 StyleGallery +10.05pp CI&gt;0）；右图 <strong>(c) 均衡负对数综合分</strong>展现闭集 P-Core 峰值（s=0.73, −1.000 @ 14.3/s）与 E-Core 峰值（λ=0.90, −1.069 @ 33.1/s）以及 RTX 3060 实测点在右上角的绝对优势区。
+          </div>
+        </article>
+
+        <article class="fig-plate">
+          <div class="fig-plate-head">
+            <div>
+              <h2>Fig. 2 — CLEAVE Selective Information Filtering &amp; Dual-Core E/P Architecture</h2>
+              <div class="sub">Stage 0 (A0 vs enc20) · Filter I (ConvNeXt-S3 + Stiefel Q32 + K=8 Router) · Filter II (Standalone E-Core vs Analytic A3 → P-Core) · Filter III (S10B)</div>
+            </div>
+            <div class="fig-plate-actions">
+              <a class="btn-ghost" href="/present/figures/fig2_cleave_architecture_en.svg?download=1">下载 SVG</a>
+            </div>
+          </div>
+          <div class="fig-plate-canvas">
+            <img src="/present/figures/fig2_cleave_architecture_en.svg" alt="Fig. 2 CLEAVE Main Architecture" data-zoom="1" />
+          </div>
+          <div class="fig-plate-caption">
+            <strong>图 2（论文核心方法架构图，英文大字清晰版）</strong>：收紧画幅至 1280px 并放大全部模块标签与标注，内嵌真实源画作（Benozzo Gozzoli 1485）、葛饰北斋浮世绘参考、真实亮度/LCN/Stiefel 特征与右侧 E-Only / E→P 双输出，配 5×5 Gram 协方差中和热力图、单位球面 K=8 路由、完整/切断跳连示意与 S10B 四级结构化剪枝柱（−78.5% 参数量）。
+          </div>
+        </article>
+
+        <article class="fig-plate">
+          <div class="fig-plate-head">
+            <div>
+              <h2>Fig. 3 — Four Controlled Mechanistic Ablations Across All Pipeline Stages</h2>
+              <div class="sub">(a) Filter I Stiefel Gram Neutralization · (b) Filter II Source-Lock Unlock · (c) Dual-Core vs Unified58M · (d) Filter III S10B vs enc20</div>
+            </div>
+            <div class="fig-plate-actions">
+              <a class="btn-ghost" href="/present/figures/fig3_mechanistic_evidence_en.svg?download=1">下载 SVG</a>
+            </div>
+          </div>
+          <div class="fig-plate-canvas">
+            <img src="/present/figures/fig3_mechanistic_evidence_en.svg" alt="Fig. 3 Controlled Mechanistic Evidence" data-zoom="1" />
+          </div>
+          <div class="fig-plate-caption">
+            <strong>图 3 要点</strong>：四联受控因果证据板逐阶段闭环论证“阶段非对称信息控制”——双种子 Stiefel 收益、固定 44.5M P 下 E+A3 解锁（10.2% → 69.0%）、同预算双核胜出 Unified58M、260× 扩容悖论与 R3 B3 2×2 交互检验（+4.83pp CI&gt;0），以及解码器剪枝（S10B 增效）与编码器剪枝（enc20 被拒）的镜像对照。
+          </div>
+        </article>
+
+        <article class="fig-plate">
+          <div class="fig-plate-head">
+            <div>
+              <h2>Fig. 4 — Artist-Holdout-750 Generalization &amp; RTX 3060 CUDA-Event Profiling</h2>
+              <div class="sub">(a) 38 Strictly Unseen Artists / 29 Non-Core-5 Movements (n=750, 15 Arms) · (b) Non-Nested Stage Breakdown &amp; 6/6 Gate-Verified Throughput</div>
+            </div>
+            <div class="fig-plate-actions">
+              <a class="btn-ghost" href="/present/figures/fig4_f1_and_deploy_en.svg?download=1">下载 SVG</a>
+            </div>
+          </div>
+          <div class="fig-plate-canvas">
+            <img src="/present/figures/fig4_f1_and_deploy_en.svg" alt="Fig. 4 Artist-Holdout-750 and RTX 3060 Profiling" data-zoom="1" />
+          </div>
+          <div class="fig-plate-caption">
+            <strong>图 4 要点</strong>：左图完整呈现 2026-11-30 重建 15 臂零重叠未见艺术家基准 <code>Artist-Holdout-750</code>（P 分支在 C=0.699 统计追平 StyleGallery DINO-S 并领先 +10.24pp Top-1、−0.0178 LPIPS，38 艺术家聚类错标签因果差 CI [+55.1, +66.7]pp）；右图展示 12GB RTX 3060 非嵌套 CUDA-Event 阶段耗时与过 6/6 质量门的暖机吞吐。
+          </div>
+        </article>
+
+        <article class="fig-plate">
+          <div class="fig-plate-head">
+            <div>
+              <h2>Fig. 5 — Qualitative Visual Comparison &amp; Boundary Cases (Real 512×512 Outputs)</h2>
+              <div class="sub">(a) Closed-Set Continuous Knob Sweep · (b) Cross-Method Confrontation &amp; Honest Failure Boundaries</div>
+            </div>
+            <div class="fig-plate-actions">
+              <a class="btn-ghost" href="/present/figures/fig5_qualitative.svg?download=1">下载 SVG</a>
+            </div>
+          </div>
+          <div class="fig-plate-canvas">
+            <img src="/present/figures/fig5_qualitative.svg" alt="Fig. 5 Qualitative Comparison" data-zoom="1" />
+          </div>
+          <div class="fig-plate-caption">
+            <strong>图 5 要点</strong>：真实 V35 Final 输出画幅对比，涵盖完整旋钮扫描（含 E→P 离散交界 RMSE=0.194）与跨方法对照，并诚实展示中等强度保守边界及开放域 <code>CLEAVE-One</code> 肖像退化边界。
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: CHINESE TOP-VENUE PAPER ==================== -->
+    <section id="view-paper" class="view">
+      <div class="paper-shell">
+        <aside class="toc-rail">
+          <div class="toc-title">目录导航 · CONTENTS</div>
+          <ul id="toc-list" class="toc-list"></ul>
+        </aside>
+
+        <div>
+          <div class="paper-toolbar">
+            <div class="layout-toggle" role="group" aria-label="排版模式">
+              <button id="btn-single-col" type="button" class="active">单栏精读</button>
+              <button id="btn-two-col" type="button">顶会双栏 (IEEE)</button>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button id="btn-print-paper" class="btn-ghost" type="button">打印 / 导出论文 PDF</button>
+              <a class="btn-ghost" href="/present/CLEAVE_paper_zh.tex?download=1">下载 XeLaTeX (.tex)</a>
+            </div>
+          </div>
+
+          <article id="manuscript" class="manuscript">
+            <div style="color:var(--muted);font-family:var(--font-sans);font-size:13px;">正在加载中文顶会论文并排版数学公式…</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: ACADEMIC PPT ==================== -->
+    <section id="view-ppt" class="view">
+      <iframe id="ppt-iframe" class="ppt-frame" src="/present/cleave_presentation.html" title="CLEAVE 学术答辩 PPT"></iframe>
+    </section>
+  </main>
+
+  <div id="lightbox" title="点击关闭"><img id="lightbox-img" src="" alt="Zoomed Figure" /></div>
+
+  <script>
+    (function() {
+      // Tab switching
+      const tabs = Array.from(document.querySelectorAll('nav.tabs button'));
+      const views = Array.from(document.querySelectorAll('section.view'));
+      tabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tabs.forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-selected', String(b === btn)); });
+          views.forEach(v => v.classList.toggle('active', v.id === btn.dataset.target));
+        });
+      });
+
+      // Download dropdown
+      const dlBtn = document.getElementById('dl-btn');
+      const dlMenu = document.getElementById('dl-menu');
+      dlBtn.addEventListener('click', (e) => { e.stopPropagation(); dlMenu.classList.toggle('open'); });
+      document.addEventListener('click', () => dlMenu.classList.remove('open'));
+
+      // Lightbox zoom
+      const lb = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lightbox-img');
+      document.addEventListener('click', (e) => {
+        const img = e.target.closest('img[data-zoom="1"]');
+        if (img) {
+          lbImg.src = img.src;
+          lb.classList.add('open');
+        }
+      });
+      lb.addEventListener('click', () => lb.classList.remove('open'));
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('open'); });
+
+      // Layout toggle (Single Column / IEEE Two-Column)
+      const ms = document.getElementById('manuscript');
+      const btnSingle = document.getElementById('btn-single-col');
+      const btnTwo = document.getElementById('btn-two-col');
+      btnSingle.onclick = () => { ms.classList.remove('two-col'); btnSingle.classList.add('active'); btnTwo.classList.remove('active'); };
+      btnTwo.onclick = () => { ms.classList.add('two-col'); btnTwo.classList.add('active'); btnSingle.classList.remove('active'); };
+      document.getElementById('btn-print-paper').onclick = () => window.print();
+
+      // Safe Markdown -> Academic HTML converter preserving raw $...$ and $$...$$ intact for KaTeX
+      function escapeHtml(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function renderInline(str) {
+        const store = [];
+        const hold = (html) => { store.push(html); return `@@HOLD${store.length - 1}@@`; };
+
+        let s = str;
+        s = s.replace(/\$\$([\s\S]+?)\$\$/g, (m) => hold(m));
+        s = s.replace(/\$([^$\n]+?)\$/g, (m) => hold(m));
+        s = s.replace(/`([^`]+)`/g, (_, c) => hold(`<code>${escapeHtml(c)}</code>`));
+
+        s = escapeHtml(s);
+        s = s.replace(/&lt;br\s*\/?&gt;/gi, '<br />');
+        s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+        s = s.replace(/@@HOLD(\d+)@@/g, (_, idx) => store[Number(idx)]);
+        return s;
+      }
+
+      function parseMarkdownAcademic(md) {
+        const lines = md.replace(/\r\n/g, '\n').split('\n');
+        let i = 0;
+        let titleZh = '';
+        let titleEn = '';
+        const abstractParas = [];
+        const toc = [];
+        let bodyHtml = '';
+
+        let editionNote = '';
+        while (i < lines.length) {
+          const line = lines[i].trim();
+          if (!line) { i++; continue; }
+          if (line.startsWith('# ') && !titleZh) { titleZh = line.slice(2).trim(); i++; continue; }
+          if (((line.startsWith('**') && line.endsWith('**')) || (line.startsWith('*') && line.endsWith('*'))) && !titleEn && titleZh) {
+            titleEn = line.replace(/^\*+|\*+$/g, '').trim(); i++; continue;
+          }
+          if (line.startsWith('*') && line.endsWith('*') && titleEn && !editionNote) {
+            editionNote = line.slice(1, -1).trim(); i++; continue;
+          }
+          if (line === '---') { i++; continue; }
+          if (line === '## 摘要') {
+            i++;
+            while (i < lines.length) {
+              const al = lines[i].trim();
+              if (al === '---' || al.startsWith('## ')) {
+                if (al === '---') i++;
+                break;
+              }
+              if (al) abstractParas.push(al);
+              i++;
+            }
+            break;
+          }
+          if (line.startsWith('**摘要**') || line.startsWith('**关键词**')) { abstractParas.push(line); i++; continue; }
+          break;
+        }
+
+        function resolveImgSrc(rawSrc) {
+          if (rawSrc.startsWith('figures/')) return '/present/' + rawSrc;
+          if (rawSrc.startsWith('../icme2027/')) return '/present/figures/' + rawSrc.split('/').pop();
+          return rawSrc;
+        }
+
+        while (i < lines.length) {
+          const raw = lines[i];
+          const trimmed = raw.trim();
+          if (!trimmed || trimmed === '---') { i++; continue; }
+
+          if (trimmed.startsWith('$$')) {
+            let block = trimmed;
+            if (!(trimmed.endsWith('$$') && trimmed.length > 4)) {
+              i++;
+              while (i < lines.length && !lines[i].trim().endsWith('$$')) {
+                block += '\n' + lines[i];
+                i++;
+              }
+              if (i < lines.length) block += '\n' + lines[i].trim();
+            }
+            bodyHtml += `<div class="math-block">${block}</div>`;
+            i++;
+            continue;
+          }
+
+          const hm = trimmed.match(/^(#{2,4})\s+(.*)$/);
+          if (hm) {
+            const lvl = hm[1].length;
+            const text = hm[2].trim();
+            const id = 'sec-' + toc.length;
+            if (lvl <= 3) toc.push({ id, lvl, text: text.replace(/\\tau_0/g, 'τ₀').replace(/[`*$\\]/g, '') });
+            bodyHtml += `<h${lvl} id="${id}">${renderInline(text)}</h${lvl}>`;
+            i++;
+            continue;
+          }
+
+          const im = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+          if (im) {
+            const alt = escapeHtml(im[1]);
+            const src = resolveImgSrc(im[2]);
+            let cap = '';
+            let j = i + 1;
+            while (j < lines.length && !lines[j].trim()) j++;
+            if (j < lines.length) {
+              const nxt = lines[j].trim();
+              if (nxt.startsWith('*') && nxt.endsWith('*') && !nxt.startsWith('**')) {
+                cap = nxt.slice(1, -1);
+                i = j;
+              } else if (nxt.startsWith('>')) {
+                const capLines = [];
+                while (j < lines.length && lines[j].trim().startsWith('>')) {
+                  capLines.push(lines[j].trim().replace(/^>\s?/, ''));
+                  j++;
+                }
+                cap = capLines.join(' ');
+                i = j - 1;
+              }
+            }
+            bodyHtml += `<figure class="ms-fig span-all"><img src="${src}" alt="${alt}" data-zoom="1" />${cap ? `<figcaption>${renderInline(cap)}</figcaption>` : ''}</figure>`;
+            i++;
+            continue;
+          }
+
+          if (trimmed.startsWith('|') && i + 1 < lines.length && /^\|[\s:|-]+\|$/.test(lines[i + 1].trim())) {
+            const headerCells = trimmed.slice(1, -1).split('|').map(c => c.trim());
+            const aligns = lines[i + 1].trim().slice(1, -1).split('|').map(c => {
+              const t = c.trim();
+              if (t.startsWith(':') && t.endsWith(':')) return 'center';
+              return '';
+            });
+            i += 2;
+            const rows = [];
+            while (i < lines.length && lines[i].trim().startsWith('|')) {
+              rows.push(lines[i].trim().slice(1, -1).split('|').map(c => c.trim()));
+              i++;
+            }
+            let cap = '';
+            while (i < lines.length && !lines[i].trim()) i++;
+            if (i < lines.length && lines[i].trim().startsWith('*表')) {
+              const tline = lines[i].trim();
+              cap = tline.startsWith('*') && tline.endsWith('*') ? tline.slice(1, -1) : tline;
+              i++;
+            }
+            let thtml = `<div class="table-wrap span-all"><table class="booktabs"><thead><tr>`;
+            headerCells.forEach((h, ci) => { thtml += `<th class="${aligns[ci] || ''}">${renderInline(h)}</th>`; });
+            thtml += `</tr></thead><tbody>`;
+            rows.forEach(r => {
+              thtml += '<tr>';
+              r.forEach((cell, ci) => { thtml += `<td class="${aligns[ci] || ''}">${renderInline(cell)}</td>`; });
+              thtml += '</tr>';
+            });
+            thtml += `</tbody></table>${cap ? `<div class="table-caption">${renderInline(cap)}</div>` : ''}</div>`;
+            bodyHtml += thtml;
+            continue;
+          }
+
+          if (trimmed.startsWith('>')) {
+            const bqLines = [];
+            while (i < lines.length && lines[i].trim().startsWith('>')) {
+              bqLines.push(lines[i].trim().replace(/^>\s?/, ''));
+              i++;
+            }
+            const joined = bqLines.join('\n');
+            const isAlgo = joined.includes('算法 1');
+            const parts = bqLines.map(l => {
+              const tl = l.trim();
+              if (!tl) return '';
+              if (tl.startsWith('$$') && tl.endsWith('$$')) return `<div class="math-block">${tl}</div>`;
+              return `<p>${renderInline(tl)}</p>`;
+            }).join('');
+            bodyHtml += `<div class="callout-box${isAlgo ? ' algo span-all' : ''}">${parts}</div>`;
+            continue;
+          }
+
+          if (/^(\d+\.\s+|-\s+)/.test(trimmed)) {
+            const isOl = /^\d+\.\s+/.test(trimmed);
+            const tag = isOl ? 'ol' : 'ul';
+            let lhtml = `<${tag}>`;
+            while (i < lines.length && (isOl ? /^\d+\.\s+/.test(lines[i].trim()) : /^-\s+/.test(lines[i].trim()))) {
+              const itemText = lines[i].trim().replace(isOl ? /^\d+\.\s+/ : /^-\s+/, '');
+              lhtml += `<li>${renderInline(itemText)}</li>`;
+              i++;
+            }
+            lhtml += `</${tag}>`;
+            bodyHtml += lhtml;
+            continue;
+          }
+
+          const pLines = [trimmed];
+          i++;
+          while (i < lines.length) {
+            const nt = lines[i].trim();
+            if (!nt || nt === '---' || nt.startsWith('#') || nt.startsWith('|') || nt.startsWith('>') || nt.startsWith('![') || nt.startsWith('$$') || /^(\d+\.\s+|-\s+)/.test(nt)) break;
+            pLines.push(nt);
+            i++;
+          }
+          bodyHtml += `<p>${renderInline(pLines.join('<br />'))}</p>`;
+        }
+
+        const headerHtml = `
+          <div class="ms-header span-all">
+            <div class="ms-venue">TOP-VENUE MANUSCRIPT · V35 FINAL + 167-PT SWEEP + ARTIST-HOLDOUT-750</div>
+            <h1>${renderInline(titleZh)}</h1>
+            ${titleEn ? `<div class="ms-en-title">${escapeHtml(titleEn)}</div>` : ''}
+            <div class="ms-author">WEAVE / CLEAVE Research Group · 统一冻结裁判（CSD-ViT-L / DINOv2 / CLIP / LPIPS）</div>
+          </div>
+          <div class="ms-abstract span-all">
+            ${abstractParas.map(p => `<p>${renderInline(p)}</p>`).join('')}
+          </div>
+        `;
+
+        return { html: `${headerHtml}<div class="ms-body">${bodyHtml}</div>`, toc };
+      }
+
+      function runKaTeXWhenReady(rootEl, attempts = 0) {
+        if (typeof window.renderMathInElement === 'function') {
+          window.renderMathInElement(rootEl, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false,
+            strict: 'ignore'
+          });
+        } else if (attempts < 40) {
+          setTimeout(() => runKaTeXWhenReady(rootEl, attempts + 1), 100);
+        }
+      }
+
+      fetch('/present/CLEAVE_paper_zh.md')
+        .then(r => r.text())
+        .then(md => {
+          const { html, toc } = parseMarkdownAcademic(md);
+          ms.innerHTML = html;
+          const tocList = document.getElementById('toc-list');
+          tocList.innerHTML = toc.map(item =>
+            `<li><a href="#${item.id}" class="lvl${item.lvl}">${escapeHtml(item.text)}</a></li>`
+          ).join('');
+          runKaTeXWhenReady(ms);
+        })
+        .catch(() => {
+          ms.innerHTML = '<p style="color:#9F1239;">论文正文加载失败，请确认开发服务器正常运行。</p>';
+        });
+    })();
+  </script>
+</body>
+</html>
