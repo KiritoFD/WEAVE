@@ -1,0 +1,489 @@
+{
+  "schema": "cleave_r6_paired_inference_v1",
+  "n_boot": 2000,
+  "bootstrap_unit": "150 source paintings",
+  "seed": 20261202,
+  "reference": "6-step same-strength",
+  "candidate": "4-step same-strength",
+  "limits": {
+    "dino_c/s_lower_ci": -0.005,
+    "cross_same_top1_lower_ci_pp": -2,
+    "lpips_upper_ci": 0.005
+  },
+  "strengths": {
+    "0.6": {
+      "cross600": {
+        "dino_c": {
+          "delta": -0.00042828540007273355,
+          "ci95": [
+            -0.0005896861342092355,
+            -0.00027448574826121334
+          ]
+        },
+        "dino_s": {
+          "delta": -0.00040705021160344283,
+          "ci95": [
+            -0.0005311305440651873,
+            -0.00027880841400474316
+          ]
+        },
+        "target_top1": {
+          "delta": -0.3333333333333333,
+          "ci95": [
+            -1.0,
+            0.3333333333333333
+          ]
+        },
+        "lpips": {
+          "delta": -1.2076273560523986e-05,
+          "ci95": [
+            -9.060176213582356e-05,
+            6.778082437813282e-05
+          ]
+        }
+      },
+      "same150": {
+        "target_top1": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "gate": {
+        "dino_c": true,
+        "dino_s": true,
+        "cross_top1": true,
+        "same_top1": true,
+        "lpips": true
+      },
+      "status": "pass",
+      "target_style_top1": {
+        "Early_Renaissance": 0.058333333333333334,
+        "Impressionism": 0.6833333333333333,
+        "Minimalism": 0.725,
+        "Rococo": 0.35833333333333334,
+        "Ukiyo_e": 0.041666666666666664
+      },
+      "timing": {
+        "b1": {
+          "wall_p50_ms_img": 198.4297459712252,
+          "wall_p95_ms_img": 199.49834609869868,
+          "gpu_p50_ms_img": 197.78378295898438,
+          "peak_allocated_mb": 756.46484375
+        },
+        "b4": {
+          "wall_p50_ms_img": 183.48980872542597,
+          "wall_p95_ms_img": 184.2543676350033,
+          "gpu_p50_ms_img": 183.33436584472656,
+          "peak_allocated_mb": 1926.65234375
+        }
+      },
+      "actual_forward_counts": {
+        "a0_calls": 188,
+        "cnx_calls": 188,
+        "ecore_calls": 188,
+        "pcore_batch_calls": 940,
+        "pcore_cond_evals": 3760,
+        "s10_calls": 188,
+        "total_flow_cond_evals": 3948
+      }
+    },
+    "0.72": {
+      "cross600": {
+        "dino_c": {
+          "delta": -0.0006074536840120951,
+          "ci95": [
+            -0.0008310653132696947,
+            -0.00037639951705932653
+          ]
+        },
+        "dino_s": {
+          "delta": -0.0004113246500492096,
+          "ci95": [
+            -0.0006144354989131292,
+            -0.00019981539870301884
+          ]
+        },
+        "target_top1": {
+          "delta": 0.3333333333333333,
+          "ci95": [
+            -0.5,
+            1.1666666666666667
+          ]
+        },
+        "lpips": {
+          "delta": -0.00018303026755650838,
+          "ci95": [
+            -0.0003191147552182277,
+            -5.018890276551264e-05
+          ]
+        }
+      },
+      "same150": {
+        "target_top1": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "gate": {
+        "dino_c": true,
+        "dino_s": true,
+        "cross_top1": true,
+        "same_top1": true,
+        "lpips": true
+      },
+      "status": "pass",
+      "target_style_top1": {
+        "Early_Renaissance": 0.18333333333333332,
+        "Impressionism": 0.8416666666666667,
+        "Minimalism": 0.9166666666666666,
+        "Rococo": 0.44166666666666665,
+        "Ukiyo_e": 0.16666666666666666
+      },
+      "timing": {
+        "b1": {
+          "wall_p50_ms_img": 198.64339637570083,
+          "wall_p95_ms_img": 199.28242600290105,
+          "gpu_p50_ms_img": 197.88288116455078,
+          "peak_allocated_mb": 753.2099609375
+        },
+        "b4": {
+          "wall_p50_ms_img": 183.52360886638053,
+          "wall_p95_ms_img": 184.00464997976087,
+          "gpu_p50_ms_img": 183.33016204833984,
+          "peak_allocated_mb": 1923.3974609375
+        }
+      },
+      "actual_forward_counts": {
+        "a0_calls": 188,
+        "cnx_calls": 188,
+        "ecore_calls": 188,
+        "pcore_batch_calls": 940,
+        "pcore_cond_evals": 3760,
+        "s10_calls": 188,
+        "total_flow_cond_evals": 3948
+      }
+    },
+    "0.85": {
+      "cross600": {
+        "dino_c": {
+          "delta": -0.0013587050636609396,
+          "ci95": [
+            -0.0016467170690496761,
+            -0.0010548677891492847
+          ]
+        },
+        "dino_s": {
+          "delta": -0.00021236610909303028,
+          "ci95": [
+            -0.00045787162147462366,
+            3.1621930499871566e-05
+          ]
+        },
+        "target_top1": {
+          "delta": 0.5,
+          "ci95": [
+            0.0,
+            1.1666666666666667
+          ]
+        },
+        "lpips": {
+          "delta": 3.9659366011619566e-05,
+          "ci95": [
+            -6.632887199521065e-05,
+            0.00014321828198929617
+          ]
+        }
+      },
+      "same150": {
+        "target_top1": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "gate": {
+        "dino_c": true,
+        "dino_s": true,
+        "cross_top1": true,
+        "same_top1": true,
+        "lpips": true
+      },
+      "status": "pass",
+      "target_style_top1": {
+        "Early_Renaissance": 0.26666666666666666,
+        "Impressionism": 0.9416666666666667,
+        "Minimalism": 0.9333333333333333,
+        "Rococo": 0.5083333333333333,
+        "Ukiyo_e": 0.23333333333333334
+      },
+      "timing": {
+        "b1": {
+          "wall_p50_ms_img": 199.01029602624476,
+          "wall_p95_ms_img": 200.21844597067684,
+          "gpu_p50_ms_img": 197.7870864868164,
+          "peak_allocated_mb": 754.037109375
+        },
+        "b4": {
+          "wall_p50_ms_img": 182.9806337482296,
+          "wall_p95_ms_img": 183.83585999836214,
+          "gpu_p50_ms_img": 182.8099822998047,
+          "peak_allocated_mb": 1923.724609375
+        }
+      },
+      "actual_forward_counts": {
+        "a0_calls": 188,
+        "cnx_calls": 188,
+        "ecore_calls": 188,
+        "pcore_batch_calls": 940,
+        "pcore_cond_evals": 3760,
+        "s10_calls": 188,
+        "total_flow_cond_evals": 3948
+      }
+    },
+    "1.0": {
+      "cross600": {
+        "dino_c": {
+          "delta": -0.003072256495555242,
+          "ci95": [
+            -0.0038099171531697116,
+            -0.0023461106282969316
+          ]
+        },
+        "dino_s": {
+          "delta": -0.0018082365890343985,
+          "ci95": [
+            -0.0023612966028352575,
+            -0.0012121651638299228
+          ]
+        },
+        "target_top1": {
+          "delta": 1.5,
+          "ci95": [
+            0.3333333333333333,
+            2.8333333333333335
+          ]
+        },
+        "lpips": {
+          "delta": -0.000373619943857193,
+          "ci95": [
+            -0.0007481612736980121,
+            -1.5919942408800243e-05
+          ]
+        }
+      },
+      "same150": {
+        "target_top1": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "gate": {
+        "dino_c": true,
+        "dino_s": true,
+        "cross_top1": true,
+        "same_top1": true,
+        "lpips": true
+      },
+      "status": "pass",
+      "target_style_top1": {
+        "Early_Renaissance": 0.5,
+        "Impressionism": 0.975,
+        "Minimalism": 1.0,
+        "Rococo": 0.6333333333333333,
+        "Ukiyo_e": 0.39166666666666666
+      },
+      "timing": {
+        "b1": {
+          "wall_p50_ms_img": 198.84134596213698,
+          "wall_p95_ms_img": 200.1892804983072,
+          "gpu_p50_ms_img": 198.0886993408203,
+          "peak_allocated_mb": 752.7421875
+        },
+        "b4": {
+          "wall_p50_ms_img": 183.524283755105,
+          "wall_p95_ms_img": 184.42103989073075,
+          "gpu_p50_ms_img": 183.26976013183594,
+          "peak_allocated_mb": 1922.7939453125
+        }
+      },
+      "actual_forward_counts": {
+        "a0_calls": 188,
+        "cnx_calls": 188,
+        "ecore_calls": 188,
+        "pcore_batch_calls": 940,
+        "pcore_cond_evals": 3760,
+        "s10_calls": 188,
+        "total_flow_cond_evals": 3948
+      }
+    },
+    "1.25": {
+      "cross600": {
+        "dino_c": {
+          "delta": -0.003022270556539297,
+          "ci95": [
+            -0.003989943750047436,
+            -0.0020669431434944276
+          ]
+        },
+        "dino_s": {
+          "delta": -0.002143418403963248,
+          "ci95": [
+            -0.0030609852379808824,
+            -0.0012687818041692187
+          ]
+        },
+        "target_top1": {
+          "delta": 1.3333333333333333,
+          "ci95": [
+            0.16666666666666666,
+            2.5
+          ]
+        },
+        "lpips": {
+          "delta": -0.0006002778808275859,
+          "ci95": [
+            -0.0013090287844340007,
+            0.00012824597458044643
+          ]
+        }
+      },
+      "same150": {
+        "target_top1": {
+          "delta": -0.6666666666666666,
+          "ci95": [
+            -2.6666666666666665,
+            1.3333333333333333
+          ]
+        }
+      },
+      "gate": {
+        "dino_c": true,
+        "dino_s": true,
+        "cross_top1": true,
+        "same_top1": false,
+        "lpips": true
+      },
+      "status": "needs_five_step",
+      "target_style_top1": {
+        "Early_Renaissance": 0.5333333333333333,
+        "Impressionism": 1.0,
+        "Minimalism": 1.0,
+        "Rococo": 0.8416666666666667,
+        "Ukiyo_e": 0.7166666666666667
+      },
+      "timing": {
+        "b1": {
+          "wall_p50_ms_img": 199.56014608033001,
+          "wall_p95_ms_img": 202.45104097994044,
+          "gpu_p50_ms_img": 198.59302520751953,
+          "peak_allocated_mb": 753.4921875
+        },
+        "b4": {
+          "wall_p50_ms_img": 183.46602137899026,
+          "wall_p95_ms_img": 183.8762524712365,
+          "gpu_p50_ms_img": 183.09688568115234,
+          "peak_allocated_mb": 1923.1630859375
+        }
+      },
+      "actual_forward_counts": {
+        "a0_calls": 188,
+        "cnx_calls": 188,
+        "ecore_calls": 188,
+        "pcore_batch_calls": 940,
+        "pcore_cond_evals": 3760,
+        "s10_calls": 188,
+        "total_flow_cond_evals": 3948
+      }
+    },
+    "1.5": {
+      "cross600": {
+        "dino_c": {
+          "delta": 4.529590640837948e-05,
+          "ci95": [
+            -0.0015339337728413132,
+            0.0014886223979022665
+          ]
+        },
+        "dino_s": {
+          "delta": -0.0013282397016882897,
+          "ci95": [
+            -0.0026286516978094973,
+            9.894993466635052e-06
+          ]
+        },
+        "target_top1": {
+          "delta": 0.3333333333333333,
+          "ci95": [
+            -0.8333333333333334,
+            1.6666666666666667
+          ]
+        },
+        "lpips": {
+          "delta": -0.0002962924540042877,
+          "ci95": [
+            -0.001024281032383442,
+            0.0004886810369789601
+          ]
+        }
+      },
+      "same150": {
+        "target_top1": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "gate": {
+        "dino_c": true,
+        "dino_s": true,
+        "cross_top1": true,
+        "same_top1": true,
+        "lpips": true
+      },
+      "status": "pass",
+      "target_style_top1": {
+        "Early_Renaissance": 0.9166666666666666,
+        "Impressionism": 1.0,
+        "Minimalism": 1.0,
+        "Rococo": 0.925,
+        "Ukiyo_e": 0.7166666666666667
+      },
+      "timing": {
+        "b1": {
+          "wall_p50_ms_img": 195.87499648332596,
+          "wall_p95_ms_img": 196.8086309847422,
+          "gpu_p50_ms_img": 195.12525177001953,
+          "peak_allocated_mb": 753.4921875
+        },
+        "b4": {
+          "wall_p50_ms_img": 180.89229639736004,
+          "wall_p95_ms_img": 181.3258813432185,
+          "gpu_p50_ms_img": 180.69699096679688,
+          "peak_allocated_mb": 1923.1630859375
+        }
+      },
+      "actual_forward_counts": {
+        "a0_calls": 188,
+        "cnx_calls": 188,
+        "ecore_calls": 188,
+        "pcore_batch_calls": 940,
+        "pcore_cond_evals": 3760,
+        "s10_calls": 188,
+        "total_flow_cond_evals": 3948
+      }
+    }
+  }
+}

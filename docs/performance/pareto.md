@@ -22,6 +22,8 @@
 
 RTX 3060 的冻结 checkpoint 简化对照保存在 [`3060_simplifications.json`](data/3060_simplifications.json)，必须逐点显示 `original6`、`steps4`、`rebuild_core8`、`unfiltered8` 和 `unfiltered4` 的完整 Test750 读数。坐标来自 Cross600，Same150 参与 paired non-inferiority gate。它们是不同求解器或原型资产配置，不能连成旋钮曲线；用颜色/符号区分 pass、reject、inconclusive 和原始六步参照，未完成的臂只列状态而不绘制坐标。K8 Core 重建用于控制持久特征精度和重聚类；`unfiltered8` 对照它估计 Core 筛选效应，`unfiltered4` 对照 `unfiltered8` 估计原型数效应。
 
+R6 的[纯 latent Pareto 面板](r6_latent/pareto.html)逐点绘制四个训练臂 × 三个 λ 的 Cross600 结果，每点为同一初始化的两条 EMA 响应均值；虚线只表示 R6 内部的离散非支配集合。它作为独立诊断面板附在 canonical SVG/HTML 下，不与正式生产 checkpoint、独立外部方法合并计算共同前沿。[步数图](r6_latent/inference.html)单列同一 V35 checkpoint 的 B4 速度和 Same150 配对门控。
+
 ```bash
 python docs/performance/plot_cleave_pareto.py --simplification-results
 ```

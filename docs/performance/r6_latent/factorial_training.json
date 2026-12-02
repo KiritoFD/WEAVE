@@ -1,0 +1,97 @@
+{
+  "micro": 16,
+  "arms": [
+    {
+      "arm": "L00",
+      "updates": 2800,
+      "precision": "bf16",
+      "elapsed_seconds": 2392.8228541610297,
+      "peak_allocated_gib": 3.112943172454834,
+      "layout": "contiguous",
+      "fused_adamw": true,
+      "compiled": false,
+      "huber_floor": 0.14,
+      "haar_weight": 0.2,
+      "energy_weight": 0.0,
+      "objectives": [
+        "latent_huber",
+        "haar",
+        "latent_lcn"
+      ],
+      "rgb_decode": false,
+      "swd": false,
+      "moments": false,
+      "gss": false,
+      "gan": false
+    },
+    {
+      "arm": "L10",
+      "updates": 2800,
+      "precision": "bf16",
+      "elapsed_seconds": 2382.68936438486,
+      "peak_allocated_gib": 3.112943172454834,
+      "layout": "contiguous",
+      "fused_adamw": true,
+      "compiled": false,
+      "huber_floor": 0.08,
+      "haar_weight": 0.2,
+      "energy_weight": 0.0,
+      "objectives": [
+        "latent_huber",
+        "haar",
+        "latent_lcn"
+      ],
+      "rgb_decode": false,
+      "swd": false,
+      "moments": false,
+      "gss": false,
+      "gan": false
+    },
+    {
+      "arm": "L01",
+      "updates": 2800,
+      "precision": "bf16",
+      "elapsed_seconds": 2376.0287090409547,
+      "peak_allocated_gib": 3.1139731407165527,
+      "layout": "contiguous",
+      "fused_adamw": true,
+      "compiled": false,
+      "huber_floor": 0.14,
+      "haar_weight": 0.4,
+      "energy_weight": 0.0,
+      "objectives": [
+        "latent_huber",
+        "haar",
+        "latent_lcn"
+      ],
+      "rgb_decode": false,
+      "swd": false,
+      "moments": false,
+      "gss": false,
+      "gan": false
+    },
+    {
+      "arm": "L11",
+      "updates": 2800,
+      "precision": "bf16",
+      "elapsed_seconds": 2377.051148326136,
+      "peak_allocated_gib": 3.1139731407165527,
+      "layout": "contiguous",
+      "fused_adamw": true,
+      "compiled": false,
+      "huber_floor": 0.08,
+      "haar_weight": 0.4,
+      "energy_weight": 0.0,
+      "objectives": [
+        "latent_huber",
+        "haar",
+        "latent_lcn"
+      ],
+      "rgb_decode": false,
+      "swd": false,
+      "moments": false,
+      "gss": false,
+      "gan": false
+    }
+  ]
+}

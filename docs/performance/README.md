@@ -17,6 +17,7 @@
 | [3060 独立部署结果](../system/optimization/3060_DEPLOYMENT_RESULT.md) | 最终 `compile_ps` 两路750非劣门、同快照B1/B4常驻速度与可复现包 |
 | [3060 最终快照分段 Profile](data/3060_deploy_components.json) | 最终 `compile_ps` 配置同SHA、E/P两路B1/B4事件计时与各层占比；文档说明计时开销边界 |
 | [3060 四/六步与原型精简](../system/optimization/3060_SIMPLIFICATION_RESULTS.md) | 五臂各750项；四步在容差内通过，移除Core精选未通过；附配对CI和同轮B1/B4测速 |
+| [R6 纯 latent 2×2 与积分步数](../system/optimization/3060_R6_LATENT_RESULTS.md) | 四臂各2800更新、56份Test750评测；Haar/Huber配对效应和独立六档四/六步门控，附矢量图 |
 | [E-Core SWD损失训练消融](../system/optimization/3060_SIMPLIFICATION_RESULTS.md#e-core-swd训练对照) | 同初始化两臂独立训练；保留moments/结构/GAN/全判别器，仅关闭两项SWD损失权重；运行状态与最终质量统计随报告更新 |
 | [Dense E/P 曲线](dense_knob/REPORT.md) | 167个完整750任务档位；速度沿用历史记录，本次没有重测 |
 | [P-Core SWD 消融](swd_ablation/README.md) | 单种子、相同推理设置的五档配对统计；训练侧结论不当作推理提速 |
