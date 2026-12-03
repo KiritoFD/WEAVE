@@ -10,8 +10,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 
 const ALLOWED_ROOTS = [
-  path.resolve(__dirname, 'docs', 'presentation'),
-  path.resolve(__dirname, 'docs', 'paper_zh'),
+  path.resolve(__dirname, 'present'),
   path.resolve(__dirname, 'docs', 'icme2027'),
 ];
 
@@ -60,7 +59,7 @@ const server = http.createServer((req, res) => {
   let pathname = decodeURIComponent(url.pathname);
 
   if (pathname === '/' || pathname === '/index.html') {
-    const portalPath = path.resolve(__dirname, 'docs', 'presentation', 'portal.html');
+    const portalPath = path.resolve(__dirname, 'present', 'portal.html');
     sendFile(res, portalPath);
     return;
   }
@@ -71,7 +70,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Serve strictly confined files under /docs/{presentation,paper_zh,icme2027}
+  // Serve strictly confined files under /present and /docs/icme2027
   const rel = pathname.replace(/^\/+/, '');
   const resolved = path.resolve(__dirname, rel);
   if (!isAllowed(resolved)) {
