@@ -13,3 +13,5 @@ V35 现役 E/P 训练入口统一为仓库根 `train.py`，训练超参数由 JS
 SWD-off、独立消融和 scratch 矩阵入口见 `configs/training/` 与 [R5 JSON 矩阵](../system/optimization/training/R5_JSON.md)。开关范围按对应训练核的 schema 解释；E 的 Patch-SWD-off 不等于关闭矩匹配、结构项或判别器。
 
 调用链和代码组织见 [V35 训练架构和参数映射](ARCHITECTURE.md) 与[代码迁移说明](MIGRATION.md)；4090 的运行时长、训练瓶颈和待验证性能项见[训练速度审计](../system/optimization/training/R5_TRAINING_COST.md)。
+
+2026-12-03 R6.1 实验结果与早停 CPU 审计见[完整矩阵和部分 checkpoint 曲线报告](../CLEAVE_R6.1_RESULTS_20261203.md)及[早停证据 / 后续验证计划](../CLEAVE_R6.1_EARLY_STOP_PLAN_20261203.md)；具体 18-arm 训练入口、numbered EMA 推理存档和 profile 环境选项在 [ARCHITECTURE.md](ARCHITECTURE.md) 的 R6.1 章节。

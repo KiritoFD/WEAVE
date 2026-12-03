@@ -35,6 +35,15 @@ def local_contrast_norm(y: torch.Tensor, kernel: int = 5, eps: float = 0.03) -> 
     return (diff / (std + eps)).clamp(-3.0, 3.0) / 3.0
 
 
+def _linear_quantile(values: torch.Tensor, q: float, dim: int = -1) -> torch.Tensor:
+    dim %= values.ndim
+    ordered = values.sort(dim=dim).values
+    pos = q * (values.shape[dim] - 1)
+    lo = int(pos)
+    hi = min(lo + 1, values.shape[dim] - 1)
+    return ordered.select(dim, lo) + (ordered.select(dim, hi) - ordered.select(dim, lo)) * (pos - lo)
+
+
 def y64_to_structure_4ch(y64: torch.Tensor) -> torch.Tensor:
     """Convert 64x64 1-channel luminance map to 4-ch [LCN_5, LCN_13, Sobel95, LapRMS]."""
     y64 = y64.float()
@@ -48,7 +57,7 @@ def y64_to_structure_4ch(y64: torch.Tensor) -> torch.Tensor:
     gx = F.conv2d(yp, kx)
     gy = F.conv2d(yp, ky)
     mag = (gx.square() + gy.square() + 1e-8).sqrt()
-    q95 = torch.quantile(mag.flatten(1), 0.95, dim=1).view(-1, 1, 1, 1).clamp_min(0.05)
+    q95 = _linear_quantile(mag.flatten(1), 0.95, dim=1).view(-1, 1, 1, 1).clamp_min(0.05)
     edge_norm = (mag / q95).clamp(0.0, 1.5) / 1.5 * 2.0 - 1.0
 
     klap = torch.tensor([[0.0, 1.0, 0.0], [1.0, -4.0, 1.0], [0.0, 1.0, 0.0]],
@@ -122,8 +131,7 @@ def extract_color_fiber_27d(rgb: torch.Tensor) -> torch.Tensor:
     triu_idx = torch.triu_indices(3, 3, device=rgb.device)
     cov6 = cov[:, triu_idx[0], triu_idx[1]]
     sub = flat[:, :, ::max(1, flat.shape[-1] // 4096)]
-    qs = torch.quantile(sub, torch.tensor([0.05, 0.25, 0.50, 0.75, 0.95], device=rgb.device), dim=-1)
-    q15 = qs.permute(1, 0, 2).reshape(B, 15)
+    q15 = torch.stack([_linear_quantile(sub, q) for q in (0.05, 0.25, 0.50, 0.75, 0.95)], dim=1).reshape(B, 15)
     return torch.cat([mean, std, cov6, q15], dim=-1)
 
 

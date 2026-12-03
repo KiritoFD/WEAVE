@@ -14,3 +14,5 @@ E/P 活跃模型实现位于 `src/model/`，训练核心位于 `src/train/core/`
 ## 核验
 
 本次代码交付按根目录新入口配置和训练实现组织。提交前运行 R5 JSON / switch / core 测试及文档链接检查；运行期间的性能结论以具备源码 provenance 的远端状态和定点速度审计为准。当前 R5 4090 实测开销与尚未部署的性能候选见[训练速度与开销审计](../system/optimization/training/R5_TRAINING_COST.md)。
+
+R6.1 在这一入口上增加了 18 臂矩阵配方、可选 micro P checkpoint-inference archive、隔离 Test750 checkpoint evaluator 和可环境变量开启的短窗 CUDA profiler。matrix config、运行实现及结果/SHA 证据在 [R6.1 结果报告](../CLEAVE_R6.1_RESULTS_20261203.md) 中索引；早停 CPU 分析只重放固定 summary ledger 与旧状态 trace，不加载当前 P 权重，也不启用 stop policy。R6.1 的 GPU 曲线本次并未完成，部分快照不可视为完整曲线。

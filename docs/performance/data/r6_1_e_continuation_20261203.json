@@ -1,0 +1,360 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-03T11:25:00+08:00",
+  "source": {
+    "isolated_checkout": "/root/Workspace/WEAVE_r61_e101_resume_20261203_0400",
+    "original_checkout": "/root/Workspace/WEAVE_r61_b128_e96_20261202_101929",
+    "task_file": "eval_protocol/tasks_750.json",
+    "task_sha256_raw": "f0e2c861a25b9f7af3527722cadde938fdf8266844317b0e87a013d2b3d71003",
+    "task_sha256_lf_normalized": "8b578c2bc421f954fba2d76c64ed763d1a91c01522c29181d88f1231b83bbb12",
+    "protocol": "V35 test750; S10; Same150 bypass=false; native E-Core direct forward (no P sampling or denoising schedule)",
+    "counts": {"total": 750, "cross": 600, "same": 150},
+    "score": "-log(exp(-10*C)+exp(-15*S)); C/S are means over Cross600; higher is better",
+    "aggregation": "Metrics below were recomputed on CPU from raw eval.json rows after exact task ID, style, order, count, and cross/same checks.",
+    "evaluation_implementation": {
+      "path": "src/train/core/evaluation/e_core.py:evaluate_ecore_nodino",
+      "source_sha256": "297105267c70fbdb5251558d872ae452a02d661580f6e27a3a0534860da3b1f2",
+      "execution": "One direct E student model forward per batch at the requested target strength; decode using the S10 decoder. This is the frozen native E evaluator, not a P-Core sampler or six-step schedule.",
+      "source_matches_frozen_checkout": true
+    }
+  },
+  "summary": {
+    "arms": 10,
+    "points": 80,
+    "correct_target_points": 60,
+    "wrong_target_controls": 20,
+    "formal_recipe_comparable_arms": ["E101", "E011", "E100", "E010", "E001", "E000", "E000_L0"],
+    "duration_schedule_arms": ["E2000", "E4000", "E000_4000"],
+    "plot_arms_including_formal_baselines": 12,
+    "plot_correct_target_points": 72,
+    "omitted_wrong_target_control_points": 24,
+    "off_contract_arms": [],
+    "nonoperative_request_differences": {
+      "E010": {
+        "include_cnx_discriminator": {"frozen": true, "actual": false},
+        "reason_inert": "GAN is disabled for E010, so gan_active=false gates both VGG/CNX discriminator flags false and no discriminator is built or loaded."
+      }
+    },
+    "caveats": [
+      "Single seed only; no confidence interval or significance claim. Matched fixed994/fixed996, lambda 0.75 comparisons are point estimates under this one seed.",
+      "The E010 include_cnx_discriminator request difference is syntactic only and does not alter the active graph because GAN is disabled.",
+      "For E100 and E010 GAN is disabled, so discriminator state is None by design; the generator step-zero tensors, seed and step match the frozen shared initialization.",
+      "The two remote frozen task files have identical bytes; the raw SHA differs from the LF-normalized SHA due only to line endings.",
+      "E001 status is consolidated in R6.1_remaining_E_serial_20261203; its relaunch status and all eight eval files were byte-identical.",
+      "Each arm has eight evaluations: fixed_994/fixed_996 at lambda 0.50/0.75/1.00 plus a wrong-target control per EMA at lambda 1.00. The E111/E110 evaluations remain in r6_1_matrix_snapshot.json; only correct-target points enter the 12-arm plot."
+    ]
+  },
+  "matched_readouts": {
+    "comparison_protocol": "Cross600 means; matched lambda=0.75 and EMA decay within every contrast; duration arms retain each named arm's frozen objective; positive delta means first arm minus second arm.",
+    "best_composite_each_ema": {
+      "fixed_994": {"arm": "E2000", "lambda": 0.75, "composite_dino_lse": 6.417081970641042, "target_top1": 0.38166666666666665},
+      "fixed_996": {"arm": "E001", "lambda": 0.75, "composite_dino_lse": 6.4178198349714535, "target_top1": 0.3983333333333333}
+    },
+    "key_matched_contrasts": {
+      "GAN_only_E001_vs_full_E111": {
+        "fixed_994_delta_lse": 0.012579828769808242,
+        "fixed_994_delta_top1": -0.03666666666666667,
+        "fixed_996_delta_lse": 0.011670628458682764,
+        "fixed_996_delta_top1": -0.028333333333333377,
+        "fixed_994_delta_lpips": -0.006310592306156937,
+        "fixed_996_delta_lpips": -0.007477703758825893,
+        "interpretation": "Among the 2800-step recipe arms, GAN-only has the highest matched composite in both EMA tracks, but Top-1 is 2.83–3.67 pp lower than E111 and LPIPS is slightly lower. At fixed_994, the independent E2000 schedule has a marginally higher composite than E001."
+      },
+      "add_GSS_E011_vs_GAN_only_E001": {
+        "fixed_994_delta_lse": -0.01753041755712923,
+        "fixed_994_delta_top1": -0.06666666666666665,
+        "fixed_996_delta_lse": -0.03246218045469478,
+        "fixed_996_delta_top1": -0.07500000000000001
+      },
+      "add_moments_E101_vs_GAN_only_E001": {
+        "fixed_994_delta_lse": -0.0332033914197681,
+        "fixed_994_delta_top1": 0.06166666666666665,
+        "fixed_996_delta_lse": -0.03258694284138655,
+        "fixed_996_delta_top1": 0.06
+      },
+      "retain_LCN_E000_vs_E000_L0": {
+        "fixed_994_delta_lse": 0.2480497351968749,
+        "fixed_994_delta_top1": -0.035000000000000031,
+        "fixed_994_delta_lpips": -0.056424798928251236,
+        "fixed_996_delta_lse": 0.2302256259435147,
+        "fixed_996_delta_top1": -0.03999999999999998,
+        "fixed_996_delta_lpips": -0.056147882187118137,
+        "interpretation": "Positive delta is E000 minus LCN-off E000_L0: retaining LCN raises the negative-log composite and lowers LPIPS, while LCN-off has 3.5–4.0 pp higher Top-1."
+      },
+      "matched_objective_add_backs": {
+        "fixed_994": {
+          "add_moments_E100_minus_E000": {"delta_lse": 0.7242830447211074, "delta_top1": 0.09333333333333335, "delta_lpips": -0.03617728980355644},
+          "add_GSS_E010_minus_E000": {"delta_lse": 0.1042462676158149, "delta_top1": -0.18666666666666668, "delta_lpips": -0.18657039406170396},
+          "add_GAN_E001_minus_E000": {"delta_lse": 0.8340098792669911, "delta_top1": 0.11166666666666669, "delta_lpips": -0.05622158643672693}
+        },
+        "fixed_996": {
+          "add_moments_E100_minus_E000": {"delta_lse": 0.7295710535114166, "delta_top1": 0.09166666666666667, "delta_lpips": -0.030515575588991262},
+          "add_GSS_E010_minus_E000": {"delta_lse": 0.1023370225355482, "delta_top1": -0.18666666666666668, "delta_lpips": -0.1843995103245604},
+          "add_GAN_E001_minus_E000": {"delta_lse": 0.8383279472653236, "delta_top1": 0.1166666666666667, "delta_lpips": -0.04994403335801363}
+        },
+        "interpretation": "Within the corresponding single-objective additions, moments and GAN improve the composite versus E000 in both EMA tracks; GSS-only improves it slightly while Top-1 falls by 18.7 pp. Not an interaction decomposition or significance result."
+      },
+      "E111_independent_cosine_horizons": {
+        "fixed_994": {
+          "E111_2800": {"composite_dino_lse": 6.401661647486019, "target_top1": 0.43333333333333335},
+          "E2000": {"composite_dino_lse": 6.417081970641042, "target_top1": 0.38166666666666665},
+          "E4000": {"composite_dino_lse": 6.396578455687914, "target_top1": 0.4816666666666667},
+          "delta_vs_E111": {
+            "E2000": {"delta_lse": 0.01542032315502331, "delta_top1": -0.05166666666666668},
+            "E4000": {"delta_lse": -0.0050831917981046, "delta_top1": 0.04833333333333334}
+          }
+        },
+        "fixed_996": {
+          "E111_2800": {"composite_dino_lse": 6.406149206512771, "target_top1": 0.4266666666666667},
+          "E2000": {"composite_dino_lse": 6.40641234571014, "target_top1": 0.36666666666666664},
+          "E4000": {"composite_dino_lse": 6.403272797966866, "target_top1": 0.48},
+          "delta_vs_E111": {
+            "E2000": {"delta_lse": 0.00026313919736892, "delta_top1": -0.06000000000000005},
+            "E4000": {"delta_lse": -0.00287640854590506, "delta_top1": 0.053333333333333344}
+          }
+        },
+        "interpretation": "The independent full cosine schedules are not monotonic in composite: E2000 is marginally above E111, while E4000 raises Top-1 and lowers the composite slightly. These are separate from-scratch schedules, not intermediate checkpoints of the same run."
+      },
+      "extend_E000_duration_from_2800_to_4000": {
+        "fixed_994_delta_lse": -0.008132936879505337,
+        "fixed_994_delta_top1": 0.018333333333333326,
+        "fixed_994_delta_lpips": 0.04088356844459967,
+        "fixed_996_delta_lse": -0.011966513782001087,
+        "fixed_996_delta_top1": 0.019999999999999962,
+        "fixed_996_delta_lpips": 0.047644611973341744,
+        "interpretation": "Under the E000 objective, 4000 rather than 2800 updates slightly lowers the negative-log composite while raising Top-1 by 1.83–2.00 pp; LPIPS increases by 0.041–0.048. This single-seed duration difference does not establish convergence."
+      }
+    },
+    "inference": "Descriptive one-seed, matched-checkpoint readouts; not a significance claim or an overall quality ranking."
+  },
+  "formal_fixed994_lambda075_baseline": {
+    "E111": {"eval_path":"runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/E111/evaluation/e/measured/E111_fixed_994_l075/eval.json","eval_sha256":"6d278a80cb3b7c5888d5861798227b56e3b5bbe95881362c33e46a2f2672f5c9","C":0.7342483964314064,"S":0.4597640640412768,"LSE":6.401661647486019,"top1":0.43333333333333335,"lpips":0.4424550247037162,"sameC":0.9398694761594136,"sameTop1":0.9733333333333334},
+    "E110": {"eval_path":"runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/E110/evaluation/e/measured/E110_fixed_994_l075/eval.json","eval_sha256":"066fbd1bcc92c29de68e5fba8b5d3b17d515b7bd9a16b7b3baa7aaf3e0f5aff1","C":0.805698425322771,"S":0.4298894983405868,"LSE":6.265888185238566,"top1":0.30833333333333335,"lpips":0.4087557791421811,"sameC":0.9516853054364522,"sameTop1":0.98}
+  },
+  "arms": [
+    {
+      "arm":"E101","status":"TRAINED","steps":2800,"train_minutes_reported":6.81,"peak_allocated_gib":14.515,
+      "status_path":"runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96_resume_20261203_0400/arms/E101/status.json",
+      "checkpoint_path":"runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96_resume_20261203_0400/arms/E101/e/ecore/E101/fixed_994.pt",
+      "checkpoint_sha256":"e4fab410696dda79fde7dedd2e49cc875a302c6cb49b74a1c37da163754e1969","recipe_diffs":{},"G_D_step0_match":true,
+      "points":[
+        {"ema":"fixed_994","lambda":0.5,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E101_resume_quality_20261203/measured/E101_resume_fixed_994_l050/eval.json","sha256":"e258987873df6b6fa898c1b334037abf24254b3a634f25172d646a075630f501","n":[750,600,150],"C":0.7906141418715318,"S":0.42753774878879386,"LSE":6.210386109932186,"top1":0.3433333333333333,"lpips":0.427958795549348,"sameC":0.9423383166392644,"sameTop1":0.9866666666666667},
+        {"ema":"fixed_994","lambda":0.75,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E101_resume_quality_20261203/measured/E101_resume_fixed_994_l075/eval.json","sha256":"356ef15c1b9fa33b04b942a0bdc4df1e7e761c29b1e06ee0396e3832944f9aac","n":[750,600,150],"C":0.7074582705646754,"S":0.4715858655360838,"LSE":6.381038084836059,"top1":0.4583333333333333,"lpips":0.47148548675080143,"sameC":0.9314885026216507,"sameTop1":0.98},
+        {"ema":"fixed_994","lambda":1.0,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E101_resume_quality_20261203/measured/E101_resume_fixed_994_l100/eval.json","sha256":"26c5e4e893c0b78235d5b1da60701e69549dfb124c01797dcd6bfe85e361835a","n":[750,600,150],"C":0.5137314960795144,"S":0.5168722562243541,"LSE":5.066752539008296,"top1":0.7983333333333333,"lpips":0.6260219065845013,"sameC":0.664233099023501,"sameTop1":0.98},
+        {"ema":"fixed_994","lambda":1.0,"wrong":true,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E101_resume_quality_20261203/measured/E101_resume_fixed_994_l100_wrong/eval.json","sha256":"7dea56d23e866302213ed05bf497e4df5e593994072d39652e01c8a18aa35c52","n":[750,600,150],"C":0.5124287566666802,"S":0.42546402404705685,"LSE":4.874062129355251,"top1":0.02,"lpips":0.6260248111685117,"sameC":0.664233099023501,"sameTop1":0.98},
+        {"ema":"fixed_996","lambda":0.5,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E101_resume_quality_20261203/measured/E101_resume_fixed_996_l050/eval.json","sha256":"95fc1daf820296efd60daadf01f6100b8baca8583b3f0a7439e6074e4c6d409f","n":[750,600,150],"C":0.7899525735278924,"S":0.4274335570322971,"LSE":6.207894328191026,"top1":0.3466666666666667,"lpips":0.4289043291378766,"sameC":0.9417074273029963,"sameTop1":0.9866666666666667},
+        {"ema":"fixed_996","lambda":0.75,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E101_resume_quality_20261203/measured/E101_resume_fixed_996_l075/eval.json","sha256":"95a89b32ae2b4ec2324e236a81aeee13dda957480c50c1fca25810227992466d","n":[750,600,150],"C":0.7085716820756595,"S":0.4714064507124325,"LSE":6.385232892129991,"top1":0.4583333333333333,"lpips":0.4703841412781427,"sameC":0.9309392658869425,"sameTop1":0.98},
+        {"ema":"fixed_996","lambda":1.0,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E101_resume_quality_20261203/measured/E101_resume_fixed_996_l100/eval.json","sha256":"8e03e99d3d2b20f2517d0baaaa43d160644ec91e455524aa0874c90a8fda5508","n":[750,600,150],"C":0.5125897602302333,"S":0.5158034841467937,"LSE":5.055020134766095,"top1":0.7933333333333333,"lpips":0.6263155732055505,"sameC":0.6635637060801188,"sameTop1":0.9866666666666667},
+        {"ema":"fixed_996","lambda":1.0,"wrong":true,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E101_resume_quality_20261203/measured/E101_resume_fixed_996_l100_wrong/eval.json","sha256":"5e5243287cbf7d4de56f496df871b3291cbed7cd7e902d18ce31b67e2845c533","n":[750,600,150],"C":0.5112434763212999,"S":0.4248526208847761,"LSE":4.862802379507261,"top1":0.021666666666666667,"lpips":0.6263172163565953,"sameC":0.6635637060801188,"sameTop1":0.9866666666666667}
+      ]
+    },
+    {
+      "arm":"E011","status":"TRAINED","steps":2800,"train_minutes_reported":17.11,"peak_allocated_gib":14.427,
+      "status_path":"runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96_resume_20261203_0400/arms/E011/status.json",
+      "checkpoint_path":"runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96_resume_20261203_0400/arms/E011/e/ecore/E011/fixed_994.pt",
+      "checkpoint_sha256":"9a4859947ffa8fb8d5af0a6c0c04243bc49d91b2e93843043d3149e04e69a5ff","recipe_diffs":{},"G_D_step0_match":true,
+      "points":[
+        {"ema":"fixed_994","lambda":0.5,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E011_resume_quality_20261203/measured/E011_fixed_994_l050/eval.json","sha256":"35c865a3f3a6c6f51c0d56fad211e8a7b21fa5a61455941a8fa8fb5507d93277","n":[750,600,150],"C":0.8527052242060502,"S":0.3936552191401521,"LSE":5.834704331914656,"top1":0.22166666666666668,"lpips":0.37817114187404516,"sameC":0.9502167137463887,"sameTop1":0.98},
+        {"ema":"fixed_994","lambda":0.75,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E011_resume_quality_20261203/measured/E011_fixed_994_l075/eval.json","sha256":"7586ee982dd306f01e3f2845c11136f1ddaabb362e13c7b4c10166e137c9f577","n":[750,600,150],"C":0.7832282423973084,"S":0.4445661790606876,"LSE":6.396711059178698,"top1":0.33,"lpips":0.4071948201302439,"sameC":0.9478461174170176,"sameTop1":0.98},
+        {"ema":"fixed_994","lambda":1.0,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E011_resume_quality_20261203/measured/E011_fixed_994_l100/eval.json","sha256":"c78a491d3ce575e555bb06e095b17a533e54f28b77e4b996d4985997c63ba8b3","n":[750,600,150],"C":0.5427537064999342,"S":0.5060321100056171,"LSE":5.3186951840362795,"top1":0.695,"lpips":0.616227497458458,"sameC":0.6773843880494436,"sameTop1":0.9733333333333334},
+        {"ema":"fixed_994","lambda":1.0,"wrong":true,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E011_resume_quality_20261203/measured/E011_fixed_994_l100_wrong/eval.json","sha256":"403958b90e476b9e96d1970a0c2754b89d4ad01cc8947e3f799bbaf75ad4609e","n":[750,600,150],"C":0.5431925128400326,"S":0.42805030427873136,"LSE":5.115646925612615,"top1":0.021666666666666667,"lpips":0.6162504336237907,"sameC":0.6773843880494436,"sameTop1":0.9733333333333334},
+        {"ema":"fixed_996","lambda":0.5,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E011_resume_quality_20261203/measured/E011_fixed_996_l050/eval.json","sha256":"71d2453f120b06ef445eab632af6297b0de0d3172307cf0b4a35cfd5d251ae99","n":[750,600,150],"C":0.8532414848109087,"S":0.39369808627913394,"LSE":5.835666256286961,"top1":0.22333333333333334,"lpips":0.3771940137135486,"sameC":0.9501248641808828,"sameTop1":0.98},
+        {"ema":"fixed_996","lambda":0.75,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E011_resume_quality_20261203/measured/E011_fixed_996_l075/eval.json","sha256":"e0bff9ef03a1af2a5f95382edb80f371886a04c895f504786a8d56276be5e34f","n":[750,600,150],"C":0.7865886484086514,"S":0.4429002246571084,"LSE":6.385357654516759,"top1":0.3233333333333333,"lpips":0.40270865260933836,"sameC":0.9484860185782115,"sameTop1":0.98},
+        {"ema":"fixed_996","lambda":1.0,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E011_resume_quality_20261203/measured/E011_fixed_996_l100/eval.json","sha256":"c8c6a4762073ac849406cdbb2deaac2fb6ec3dcaf14f50a2614f8e2afff23082","n":[750,600,150],"C":0.5414103944475452,"S":0.5048767944176992,"LSE":5.304859511521099,"top1":0.6883333333333334,"lpips":0.6174524302780628,"sameC":0.6763791934649149,"sameTop1":0.9733333333333334},
+        {"ema":"fixed_996","lambda":1.0,"wrong":true,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E011_resume_quality_20261203/measured/E011_fixed_996_l100_wrong/eval.json","sha256":"e75bba1560f3fd50d9928cbe6667e63dbc8ce9ecd7a5a80a22591debe6c24e2d","n":[750,600,150],"C":0.5419040619457761,"S":0.4265742721284429,"LSE":5.1002442435819315,"top1":0.025,"lpips":0.6175029635429382,"sameC":0.6763791934649149,"sameTop1":0.9733333333333334}
+      ]
+    },
+    {
+      "arm":"E100","status":"TRAINED","steps":2800,"train_minutes_reported":12.72,"peak_allocated_gib":14.363,
+      "status_path":"runs/r6_1_zero_copy/R6.1_E100_E001_remaining_20261203/arms/E100/status.json",
+      "checkpoint_path":"runs/r6_1_zero_copy/R6.1_E100_E001_remaining_20261203/arms/E100/e/ecore/E100/fixed_994.pt",
+      "checkpoint_sha256":"01ca8be0c73c24431d37e076349e5b64150e301402d7809bbee07ef0de3ae837","recipe_diffs":{},"G_D_step0_match":true,"active_graph_matches_frozen_recipe":true,"discriminator_init":"None by design; GAN disabled",
+      "points":[
+        {"ema":"fixed_994","lambda":0.5,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E100_resume_quality_20261203/measured/E100_fixed_994_l050/eval.json","sha256":"14aa602c003384fa25607b38e32457988ca8145cbd8aeec3a9f44ed97ed0bfe3","n":[750,600,150],"C":0.799409750699997,"S":0.4137437521914641,"LSE":6.051459246055664,"top1":0.325,"lpips":0.42685817813811205,"sameC":0.947394692103068,"sameTop1":0.9933333333333333},
+        {"ema":"fixed_994","lambda":0.75,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E100_resume_quality_20261203/measured/E100_fixed_994_l075/eval.json","sha256":"91afa69e93b1f01aa23b98375ec825b55d0c857c58f9581f1062f328fd7f7b32","n":[750,600,150],"C":0.7468876042962074,"S":0.4452438870941599,"LSE":6.304514641709944,"top1":0.37833333333333335,"lpips":0.45618872813811205,"sameC":0.9447341360648474,"sameTop1":0.9666666666666667},
+        {"ema":"fixed_994","lambda":1.0,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E100_resume_quality_20261203/measured/E100_fixed_994_l100/eval.json","sha256":"608390c85c797b811ce3a6e34a9ff572476784d49f29a3cea10be35dd8807ea1","n":[750,600,150],"C":0.6276517256349325,"S":0.4777424975981315,"LSE":5.932352011020627,"top1":0.5133333333333333,"lpips":0.5945747659231225,"sameC":0.7459683400392533,"sameTop1":0.9666666666666667},
+        {"ema":"fixed_994","lambda":1.0,"wrong":true,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E100_resume_quality_20261203/measured/E100_fixed_994_l100_wrong/eval.json","sha256":"d3b97fe4a4812e5021f0587747bc0ecf8a7be388b39a2824a73eda1e9fa3ab09","n":[750,600,150],"C":0.6268842247128487,"S":0.4238999587049087,"LSE":5.6195191694548186,"top1":0.01,"lpips":0.5946461679662267,"sameC":0.7459683400392533,"sameTop1":0.9666666666666667},
+        {"ema":"fixed_996","lambda":0.5,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E100_resume_quality_20261203/measured/E100_fixed_996_l050/eval.json","sha256":"97436e1d3245bdbc170537b1b156479cfaefea1070ae410e21fdf9b23684a69b","n":[750,600,150],"C":0.7998563846945763,"S":0.41351660506799814,"LSE":6.049176719112863,"top1":0.32166666666666666,"lpips":0.42669970081498226,"sameC":0.9469448840613333,"sameTop1":0.9933333333333333},
+        {"ema":"fixed_996","lambda":0.75,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E100_resume_quality_20261203/measured/E100_fixed_996_l075/eval.json","sha256":"2d6bb3ad43e149e21607c4ffd628cca2365766839c0f70dec1123cbf12a2cf98","n":[750,600,150],"C":0.7492755231757958,"S":0.44497046956792474,"LSE":6.309062941563964,"top1":0.37333333333333335,"lpips":0.4538729110422234,"sameC":0.9442332537968954,"sameTop1":0.9733333333333334},
+        {"ema":"fixed_996","lambda":1.0,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E100_resume_quality_20261203/measured/E100_fixed_996_l100/eval.json","sha256":"ba92a45a6bafa27a52a6b42c3bb962e6d842f86c233c0d423a3057e681aab10f","n":[750,600,150],"C":0.6289571433017651,"S":0.4776382179309924,"LSE":5.94112739217541,"top1":0.5133333333333333,"lpips":0.5939904627079765,"sameC":0.7451535554726919,"sameTop1":0.9733333333333333},
+        {"ema":"fixed_996","lambda":1.0,"wrong":true,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E100_resume_quality_20261203/measured/E100_fixed_996_l100_wrong/eval.json","sha256":"7ceb1b2bf68312a488897c5554a66d12ae4441370a9b5d6d603f876627e78156","n":[750,600,150],"C":0.6283434393256903,"S":0.4244417897115151,"LSE":5.631018565251729,"top1":0.008333333333333333,"lpips":0.5940700466434161,"sameC":0.7451535554729436,"sameTop1":0.9733333333333333}
+      ]
+    },
+    {
+      "arm":"E010","status":"TRAINED","steps":2800,"train_minutes_reported":12.17,"peak_allocated_gib":14.365,
+      "status_path":"runs/r6_1_zero_copy/R6.1_E100_E001_E010_serial_20261203/arms/E010/status.json",
+      "checkpoint_path":"runs/r6_1_zero_copy/R6.1_E100_E001_E010_serial_20261203/arms/E010/e/ecore/E010/fixed_994.pt",
+      "checkpoint_sha256":"196d466000a740da6798c13d58341fa5743cd9ae66481df25edd0f58d40e5e40","recipe_diffs":{},"nonoperative_request_diffs":{"include_cnx_discriminator":{"frozen":true,"actual":false}},"active_graph_matches_frozen_recipe":true,"G_D_step0_match":true,"discriminator_init":"None by design; GAN disabled",
+      "points":[
+        {"ema":"fixed_994","lambda":0.5,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E010_resume_quality_20261203/measured/E010_fixed_994_l050/eval.json","sha256":"0360631676a70969eb0cdae594e769f2ca3a1ebf251e7c700e724b5dc03f30e6","n":[750,600,150],"C":0.8533011708656947,"S":0.38124602211949726,"LSE":5.660472948330537,"top1":0.18166666666666667,"lpips":0.3843437182158232,"sameC":0.9496047282218933,"sameTop1":0.9866666666666667},
+        {"ema":"fixed_994","lambda":0.75,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E010_resume_quality_20261203/measured/E010_fixed_994_l075/eval.json","sha256":"b62abbce4bda3996274121e883f5f4a00b04c1775a313cd0622a80a40780ee39","n":[750,600,150],"C":0.8935119506716728,"S":0.3815998621781667,"LSE":5.68447786460398,"top1":0.09833333333333333,"lpips":0.30579562357626855,"sameC":0.955716092189153,"sameTop1":0.98},
+        {"ema":"fixed_994","lambda":1.0,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E010_resume_quality_20261203/measured/E010_fixed_994_l100/eval.json","sha256":"3d7d062feff7dbe8e6e3241374f7328df27e8075c5de64710fbbe08b27252b77","n":[750,600,150],"C":0.8569466656943162,"S":0.3853848378205051,"LSE":5.721088173803443,"top1":0.16166666666666665,"lpips":0.4255513630062342,"sameC":0.9148901383082072,"sameTop1":0.9866666666666667},
+        {"ema":"fixed_994","lambda":1.0,"wrong":true,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E010_resume_quality_20261203/measured/E010_fixed_994_l100_wrong/eval.json","sha256":"d10f55af8616783f028171cc27f1e74fc5c1c1bf74ba0f9e06d27256cbdd8c0e","n":[750,600,150],"C":0.8568629359205564,"S":0.3709305242060994,"LSE":5.515591569051816,"top1":0.008333333333333333,"lpips":0.4255449891835451,"sameC":0.9148901383082072,"sameTop1":0.9866666666666667},
+        {"ema":"fixed_996","lambda":0.5,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E010_resume_quality_20261203/measured/E010_fixed_996_l050/eval.json","sha256":"795ebd0929cf5bd4c0c8b60d9cc71959bc064c6d053245060731297273df6fed","n":[750,600,150],"C":0.8542567052443822,"S":0.38107994977384807,"LSE":5.6586592932035975,"top1":0.18166666666666667,"lpips":0.3814012422166527,"sameC":0.9499017043908438,"sameTop1":0.9866666666666667},
+        {"ema":"fixed_996","lambda":0.75,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E010_resume_quality_20261203/measured/E010_fixed_996_l075/eval.json","sha256":"0678f37f4a67e16e35dc42e0a254a8f547a21bbfa5a7bbd8c96e50032250c9d9","n":[750,600,150],"C":0.8954211888710658,"S":0.38136549269470077,"LSE":5.6818289112598235,"top1":0.095,"lpips":0.2999889769591391,"sameC":0.9557342473665873,"sameTop1":0.98},
+        {"ema":"fixed_996","lambda":1.0,"wrong":false,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E010_resume_quality_20261203/measured/E010_fixed_996_l100/eval.json","sha256":"20bad72d267128a8d6650be07908bb23fb6ee0fdfc2acd583dc7fd93995f5961","n":[750,600,150],"C":0.856575245509545,"S":0.38507580986246465,"LSE":5.716506104957292,"top1":0.15833333333333333,"lpips":0.4258955073853334,"sameC":0.9145555710792541,"sameTop1":0.9866666666666667},
+        {"ema":"fixed_996","lambda":1.0,"wrong":true,"eval":"runs/r6_1_zero_copy/checkpoint_curve/E010_resume_quality_20261203/measured/E010_fixed_996_l100_wrong/eval.json","sha256":"a526381e5d94dd3c6cd8bc9113d56c1ede5434110c9a069832b5dbb500087c8a","n":[750,600,150],"C":0.856592528621299,"S":0.370549900100256,"LSE":5.510023900028152,"top1":0.008333333333333333,"lpips":0.42588267373541994,"sameC":0.9145555710792541,"sameTop1":0.9866666666666667}
+      ]
+    },
+    {
+      "arm":"E001","status":"TRAINED","steps":2800,"train_minutes_reported":14.06,"peak_allocated_gib":16.403,
+      "status_path":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E001/status.json",
+      "status_duplicate_path":"runs/r6_1_zero_copy/R6.1_E001_relaunch_20261203_0755/arms/E001/status.json",
+      "status_duplicate_bytes_equal":true,
+      "checkpoint_path":"runs/r6_1_zero_copy/R6.1_E001_relaunch_20261203_0755/arms/E001/e/ecore/E001/fixed_994.pt",
+      "checkpoint_sha256":"f2cca746d7965e18fbfea2da334a529063afb9f28e6b74c1a950fbb2577e27bd",
+      "fixed_996_checkpoint_path":"runs/r6_1_zero_copy/R6.1_E001_relaunch_20261203_0755/arms/E001/e/ecore/E001/fixed_996.pt",
+      "fixed_996_checkpoint_sha256":"adf96056cf74993e715fc8c608d9da09a125ad647e3c0c1c6a809e875272fe5d",
+      "recipe_sha256_canonical_E":"d61197240c3e438893f13db5e26ae62079780197cd093c863f79f24c5b7b6639",
+      "request_recipe_diffs_vs_frozen_E001":{},
+      "shared_init_path":"runs/r6_1_zero_copy/R6.1_E001_relaunch_20261203_0755/shared_init/E_step0.pt",
+      "shared_init_sha256":"e407140ca3ad766e358f547d7b8ad40024625e0a4bda1843153c5c40282d1d5d",
+      "frozen_shared_init_sha256":"e407140ca3ad766e358f547d7b8ad40024625e0a4bda1843153c5c40282d1d5d",
+      "step0_seed_step_G_D_tensorwise_match":true,
+      "eval_count":8,
+      "points":[
+        {"ema":"fixed_994","lambda":0.5,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E001/evaluation/e/measured/E001_fixed_994_l050/eval.json","duplicate_eval_path":"runs/r6_1_zero_copy/R6.1_E001_relaunch_20261203_0755/arms/E001/evaluation/e/measured/E001_fixed_994_l050/eval.json","sha256":"6c7216c111ed1c62010f6fd3091391a57364e14d2dfd6da3594f6760b8cc77c4","n":[750,600,150],"C":0.8133147260049979,"S":0.4007867233020564,"LSE":5.89858813040004,"top1":0.295,"lpips":0.4192413796981176,"sameC":0.9463708533843358,"sameTop1":0.98},
+        {"ema":"fixed_994","lambda":0.75,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E001/evaluation/e/measured/E001_fixed_994_l075/eval.json","duplicate_eval_path":"runs/r6_1_zero_copy/R6.1_E001_relaunch_20261203_0755/arms/E001/evaluation/e/measured/E001_fixed_994_l075/eval.json","sha256":"8f610eb5dfbdb53082fd344e63d00be42e9d324976ffbcbf2c9ec64c9dc03bb9","n":[750,600,150],"C":0.7429258205989997,"S":0.4576186619885266,"LSE":6.414241476255828,"top1":0.39666666666666667,"lpips":0.4361444323975593,"sameC":0.9426477632919947,"sameTop1":0.9733333333333334},
+        {"ema":"fixed_994","lambda":1.0,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E001/evaluation/e/measured/E001_fixed_994_l100/eval.json","duplicate_eval_path":"runs/r6_1_zero_copy/R6.1_E001_relaunch_20261203_0755/arms/E001/evaluation/e/measured/E001_fixed_994_l100/eval.json","sha256":"b79c250a242db9a5c02981113f7a205a46b03b47897869382ab874a29de50546","n":[750,600,150],"C":0.4680859455217918,"S":0.5150964460521936,"LSE":4.634387814896068,"top1":0.835,"lpips":0.6475351017216842,"sameC":0.6266261044144631,"sameTop1":1.0},
+        {"ema":"fixed_994","lambda":1.0,"wrong":true,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E001/evaluation/e/measured/E001_fixed_994_l100_wrong/eval.json","duplicate_eval_path":"runs/r6_1_zero_copy/R6.1_E001_relaunch_20261203_0755/arms/E001/evaluation/e/measured/E001_fixed_994_l100_wrong/eval.json","sha256":"7428acb3270cadc1a178959631bc7fd7712eb487ae9c0f44e7c1a713acb537b2","n":[750,600,150],"C":0.4680577446396152,"S":0.41708400992055733,"LSE":4.492550300512946,"top1":0.018333333333333333,"lpips":0.6474676814675331,"sameC":0.6266261044144631,"sameTop1":1.0},
+        {"ema":"fixed_996","lambda":0.5,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E001/evaluation/e/measured/E001_fixed_996_l050/eval.json","duplicate_eval_path":"runs/r6_1_zero_copy/R6.1_E001_relaunch_20261203_0755/arms/E001/evaluation/e/measured/E001_fixed_996_l050/eval.json","sha256":"e199b7e5b5d369ac341423d8ad7b4fdbaad8b70b68e3f490a1c3d0f7b20ba314","n":[750,600,150],"C":0.8134671939909458,"S":0.4007182719061772,"LSE":5.897834154088038,"top1":0.295,"lpips":0.4190506139304489,"sameC":0.9460169007380803,"sameTop1":0.98},
+        {"ema":"fixed_996","lambda":0.75,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E001/evaluation/e/measured/E001_fixed_996_l075/eval.json","duplicate_eval_path":"runs/r6_1_zero_copy/R6.1_E001_relaunch_20261203_0755/arms/E001/evaluation/e/measured/E001_fixed_996_l075/eval.json","sha256":"12985e02d1a254bf4eb7e30712dc7459adcafb9190e0f52139429c975d13491a","n":[750,600,150],"C":0.7443241376926502,"S":0.45746615848193567,"LSE":6.4178198349714535,"top1":0.3983333333333333,"lpips":0.43444445364487666,"sameC":0.9424429643154144,"sameTop1":0.9666666666666667},
+        {"ema":"fixed_996","lambda":1.0,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E001/evaluation/e/measured/E001_fixed_996_l100/eval.json","duplicate_eval_path":"runs/r6_1_zero_copy/R6.1_E001_relaunch_20261203_0755/arms/E001/evaluation/e/measured/E001_fixed_996_l100/eval.json","sha256":"8d696a0945eab3425901c017756c75eaa1daafd4f836f1f9ff7e50913e43065b","n":[750,600,150],"C":0.4674710521598657,"S":0.5140177181114753,"LSE":4.627781157334577,"top1":0.8416666666666667,"lpips":0.647559197495381,"sameC":0.6271194632848104,"sameTop1":1.0},
+        {"ema":"fixed_996","lambda":1.0,"wrong":true,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E001/evaluation/e/measured/E001_fixed_996_l100_wrong/eval.json","duplicate_eval_path":"runs/r6_1_zero_copy/R6.1_E001_relaunch_20261203_0755/arms/E001/evaluation/e/measured/E001_fixed_996_l100_wrong/eval.json","sha256":"c4aeab40c2f98423968d9f05541e58913bf5a5f0405a7777408ac1f848aeb1ff","n":[750,600,150],"C":0.4674267581353585,"S":0.4157258981714646,"LSE":4.483816046422103,"top1":0.018333333333333333,"lpips":0.6475304594635963,"sameC":0.6271194632848104,"sameTop1":1.0}
+      ]
+    },
+    {
+      "arm":"E000","status":"TRAINED","steps":2800,"train_minutes_reported":5.92,"peak_allocated_gib":4.103,
+      "status_path":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000/status.json",
+      "checkpoint_path":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000/e/ecore/E000/fixed_994.pt",
+      "checkpoint_sha256":"f985b52096b863243fac0e4cfba90e3a57f4fe8210365850ffc485f33499fb01",
+      "shared_init_path":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/shared_init/E_step0.pt",
+      "shared_init_sha256":"e407140ca3ad766e358f547d7b8ad40024625e0a4bda1843153c5c40282d1d5d",
+      "frozen_shared_init_sha256":"e407140ca3ad766e358f547d7b8ad40024625e0a4bda1843153c5c40282d1d5d",
+      "request_recipe_diffs_vs_frozen":{},"step0_seed_step_G_D_tensorwise_match":true,"eval_count":8,
+      "points":[
+        {"ema":"fixed_994","lambda":0.5,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000/evaluation/e/measured/E000_fixed_994_l050/eval.json","sha256":"3d90ba59ff3b07bcf9a11a15b077399150a769d1ec1e6ade2492b17479bffc3e","n":[750,600,150],"C":0.7728478928407033,"S":0.38353148657207686,"LSE":5.6230929156835465,"top1":0.295,"lpips":0.5057665817998349,"sameC":0.9452643605073293,"sameTop1":0.9866666666666667},
+        {"ema":"fixed_994","lambda":0.75,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000/evaluation/e/measured/E000_fixed_994_l075/eval.json","sha256":"84d86a7e418229b0f1d5b7ef0f524b83b018e1da5e7d847809f7e7a4badf53c4","n":[750,600,150],"C":0.7705541307230791,"S":0.3804919215043386,"LSE":5.580231596988837,"top1":0.285,"lpips":0.4923660179413855,"sameC":0.9481075410048166,"sameTop1":0.98},
+        {"ema":"fixed_994","lambda":1.0,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000/evaluation/e/measured/E000_fixed_994_l100/eval.json","sha256":"6060fbfeea3ac6fbbfd3cd8df20e31859cbc7f72709a4699c8cf2e3a041c74c7","n":[750,600,150],"C":0.68472647930185,"S":0.365276900799945,"LSE":5.2523467984966965,"top1":0.32666666666666666,"lpips":0.6091659255325794,"sameC":0.8039699053764343,"sameTop1":0.8333333333333334},
+        {"ema":"fixed_994","lambda":1.0,"wrong":true,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000/evaluation/e/measured/E000_fixed_994_l100_wrong/eval.json","sha256":"9866e888352d8aabfafd763738a8537d425814739f6c066fbbf88fa0290662e2","n":[750,600,150],"C":0.6845988358805577,"S":0.33742672635242343,"LSE":4.906222488588835,"top1":0.056666666666666664,"lpips":0.6091655582686265,"sameC":0.8039699053764343,"sameTop1":0.8333333333333334},
+        {"ema":"fixed_996","lambda":0.5,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000/evaluation/e/measured/E000_fixed_996_l050/eval.json","sha256":"db76104e625596967dad7bc7276f3e973bb3e4f0797ad9e8d7a3ec8d7285b768","n":[750,600,150],"C":0.7726374300320943,"S":0.38340480453334747,"LSE":5.621167787528046,"top1":0.295,"lpips":0.5033426773548126,"sameC":0.945637222925822,"sameTop1":0.98},
+        {"ema":"fixed_996","lambda":0.75,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000/evaluation/e/measured/E000_fixed_996_l075/eval.json","sha256":"d244c1c649a3f0e33ecd80cd0cdd70e93c6e6db94e2664ba33d9f54fcb9c117e","n":[750,600,150],"C":0.773700433820486,"S":0.3801567792147398,"LSE":5.579491888052547,"top1":0.2816666666666667,"lpips":0.48438848663121464,"sameC":0.9490417714913686,"sameTop1":0.98},
+        {"ema":"fixed_996","lambda":1.0,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000/evaluation/e/measured/E000_fixed_996_l100/eval.json","sha256":"1ce5f8f38d92eee711eb8e5db70ac3454378979838a989b718308cbfaeed671c","n":[750,600,150],"C":0.683738294194142,"S":0.36489183058651786,"LSE":5.245736211132327,"top1":0.32666666666666666,"lpips":0.6100013137112061,"sameC":0.7955930868784586,"sameTop1":0.8333333333333334},
+        {"ema":"fixed_996","lambda":1.0,"wrong":true,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000/evaluation/e/measured/E000_fixed_996_l100_wrong/eval.json","sha256":"f055856aff920ec69fe59bb26800510687e2b571b48d07a5ec62fdb6f70ed766","n":[750,600,150],"C":0.6838377690811952,"S":0.3368674150264512,"LSE":4.897944753224075,"top1":0.056666666666666664,"lpips":0.6100010303656265,"sameC":0.7955930868784586,"sameTop1":0.8333333333333334}
+      ]
+    },
+    {
+      "arm":"E000_L0","status":"TRAINED","steps":2800,"train_minutes_reported":5.75,"peak_allocated_gib":4.103,
+      "status_path":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_L0/status.json",
+      "checkpoint_path":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_L0/e/ecore/E000_L0/fixed_994.pt",
+      "checkpoint_sha256":"d51dd9027bb703f8e16acc57096d9ddaac05a157974ba7205b94b7b407d7474d",
+      "shared_init_path":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/shared_init/E_step0.pt",
+      "shared_init_sha256":"e407140ca3ad766e358f547d7b8ad40024625e0a4bda1843153c5c40282d1d5d",
+      "frozen_shared_init_sha256":"e407140ca3ad766e358f547d7b8ad40024625e0a4bda1843153c5c40282d1d5d",
+      "request_recipe_diffs_vs_frozen":{},"step0_seed_step_G_D_tensorwise_match":true,"eval_count":8,
+      "points":[
+        {"ema":"fixed_994","lambda":0.5,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_L0/evaluation/e/measured/E000_L0_fixed_994_l050/eval.json","sha256":"77d4e1145e1fd074368644be7ef6b3fb22c41151732422b9bf347e562ac6879d","n":[750,600,150],"C":0.7113100506862005,"S":0.3812324740101273,"LSE":5.497001838657864,"top1":0.33166666666666667,"lpips":0.5334854156027238,"sameC":0.9395371437072754,"sameTop1":0.9866666666666667},
+        {"ema":"fixed_994","lambda":0.75,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_L0/evaluation/e/measured/E000_L0_fixed_994_l075/eval.json","sha256":"a4803f17d12ef3b04399d3c35fbb10266fbfb5a35f335374a8877e794f1e3b43","n":[750,600,150],"C":0.6779502682884534,"S":0.37335481589039166,"LSE":5.3321818617919625,"top1":0.32,"lpips":0.5487908168695868,"sameC":0.9400231262048085,"sameTop1":0.9733333333333334},
+        {"ema":"fixed_994","lambda":1.0,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_L0/evaluation/e/measured/E000_L0_fixed_994_l100/eval.json","sha256":"d21fb99255612632156be2a982dc21f271f046f1e519d13075fd357bf9cc7e35","n":[750,600,150],"C":0.5130814592043559,"S":0.3313863397048165,"LSE":4.354460292520551,"top1":0.355,"lpips":0.7052061506112417,"sameC":0.6388599499066671,"sameTop1":0.64},
+        {"ema":"fixed_994","lambda":1.0,"wrong":true,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_L0/evaluation/e/measured/E000_L0_fixed_994_l100_wrong/eval.json","sha256":"b45a69039492536cb74f642720e54254e89a5de7c217992614ec51a0f92aa988","n":[750,600,150],"C":0.5135432758554817,"S":0.30324561088035507,"LSE":4.106480548085373,"top1":0.06,"lpips":0.7051947080592315,"sameC":0.6388599499066671,"sameTop1":0.64},
+        {"ema":"fixed_996","lambda":0.5,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_L0/evaluation/e/measured/E000_L0_fixed_996_l050/eval.json","sha256":"246cbf72cf750015564cb169c491d824a1b99f8795353f618bd269cf436c8d4a","n":[750,600,150],"C":0.7124787606050571,"S":0.38102143828446666,"LSE":5.496769601961728,"top1":0.3333333333333333,"lpips":0.5303043577137093,"sameC":0.9400091048081716,"sameTop1":0.9866666666666667},
+        {"ema":"fixed_996","lambda":0.75,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_L0/evaluation/e/measured/E000_L0_fixed_996_l075/eval.json","sha256":"5f5457a92f06a5b09c6bf2f76affd16d46941b3d48e34b500cab7fc3c125deb8","n":[750,600,150],"C":0.6822703370203574,"S":0.3739673538506031,"LSE":5.349266262109032,"top1":0.32166666666666666,"lpips":0.5405363688183328,"sameC":0.9425772186120351,"sameTop1":0.9733333333333334},
+        {"ema":"fixed_996","lambda":1.0,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_L0/evaluation/e/measured/E000_L0_fixed_996_l100/eval.json","sha256":"fa570ffae346bcc10d39c78bd8bf2445cc5bad9ecf718b2d8e4083d8469128c6","n":[750,600,150],"C":0.5128008316953977,"S":0.3309890061151236,"LSE":4.349950021838634,"top1":0.3516666666666667,"lpips":0.7057054809232552,"sameC":0.6359381811817487,"sameTop1":0.6333333333333333},
+        {"ema":"fixed_996","lambda":1.0,"wrong":true,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_L0/evaluation/e/measured/E000_L0_fixed_996_l100_wrong/eval.json","sha256":"049aad00723cb87dc62f1d68ab9c46b4e4a3e59a28db6390697be52330602999","n":[750,600,150],"C":0.5130360795060793,"S":0.30267903986386957,"LSE":4.0992052381220185,"top1":0.055,"lpips":0.705705714126428,"sameC":0.6359381811817487,"sameTop1":0.6333333333333333}
+      ]
+    },
+    {
+      "arm": "E2000",
+      "status": "TRAINED",
+      "steps": 2000,
+      "train_minutes_reported": 13.01,
+      "peak_allocated_gib": 14.423,
+      "status_path": "runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E2000/status.json",
+      "status_sha256": "14d2d706f6fc86572c55d6e50b5075d66712a2e6e9dc25868ef595434a4b3633",
+      "completed_at": "2026-12-03T01:38:46.113603+00:00",
+      "effective_config_path": "runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E2000/config/effective.json",
+      "effective_config_sha256": "564f5e49c9e4def1d351e1aec60b145e99b8220fcc155ea7f19f08bdeb46a4ea",
+      "checkpoint_path": "runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E2000/e/ecore/E2000/fixed_994.pt",
+      "checkpoint_sha256": "c026c00ddb4a086f83fe3c5c682ec527187ca540a6220b6bb98df2c8d0aaa69f",
+      "fixed_996_checkpoint_path": "runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E2000/e/ecore/E2000/fixed_996.pt",
+      "fixed_996_checkpoint_sha256": "647a864357b33f57af5dbeabf5610e8c33c5875585f7b451e40b2ebd2ab86939",
+      "shared_init_path": "runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/shared_init/E_step0.pt",
+      "shared_init_sha256": "e407140ca3ad766e358f547d7b8ad40024625e0a4bda1843153c5c40282d1d5d",
+      "frozen_shared_init_sha256": "e407140ca3ad766e358f547d7b8ad40024625e0a4bda1843153c5c40282d1d5d",
+      "request_recipe_diffs_vs_frozen": {},
+      "eval_count": 8,
+      "points": [
+        {"ema":"fixed_994","lambda":0.5,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E2000/evaluation/e/measured/E2000_fixed_994_l050/eval.json","sha256":"ac0a6dfdac13e82aede7be66c17c50c14348ba942ccc59ad8d4c06eb3db9e53d","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E2000/evaluation/e/raw/E2000_fixed_994_l050/meta.json","raw_meta_sha256":"affd98d85b034737bd3cdb6e57e887338107f8a5542556516791de8d60bd4acf","n":[750,600,150],"C":0.8299376707772413,"S":0.41087752072140576,"LSE":6.051530974425901,"top1":0.25833333333333336,"lpips":0.3811123176260541,"sameC":0.9444354542096456,"sameTop1":0.9866666666666667},
+        {"ema":"fixed_994","lambda":0.75,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E2000/evaluation/e/measured/E2000_fixed_994_l075/eval.json","sha256":"d73c8d4ae7956d706e547b368e81bb1b12b8f8d65bd4fe5012356409794ceea6","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E2000/evaluation/e/raw/E2000_fixed_994_l075/meta.json","raw_meta_sha256":"596b3a33a81c09f8e3c626f6b2c51a2abe3f914ca4645ee28793a7e4b5fcd3a3","n":[750,600,150],"C":0.7623079344878594,"S":0.4515260329966744,"LSE":6.417081970641042,"top1":0.38166666666666665,"lpips":0.4205951423322161,"sameC":0.9389615527788798,"sameTop1":0.9666666666666667},
+        {"ema":"fixed_994","lambda":1.0,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E2000/evaluation/e/measured/E2000_fixed_994_l100/eval.json","sha256":"def396d20486c46050277d60e539a8964286e70582b83a1a36247c6ee0bb7383","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E2000/evaluation/e/raw/E2000_fixed_994_l100/meta.json","raw_meta_sha256":"32159be0447d273405f7539d3dc5d17a04755c45cc800cb2984b454c384a5d7c","n":[750,600,150],"C":0.5718084203948577,"S":0.4988322644929091,"LSE":5.5599788656191915,"top1":0.6283333333333333,"lpips":0.6012915113568306,"sameC":0.6998818993568421,"sameTop1":0.98},
+        {"ema":"fixed_994","lambda":1.0,"wrong":true,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E2000/evaluation/e/measured/E2000_fixed_994_l100_wrong/eval.json","sha256":"9bcfea160006265c7d76a42ddf148c0bcda09f456c0a386e34ded39c3f60a432","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E2000/evaluation/e/raw/E2000_fixed_994_l100_wrong/meta.json","raw_meta_sha256":"021047f2c215b4e065e056111558d64c513a2ae9bacee9ba9e54d8e34ac6ed74","n":[750,600,150],"C":0.5736483060444395,"S":0.427958031060795,"LSE":5.327586318119505,"top1":0.023333333333333334,"lpips":0.6012437204271555,"sameC":0.6998818993568421,"sameTop1":0.98},
+        {"ema":"fixed_996","lambda":0.5,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E2000/evaluation/e/measured/E2000_fixed_996_l050/eval.json","sha256":"81bda1658c5987d98d374ddcc16c741dadd7181803b2953912f7de7446530e75","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E2000/evaluation/e/raw/E2000_fixed_996_l050/meta.json","raw_meta_sha256":"4de3920aee87ce6e73ccd8ca0c8b98e2e6076e6c9413581139ad11fe586c580c","n":[750,600,150],"C":0.8320842445890109,"S":0.4095662462773422,"LSE":6.036127724269702,"top1":0.25833333333333336,"lpips":0.37859043215711913,"sameC":0.9450395290056864,"sameTop1":0.9866666666666667},
+        {"ema":"fixed_996","lambda":0.75,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E2000/evaluation/e/measured/E2000_fixed_996_l075/eval.json","sha256":"0de4c6b6d8f20d340de4b19d1dfc5e545187d5be2f46714b73477d552d30f02a","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E2000/evaluation/e/raw/E2000_fixed_996_l075/meta.json","raw_meta_sha256":"435c9893a2b20542e7904db8a2613e242db175ce8d8e2e0f522edcdb940a5473","n":[750,600,150],"C":0.7659496082613866,"S":0.44951708691815534,"LSE":6.40641234571014,"top1":0.36666666666666664,"lpips":0.4179746630229056,"sameC":0.9391204472382864,"sameTop1":0.9666666666666667},
+        {"ema":"fixed_996","lambda":1.0,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E2000/evaluation/e/measured/E2000_fixed_996_l100/eval.json","sha256":"9e8d626f2f816e2e97fc4f7c867fbe553960dfb8b7cd3d96389140024052562f","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E2000/evaluation/e/raw/E2000_fixed_996_l100/meta.json","raw_meta_sha256":"0cc1427cb52f6af7c518a3f262758de4b39dd87d8f83ccfbae5d011d3d77b9d5","n":[750,600,150],"C":0.5747543602064252,"S":0.4969428525244196,"LSE":5.580774078091806,"top1":0.6233333333333333,"lpips":0.6008074423670768,"sameC":0.7005681592226028,"sameTop1":0.98},
+        {"ema":"fixed_996","lambda":1.0,"wrong":true,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E2000/evaluation/e/measured/E2000_fixed_996_l100_wrong/eval.json","sha256":"78cc179cd22a80f2cdfb87f501c30f09a09fa85b6207e150e84d144425aa3da5","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E2000/evaluation/e/raw/E2000_fixed_996_l100_wrong/meta.json","raw_meta_sha256":"149fddd34a81bded2379423aad5a07c94f16df8d3ac57db53409458a76956ac4","n":[750,600,150],"C":0.5764022233088811,"S":0.426525613181293,"LSE":5.338402326407832,"top1":0.021666666666666667,"lpips":0.6007526428749164,"sameC":0.7005681592226028,"sameTop1":0.98}
+      ]
+    },
+    {
+      "arm": "E4000",
+      "status": "TRAINED",
+      "steps": 4000,
+      "train_minutes_reported": 25.82,
+      "peak_allocated_gib": 14.423,
+      "status_path": "runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E4000/status.json",
+      "status_sha256": "98f450d2d36dc64d30062b674086c0d4aeff6b5b76f8a8f9bf056a6bb7043854",
+      "completed_at": "2026-12-03T02:20:27.077618+00:00",
+      "effective_config_path": "runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E4000/config/effective.json",
+      "effective_config_sha256": "9169441ed2438192326c97e5b31565fdd7cfd43fb35a45cbc3fe31b0edd88d26",
+      "checkpoint_path": "runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E4000/e/ecore/E4000/fixed_994.pt",
+      "checkpoint_sha256": "e22040fdcc8cedcbc436e280bd7cd3191a4a341a9e86c750369dafad9f639ca3",
+      "fixed_996_checkpoint_path": "runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E4000/e/ecore/E4000/fixed_996.pt",
+      "fixed_996_checkpoint_sha256": "14a24e91e930ddfe707a0566e8e62430ea4601548e11f8cf348e22adcbe65c78",
+      "shared_init_path": "runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/shared_init/E_step0.pt",
+      "shared_init_sha256": "e407140ca3ad766e358f547d7b8ad40024625e0a4bda1843153c5c40282d1d5d",
+      "frozen_shared_init_sha256": "e407140ca3ad766e358f547d7b8ad40024625e0a4bda1843153c5c40282d1d5d",
+      "request_recipe_diffs_vs_frozen": {},
+      "eval_count": 8,
+      "points": [
+        {"ema":"fixed_994","lambda":0.5,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E4000/evaluation/e/measured/E4000_fixed_994_l050/eval.json","sha256":"1ccdad63e3a2da803f115b80205d6be47f986b8042ee1712ef49e812325327a1","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E4000/evaluation/e/raw/E4000_fixed_994_l050/meta.json","raw_meta_sha256":"84ca8703c6d95abce369e78a11647c0b01d363fab170f902d5b150f108a3f159","n":[750,600,150],"C":0.8098257264494896,"S":0.419851898457855,"LSE":6.144868768925636,"top1":0.325,"lpips":0.41488802534838515,"sameC":0.9458523960908254,"sameTop1":0.9933333333333333},
+        {"ema":"fixed_994","lambda":0.75,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E4000/evaluation/e/measured/E4000_fixed_994_l075/eval.json","sha256":"5e7b857eddb6f135d082473e190cf0ca9663b408b2bbd2354cee2dd2d66280a7","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E4000/evaluation/e/raw/E4000_fixed_994_l075/meta.json","raw_meta_sha256":"f332ca3b281c65e539f0757852e99945896ff9759094e2f729ff7c4ecb3fca58","n":[750,600,150],"C":0.7087591240555048,"S":0.4727909731554488,"LSE":6.396578455687914,"top1":0.4816666666666667,"lpips":0.4731501785386354,"sameC":0.9326548008124034,"sameTop1":0.98},
+        {"ema":"fixed_994","lambda":1.0,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E4000/evaluation/e/measured/E4000_fixed_994_l100/eval.json","sha256":"4be293a5abfb46b98f9248790106ddc40357d2778b7577f551027363b5f55a2d","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E4000/evaluation/e/raw/E4000_fixed_994_l100/meta.json","raw_meta_sha256":"c672119bd6f139867cac36a898e70f99358480a99790d3e332ae1fbd8ed9090d","n":[750,600,150],"C":0.5535721122225126,"S":0.5159080799172322,"LSE":5.430926709170904,"top1":0.6883333333333334,"lpips":0.603376420388619,"sameC":0.6887005517880121,"sameTop1":0.9733333333333334},
+        {"ema":"fixed_994","lambda":1.0,"wrong":true,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E4000/evaluation/e/measured/E4000_fixed_994_l100_wrong/eval.json","sha256":"56a2b8fc3761881ed1ebc71b66386335a4b70f37d240a1c37dfd51aa3190ff61","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E4000/evaluation/e/raw/E4000_fixed_994_l100_wrong/meta.json","raw_meta_sha256":"fc3678220d3b2c7c06fc5a01f04419fceeef1617e5c6677b7924ffdc100c5906","n":[750,600,150],"C":0.5533947829529643,"S":0.42753255491455394,"LSE":5.186690328324663,"top1":0.021666666666666667,"lpips":0.6034237364927928,"sameC":0.6887005517880121,"sameTop1":0.9733333333333334},
+        {"ema":"fixed_996","lambda":0.5,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E4000/evaluation/e/measured/E4000_fixed_996_l050/eval.json","sha256":"a5dcc10e926d84d6395b3de61e3bc5f50b6799ea9d1e56314665d1b34f1dd14d","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E4000/evaluation/e/raw/E4000_fixed_996_l050/meta.json","raw_meta_sha256":"0c253bde5a41dc66c9a2167a76eab0e44426c243e7837dd6dc4585ec29b9ca21","n":[750,600,150],"C":0.8109539392590522,"S":0.41928398829574387,"LSE":6.1391339819611,"top1":0.3233333333333333,"lpips":0.41330128149750334,"sameC":0.9461906210581461,"sameTop1":0.9933333333333333},
+        {"ema":"fixed_996","lambda":0.75,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E4000/evaluation/e/measured/E4000_fixed_996_l075/eval.json","sha256":"14dfbc6d7d669e7947c5157bf72d48ab07fec73e0510bd671044a9c45ffbb8e3","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E4000/evaluation/e/raw/E4000_fixed_996_l075/meta.json","raw_meta_sha256":"11b1c3d8b3a2caa37ede46febe4acb3205d5fa609b23ec58f2c81f33bd02aca4","n":[750,600,150],"C":0.7118036213517189,"S":0.4716840756994983,"LSE":6.403272797966866,"top1":0.48,"lpips":0.46896624042652546,"sameC":0.934883804321289,"sameTop1":0.98},
+        {"ema":"fixed_996","lambda":1.0,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E4000/evaluation/e/measured/E4000_fixed_996_l100/eval.json","sha256":"aef8ab47932953f940ad9312fb260742c10f5658df4abec1ca69ef041159be62","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E4000/evaluation/e/raw/E4000_fixed_996_l100/meta.json","raw_meta_sha256":"a54cdee5336640cd83fa1f9b9dc23fe404a5abf87c1f380ba55ba4c22c5b7e26","n":[750,600,150],"C":0.5534310365344087,"S":0.5151591199884812,"LSE":5.428534260224901,"top1":0.6933333333333334,"lpips":0.6030858334402244,"sameC":0.6900778200229009,"sameTop1":0.9666666666666667},
+        {"ema":"fixed_996","lambda":1.0,"wrong":true,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E4000/evaluation/e/measured/E4000_fixed_996_l100_wrong/eval.json","sha256":"8e9b5562843a20b4ab5d92870d29e8326a4a4dd4f546e50d4df1db828aa46e4d","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E4000/evaluation/e/raw/E4000_fixed_996_l100_wrong/meta.json","raw_meta_sha256":"a6b48c36c8ecd4f602186cf9aae5c59730346404cafdec1a1fe4c393ada79629","n":[750,600,150],"C":0.5533120189545055,"S":0.42695979452381533,"LSE":5.183578726211508,"top1":0.021666666666666667,"lpips":0.6031376432379086,"sameC":0.6900778200229009,"sameTop1":0.9666666666666667}
+      ]
+    },
+    {
+      "arm": "E000_4000",
+      "status": "TRAINED",
+      "steps": 4000,
+      "train_minutes_reported": 8.25,
+      "peak_allocated_gib": 4.103,
+      "status_path": "runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_4000/status.json",
+      "status_sha256": "d7e4714a4be3c4dd8178c5b793bbf9bca7c443a363c9ee329eb3ccad11b496cd",
+      "completed_at": "2026-12-03T02:38:31.135669+00:00",
+      "effective_config_path": "runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_4000/config/effective.json",
+      "effective_config_sha256": "cad52100901218fc764e1d6107cc51c117a577a1d6806edc36f09aba1b250a7e",
+      "checkpoint_path": "runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_4000/e/ecore/E000_4000/fixed_994.pt",
+      "checkpoint_sha256": "22745188176021e76b144a74737705a8b3f5f9192d013dc6b3012f1d18556267",
+      "fixed_996_checkpoint_path": "runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_4000/e/ecore/E000_4000/fixed_996.pt",
+      "fixed_996_checkpoint_sha256": "e0caae7666327fc99ec93926c951a820ccf916705c1c8e8c2d66db7d07a25535",
+      "shared_init_path": "runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/shared_init/E_step0.pt",
+      "shared_init_sha256": "e407140ca3ad766e358f547d7b8ad40024625e0a4bda1843153c5c40282d1d5d",
+      "frozen_shared_init_sha256": "e407140ca3ad766e358f547d7b8ad40024625e0a4bda1843153c5c40282d1d5d",
+      "request_recipe_diffs_vs_frozen": {},
+      "eval_count": 8,
+      "points": [
+        {"ema":"fixed_994","lambda":0.5,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_4000/evaluation/e/measured/E000_4000_fixed_994_l050/eval.json","sha256":"b5941bc60b1dc507a0a0ca1b93735250db78c215e4856e06013b35c53c8fdfb1","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_4000/evaluation/e/raw/E000_4000_fixed_994_l050/meta.json","raw_meta_sha256":"39643f0e8dd26ff70b6326b994b109c127288240fc8ac0f6cf2724dd9480a3eb","n":[750,600,150],"C":0.7669913350045681,"S":0.3852707767346874,"LSE":5.6384798744518845,"top1":0.3016666666666667,"lpips":0.5166685233544558,"sameC":0.9397752197583517,"sameTop1":0.9866666666666667},
+        {"ema":"fixed_994","lambda":0.75,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_4000/evaluation/e/measured/E000_4000_fixed_994_l075/eval.json","sha256":"352d53ef876ac31682834765b12f7734bbcbcf1cc43c67e9fd19d05f21b35fb0","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_4000/evaluation/e/raw/E000_4000_fixed_994_l075/meta.json","raw_meta_sha256":"9ba36253f9d1a3464413d190d28a626b39796702e2cd995882705e17f7fa2b4c","n":[750,600,150],"C":0.7517522088686626,"S":0.3817553655368586,"LSE":5.572098660109332,"top1":0.30333333333333334,"lpips":0.5332495863859852,"sameC":0.9389354169368744,"sameTop1":0.98},
+        {"ema":"fixed_994","lambda":1.0,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_4000/evaluation/e/measured/E000_4000_fixed_994_l100/eval.json","sha256":"75f6884fa2007a3b09edc3f86b05530ab9443be9d7d9ffebead2abb429e2be57","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_4000/evaluation/e/raw/E000_4000_fixed_994_l100/meta.json","raw_meta_sha256":"ddbbd6ea790d1118713efc212eb8f112b422ee441255b06d4012578293133d02","n":[750,600,150],"C":0.678765579238534,"S":0.3657742239162326,"LSE":5.245828066305031,"top1":0.33166666666666667,"lpips":0.6142148317893347,"sameC":0.7878279898564021,"sameTop1":0.8333333333333334},
+        {"ema":"fixed_994","lambda":1.0,"wrong":true,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_4000/evaluation/e/measured/E000_4000_fixed_994_l100_wrong/eval.json","sha256":"ce1a5d27f14a2392462537adf9dba235d1e5f03abbff017b02e4f79b32647aa2","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_4000/evaluation/e/raw/E000_4000_fixed_994_l100_wrong/meta.json","raw_meta_sha256":"ac26ef214aeb00174f39565f0983960cf96de709741f456842941cc1ae885102","n":[750,600,150],"C":0.6786338088537256,"S":0.3361623426883792,"LSE":4.881305990732033,"top1":0.05333333333333334,"lpips":0.6142103101809819,"sameC":0.7878279898564021,"sameTop1":0.8333333333333334},
+        {"ema":"fixed_996","lambda":0.5,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_4000/evaluation/e/measured/E000_4000_fixed_996_l050/eval.json","sha256":"b2fd17cee9fd4b40b8508f33432c4be9e9fc23cb98183297fb5edcbcc0bf8ccd","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_4000/evaluation/e/raw/E000_4000_fixed_996_l050/meta.json","raw_meta_sha256":"84443d41d28fc3774ca3479b4e8f445fc719b8f265243c9536de1e6d6fc1f7c3","n":[750,600,150],"C":0.7668550664186478,"S":0.3852818738265584,"LSE":5.638445654546216,"top1":0.30666666666666664,"lpips":0.516362927518785,"sameC":0.9399028573433558,"sameTop1":0.9866666666666667},
+        {"ema":"fixed_996","lambda":0.75,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_4000/evaluation/e/measured/E000_4000_fixed_996_l075/eval.json","sha256":"6303141f6f2db392ec14d98d88a6e49874986ee2e9e8ad1874474d7a902ea369","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_4000/evaluation/e/raw/E000_4000_fixed_996_l075/meta.json","raw_meta_sha256":"fd680a1a5182e748de5b4afe1dcc1247f8c14e2e245dc20a12fbd99f27781b3d","n":[750,600,150],"C":0.7519822663565476,"S":0.38137436571530997,"LSE":5.567525374270546,"top1":0.3016666666666667,"lpips":0.5320330986045564,"sameC":0.9393299281597137,"sameTop1":0.98},
+        {"ema":"fixed_996","lambda":1.0,"wrong":false,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_4000/evaluation/e/measured/E000_4000_fixed_996_l100/eval.json","sha256":"5f68f5a8516db8d5b7051edc81f0fc7863ed97a84877c67d3a4396f53c806e67","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_4000/evaluation/e/raw/E000_4000_fixed_996_l100/meta.json","raw_meta_sha256":"f4111a6578a687274df552c016f29b43958a6e2f71194d5873641646b2d8fb0f","n":[750,600,150],"C":0.6785917426645756,"S":0.3657447475505372,"LSE":5.245108401790826,"top1":0.33166666666666667,"lpips":0.6140250695000092,"sameC":0.7899508931239446,"sameTop1":0.8333333333333334},
+        {"ema":"fixed_996","lambda":1.0,"wrong":true,"eval":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_4000/evaluation/e/measured/E000_4000_fixed_996_l100_wrong/eval.json","sha256":"1535d337a13bf95a0ca93fc447106bf7f245f7dc39724074a122e4668f365624","raw_meta":"runs/r6_1_zero_copy/R6.1_remaining_E_serial_20261203/arms/E000_4000/evaluation/e/raw/E000_4000_fixed_996_l100_wrong/meta.json","raw_meta_sha256":"d4f100a9692211afd89cc07beddc00f5cdb58cdedf8f52857489e40a69be12e7","n":[750,600,150],"C":0.6787518937637409,"S":0.3360800540167838,"LSE":4.880430713235198,"top1":0.058333333333333334,"lpips":0.6140175476421913,"sameC":0.7899508931239446,"sameTop1":0.8333333333333334}
+      ]
+    }
+  ]
+}

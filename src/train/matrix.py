@@ -166,7 +166,7 @@ def resolve_matrix(payload: dict[str, Any]) -> dict[str, Any]:
                               if arm["core"] == "P" else
                               TrainingRequest.from_dict(arm["request"]).e.ema_weights)
                          for arm in plan_arms if arm["enabled"])
-        if len([arm for arm in plan_arms if arm["enabled"]]) != payload["expected_runs"]:
+        if sum(arm["enabled"] for arm in plan_arms) != payload["expected_runs"]:
             raise ValueError("R6.1 enabled run count disagrees with its execution contract")
         if ema_outputs != payload["expected_ema_outputs"]:
             raise ValueError("R6.1 selected EMA count disagrees with its execution contract")
@@ -177,17 +177,41 @@ def resolve_matrix(payload: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("R6.1 P EMA set must contain six tracks and fixed_996")
         if len(e_ema) != 6 or "fixed_994" not in e_ema:
             raise ValueError("R6.1 E EMA set must contain six tracks and fixed_994")
-        simple = by_id["E000_4000"]["request"]["e"]
-        original = by_id["E4000"]["request"]["e"]
-        interaction = (simple["disable_moment_matching"], simple["disable_gss"],
-                       simple["include_gan_discriminator"], simple["disable_lcn"])
-        baseline = (original["disable_moment_matching"], original["disable_gss"],
-                    original["include_gan_discriminator"], original["disable_lcn"])
-        if simple["updates"] != original["updates"] or interaction == baseline:
-            raise ValueError("R6.1 E000_4000 interaction must differ from E4000 RGB target")
         plan.update(execution_budget_minutes=payload["execution_budget_minutes"],
                     expected_runs=payload["expected_runs"], expected_ema_outputs=ema_outputs,
                     estimated_training_minutes=payload["estimated_training_minutes"])
+        if {arm["id"] for arm in plan_arms if arm["core"] == "P"} != {
+                "P111", "P_lr050", "P_y16_off", "P_y16_micro", "P2500", "P5000"}:
+            raise ValueError("R6.1 P arm factorial/schedule IDs changed")
+        if {arm["id"] for arm in plan_arms if arm["core"] == "E"} != {
+                "E111", "E110", "E101", "E011", "E100", "E010", "E001", "E000",
+                "E000_L0", "E2000", "E4000", "E000_4000"}:
+            raise ValueError("R6.1 E arm factorial/schedule IDs changed")
+        requests = [TrainingRequest.from_dict(arm["request"]) for arm in plan_arms]
+        p_configs = [request.p for arm, request in zip(plan_arms, requests) if arm["core"] == "P"]
+        e_configs = [request.e for arm, request in zip(plan_arms, requests) if arm["core"] == "E"]
+        if {(config.batch_size, config.micro) for config in p_configs} != {(256, 128)}:
+            raise ValueError("R6.1 P arms must use effective batch 256 / microbatch 128")
+        if any(not config.archive_checkpoints or config.checkpoint_interval != 100 for config in p_configs):
+            raise ValueError("R6.1 P arms must archive fixed_996 every 100 updates")
+        if {(config.batch_size, config.micro, config.pixel_micro) for config in e_configs} != {(96, 32, 4)}:
+            raise ValueError("R6.1 E arms must use effective batch 96 / latent microbatch 32 / pixel microbatch 4")
+        updates = {core: sum(config.updates for arm, request in zip(plan_arms, requests)
+                             if arm["enabled"] and arm["core"] == core
+                             for config in (request.p if core == "P" else request.e,))
+                   for core in ("P", "E")}
+        if updates != {"P": 21_500, "E": 35_200}:
+            raise ValueError(f"R6.1 update budget changed: {updates}")
+        p_full = by_id["P111"]["request"]["p"]
+        p_local = by_id["P_y16_micro"]["request"]["p"]
+        if p_full["y16_full_batch"] is not True or p_full["disable_y16"]:
+            raise ValueError("R6.1 P111 must use the enabled full-effective-batch Y16 denominator")
+        if p_local["y16_full_batch"] is not False or p_local["disable_y16"]:
+            raise ValueError("R6.1 P_y16_micro must use the enabled per-microbatch Y16 denominator")
+        if p_local != dict(p_full, y16_full_batch=False):
+            raise ValueError("R6.1 P_y16_micro may change only the Y16 denominator mode")
+        if payload.get("shared_init_dir") is None:
+            raise ValueError("R6.1 requires one immutable shared random step-zero initialization per core")
     return plan
 
 

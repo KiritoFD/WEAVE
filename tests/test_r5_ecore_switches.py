@@ -91,6 +91,34 @@ def test_disabling_patch_swd_keeps_moment_matching_active():
     assert zero_loss.item() == 0.0
 
 
+def test_gan_off_keeps_rgb_objective_without_real_rgb_or_lcn_work(monkeypatch):
+    pred = torch.zeros(2, 4, 16, 16, requires_grad=True)
+    target = torch.ones_like(pred)
+    common = (pred, target, target, torch.zeros(2, dtype=torch.bool), torch.ones(2), ())
+    critic = _bare_critic(disable_moment_matching=False)
+    critic.disable_lcn = True
+
+    def fail_if_lcn_called(*_args):
+        raise AssertionError("R6 full-batch LCN must not be repeated inside the pixel critic")
+
+    monkeypatch.setattr(duel, "latent_lcn_cost", fail_if_lcn_called)
+
+    loss, rgb_pred, rgb_real, _ = critic.compute_pixel_and_struct(
+        *common, return_real_rgb=False, disable_patch_swd=True, w_gss=0.0, w_lcn=0.0,
+    )
+    assert loss.item() > 0.0
+    assert rgb_pred is not None and rgb_real is None
+    grad, = torch.autograd.grad(loss, pred)
+    assert torch.isfinite(grad).all() and grad.abs().sum() > 0
+
+
+def test_gan_off_disables_adversarial_schedule_after_ramp_starts():
+    from src.train.core.e_core import _adversarial_weight_at_step
+
+    assert _adversarial_weight_at_step(351, enabled=False, weight=.05, start=350, ramp=300) == 0.0
+    assert _adversarial_weight_at_step(351, enabled=True, weight=.05, start=350, ramp=300) == .05 / 300
+
+
 def test_vgg_discriminator_feature_toggle_is_independent_of_patch_swd(monkeypatch):
     monkeypatch.setattr(duel, "PixelBridgeV28", _PixelBridge)
     monkeypatch.setattr(duel, "FrozenVGG16Rollout", _Rollout)

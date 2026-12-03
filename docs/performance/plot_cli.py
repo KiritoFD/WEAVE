@@ -7,6 +7,14 @@ import sys
 
 def run_standard(namespace: dict) -> None:
     """Keep the large historical plotting module below its source-size limit."""
+    if sys.argv[1:2] == ["--r6-1-results"]:
+        from src.eval.reporting.r6_training import cli
+        cli(namespace["REPO"], namespace["FIG_DIR"], sys.argv[2:])
+        return
+    if sys.argv[1:] == ["--r6-1-canonical"]:
+        from src.eval.reporting.r6_canonical import render
+        render(namespace["REPO"], namespace["FIG_DIR"])
+        return
     if "--stage1-results" in sys.argv:
         from exp.stage1_recipe.evaluation.final import render
         position = sys.argv.index("--stage1-results")

@@ -16,11 +16,10 @@ from PIL import Image
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-import torchvision.models as tvm
-
-from . import OUT, V18_OUT, STYLES, save_json, seed_all, tasks_and_sources
+from . import OUT, STYLES, save_json, seed_all, tasks_and_sources
 from exp.v18.style_bank import build_or_load_ccf_cache
 from src.utils.protocol import load_vgg16_features_offline
+from src.utils.structure import extract_color_fiber_27d
 
 
 def rgb_to_oklab(rgb: torch.Tensor) -> torch.Tensor:
@@ -38,25 +37,6 @@ def rgb_to_oklab(rgb: torch.Tensor) -> torch.Tensor:
     A = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_
     B = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
     return torch.cat([L, A, B], dim=1)
-
-
-def extract_color_fiber_27d(rgb: torch.Tensor) -> torch.Tensor:
-    """Differentiable 27-D Oklab palette moments, quantiles (on detached sort or smooth), and 3x3 cov."""
-    lab = rgb_to_oklab(rgb)  # (B, 3, H, W)
-    B = lab.shape[0]
-    flat = lab.flatten(2)    # (B, 3, N)
-    mean = flat.mean(dim=-1) # (B, 3)
-    diff = flat - mean.unsqueeze(-1)
-    std = (diff.square().mean(dim=-1) + 1e-6).sqrt()  # (B, 3)
-    cov = torch.bmm(diff, diff.transpose(1, 2)) / max(flat.shape[-1] - 1, 1)  # (B, 3, 3)
-    triu_idx = torch.triu_indices(3, 3, device=rgb.device)
-    cov6 = cov[:, triu_idx[0], triu_idx[1]]  # (B, 6)
-    # Subsample 4096 pixels on a stride grid for fast differentiable quantile order stats
-    sub = flat[:, :, ::max(1, flat.shape[-1] // 4096)]
-    qs = torch.quantile(sub, torch.tensor([0.05, 0.25, 0.50, 0.75, 0.95], device=rgb.device), dim=-1)
-    # qs: (5, B, 3) -> (B, 15)
-    q15 = qs.permute(1, 0, 2).reshape(B, 15)
-    return torch.cat([mean, std, cov6, q15], dim=-1)  # (B, 27)
 
 
 @torch.no_grad()

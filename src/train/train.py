@@ -37,7 +37,7 @@ def _recipe(request: TrainingRequest, core: str) -> dict:
         config.pop("checkpoint_interval", None)
         config.pop("seed_offset", None)
     else:
-        for key in ("disable_y16", "compute_dtype", "channels_last", "fused_adamw",
+        for key in ("disable_y16", "archive_checkpoints", "compute_dtype", "channels_last", "fused_adamw",
                     "compile_mode", "cuda_graph", "r6_zero_copy", "ema_weights"):
             config.pop(key, None)
         config.pop("updates", None)
@@ -82,6 +82,8 @@ def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path
                                                              else f"{request.run_name}_final_resume.pt"),
                                                resume_dir / "resume.pt")
                             if path.is_file() and path.stat().st_size > 0), resume_dir / "resume.pt")
+        if core == "P" and request.p.archive_checkpoints and resume_path.is_file():
+            raise ValueError("numbered EMA checkpoint runs start fresh; choose a new run name")
         recipe = _recipe(request, core)
         if core == "P":
             from src.train.core.p_core import train_pcore_v35
@@ -101,7 +103,7 @@ def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path
                           r6_zero_copy=cfg["r6_zero_copy"], disable_y16=cfg["disable_y16"],
                           r6_compute_dtype=cfg["compute_dtype"], r6_channels_last=cfg["channels_last"],
                           r6_fused_adamw=cfg["fused_adamw"], r6_compile_mode=cfg["compile_mode"],
-                          r6_cuda_graph=cfg["cuda_graph"],
+                          r6_cuda_graph=cfg["cuda_graph"], r6_archive_checkpoints=cfg["archive_checkpoints"],
                           provenance=request.provenance,
                           shared_init_provenance=request.shared_init_provenance,
                           smoke_steps=request.smoke_steps,
@@ -191,9 +193,9 @@ def execute_request(request: TrainingRequest, *, root: Path, run_root: Path, on_
             continue
         checkpoint = result.get("ckpt")
         if request.scratch:
-            checkpoint = (run_root / "e" / "ecore" / request.run_name / "fixed_994.pt"
-                          if core == "E" else
-                          run_root / "p" / request.run_name / "online.pt")
+            checkpoint = (run_root / "e" / "ecore" / request.run_name / "fixed_994.pt" if core == "E"
+                          else run_root / "p" / request.run_name / "fixed_996.pt"
+                          if request.p.archive_checkpoints else run_root / "p" / request.run_name / "online.pt")
         if not checkpoint or not Path(checkpoint).is_file():
             raise FileNotFoundError(f"{core} trainer did not produce its expected checkpoint: {checkpoint}")
         result["ckpt"] = str(checkpoint)
@@ -249,7 +251,7 @@ def execute_request(request: TrainingRequest, *, root: Path, run_root: Path, on_
                     del model, saved
             result["quality"] = quality
         status = "DONE" if request.evaluate else ("TRAINED" if request.scratch else "DONE")
-        results[core] = {"status": status, **result}
+        results[core] = {**result, "status": status}
         if on_core_update:
             on_core_update(core, results[core])
     return results

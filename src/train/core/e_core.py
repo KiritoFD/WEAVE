@@ -32,7 +32,7 @@ from src.train.core.optim import muon_parameter_manifest
 from src.train.core.training.data_sampling import _compute_targets
 from src.train.core.training.data_sampling import MODE_PATTERN_2TIER, _sample_strengths_and_targets
 from exp.v19.aniso_teacher import latent_lcn_cost
-from exp.v29_biglittle import assert_vram_budget, atomic_save
+from exp.v29_biglittle import atomic_save
 from exp.v32_nodino import OUT, SEED_V32
 from exp.v35_final import OUT as V35_OUT
 from exp.v32_nodino.build_cnx_assets import build_or_load_cnx_assets
@@ -43,6 +43,7 @@ from src.train.core.support.r5_state import (
     validate_explicit_resume, validate_resume_step,
 )
 from src.train.core.evaluation.e_core import evaluate_ecore_nodino
+from src.train.profile import R6ProfileWindow
 
 
 R4_E_DEFAULTS = {
@@ -248,16 +249,27 @@ def _sample_r6_duel_batch(pairs: dict, same_ids: torch.Tensor, cross_ids: torch.
     cross_levels, cross_codes = _sample_strengths_and_targets(modes, n_cross, generator, "2tier")
     same_levels = torch.rand(n_same, device=device, generator=generator)
     same_codes = torch.zeros(n_same, dtype=torch.long, device=device)
-    rows = torch.cat((cross_rows, same_rows))
-    levels = torch.cat((cross_levels, same_levels))
-    codes = torch.cat((cross_codes, same_codes))
-    is_cross = torch.cat((torch.ones(n_cross, dtype=torch.bool, device=device),
-                          torch.zeros(n_same, dtype=torch.bool, device=device)))
-    permutation = torch.randperm(eff_batch, device=device, generator=generator)
-    pixel_rows = permutation[is_cross[permutation]][:pixel_micro]
-    rest = permutation[~torch.isin(permutation, pixel_rows)]
-    order = torch.cat((pixel_rows, rest))
-    return rows[order], levels[order], codes[order]
+    if pixel_micro > n_cross:
+        raise ValueError("R6 E pixel microbatch cannot exceed cross-style sample count")
+    cross_permutation = torch.randperm(n_cross, device=device, generator=generator)
+    pixel_rows = cross_permutation[:pixel_micro]
+    rest_cross = cross_permutation[pixel_micro:]
+    rest_rows = torch.cat((cross_rows[rest_cross], same_rows))
+    rest_levels = torch.cat((cross_levels[rest_cross], same_levels))
+    rest_codes = torch.cat((cross_codes[rest_cross], same_codes))
+    rest_order = torch.randperm(len(rest_rows), device=device, generator=generator)
+    return (torch.cat((cross_rows[pixel_rows], rest_rows[rest_order])),
+            torch.cat((cross_levels[pixel_rows], rest_levels[rest_order])),
+            torch.cat((cross_codes[pixel_rows], rest_codes[rest_order])))
+
+
+def _adversarial_weight_at_step(step: int, *, enabled: bool, weight: float,
+                                start: int, ramp: int, override: float | None = None) -> float:
+    if not enabled:
+        return 0.0
+    if override is not None:
+        return float(override)
+    return weight * max(0.0, min(1.0, (step - start) / ramp))
 
 
 def blend_raw_conditions(
@@ -536,8 +548,8 @@ def train_ecore_nodino(
             raise ValueError("R6 E requires AdamW")
         if r5["cuda_graph"]:
             raise ValueError("CUDA Graph replay is not implemented for randomized E training")
-        if r5["compile_mode"] != "none":
-            raise ValueError("regional compilation must pass a fixed-shape benchmark before activation")
+        if r5["compile_mode"] not in {"none", "model"}:
+            raise ValueError("E compile_mode must be none or model")
         if (r5["compute_dtype"] not in {"bf16", "fp32"}
                 or type(r5["channels_last"]) is not bool or type(r5["fused_adamw"]) is not bool
                 or type(r5["r6_zero_copy"]) is not bool):
@@ -663,7 +675,8 @@ def train_ecore_nodino(
     include_cnx_discriminator = r5["include_cnx_discriminator"] if r5 is not None else True
     luma_projection = ({key: value.to(device).float() for key, value in v18["luma_proj"].items()}
                        if r6_zero_copy else v18["luma_proj"])
-    gan_active = include_gan_discriminator and adversarial_weight > 0
+    gan_weight = r4_adv_weight if r4_warmstart_ckpt is not None else adversarial_weight
+    gan_active = include_gan_discriminator and gan_weight > 0
     pixel_vgg_active = not disable_patch_swd and include_vgg_discriminator
     include_vgg_discriminator = gan_active and include_vgg_discriminator
     include_cnx_discriminator = gan_active and include_cnx_discriminator
@@ -683,7 +696,7 @@ def train_ecore_nodino(
         include_vgg_discriminator=include_vgg_discriminator,
         include_cnx_discriminator=include_cnx_discriminator,
         include_pixel_vgg=pixel_vgg_active or not disable_moment_matching,
-        disable_lcn=disable_lcn,
+        disable_lcn=r6_zero_copy or disable_lcn,
         precision="bfloat16" if compute_dtype == "bf16" else "float32",
         luma_projection=luma_projection,
     ) if rgb_objective else None)
@@ -768,6 +781,8 @@ def train_ecore_nodino(
                 raise ValueError("E Muon step0 is missing the shared discriminator tensors")
             disc.load_state_dict(init_check["d"], strict=True)
         del init_check
+    if r6_zero_copy and r5["compile_mode"] == "model":
+        model.forward = torch.compile(model.forward, dynamic=False)
     if r6_zero_copy or recipe is None:
         opt_g = torch.optim.AdamW(model.parameters(), lr=lr_g, betas=adam_betas,
                                   weight_decay=weight_decay, fused=fused_adamw)
@@ -904,6 +919,7 @@ def train_ecore_nodino(
             init_sha = sha256_file(start_contract_path) if start_contract_path else None
         recipe_sha = r4_e_recipe_sha256(recipe)
     target_steps = smoke_steps if smoke_steps > 0 else updates
+    r6_profile = R6ProfileWindow(device)
     tail_swa = (TailSWA(start_after=(target_steps // 2 if recipe["tail_start_after"] is None else int(recipe["tail_start_after"])), stride=int(recipe["tail_stride"]))
                 if recipe is not None and bool(recipe["tail_swa"]) and smoke_steps == 0 else None)
     raw_gen = torch.Generator().manual_seed(train_seed + int(recipe["raw_seed"])) if recipe is not None else None
@@ -1089,6 +1105,7 @@ def train_ecore_nodino(
         dose_multiplier = matched_cosine_peak(lr_g, int(recipe["schedule_steps"]),
             int(recipe["warmup_steps"]), float(recipe["schedule_end_ratio"])) / lr_g
     for step in range(start_step + 1, target_steps + 1):
+        r6_profile.maybe_start(step)
         if r6_zero_copy and not smoke_steps and r5_should_stop is not None and r5_should_stop():
             save_resume(step - 1)
             raise InterruptedError(f"E deadline reached before optimizer update {step}")
@@ -1204,12 +1221,16 @@ def train_ecore_nodino(
                 l_pix, rgb_p, rgb_r, _ = critic.compute_pixel_and_struct(
                     pred[sl_p], tgt[sl_p], zs[sl_p], same_m[sl_p], b_l[sl_p], proj,
                     sample_weights=sw, w_gss=1.6, w_lcn=0.0 if r6_zero_copy else 1.8,
+                    return_real_rgb=gan_active,
                     style_scale=float(r5["style_scale"]) if r5 is not None else 1.0,
                     disable_patch_swd=bool(r5["disable_patch_swd"]) if r5 is not None else False, **bary_kwargs,
                 )
                 ramp = ((b_l[sl_p] - 0.35) / 0.40).clamp(0.0, 1.0) * (~same_m[sl_p]).float()
-                adv_w = (adversarial_weight * max(0.0, min(1.0, (step - adversarial_start) / adversarial_ramp))
-                         if r4_warmstart_ckpt is None else float(r4_adv_weight))
+                adv_w = _adversarial_weight_at_step(
+                    step, enabled=gan_active, weight=adversarial_weight,
+                    start=adversarial_start, ramp=adversarial_ramp,
+                    override=r4_adv_weight if r4_warmstart_ckpt is not None else None,
+                )
                 if adv_w > 0.0:
                     for p in disc.parameters():
                         p.requires_grad_(False)
@@ -1226,8 +1247,9 @@ def train_ecore_nodino(
                 else:
                     (w_slice * l_lat + pixel_weight * l_pix + adv_w * l_adv).backward()
                 tot_pix = (pixel_weight * l_pix).detach()
-                cached_real_rgb, cached_fake_rgb = rgb_r.detach(), rgb_p.detach()
-                cached_tid, cached_ramp = tidb[sl_p].detach(), ramp.detach()
+                if gan_active:
+                    cached_real_rgb, cached_fake_rgb = rgb_r.detach(), rgb_p.detach()
+                    cached_tid, cached_ramp = tidb[sl_p].detach(), ramp.detach()
             else:
                 (w_slice * l_lat).backward()
             tot_lat += (w_slice * l_lat).detach()
@@ -1289,7 +1311,6 @@ def train_ecore_nodino(
                     beta = (float(spec["beta"]) if spec["kind"] == "fixed"
                             else min(float(spec["beta"]), max(0.0, 1.0 - 2.0 / step)))
                     update_shadow(state, model, beta)
-
         if r5 is not None and not r6_zero_copy and smoke_steps == 0 and step in ({2000, 2800, updates} if updates >= 4000 else {1400, 2000, updates}):
             atomic_torch_save(run_dir / f"milestone_{step:05d}_fixed994.pt", {
                 "ema": {key: value.detach().cpu() for key, value in base_ema_state.items()},
@@ -1301,6 +1322,7 @@ def train_ecore_nodino(
         if not r6_zero_copy and (step == 1 or step % 400 == 0 or step == target_steps):
             dt = (time.monotonic() - t0) / max(1, step - start_step)
             print(f"[{arm_name}] {step:4d}/{target_steps} lat={float(tot_lat):.4f} pix={float(tot_pix):.4f} adv={float(tot_adv):.3f} D={float(d_val):.3f} gn={float(gn):.2f} ({dt:.3f}s/st)", flush=True)
+        r6_profile.step()
         stop_requested = bool((r5_should_stop is not None and r5_should_stop()) or
                               (r4_should_stop is not None and r4_should_stop()))
         if r6_zero_copy and smoke_steps == 0 and (step % r5_checkpoint_interval == 0 or stop_requested):
@@ -1315,7 +1337,7 @@ def train_ecore_nodino(
 
     if r5_should_stop is not None and r5_should_stop() and not smoke_steps:
         raise InterruptedError("E execution deadline reached before final checkpoint")
-    vram_gb = assert_vram_budget(device=device, tag=arm_name)
+    vram_gb = torch.cuda.max_memory_allocated(device) / (1024.0 ** 3)
     elapsed_min = round((time.monotonic() - t0) / 60.0, 2)
     if r5 is not None and smoke_steps > 0:
         del model, opt_g, opt_d, disc, ema

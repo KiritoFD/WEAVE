@@ -12,6 +12,7 @@
 
 | 要查的内容 | 权威入口 |
 |---|---|
+| 4090 R6.1 结果汇报：18 臂、144 个端点评测，另有 50 个密集曲线实测点 | [结果报告](CLEAVE_R6.1_RESULTS_20261203.md) · [早停 CPU 证据与验证计划](CLEAVE_R6.1_EARLY_STOP_PLAN_20261203.md) · [完整矩阵与部分曲线 Pareto](performance/figures/r6_1_canonical.html) · [配方与交接](CLEAVE_R6.1_4090_ZERO_COPY_TRAINING.md) |
 | 3060 已测工程性能、质量门控及严格 CI 更正 | [优化结果](system/optimization/RESULTS.md) · [部署包](system/optimization/DEPLOYMENT.md) |
 | 4090 R4.1 配方队列、时间快照、恢复与阻塞项 | [执行 runbook](system/optimization/training/R4_1_IMPLEMENTATION.md)；调参结束后再选最佳点更新图 |
 | 现役 Final 训练配方及前置资产来源 | [E/P 配方与资产生产链](system/TRAINING_RECIPE.md) |

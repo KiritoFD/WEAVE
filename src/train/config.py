@@ -47,6 +47,7 @@ class PCoreConfig:
     grad_clip: float = 1.0
     seed_offset: int = 200
     checkpoint_interval: int = 500
+    archive_checkpoints: bool = False
     # Ablation switch: skip the high-t S10/VGG/ConvNeXt image-space SWD branch.
     disable_s10_swd: bool = True
     optimizer: str = "adamw"
@@ -78,6 +79,8 @@ class PCoreConfig:
             raise TypeError("P y16_full_batch must be a JSON boolean")
         if not isinstance(self.disable_y16, bool):
             raise TypeError("P disable_y16 must be a JSON boolean")
+        if type(self.archive_checkpoints) is not bool:
+            raise TypeError("P archive_checkpoints must be a JSON boolean")
         if self.optimizer not in {"adamw", "muon_adamw"}:
             raise ValueError("unsupported P optimizer")
         if self.muon_calibration_path is not None and not isinstance(self.muon_calibration_path, str):
@@ -104,7 +107,7 @@ class PCoreConfig:
             raise ValueError("P micro must be positive and divide batch_size")
         if not 0 <= self.min_lr <= self.lr:
             raise ValueError("P min_lr must be between zero and lr")
-        if self.compute_dtype not in {"bf16", "fp32"} or self.compile_mode not in {"none", "regional"}:
+        if self.compute_dtype not in {"bf16", "fp32"} or self.compile_mode not in {"none", "model", "regional"}:
             raise ValueError("invalid P runtime precision or compile mode")
         if any(type(value) is not bool for value in (self.channels_last, self.fused_adamw, self.cuda_graph, self.r6_zero_copy)):
             raise TypeError("P runtime switches must be JSON booleans")
@@ -206,7 +209,7 @@ class ECoreConfig:
             raise ValueError("invalid E LR floor or discriminator gradient clip")
         if min(self.pixel_weight, self.adversarial_weight, self.adversarial_start) < 0 or self.adversarial_ramp <= 0:
             raise ValueError("invalid E pixel/adversarial weights or ramp")
-        if self.compute_dtype not in {"bf16", "fp32"} or self.compile_mode not in {"none", "regional"}:
+        if self.compute_dtype not in {"bf16", "fp32"} or self.compile_mode not in {"none", "model", "regional"}:
             raise ValueError("invalid E runtime precision or compile mode")
         if any(type(value) is not bool for value in (self.channels_last, self.fused_adamw, self.cuda_graph)):
             raise TypeError("E runtime switches must be JSON booleans")

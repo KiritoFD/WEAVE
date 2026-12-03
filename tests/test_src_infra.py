@@ -98,6 +98,22 @@ def test_structure_and_color_fiber_differentiability():
     assert float(lcn.abs().max().item()) <= 1.0 + 1e-5
 
 
+def test_replacement_quantiles_match_torch_quantile_values_and_gradients():
+    from src.utils.structure import _linear_quantile
+
+    torch.manual_seed(42)
+    x = torch.randn(2, 3, 257, requires_grad=True)
+    qs = (0.05, 0.25, 0.5, 0.75, 0.95)
+    expected = torch.stack([torch.quantile(x, q, dim=-1) for q in qs], dim=1)
+    actual = torch.stack([_linear_quantile(x, q) for q in qs], dim=1)
+    assert torch.allclose(actual, expected, atol=1e-7, rtol=1e-6)
+    actual.sum().backward()
+    actual_grad = x.grad.clone()
+    x.grad = None
+    expected.sum().backward()
+    assert torch.allclose(actual_grad, x.grad, atol=5e-6, rtol=1e-6)
+
+
 def test_prism_flash_net_zero_chord_identity_cpu():
     import src.infer as infer_pkg
     import src.infer.variants  # noqa: F401

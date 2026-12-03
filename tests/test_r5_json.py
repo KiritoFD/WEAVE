@@ -214,14 +214,17 @@ def test_r6_1_matrix_is_18_seed42_4090_runs_with_108_selected_ema_tracks():
         req = TrainingRequest.from_dict(arm["request"])
         assert req.seed == 42 and req.scratch and req.evaluate
         assert req.device == "cuda:0"
-        assert req.p.batch_size == 128
-        assert req.e.batch_size == 96
         core = arm["core"]
         config = req.p if core == "P" else req.e
+        assert (config.batch_size, config.micro) == ((256, 128) if core == "P" else (96, 32))
+        if core == "E":
+            assert config.pixel_micro == 4
+        else:
+            assert config.archive_checkpoints and config.checkpoint_interval == 100
         assert config.r6_zero_copy
         assert config.compute_dtype == "bf16"
-        assert config.channels_last and config.fused_adamw
-        assert config.compile_mode == "none" and not config.cuda_graph
+        assert not config.channels_last and config.fused_adamw
+        assert config.compile_mode == "model" and not config.cuda_graph
         total_updates[core] += config.updates
         ema_tracks += len(config.ema_weights)
     assert total_updates == {"P": 21_500, "E": 35_200}
@@ -231,6 +234,10 @@ def test_r6_1_matrix_is_18_seed42_4090_runs_with_108_selected_ema_tracks():
     assert by_id["P111"].p.y16_full_batch and not by_id["P111"].p.disable_y16
     assert by_id["P_y16_micro"].p.y16_full_batch is False
     assert by_id["P_y16_off"].p.disable_y16
+    p_full, p_local = vars(by_id["P111"].p).copy(), vars(by_id["P_y16_micro"].p).copy()
+    assert p_full.pop("y16_full_batch") is True
+    assert p_local.pop("y16_full_batch") is False
+    assert p_full == p_local
     for arm_id, flags in {
         "E111": (False, False, True), "E110": (False, False, False),
         "E101": (False, True, True), "E011": (True, False, True),
@@ -241,11 +248,34 @@ def test_r6_1_matrix_is_18_seed42_4090_runs_with_108_selected_ema_tracks():
         assert (cfg.disable_moment_matching, cfg.disable_gss, cfg.include_gan_discriminator) == flags
         assert cfg.disable_patch_swd
     assert by_id["E000_L0"].e.disable_lcn
-    assert by_id["E000_4000"].e.disable_moment_matching
-    assert by_id["E000_4000"].e.disable_gss
-    assert not by_id["E000_4000"].e.include_gan_discriminator
     assert by_id["E000_4000"].e.updates == by_id["E4000"].e.updates == 4000
+    assert by_id["E000_4000"].e.disable_moment_matching and by_id["E000_4000"].e.disable_gss
+    assert not by_id["E000_4000"].e.include_gan_discriminator
     assert by_id["P111"].p.ema_weights == (
         "fixed_994", "fixed_996", "fixed_998", "fixed_999", "ramp_998", "ramp_999")
     assert by_id["E111"].e.ema_weights == (
         "fixed_990", "fixed_992", "fixed_994", "fixed_996", "fixed_998", "ramp_998")
+
+
+def test_r6_p_y16_full_and_micro_denominators_differ_for_unequal_masks(monkeypatch):
+    import torch
+    import src.train.core.training.p_step as p_step
+
+    groups = [(torch.zeros(2, requires_grad=True), torch.tensor([1.0, 3.0]), torch.tensor([True, True])),
+              (torch.zeros(2, requires_grad=True), torch.tensor([8.0, 0.0]), torch.tensor([True, False]))]
+    outputs = []
+    for full_batch in (True, False):
+        predictions = [prediction.detach().clone().requires_grad_() for prediction, _, _ in groups]
+        denominator = sum(mask.float().sum() for _, _, mask in groups).clamp_min(1.0)
+        terms = [p_step._y16_micro_loss((prediction - target).abs(), mask, denominator, 2,
+                                        full_batch=full_batch)
+                 for prediction, (_, target, mask) in zip(predictions, groups)]
+        loss = sum(objective for _, objective in terms)
+        gradients = torch.autograd.grad(loss, predictions)
+        metric = sum(value if full_batch else value / 2 for value, _ in terms)
+        outputs.append((metric, gradients))
+
+    assert outputs[0][0] == 4.0
+    assert outputs[1][0] == 5.0
+    assert any(not torch.allclose(global_grad, local_grad)
+               for global_grad, local_grad in zip(outputs[0][1], outputs[1][1]))

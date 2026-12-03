@@ -1,0 +1,512 @@
+{
+  "title": "R6.1 CPU early-stop panel compared with the P111 full750 snapshot",
+  "captured_at": "2026-12-03T11:48:17+08:00",
+  "status": "partial_alignment_incompatible_schedule",
+  "sources": {
+    "probe_checkout": "/root/Workspace/WEAVE_r61_b128_e96_20261202_101929",
+    "probe_report": {
+      "path": "runs/r6_1_zero_copy/early_stop_cpu_probe/quality_eval/early_stop_correlation_report.md",
+      "sha256": "9886cf0408b291ddfb057f292773d4752eaace22f21fb58bb3fee73b3d64d040"
+    },
+    "probe_panel_manifest": {
+      "path": "runs/r6_1_zero_copy/early_stop_cpu_probe/early_stop_panel/panel.json",
+      "sha256": "d696dbcb31aead54e83a98d68337e8a5e3a7539f7c3b8f30966a6c84eb931438"
+    },
+    "curve_checkout": "/root/Workspace/WEAVE_r61_e101_resume_20261203_0400",
+    "curve_snapshot": {
+      "path": "runs/r6_1_zero_copy/checkpoint_curve/P256_dense_early_stop_test750_20261203/checkpoint_curve.json",
+      "sha256_at_capture": "ec22c42c657730b66fe9cb74c423132a7a0a8fa9141925564aa8a39ccbf8cb8c"
+    },
+    "authoritative_tasks": {
+      "path": "eval_protocol/tasks_750.json",
+      "sha256_raw_bytes": "f0e2c861a25b9f7af3527722cadde938fdf8266844317b0e87a013d2b3d71003",
+      "protocol_hash_normalization": "CRLF to LF; verified against protocol_task_sha256"
+    },
+    "protocol_task_sha256": "8b578c2bc421f954fba2d76c64ed763d1a91c01522c29181d88f1231b83bbb12",
+    "ecore_sha256": "9e226f6f8d1fc82f5aaf4d0f74954447008355f58b50080171fc89f4283535dc",
+    "s10_sha256": "ac0bf25007d28b2234aa6afcfeab3dd35242f5aef69f9ed49194a9a2ba83a58d"
+  },
+  "comparison_contract": {
+    "arm": "P111",
+    "trajectory": "independent dense-EMA P256/micro256, horizon 3500, fixed_996 EMA",
+    "device_for_probe": "CPU",
+    "strength": 0.85,
+    "score": "mean DINO-C and DINO-S separately, then -log(exp(-10*C_mean)+exp(-15*S_mean)); higher is better",
+    "full_curve_protocol": "v35_frozen_test750, 750 tasks (Cross600 + Same150), seed 20261185, S10, six-step dpm2m, no same bypass",
+    "probe_tasks": "15 fixed tasks: 12 cross from other four source styles, all targeting Early Renaissance; plus 3 same tasks",
+    "common_task_ids": 12,
+    "common_task_definition": "intersection of the panel's 12 cross IDs with the 120 Early Renaissance-target cross rows in test750",
+    "paired_weight_identity": "For steps 400, 800, 1200, and 2000, checkpoint bytes named in the probe match the full curve checkpoint manifest SHA-256. Verified all 750 measured IDs/styles/order for every listed full curve point.",
+    "probe_step_path_template": "runs/r6_1_zero_copy/early_stop_cpu_probe/early_stop_panel/step_{step}.json",
+    "probe_weight_path_template": "runs/r6_1_zero_copy/P256_dense100_ema_20261202/P111/p/P111/checkpoints/{step}.pt",
+    "curve_point_relative_to_curve_snapshot_parent": "P111_h3500_b256_m256_step{step}_fixed996/measured/P111_h3500_b256_m256_step{step}_fixed996_s085/eval.json"
+  },
+  "protocol_mismatch": {
+    "probe_effective_schedule": {
+      "tau0": 0.79,
+      "ws": 3.5,
+      "wc": 3.0,
+      "wsp": 1.925,
+      "rescale_phi": 0.0,
+      "gamma": 1.0,
+      "lscale": 0.92,
+      "draft_lambda_used_to_build_reused_ecore_draft": 0.5
+    },
+    "probe_json_nominal_draft_lambda": 0.75,
+    "full_curve_schedule_at_s085": {
+      "tau0": 0.74,
+      "ws": 3.5,
+      "wc": 3.6,
+      "wsp": 1.925,
+      "rescale_phi": 0.0,
+      "gamma": 1.0,
+      "lscale": 0.92,
+      "draft_lambda": 0.75
+    },
+    "consequence": "The weight SHA, task overlap, nominal target strength and score formula permit a descriptive alignment. The draft, tau0, wc, scorer execution and task scope prevent attributing changes to any one protocol difference. The E-Core/S10 hashes above are from the full curve manifest."
+  },
+  "panel_points": [
+    {
+      "step": 400,
+      "score": 6.937926191782345,
+      "dino_c": 0.7435686513781548,
+      "dino_s": 0.5249427085121473,
+      "interaction_rms": 0.0010226189624518156,
+      "panel_json_sha256": "1445edcdb808b6aedad04387907634f7a081b529ba534dc73dfec0ac91ca7649",
+      "weight_sha256": "32f3e88f1967493c813d96d9931b609f3fc3bc6ccd94940386e43bb9d059054f"
+    },
+    {
+      "step": 800,
+      "score": 6.987406306407446,
+      "dino_c": 0.7629436502854029,
+      "dino_s": 0.5156283229589462,
+      "interaction_rms": 0.0022947920951992273,
+      "panel_json_sha256": "6f14e871c97ed697490790af730dc9999e40894d923a660f4503258053901e65",
+      "weight_sha256": "25faf473d3334ea3688ea093e272319fa9c91dc32c14bd54ec2bc79c9f05f417"
+    },
+    {
+      "step": 1200,
+      "score": 7.085241313630938,
+      "dino_c": 0.7693373883763949,
+      "dino_s": 0.5247538536787033,
+      "interaction_rms": 0.003931756597012281,
+      "panel_json_sha256": "0bd7962fda0c05d636c8de54132cf3cbafc7707d5435a50fd08e1cd817f79380",
+      "weight_sha256": "d231959c450748681df7b46224052bf407738ee0cacde2ec5f31d4f49167eee0"
+    },
+    {
+      "step": 2000,
+      "score": 7.074741629817134,
+      "dino_c": 0.779418150583903,
+      "dino_s": 0.5161513164639473,
+      "interaction_rms": 0.00615928927436471,
+      "panel_json_sha256": "160da701ec211929584e38d4feb6a2d6aa6318269d15e8b1f641fe1dbdc5c2f2",
+      "weight_sha256": "31fbc567be2cb78b40984e4828d47b32b6595c0bc3aaaf3050f395e34a0d49e3"
+    },
+    {
+      "step": 2800,
+      "score": 7.043589302856799,
+      "dino_c": 0.7736393560965856,
+      "dino_s": 0.5158053015669187,
+      "interaction_rms": 0.007862617261707783,
+      "panel_json_sha256": "c0a7e290fab2d0bcf5020df495d7bea3dcebe077e698e550064bb6d89595313e",
+      "weight_sha256": null
+    }
+  ],
+  "full750_s085_points_at_capture": [
+    {
+      "step": 400,
+      "cross600_score": 5.6254978574791155,
+      "cross600_dino_c": 0.5753939353426297,
+      "cross600_dino_s": 0.5160875385751327,
+      "cross600_target_top1": 0.5316666666666666,
+      "cross600_lpips": 0.6162091393768787,
+      "eval_sha256": "151750560026f60bf6ad1457e02e6077c22478e4ddbd6fb97413df62f5688a21",
+      "checkpoint_manifest_sha256": "d901bd21f0a181b049d94c4dc6a8c1a8faf98ddd039394d25192f4fb9758b960",
+      "weight_sha256": "32f3e88f1967493c813d96d9931b609f3fc3bc6ccd94940386e43bb9d059054f"
+    },
+    {
+      "step": 800,
+      "cross600_score": 5.9202040755482095,
+      "cross600_dino_c": 0.6067394182831048,
+      "cross600_dino_s": 0.5272617911795775,
+      "cross600_target_top1": 0.5183333333333333,
+      "cross600_lpips": 0.5746397255112727,
+      "eval_sha256": "82824b04c4b5a6efc9a736951411c4a84c2eec0d24dff0e1c20f7454dcb0970e",
+      "checkpoint_manifest_sha256": "17a7a3d89a89418e9ed4184aa468fdda0697f7672ae86b927ccb37e76a5eba51",
+      "weight_sha256": "25faf473d3334ea3688ea093e272319fa9c91dc32c14bd54ec2bc79c9f05f417"
+    },
+    {
+      "step": 1200,
+      "cross600_score": 6.090571460830739,
+      "cross600_dino_c": 0.6259779077519974,
+      "cross600_dino_s": 0.53004076021413,
+      "cross600_target_top1": 0.5533333333333333,
+      "cross600_lpips": 0.5591621406873067,
+      "eval_sha256": "1870ec8304dce4c82134f4591b0967a4b89bb0b57eed5d96c7b11092b271ed9d",
+      "checkpoint_manifest_sha256": "2c88a522966b4ae55c7d7dd5c8f380dcf323dfa4799316a5cf5d2e2ac3022352",
+      "weight_sha256": "d231959c450748681df7b46224052bf407738ee0cacde2ec5f31d4f49167eee0"
+    },
+    {
+      "step": 1600,
+      "cross600_score": 6.182849343384726,
+      "cross600_dino_c": 0.6365492500613134,
+      "cross600_dino_s": 0.5315334906677405,
+      "cross600_target_top1": 0.5766666666666667,
+      "cross600_lpips": 0.5538307499885559,
+      "eval_sha256": "721e88099053f4a9e014dc324c51cb0117397ca58d346b13e5d0705ad4cdbbf2",
+      "checkpoint_manifest_sha256": "06bca4bfcffd6ddb299916295910dc8bdcacb5e5d6b1054adc93cc8502a59d24",
+      "weight_sha256": "1665fe398d97de248fae3b15c030916b0090d7987d55c4c48bff2429f58a83ef"
+    },
+    {
+      "step": 2000,
+      "cross600_score": 6.254034313125874,
+      "cross600_dino_c": 0.6455033721774817,
+      "cross600_dino_s": 0.5304869687805573,
+      "cross600_target_top1": 0.5816666666666667,
+      "cross600_lpips": 0.5500540549308062,
+      "eval_sha256": "a9ad90522b458b8a9ad28aa1d5b673aa09de6fbce2544aa8f983515969daa869",
+      "checkpoint_manifest_sha256": "9acde6fa1bd5af2723d4aa1b24facb89f54615826d48c66feca7fb29e00ffa8e",
+      "weight_sha256": "31fbc567be2cb78b40984e4828d47b32b6595c0bc3aaaf3050f395e34a0d49e3"
+    },
+    {
+      "step": 2400,
+      "cross600_score": 6.293834850830868,
+      "cross600_dino_c": 0.6510171072185039,
+      "cross600_dino_s": 0.5287316777308781,
+      "cross600_target_top1": 0.5766666666666667,
+      "cross600_lpips": 0.5480281246453523,
+      "eval_sha256": "fb6504488bc51b72015cbecb8342b5822eadd465a601433d436030a43aa8a6c0",
+      "checkpoint_manifest_sha256": "d664b92204cf34e6b6dfdd6aac696c5f4019e42abde971a15a896e8ffd061ce9",
+      "weight_sha256": "beb1d5dd81b38b4fdaa4b6301512b7ab06e93e82fb630f243941df991c080f05"
+    },
+    {
+      "step": 2800,
+      "cross600_score": 6.302393973011524,
+      "cross600_dino_c": 0.6529177952061097,
+      "cross600_dino_s": 0.5264934181173643,
+      "cross600_target_top1": 0.5583333333333333,
+      "cross600_lpips": 0.5472412553181251,
+      "eval_sha256": "cf5141f94886e49c713c4a4dceffd3ab20a9700e5b7c1c695e1f424a41bfbda0",
+      "checkpoint_manifest_sha256": "ea8d9f1a2acb1ed2bc26c092d53cab215a7284cf8e78f5d9f5e7d6de09fd22b0",
+      "weight_sha256": "eeda9d91af071c349891227f3a74535ce45d8a05ff7aae4aa7ac88992d000a6b"
+    },
+    {
+      "step": 3200,
+      "cross600_score": 6.29587281026891,
+      "cross600_dino_c": 0.6530078306297461,
+      "cross600_dino_s": 0.5241498302668333,
+      "cross600_target_top1": 0.5583333333333333,
+      "cross600_lpips": 0.5468017897506555,
+      "eval_sha256": "e8896ef15163cb56753cc7d617466154bf741029037665becbe5425b2f351c27",
+      "checkpoint_manifest_sha256": "b0b8c005e708388909dc9ea8b750b0c4e0fb4942e1bfac2968a5e576a10d721b",
+      "weight_sha256": "8d9d1c23ba6b72fa837fcba003c5a34f8c1cb96b7e50dec6cc3ca1ea8b2b2823"
+    }
+  ],
+  "fixed_span_comparison": {
+    "span_400": {
+      "columns": [
+        "start_step",
+        "end_step",
+        "delta_cross600",
+        "delta_early_renaissance_cross120",
+        "delta_same_12_cross_tasks",
+        "delta_cpu_panel_if_available"
+      ],
+      "feature": "Only the CPU interaction RMS at start_step; the future checkpoint response is never a feature.",
+      "panel_intervals": [
+        {
+          "from": 400,
+          "to": 800,
+          "delta_score": 0.04948011462510138
+        },
+        {
+          "from": 800,
+          "to": 1200,
+          "delta_score": 0.09783500722349192
+        },
+        {
+          "from": 1200,
+          "to": 1600,
+          "delta_score": null,
+          "note": "No CPU probe at step 1600."
+        }
+      ],
+      "full750_cross600_intervals": [
+        {
+          "from": 400,
+          "to": 800,
+          "delta_score": 0.29470621806909403
+        },
+        {
+          "from": 800,
+          "to": 1200,
+          "delta_score": 0.17036738528252915
+        },
+        {
+          "from": 1200,
+          "to": 1600,
+          "delta_score": 0.09227788255398739
+        },
+        {
+          "from": 2000,
+          "to": 2400,
+          "delta_score": 0.03980053770499392
+        },
+        {
+          "from": 2400,
+          "to": 2800,
+          "delta_score": 0.008559122180655278
+        },
+        {
+          "from": 2800,
+          "to": 3200,
+          "delta_score": -0.006521162742614273
+        }
+      ],
+      "full750_early_renaissance_cross120_delta_by_window": [
+        {
+          "from": 400,
+          "to": 800,
+          "delta_score": 0.15553423667526456
+        },
+        {
+          "from": 800,
+          "to": 1200,
+          "delta_score": 0.08244626997890858
+        },
+        {
+          "from": 1200,
+          "to": 1600,
+          "delta_score": 0.04325780564285342
+        },
+        {
+          "from": 1600,
+          "to": 2000,
+          "delta_score": 0.05538122772888254
+        }
+      ],
+      "full750_exact_12_panel_cross_task_delta_by_window": [
+        {
+          "from": 400,
+          "to": 800,
+          "delta_score": 0.2173413563881681
+        },
+        {
+          "from": 800,
+          "to": 1200,
+          "delta_score": 0.11078717306648311
+        },
+        {
+          "from": 1200,
+          "to": 1600,
+          "delta_score": 0.1578843525946123
+        },
+        {
+          "from": 1600,
+          "to": 2000,
+          "delta_score": 0.021599320887912832
+        }
+      ],
+      "cpu_panel_delta_by_window": [
+        {
+          "from": 400,
+          "to": 800,
+          "delta_score": 0.04948011462510138
+        },
+        {
+          "from": 800,
+          "to": 1200,
+          "delta_score": 0.09783500722349192
+        },
+        {
+          "from": 1200,
+          "to": 1600,
+          "delta_score": null,
+          "note": "No CPU probe at step 1600."
+        }
+      ],
+      "n_full750_intervals": 6,
+      "n_intervals_with_cpu_panel_outcome": 2,
+      "array_alignment_note": "The arrays have different lengths and windows; pair by explicit start/end steps, never by array index.",
+      "inference": "There are six measured full750 windows on one trajectory but only two matching CPU-panel windows. Interaction RMS is strictly increasing with step, so any matched rank order is duplicated by step; do not calculate a paired correlation by array position. CPU probe settings differ from the formal schedule, so its window deltas are descriptive only."
+    },
+    "span_800": {
+      "columns": [
+        "start_step",
+        "end_step",
+        "delta_cross600",
+        "delta_early_renaissance_cross120",
+        "delta_same_12_cross_tasks",
+        "delta_cpu_panel_if_available"
+      ],
+      "feature": "Only the CPU interaction RMS at start_step; the future checkpoint response is never a feature.",
+      "panel_intervals": [
+        {
+          "from": 400,
+          "to": 1200,
+          "delta_score": 0.1473151218485933
+        }
+      ],
+      "full750_cross600_intervals": [
+        {
+          "from": 400,
+          "to": 1200,
+          "delta_score": 0.4650736033516232
+        },
+        {
+          "from": 800,
+          "to": 1600,
+          "delta_score": 0.26264526783651654
+        },
+        {
+          "from": 1200,
+          "to": 2000,
+          "delta_score": 0.1634628522951358
+        },
+        {
+          "from": 2000,
+          "to": 2800,
+          "delta_score": 0.04835965988564912
+        },
+        {
+          "from": 2400,
+          "to": 3200,
+          "delta_score": 0.002037959438042049
+        }
+      ],
+      "full750_early_renaissance_cross120_delta_by_window": [
+        {
+          "from": 400,
+          "to": 1200,
+          "delta_score": 0.23798050665417314
+        },
+        {
+          "from": 1200,
+          "to": 2000,
+          "delta_score": 0.125704075621762
+        },
+        {
+          "from": 2000,
+          "to": 2800,
+          "delta_score": 0.1249758701352599
+        }
+      ],
+      "full750_exact_12_panel_cross_task_delta_by_window": [
+        {
+          "from": 400,
+          "to": 1200,
+          "delta_score": 0.3281285294546512
+        },
+        {
+          "from": 1200,
+          "to": 2000,
+          "delta_score": 0.2686715256610954
+        },
+        {
+          "from": 2000,
+          "to": 2800,
+          "delta_score": 0.28915754066674015
+        }
+      ],
+      "cpu_panel_delta_by_window": [
+        {
+          "from": 400,
+          "to": 1200,
+          "delta_score": 0.1473151218485933
+        },
+        {
+          "from": 1200,
+          "to": 2000,
+          "delta_score": -0.010499683813804
+        }
+      ],
+      "n_full750_intervals": 5,
+      "n_intervals_with_cpu_panel_outcome": 2,
+      "array_alignment_note": "The arrays have different lengths and windows; pair by explicit start/end steps, never by array index.",
+      "inference": "Five full750 windows are recorded; only 400-1200 and 1200-2000 have exactly matching CPU-panel endpoints. The CPU panel falls from 1200 to 2000 while full750 rises, but drafts and guidance differ; this is descriptive, not a controlled predictive comparison. Do not correlate the full-window and subset delta arrays by position."
+    }
+  },
+  "early_stop_signal_assessment": {
+    "common_steps": [
+      400,
+      800,
+      1200,
+      2000,
+      2800
+    ],
+    "weight_sha_verified_steps": [
+      400,
+      800,
+      1200,
+      2000
+    ],
+    "panel_step_2800_weight_sha_verified": false,
+    "current_quality_order_desc": {
+      "cpu_panel": [
+        1200,
+        2000,
+        2800,
+        800,
+        400
+      ],
+      "cross600": [
+        2800,
+        2000,
+        1200,
+        800,
+        400
+      ],
+      "early_renaissance_cross120": [
+        2800,
+        2000,
+        1200,
+        800,
+        400
+      ],
+      "exact_12_panel_cross_tasks": [
+        2000,
+        2800,
+        1200,
+        800,
+        400
+      ]
+    },
+    "spearman_current_quality_for_interaction_and_step_each": {
+      "cpu_panel": 0.6,
+      "cross600": 1.0,
+      "early_renaissance_cross120": 1.0,
+      "exact_12_panel_cross_tasks": 0.9
+    },
+    "probe_interaction_order": "Strictly increases with step through CPU-only 2800. The formal Cross600 Q also strictly increases at these five steps, so interaction RMS has the same ranking as step, not identified predictive value beyond step.",
+    "prospective_prediction": "The 1200 to 2000 CPU-panel delta is -0.01050 while Cross600 gains +0.16346 and the same 12 tasks gain +0.28916; CPU probe draft/tau/guidance also differ from the formal curve, so this is descriptive rather than a controlled prediction test. The panel's 1200-step peak does not locate a full750 peak. Later, Cross600 falls by 0.00652 from 2800 to 3200 while the CPU panel falls by 0.03115 from 2000 to 2800; no CPU reading is available at 3200. Five correlated points from one trajectory do not validate a stop rule.",
+    "exact_12_full_curve_scores_in_order_400_800_1200_1600_2000_2400_2800_3200": [
+      5.993049621151823,
+      6.2103909775399915,
+      6.321178150606475,
+      6.479062503201087,
+      6.610335691273215,
+      6.631935012161128,
+      6.593357521002202,
+      6.546812546573062
+    ],
+    "early_renaissance_cross120_scores_in_order_400_800_1200_1600_2000_2400_2800_3200": [
+      6.164681333551792,
+      6.320215570227057,
+      6.402661840205965,
+      6.445919645848819,
+      6.527637710341225,
+      6.583018938070108,
+      6.59846102064513,
+      6.58884938625595
+    ],
+    "unavailable_signed_latent_or_dino_direction": "The probe stores scalar branch RMS and quality rows. No signed per-task CFG branches or DINO-direction artifact was found. Raw batches contain final latents, not first-step signed responses; a DINO projection would be an external referee measure.",
+    "exact_12_panel_cross_tasks_rho_note": "This subset differs from full Cross600; its common-step order has one pair inversion (rho 0.9), so subset rankings are reported separately."
+  },
+  "legacy_gate_boundary": "The inspected P-Core has FiLM/SPADE conditioning; the historical oriented-HF subband gate and its loss-gradient-ratio trigger require different heads/loss decomposition and cannot be reconstructed or treated as the same internal signal.",
+  "minimal_next_design": [
+    "No full750 worker is active. Any later resume requires explicit GPU authorization plus fresh PID, tmux, ledger and SHA checks; never treat an incomplete eval.json as a point.",
+    "CPU-only first: replay frozen curve summaries and historical JSONL state machines, report common-step minimax regret as an observed-subset oracle, and retain missing future points as censored rather than zero gain.",
+    "Before an R6.1 model-hook study, obtain the exact training checkpoint/probe batch and protocol-matched draft, then measure CPU cost on a small fixed probe. Candidate features are signed same-input CFG/velocity responses and grouped Pseudo-Huber/Y16 gradient norms or cosine; SPADE/FiLM modulation drift is secondary and descriptive. Do not reuse the old 0.65 threshold.",
+    "Keep every checkpoint from one seed in the same fold; compare step/LR-only with a preregistered internal feature for forward 400/800-update Q gain, then validate across new seeds and a disjoint quality Holdout. Deploy only after a predeclared quality/net-cost regret tolerance and net wall-time savings survive external validation."
+  ]
+}

@@ -2,6 +2,14 @@
 
 > 实现说明：V35 JSON 训练入口及 E/P trainer contract。R5 矩阵额外覆盖其注册臂的参数；运行时必须以 resolved config 和 manifest 为准。
 
+## R6.1 单卡消融扩展（2026-12-03）
+
+R6.1 沿用 `python train.py --config <json>` 与 P/E trainer 主路径；运行态配置与训练代码仍在 `src/train/`、`src/train/core/`。`configs/training/r6_1_zero_copy.json` 定义 18 个 seed 42 随机初始化 arms：P 有效 batch/micro 为 256/128，E 为 96/32、pixel micro 为 4。P 的 Y16 分母对照与 E-Core 的 2,000/2,800/4,000-update 独立余弦周期各自展开为 arms，不从另一 arm 的最终权重接着跑。
+
+R6.1 可选固定 micro P EMA 存档由 `archive_checkpoints=true` 显式开关控制，刷新每个 optimizer interval 时另存用于推理的 numbered checkpoint，不能充当 optimizer/RNG resume；运行态继续使用训练 runner 的 full resume bundle。`configs/training/r6_1_p256_trial.json` 固定 P111、effective batch 256、micro 256 的对照；`configs/training/r6_1_checkpoint_curve.json` 是隔离的 checkpoint quality-curve evaluator 配置，输出不能覆盖正式 run。
+
+`torch.compile(mode=model)` 经 `R6ProfileWindow` 可选地对指定 steady-update 窗口采集 profiler trace、H2D/D2H bytes、CUDA sync events 与平均 CUDA event 时间。该窗口由 `R6_PROFILE_DIR/START/STEPS` 环境变量启用，要求 CUDA；它仍是需要设备复测的性能诊断工具。R6 config 的 `zero_copy` 标志不作为全程 0 H2D/0 D2H 实证。端点评估与 checkpoint 曲线用已冻结的 V35 Test750/S10 protocol；结果与状态范围见[实验报告](../CLEAVE_R6.1_RESULTS_20261203.md)、[早停证据与验证计划](../CLEAVE_R6.1_EARLY_STOP_PLAN_20261203.md)。
+
 ## 命令
 
 ```powershell

@@ -16,16 +16,14 @@ def _sample_strengths_and_targets(
     For 3tier: 0->0.40±0.03(hiC), 1->0.75±0.04(mid), 2->1.00[-0.04,0](hiS), 3->[0.04,0.40](low lerp).
     """
     device = modes_base.device
+    if interp_mode == "2tier":
+        r = torch.rand(n_cross, device=device, generator=gen)
+        m0, m1, m2, m3 = (modes_base == mode for mode in range(4))
+        s = m0 * 0.45 + m1 + m2 * (0.05 + 0.40 * r) + m3 * (0.45 + 0.55 * r)
+        return s, modes_base
     r = torch.rand(n_cross, device=device, generator=gen)
     jit = torch.rand(n_cross, device=device, generator=gen)
     exact_flag = torch.rand(n_cross, device=device, generator=gen) < 0.55
-    if interp_mode == "2tier":
-        s = torch.where(
-            modes_base == 0, 0.45,
-            torch.where(modes_base == 1, 1.00,
-                        torch.where(modes_base == 2, 0.05 + 0.40 * r, 0.45 + 0.55 * r)),
-        )
-        return s, modes_base
     # 3tier: anchor around real endpoints {0.40, 0.75, 1.00} + low-end [0.04, 0.40]
     s0 = torch.where(exact_flag, torch.full_like(r, 0.40), 0.37 + 0.06 * jit)
     s1 = torch.where(exact_flag, torch.full_like(r, 0.75), 0.71 + 0.08 * jit)

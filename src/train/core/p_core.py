@@ -36,12 +36,13 @@ from src.train.core.optim import (
 from src.train.core.training.p_step import (
     run_pcore_train_step, sample_analytic_bridge_segment,
 )
+from src.train.profile import R6ProfileWindow
 from src.train.core.inference.p_model import build_pcore_v34
 from src.train.core.inference.p_style import build_or_load_style_instances
 from exp.v20.slf_flow import coarse_y16_lcn, project_latent_y16_lcn
 from exp.v27_single.bare_q32 import load_cache
 from exp.v28_unified.student_models import build_student_model
-from exp.v29_biglittle import POOL_C_PATH, assert_vram_budget, atomic_save
+from exp.v29_biglittle import POOL_C_PATH, atomic_save
 from exp.v32_nodino.build_cnx_assets import build_or_load_cnx_assets
 from src.train.core.assets import load_r5_cnx_training_assets, load_cache as load_training_cache
 from exp.v33_semantic_control.assets import build_or_load_q64_hi32_cache, build_or_load_s2_pert_cache
@@ -56,7 +57,7 @@ from src.train.core.support.pcore_helpers import (
     _build_style_counts,
     r5_cold_start_muon_calibration,
 )
-from src.utils.runtime import auto_vram_budget_gb, sanitize_cuda_env, seed_all, tier_micro_accum, vram_total_gb
+from src.utils.runtime import sanitize_cuda_env, seed_all, vram_total_gb
 
 
 
@@ -157,6 +158,7 @@ def _train_pcore_v34_impl(
     r6_fused_adamw: bool = True,
     r6_compile_mode: str = "none",
     r6_cuda_graph: bool = False,
+    r6_archive_checkpoints: bool = False,
     smoke_steps: int = 0,
     device: str = "cuda",
 ) -> dict[str, Any]:
@@ -189,8 +191,10 @@ def _train_pcore_v34_impl(
         raise ValueError("R6 zero-copy training requires S10 SWD disabled")
     if r6_compute_dtype not in {"bf16", "fp32"}:
         raise ValueError("R6 P compute_dtype must be bf16 or fp32")
-    if r6_compile_mode != "none" or r6_cuda_graph:
-        raise ValueError("R6 P currently supports eager execution without CUDA graphs")
+    if r6_compile_mode not in {"none", "model"} or r6_cuda_graph:
+        raise ValueError("R6 P supports eager or full-model compile; CUDA graphs are unsupported")
+    if r6_archive_checkpoints and not r6_zero_copy:
+        raise ValueError("R6 checkpoint archiving requires zero-copy training")
     if r6_zero_copy and (style_mode != "k8" or use_adapter or analytic_mode != "A0"
                          or r4_pool_synthetic_q_fraction != 0 or r4_pool_c_fraction != .15):
         raise ValueError("R6 zero-copy is defined for K8/A0 with the fixed Pool C recipe")
@@ -270,6 +274,8 @@ def _train_pcore_v34_impl(
     if r4_output_root is not None:
         run_dir = Path(r4_output_root) / arm_name
     run_dir.mkdir(parents=True, exist_ok=True)
+    if r6_archive_checkpoints and any((run_dir / "checkpoints").glob("*.pt")):
+        raise FileExistsError(f"numbered checkpoints already exist in {run_dir / 'checkpoints'}; choose a fresh run name")
     ckpt_p = run_dir / f"{arm_name}_final.pt"
     resume_p = run_dir / (f"{arm_name}_resume.pt" if not r4_enabled
                          else f"{arm_name}_r4_resume.pt")
@@ -381,6 +387,8 @@ def _train_pcore_v34_impl(
     if r6_zero_copy and r6_channels_last:
         model.to(memory_format=torch.channels_last)
         ema.to(memory_format=torch.channels_last)
+    if r6_zero_copy and r6_compile_mode == "model":
+        model.forward = torch.compile(model.forward, dynamic=False)
     if not r4_enabled:
         cfg["initialization"] = "random_step0"
 
@@ -681,16 +689,12 @@ def _train_pcore_v34_impl(
                 raise ValueError("R5 P resume EMA shadow states do not match specifications")
         print(f"[{arm_name}] Resuming from step {start_step}/{updates}", flush=True)
 
-    # Saturate 24GB 4090 cleanly (128x1 for 22M, 64x2 for 44M/68M) while keeping 12GB/8GB safe
-    default_micro_24 = 64 if base_dim >= 192 else 128
-    micro, accum = tier_micro_accum(batch_size, default_micro_24gb=default_micro_24, max_micro_12gb=32, max_micro_8gb=16, device=device)
     selected_micro = r4_micro if r4_enabled and r4_micro is not None else micro_batch
-    if selected_micro is not None:
-        if selected_micro <= 0 or batch_size % selected_micro:
-            raise ValueError("microbatch must be positive and divide batch_size")
-        micro, accum = selected_micro, batch_size // selected_micro
+    micro = batch_size if selected_micro is None else selected_micro
+    if micro <= 0 or batch_size % micro:
+        raise ValueError("microbatch must be positive and divide batch_size")
+    accum = batch_size // micro
     swd_micro = (6 if base_dim <= 224 else 3) if vram_total_gb(device) > 13.5 else 2
-    vram_budget_gb = auto_vram_budget_gb(device)
     torch.cuda.empty_cache()
     if str(device).startswith("cuda"):
         torch.cuda.init()
@@ -713,11 +717,22 @@ def _train_pcore_v34_impl(
             seed_all(1042)
     target_steps = smoke_steps if smoke_steps > 0 else updates
     t0 = time.monotonic()
+    r6_profile = R6ProfileWindow(device)
 
     def _save_resume(completed_step: int, *, final: bool = False,
                      target_model=model, target_ema=ema, target_opt=opt):
         if r6_zero_copy and r5_should_stop is not None and r5_should_stop() and not final:
             raise InterruptedError("P execution deadline reached before checkpoint serialization")
+        if r6_archive_checkpoints:
+            checkpoint_dir = run_dir / "checkpoints"
+            checkpoint_dir.mkdir(exist_ok=True)
+            destination = checkpoint_dir / f"{completed_step}.pt"
+            atomic_torch_save(destination, {
+                "ema": {key: value.detach().cpu() for key, value in target_ema.state_dict().items()},
+                "cfg": cfg, "step": int(completed_step), "weight_type": "fixed_996",
+                "initialization": "random_step0", "recipe": recipe,
+            })
+            return destination
         payload = {"model": target_model.state_dict(), "ema": target_ema.state_dict(),
                    "opt": target_opt.state_dict(),
                    "step": int(completed_step), "cfg": cfg}
@@ -874,6 +889,7 @@ def _train_pcore_v34_impl(
         dose_multiplier = matched_cosine_peak(dose_lr, r4_schedule_steps or updates,
             0 if r4_warmup_mode == "constant" else r4_warmup_steps, r4_schedule_end_ratio) / dose_lr
     for step in range(start_step + 1, target_steps + 1):
+        r6_profile.maybe_start(step)
         if r6_zero_copy and not smoke_steps and r5_should_stop is not None and r5_should_stop():
             _save_resume(step - 1)
             raise InterruptedError(f"P deadline reached before optimizer update {step}")
@@ -972,11 +988,7 @@ def _train_pcore_v34_impl(
 
         q16_aug = q16 + 0.06 * torch.randn_like(q16)
         q16_aug = q16_aug - q16_aug.mean(dim=(2, 3), keepdim=True)
-        if disable_y16:
-            y16_aug = y16
-            y16_clean_m = torch.ones(batch_size, dtype=torch.bool, device=device)
-        else:
-            y16_aug, y16_clean_m = _blur_or_drop_y16(y16, drop_prob=0.40)
+        y16_aug, y16_clean_m = _blur_or_drop_y16(y16, drop_prob=0.40)
 
         ds = torch.rand(batch_size, device=device, generator=sample_generator if r6_zero_copy else None) < 0.15
         dc = torch.rand(batch_size, device=device, generator=sample_generator if r6_zero_copy else None) < 0.30
@@ -1046,7 +1058,6 @@ def _train_pcore_v34_impl(
             disable_s10_swd=disable_s10_swd, disable_y16=disable_y16,
             defer_metric_sync=r5_enabled, compute_dtype=r6_compute_dtype if r6_zero_copy else "bf16",
         )
-
         if r5_enabled:
             with torch.no_grad():
                 for item in r5_shadows:
@@ -1056,6 +1067,7 @@ def _train_pcore_v34_impl(
                     update_shadow(shadow, model, beta)
         if tail_swa is not None:
             tail_swa.update(model, step)
+        r6_profile.step()
         if not r6_zero_copy and (step == 1 or step % 400 == 0 or step == target_steps):
             dt = (time.monotonic() - t0) / max(1, step - start_step)
             print(
@@ -1067,7 +1079,14 @@ def _train_pcore_v34_impl(
         active_checkpoint_interval = r4_checkpoint_interval if r4_enabled else checkpoint_interval
         stop_requested = bool((r5_should_stop is not None and r5_should_stop()) or
                               (r4_should_stop is not None and r4_should_stop()))
-        if r6_zero_copy and smoke_steps == 0 and (step % r5_checkpoint_interval == 0 or stop_requested):
+        if r6_zero_copy and smoke_steps == 0 and r6_archive_checkpoints and (
+                step % r5_checkpoint_interval == 0 or stop_requested):
+            torch.cuda.synchronize(device)
+            _save_resume(step)
+            atomic_json(run_dir / "train_progress.json", {"arm": arm_name, "step": step,
+                        "updates": target_steps,
+                        "status": "STOP_REQUESTED" if stop_requested else "RUNNING"})
+        elif r6_zero_copy and smoke_steps == 0 and (step % r5_checkpoint_interval == 0 or stop_requested):
             torch.cuda.synchronize(device)
             _save_resume(step)
             atomic_json(run_dir / "train_progress.json", {"arm": arm_name, "step": step,
@@ -1084,11 +1103,11 @@ def _train_pcore_v34_impl(
                            "grad_norm": float(gn), "phuber": float(phuber_acc), "y16": float(st_acc), "swd": float(pix_val),
                            "status": "STOP_REQUESTED" if stop_requested else "RUNNING"})
         if stop_requested:
-            if r5_enabled and smoke_steps == 0 and step % r5_checkpoint_interval != 0:
+            if r5_enabled and not r6_archive_checkpoints and smoke_steps == 0 and step % r5_checkpoint_interval != 0:
                 _save_resume(step)
             raise InterruptedError(f"P arm stopped safely after optimizer step {step}; resume saved to {resume_p}")
 
-    vram_gb = assert_vram_budget(limit_gb=vram_budget_gb, device=device, tag=arm_name)
+    vram_gb = torch.cuda.max_memory_allocated(device) / (1024.0 ** 3)
     tot_gb = vram_total_gb(device)
     print(f"[{arm_name}] Peak VRAM = {vram_gb:.2f} / {tot_gb:.1f} GB ({(100.0 * vram_gb / tot_gb) if tot_gb > 0 else 0:.1f}%)", flush=True)
     elapsed_min = round((time.monotonic() - t0) / 60.0, 2)
@@ -1102,6 +1121,20 @@ def _train_pcore_v34_impl(
         raise InterruptedError("P execution deadline reached before final checkpoint")
     final_resume = _save_resume(target_steps, final=True)
     if r5_enabled:
+        if r6_archive_checkpoints:
+            for spec in r5_ema_specs:
+                shadow = ema.state_dict() if spec["name"] == "fixed_996" else next(
+                    item["state"] for item in r5_shadows if item["spec"]["name"] == spec["name"])
+                atomic_torch_save(run_dir / f"{spec['name']}.pt", {
+                    "ema": {key: value.detach().cpu() for key, value in shadow.items()},
+                    "cfg": cfg, "step": target_steps, "weight_type": spec["name"],
+                    "initialization": "random_step0", "recipe": recipe,
+                })
+            atomic_json(run_dir / "train_progress.json", {"arm": arm_name, "step": target_steps,
+                        "updates": target_steps, "status": "TRAINED"})
+            return {"arm": arm_name, "updates": target_steps,
+                    "checkpoint": str(final_resume), "train_min": elapsed_min,
+                    "peak_vram_gb": round(vram_gb, 3), "status": "TRAINED"}
         if r6_zero_copy:
             torch.cuda.synchronize(device)
         for spec in r5_ema_specs:
@@ -1207,6 +1240,7 @@ def train_pcore_v35(
     r6_fused_adamw: bool = True,
     r6_compile_mode: str = "none",
     r6_cuda_graph: bool = False,
+    r6_archive_checkpoints: bool = False,
 ) -> dict[str, Any]:
     """Stable V35 P API; translate clean recipe options into the legacy core once."""
     values = dict(r5_recipe or {})
@@ -1295,6 +1329,7 @@ def train_pcore_v35(
         r6_fused_adamw=r6_fused_adamw,
         r6_compile_mode=r6_compile_mode,
         r6_cuda_graph=r6_cuda_graph,
+        r6_archive_checkpoints=r6_archive_checkpoints,
         smoke_steps=smoke_steps,
         device=device,
     )

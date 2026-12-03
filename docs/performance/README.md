@@ -22,6 +22,9 @@
 | [Dense E/P 曲线](dense_knob/REPORT.md) | 167个完整750任务档位；速度沿用历史记录，本次没有重测 |
 | [P-Core SWD 消融](swd_ablation/README.md) | 单种子、相同推理设置的五档配对统计；训练侧结论不当作推理提速 |
 | [R4.1 配方结果](protocol_comparison/r4_recipe_tuning_20261130/R4_RECIPE_TUNING_20261130.md) | 2026-11-30完整报告与仍缺项；与11月29日运行快照区分 |
+| [R6.1 实验结果汇报](../CLEAVE_R6.1_RESULTS_20261203.md) / [完整矩阵与部分曲线 Pareto](figures/r6_1_canonical.html) | 18 臂、144 个 full750 端点评测；108 个正确目标点、36 个错目标控制；额外曲线 25/35 checkpoint、50/76 新点、0/9 复用，13:14 核验已中断，不作为完整曲线 |
+| [R6.1 早停 CPU 证据与验证计划](../CLEAVE_R6.1_EARLY_STOP_PLAN_20261203.md) / [机读诊断](data/r6_1_early_stop_analysis_20261203.json) | Python 标准库分析 50 个 checkpoint 强度点评测及旧 gate JSONL；2800 是已测子集的事后双强度 minimax-regret 点，不是在线停止规则 |
+| [R6.1 E 续跑 Pareto 图](figures/r6_1_training/continuation_20261203/r6_1_e_continuation_20261203.html) | 固定 test750、Cross600；E111/E110 基线 + 十个原生 E 臂，共 12 臂、72 个正确目标点；24 个错目标控制不入图；前沿只用实测正确目标点 |
 
 ## 历史台账与绘图
 
@@ -34,6 +37,13 @@
 
 ~~~bash
 python docs/performance/plot_cleave_pareto.py
+python docs/performance/plot_r6_1_continuation.py
+~~~
+
+仅刷新 canonical 中的 R6.1 研究分面，不重绘历史与部署图：
+
+~~~bash
+python docs/performance/plot_cleave_pareto.py --r6-1-canonical
 ~~~
 
 历史台账重建（需相应历史资产）：
