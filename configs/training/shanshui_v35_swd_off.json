@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "run_name": "shanshui_v35_swd_off_v1",
+  "device": "cuda:0",
+  "data_root": "datasets/shanshui",
+  "output_dir": "runs/shanshui_v35",
+  "tid_slot": 4,
+  "seed": 20261202,
+  "split": {
+    "n_test_photos": 100,
+    "n_test_art_style": 20,
+    "n_test_clp": 130,
+    "n_test_extra": 100
+  },
+  "p": {
+    "updates": 3000,
+    "lr": 0.00025,
+    "min_lr": 0.00002,
+    "batch_size": 192,
+    "micro": 96,
+    "betas": [0.9, 0.99],
+    "weight_decay": 0.0001,
+    "ema_decay": 0.996,
+    "warmup_steps": 150,
+    "grad_clip": 1.0,
+    "pool_c_ratio": 0.2,
+    "disable_s10_swd": true,
+    "y16_full_batch": true,
+    "checkpoint_interval": 500,
+    "warmstart_ckpt": "runs/v34_frontier/stage_c/C2_44m_q32/C2_44m_q32_final.pt"
+  },
+  "teacher": {
+    "max_real_photos": 1800,
+    "max_proxy_paintings": 900,
+    "batch_size": 64,
+    "steps": 6,
+    "hic": {"tau0": 0.58, "ws": 3.2, "wc": 2.4, "wsp": 1.5, "gamma": 0.92, "lscale": 0.85, "rescale_phi": 0.0},
+    "his": {"tau0": 0.32, "ws": 4.2, "wc": 1.6, "wsp": 2.2, "gamma": 0.72, "lscale": 0.68, "rescale_phi": 0.35}
+  },
+  "e": {
+    "updates": 2400,
+    "lr": 0.00045,
+    "discriminator_lr": 0.0002,
+    "batch_size": 128,
+    "micro": 64,
+    "pixel_micro": 6,
+    "betas": [0.5, 0.99],
+    "discriminator_betas": [0.5, 0.99],
+    "weight_decay": 0.00015,
+    "discriminator_weight_decay": 0.0001,
+    "ema_decay": 0.994,
+    "warmup_steps": 120,
+    "min_lr_ratio": 0.08,
+    "grad_clip": 1.5,
+    "discriminator_grad_clip": 2.0,
+    "pixel_weight": 0.38,
+    "adversarial_weight": 0.05,
+    "adversarial_start": 200,
+    "adversarial_ramp": 250,
+    "disable_patch_swd": true,
+    "checkpoint_interval": 500,
+    "warmstart_ckpt": "runs/v32_nodino/ecore/ECore_NoDINO/ECore_NoDINO_final.pt"
+  },
+  "assets": {
+    "a0": "runs/a0/a0_encoder_only.pt",
+    "s10": "deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt",
+    "tiny_tensors": "runs/v35_final/cache/v35_tiny_tensors.pt",
+    "k8_bank": "runs/v32_nodino/cache/k8_cnx417_bank.pt"
+  }
+}
