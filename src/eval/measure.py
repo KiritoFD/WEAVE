@@ -63,7 +63,7 @@ def _measure_with_context(
     if png_root is not None:
         png_root = Path(png_root)
         if not png_root.is_absolute():
-            png_root = REPO / png_root
+            png_root = raw_dir / png_root
 
     for entry in meta["batches"]:
         if limit and len(rows) >= limit:

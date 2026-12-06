@@ -18,8 +18,15 @@ class UnifiedHybridUNet(nn.Module):
     - Strict outer z0(lambda) + lambda * delta mathematical identity at lambda=0.
     """
 
-    def __init__(self, stats_dim: int, w0: int = 128, w1: int = 192, w2: int = 288, cond_dim: int = 192):
+    def __init__(self, stats_dim: int, w0: int = 128, w1: int = 192, w2: int = 288, cond_dim: int = 192,
+                 *, source_gate_mode: str = "release", spatial_route: bool = True,
+                 chroma_scale: float = 0.35, noise_scale: float = 0.12):
         super().__init__()
+        if source_gate_mode not in {"release", "locked", "off"} or type(spatial_route) is not bool:
+            raise ValueError(f"unknown source gate: {source_gate_mode}")
+        self.source_gate_mode = source_gate_mode
+        self.chroma_scale = chroma_scale
+        self.noise_scale = noise_scale
         self.stats = nn.Linear(stats_dim, 64)
         self.cond = nn.Sequential(nn.Linear(5 + 32 + 64, cond_dim), nn.SiLU(), nn.Linear(cond_dim, cond_dim))
 
@@ -46,17 +53,12 @@ class UnifiedHybridUNet(nn.Module):
 
         self.up32 = nn.Conv2d(w2, w1, 3, padding=1)
         self.skip32 = nn.Conv2d(w1 * 2, w1, 1)
-        self.dec32 = nn.ModuleList([
-            SpatialRoutedResBlock(w1, cond_dim, route_ch),
-            SpatialRoutedResBlock(w1, cond_dim, route_ch),
-        ])
+        self.dec32 = nn.ModuleList([SpatialRoutedResBlock(w1, cond_dim, route_ch) for _ in range(2)])
 
         self.up64 = nn.Conv2d(w1, w0, 3, padding=1)
         self.skip64 = nn.Conv2d(w0 * 2, w0, 1)
-        self.dec64 = nn.ModuleList([
-            SpatialRoutedResBlock(w0, cond_dim, route_ch),
-            SpatialRoutedResBlock(w0, cond_dim, route_ch),
-        ])
+        self.dec64 = nn.ModuleList([SpatialRoutedResBlock(w0, cond_dim, route_ch) for _ in range(2)])
+        self.spatial_route = spatial_route
 
         self.out_norm = nn.GroupNorm(16, w0)
         self.out = nn.Conv2d(w0, 4, 3, padding=1)
@@ -96,14 +98,18 @@ class UnifiedHybridUNet(nn.Module):
         """Forward pass supporting test-time input/condition deltas projected purely through decoder manifold."""
         amount = strength[:, None, None, None]
         aligned = apply_latent_chroma_shift(source, tid, priors, alpha=1.0)
-        z0 = source + 0.35 * amount * (aligned - source)
+        z0 = source + self.chroma_scale * amount * (aligned - source)
         z0_in = z0 if dz_in is None else (z0 + dz_in)
         luma = torch.einsum("ij,bjhw->bihw", priors["P_Y"], source)
 
         # Gated source high-freq direct connection: releases 80% edge lock at lambda=1 while keeping lambda=0 exact
         gate_src = (1.0 - 0.80 * amount).clamp(0.0, 1.0)
+        if self.source_gate_mode == "locked":
+            gate_src = torch.ones_like(amount)
+        elif self.source_gate_mode == "off":
+            gate_src = torch.zeros_like(amount)
         eps = torch.zeros_like(source) if noise is None else noise
-        noise_ch = 0.12 * amount * eps
+        noise_ch = self.noise_scale * amount * eps
 
         style = self.stats(raw_stats[tid])
         cond = self.cond(torch.cat((F.one_hot(tid, 5).float(), sinusoidal_time_emb(strength, 32), style), 1))
@@ -137,12 +143,12 @@ class UnifiedHybridUNet(nn.Module):
         u32 = self.up32(h16.repeat_interleave(2, dim=-2).repeat_interleave(2, dim=-1))
         u32 = self.skip32(torch.cat((u32, h32), dim=1))
         for blk in self.dec32:
-            u32 = blk(u32, cond, r32)
+            u32 = blk(u32, cond, r32, route_enabled=self.spatial_route)
 
         u64 = self.up64(u32.repeat_interleave(2, dim=-2).repeat_interleave(2, dim=-1))
         u64 = self.skip64(torch.cat((u64, h64), dim=1))
         for blk in self.dec64:
-            u64 = blk(u64, cond, r64)
+            u64 = blk(u64, cond, r64, route_enabled=self.spatial_route)
         return self.out(F.silu(self.out_norm(u64)))
 
 

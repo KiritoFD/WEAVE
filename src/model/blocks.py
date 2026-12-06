@@ -111,11 +111,18 @@ class SpatialRoutedResBlock(nn.Module):
         self.conv1 = nn.Conv2d(width, width, 3, padding=1)
         self.conv2 = nn.Conv2d(width, width, 3, padding=1)
 
-    def forward(self, x: torch.Tensor, cond: torch.Tensor, r_map: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, cond: torch.Tensor, r_map: torch.Tensor, *,
+                route_enabled: bool = True) -> torch.Tensor:
         g1, b1 = self.film1(cond)[:, :, None, None].chunk(2, 1)
-        dg1, db1 = self.smod1(r_map).chunk(2, 1)
+        if route_enabled:
+            dg1, db1 = self.smod1(r_map).chunk(2, 1)
+        else:
+            dg1, db1 = torch.zeros_like(g1), torch.zeros_like(b1)
         h = self.conv1(F.silu(self.norm1(x) * (1.0 + g1 + dg1.tanh()) + b1 + db1))
         g2, b2 = self.film2(cond)[:, :, None, None].chunk(2, 1)
-        dg2, db2 = self.smod2(r_map).chunk(2, 1)
+        if route_enabled:
+            dg2, db2 = self.smod2(r_map).chunk(2, 1)
+        else:
+            dg2, db2 = torch.zeros_like(g2), torch.zeros_like(b2)
         h = self.conv2(F.silu(self.norm2(h) * (1.0 + g2 + dg2.tanh()) + b2 + db2))
         return x + h

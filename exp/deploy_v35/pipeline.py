@@ -564,6 +564,7 @@ class CleaveDeployPipeline:
 def make_optimized_pipeline(
     bundle_dir: Path | str = BUNDLE_DEFAULT_DIR,
     *,
+    device: str = "cuda",
     load_pcore: bool = True,
     compile_mode: str = "reduce-overhead",
     compile_batches: tuple[int, ...] = (1, 2, 4, 8, 12, 16),
@@ -576,6 +577,7 @@ def make_optimized_pipeline(
 ) -> CleaveDeployPipeline:
     return CleaveDeployPipeline(
         bundle_dir=Path(bundle_dir),
+        device=device,
         load_pcore=load_pcore,
         profile=profile,
         a0_dtype=a0_dtype,

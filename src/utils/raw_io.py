@@ -1,7 +1,8 @@
-"""Unified atomic RawWriter and multi-threaded lossless PNG exporter."""
+"""Atomic raw/PNG writers and lossless image IO helpers."""
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+import hashlib
 from pathlib import Path
 
 from PIL import Image
@@ -47,6 +48,52 @@ def export_raw_pngs(raw_dir: Path | str, out_dir: Path | str, *, max_workers: in
         payload = load_raw_batch(raw_p / b["file"])
         total += save_png_batch_fast(payload["rgb_u8"], list(payload["ids"]), out_dir, max_workers=max_workers)
     return total
+
+
+def _pixel_hashes_hwc(u8_bchw: torch.Tensor) -> list[str]:
+    return [hashlib.sha256(array.tobytes()).hexdigest()
+            for array in u8_bchw.detach().cpu().permute(0, 2, 3, 1).numpy()]
+
+
+class PNGWriter:
+    """Write one lossless PNG per task plus the manifest consumed by src.eval.measure."""
+
+    def __init__(self, arm_name: str, png_root: Path | str, *, kind: str = "weave",
+                 expected_tasks: int = 750, compress_level: int = 1):
+        self.arm_name = arm_name
+        self.kind = kind
+        self.expected_tasks = expected_tasks
+        self.compress_level = compress_level
+        self.path = Path(png_root) / arm_name
+        self.png_dir = self.path / "images"
+        self.png_dir.mkdir(parents=True, exist_ok=True)
+        self.batches: list[dict] = []
+        self.n = 0
+
+    def append(self, ids: list[str], rgb01: torch.Tensor) -> None:
+        u8 = (rgb01.detach().cpu().float() * 255.0).round().clamp(0, 255).byte()
+        save_png_batch_fast(u8, ids, self.png_dir, compress_level=self.compress_level)
+        self.batches.append({"offset": self.n, "ids": list(ids),
+                             "pixel_sha256": _pixel_hashes_hwc(u8)})
+        self.n += len(ids)
+
+    def finish(self, **extra) -> Path:
+        if self.expected_tasks and self.n != self.expected_tasks:
+            raise ValueError(f"expected {self.expected_tasks} tasks, got {self.n}")
+        all_ids = [tid for b in self.batches for tid in b["ids"]]
+        if len(set(all_ids)) != len(all_ids):
+            raise ValueError(f"duplicate task_ids in PNGWriter({self.arm_name})")
+        save_json(self.path / "meta.json", {
+            "kind": self.kind,
+            "arm": self.arm_name,
+            "n_tasks": self.n,
+            "decoder": "S10",
+            "storage": "png",
+            "png_dir": "images",
+            "batches": self.batches,
+            **extra,
+        })
+        return self.path
 
 
 class RawWriter:

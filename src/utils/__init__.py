@@ -3,7 +3,7 @@ from .vae import (DEFAULT_BATCH, S10_DECODER, StudentDecoder, decode,
                   decode_s10, load_s10_decoder, load_trt, load_vae,
                   s10_scaling_factor)
 from .features import FeatureStack, STYLES, reference_bank
-from .raw_io import (RawWriter, export_raw_pngs, load_raw_batch,
+from .raw_io import (PNGWriter, RawWriter, export_raw_pngs, load_raw_batch,
                      load_raw_file, load_raw_payload, save_png_batch_fast)
 from .runtime import (auto_decode_batch, auto_infer_batch, auto_referee_batch,
                       auto_vram_budget_gb, bf16_autocast, read_json,
@@ -19,7 +19,7 @@ from .structure import (extract_color_fiber_27d, extract_whitened_dino_layout,
                         y64_to_structure_4ch)
 
 __all__ = [
-    "DEFAULT_BATCH", "EVAL_SEED", "FeatureStack", "RawWriter", "S10_DECODER",
+    "DEFAULT_BATCH", "EVAL_SEED", "FeatureStack", "PNGWriter", "RawWriter", "S10_DECODER",
     "STYLES", "StudentDecoder", "auto_decode_batch", "auto_infer_batch",
     "auto_referee_batch", "auto_vram_budget_gb", "bf16_autocast", "canonical_pid",
     "clean_balanced_pool", "decode", "decode_s10", "export_raw_pngs",
