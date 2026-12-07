@@ -1,11 +1,13 @@
 # WEAVE 复现指南
 
+> **历史论文协议**：本文保留旧模型/指标/decoder口径；2026-12-08起的安装、Final资产与Test750/S10复现入口为[安装说明](INSTALL.md)、[当前复现合同](docs/reproduction/README.md)和[评测协议](docs/reproduction/EVALUATION.md)。
+
 > **⚠ 2026-11-14 仓库重组**：论文期平铺模块已从仓库根迁至 `tools/legacy_root/`。
 > 下文所有 `python tools/legacy_root/run.py ...` 命令请改用对应脚本路径（功能等价，内部 import 已自举）：
 > `python tools/legacy_root/run.py ...`、`python tools/legacy_root/run_evaluation.py ...`；
 > `verify_main_table.py` → `python tools/legacy_root/verify_main_table.py`。
 > 当前研究线的评测协议（750 任务、S10 解码）见 [docs/README.md](docs/README.md) 与
-> [docs/HIGHLIGHTS.md](docs/archive/historical/HIGHLIGHTS.md)——与本文的论文口径（原版 decoder）是两代协议。
+> docs/HIGHLIGHTS.md（历史资料当前checkout缺失：`docs/archive/historical/HIGHLIGHTS.md`）——与本文的论文口径（原版 decoder）是两代协议。
 
 本指南说明如何从零复现论文 Table 1 中 **WEAVE** 行的三个核心指标：
 **DINO-S (C↑, content, max 口径)、CLIP-S (S↑, style)、LPIPS (D↓, perceptual)**。
@@ -77,7 +79,7 @@ python -c "import torch; print(torch.cuda.get_device_name(0), torch.cuda.get_dev
 
 ## 3. 数据准备
 
-详细数据集说明见 [`docs/archive/historical/legacy_root/DATA.md`](docs/archive/historical/legacy_root/DATA.md)。复现主表需要 D5-512 数据集。
+详细数据集说明见 `docs/archive/historical/legacy_root/DATA.md`（历史资料当前checkout缺失：`docs/archive/historical/legacy_root/DATA.md`）。复现主表需要 D5-512 数据集。
 
 ### 3.1 目录结构
 

@@ -1,200 +1,33 @@
-# Installation
+# CLEAVE 环境与入口
 
-This guide covers system requirements, environment creation, dependency
-installation, and verification for the WEAVE package. WEAVE is a
-run-from-source project (no `setup.py` / `pyproject.toml`), so "installation"
-means setting up the Python environment and confirming that the package
-imports cleanly.
+更新：2026-12-08。项目从源码目录运行，当前训练入口为 `python train.py --config <JSON>`，活跃实现位于 `src/`；旧15-epoch、batch8与根 `config.json` 配方见[历史安装说明](docs/archive/historical/setup/INSTALL_LEGACY.md)，不作为当前 E/P 复训规格。
 
----
+## 环境选择
 
-## 1. System Requirements
+使用 NVIDIA CUDA 环境。`requirements.txt` 当前要求 Python依赖包括 `torch>=2.3`、`torchvision>=0.18`；Torch与torchvision须选择同一兼容版本及适合驱动的CUDA wheel，安装命令见[依赖文件](requirements.txt)。旧说明的Torch2.1.2 pin已移至历史页。
 
-| Component | Minimum | Recommended / Tested |
-|-----------|---------|----------------------|
-| **OS**        | Linux (Ubuntu 20.04+) or Windows 10/11            | Ubuntu 22.04, Windows 11 |
-| **Python**    | 3.10                                              | 3.10 / 3.11              |
-| **GPU**       | NVIDIA GPU, 12 GB VRAM                            | RTX 3060 12 GB           |
-| **CUDA**      | 11.8                                              | 11.8 / 12.1              |
-| **PyTorch**   | 2.0+                                              | 2.1+                     |
-| **Disk**      | ~50 GB (datasets + latent caches + checkpoints)   | SSD recommended          |
-| **RAM**       | 16 GB                                             | 32 GB                    |
+远端运行使用各自冻结环境和release中的源码，不在正在训练或提供推理服务的环境执行升级。4090现有消融使用 `/opt/conda/envs/cu121/bin/python`；3060本轮评测使用 `C:\Program Files\Python312\python.exe`、Torch2.11.0+cu128。两者是本次运行环境记录，不能据此声称干净clone在任意版本上均已验证。
 
-> ℹ️ **Single-GPU friendly.** The canonical 15-epoch run trains from scratch on
-> a single RTX 3060 12 GB with `batch_size=8` and `bf16` mixed precision.
-> Multi-GPU is not required.
-
----
-
-## 2. Create the Python Environment
-
-A dedicated environment is strongly recommended to avoid dependency conflicts
-with the metric backbones (DINO, CLIP, LPIPS).
-
-### Option A — conda (recommended)
+新建独立环境后，从仓库根安装依赖：
 
 ```bash
-conda create -n weave python=3.10 -y
-conda activate weave
+python -m pip install -r requirements.txt
+python -m pip check
+python -c "import torch; assert torch.cuda.is_available(); print(torch.__version__, torch.version.cuda, torch.cuda.get_device_name(0))"
 ```
 
-### Option B — venv
+运行所需的checkpoint、teacher/latent/结构缓存、原图、裁判权重另行提供。`pip install`不准备它们，Git checkout也不包含全部生成资产；先核[资产清单](docs/reproduction/ASSET_MANIFEST.md)和[复现合同](docs/reproduction/README.md)。
+
+## 检查与执行
 
 ```bash
-python3.10 -m venv .venv
-# Linux
-source .venv/bin/activate
-# Windows PowerShell
-.\.venv\Scripts\Activate.ps1
+python train.py --config configs/training/ablation/small_batch_e_4090.json --check
 ```
 
----
+`--check`校验typed JSON、训练配方和资产合同，成功不等于训练或GPU质量验收；该例是本轮E小batch合同，应在完整资产可用的独立release中执行。正式执行去掉 `--check`，每卡串行并保存完整运行manifest、online/EMA与恢复状态；具体预算、配对随机数与三seed边界见[消融训练合同](docs/ablation/training_contract.md)。
 
-## 3. Install PyTorch with the Correct CUDA Build
+推理和完整Test750按[评测合同](docs/reproduction/EVALUATION.md)执行，S10解码的缩放与PQC恰好各应用一次。已测硬件/精度/batch、生产采用与研究候选见[工程首页](docs/engineering/README.md)及[部署合同](docs/engineering/DEPLOYMENT.md)。
 
-PyTorch is **not** pinned in `requirements.txt` because the right wheel depends
-on your CUDA version. Install it explicitly first so that subsequent `pip
-install -r requirements.txt` resolves the metric libraries against your local
-Torch build.
+## 当前维护位置
 
-```bash
-# CUDA 11.8
-pip install torch==2.1.2 torchvision==0.16.2 --index-url https://download.pytorch.org/whl/cu118
-
-# CUDA 12.1
-pip install torch==2.1.2 torchvision==0.16.2 --index-url https://download.pytorch.org/whl/cu121
-```
-
-Verify CUDA is visible:
-
-```bash
-python -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else '')"
-```
-
----
-
-## 4. Install Runtime Dependencies
-
-From the repository root:
-
-```bash
-pip install -r requirements.txt
-```
-
-For development and running the test suite:
-
-```bash
-pip install -r requirements-dev.txt
-```
-
----
-
-## 5. Verify the Installation
-
-WEAVE is imported as a top-level package named `WEAVE` (uppercase). Run from the
-repository root:
-
-```bash
-# Smoke test: imports and model factory
-python -c "from WEAVE import WEAVE, build_model_from_config; print('WEAVE package OK')"
-
-# Build the canonical model from config.json (does not load weights)
-python -c "from WEAVE import build_model_from_config; import json; c=json.load(open('config.json')); m=build_model_from_config(c); print('params (M):', sum(p.numel() for p in m.parameters())/1e6)"
-```
-
-Run the test suite (optional but recommended):
-
-```bash
-pytest -q
-```
-
----
-
-## 6. Hardware Notes (RTX 3060 12 GB, Batch Size 8)
-
-The canonical configuration was validated on a single RTX 3060 12 GB under the
-following settings — all defined in `config.json` and `inference.json`:
-
-| Setting                      | Value      | Where           |
-|------------------------------|------------|-----------------|
-| `training.batch_size`        | 8          | `config.json`   |
-| `training.use_amp`           | `true`     | `config.json`   |
-| `training.amp_dtype`         | `bf16`     | `config.json`   |
-| `training.grad_clip_norm`    | 1.0        | `config.json`   |
-| `training.fused_adamw`       | `true`     | `config.json`   |
-| `full_eval.batch_size`       | 16         | `inference.json`|
-| `full_eval.num_steps`        | 8          | `inference.json`|
-| `model.endpoint_adain_scale` | 1.0 → 2.0  | train → eval    |
-
-Peak VRAM during training is ~10.5 GB (well within the 12 GB budget). Evaluation
-peaks lower thanks to no-gradient inference, but VAE decoding of large batches
-can spike; `full_eval.vae_decode_batch_size` (default 16) can be reduced if you
-hit OOM during evaluation.
-
----
-
-## 7. Troubleshooting
-
-### CUDA version mismatch
-
-```
-RuntimeError: CUDA error: no kernel image is available for execution on the device
-```
-
-The installed PyTorch wheel does not match your driver's CUDA version. Reinstall
-PyTorch with the correct `--index-url` (see §3). Check with
-`nvidia-smi` (driver CUDA) vs `torch.version.cuda` (PyTorch CUDA).
-
-### Out-of-memory (OOM) during training
-
-- Reduce `training.batch_size` in `config.json` (8 → 4 → 2). Gradient
-  accumulation is not enabled by default; prefer keeping `batch_size` a power
-  of two.
-- Confirm `training.use_amp` is `true` and `training.amp_dtype` is `bf16`.
-- Enable `training.fused_adamw: true` (default) — it lowers memory and is faster
-  on Ampere and newer.
-- Clear the latent cache (`runs/cache/`) if it has grown stale; it is
-  safe to delete and will be rebuilt.
-
-### Out-of-memory (OOM) during evaluation
-
-- Lower `full_eval.batch_size` and `full_eval.vae_decode_batch_size` in
-  `inference.json` (e.g. 16 → 8 → 4).
-- Set `full_eval.lpips_chunk_size` (default 4) lower if LPIPS computation OOMs.
-- `full_eval.generation_batch_size` / `metric_batch_size` set to `0` auto-tune;
-  set them explicitly to a small value if auto-tuning overshoots.
-
-### ONNX / TensorRT VAE decoder (optional)
-
-For faster VAE decoding at evaluation time, WEAVE supports an ONNX and TensorRT
-backend. These are **optional** and not required for any reported result.
-
-| Field (in `inference.json`)        | Default | Purpose                              |
-|------------------------------------|---------|--------------------------------------|
-| `full_eval.vae_onnx_decoder`       | `""`    | Path to an ONNX VAE decoder file     |
-| `full_eval.vae_onnx_tensorrt`      | `false` | Enable TensorRT acceleration for it  |
-| `full_eval.vae_compile_decoder`    | `false` | `torch.compile` the VAE decoder      |
-
-Leave these at their defaults unless you have a pre-exported ONNX decoder.
-
-### `import weave` fails
-
-The package is named `WEAVE` (uppercase). Use `from WEAVE import ...` or
-`import WEAVE`, not `import weave`. The directory name matches the import name
-on case-sensitive filesystems (Linux), so preserve the casing when cloning.
-
-### Missing latent cache on first run
-
-The first training/evaluation run builds latent caches under `runs/cache/`.
-This is expected and can take a while for large datasets. The cache is safe to
-delete and rebuild; nothing in `runs/` is version-controlled.
-
----
-
-## 8. Next Steps
-
-- Configure datasets — see [docs/legacy_root/DATA.md](docs/archive/historical/legacy_root/DATA.md).
-- Reproduce the paper tables — see [REPRODUCE.md](REPRODUCE.md).
-- Browse experiments — see [docs/legacy_root/EXPERIMENTS.md](docs/archive/historical/legacy_root/EXPERIMENTS.md).
-
-For the release history, see [CHANGELOG.md](CHANGELOG.md).
+[项目文档首页](docs/README.md)集中连接模型、方法、理论、工程、复现和论文；[消融进度](docs/ablation/progress.md)记录双卡真实状态，[项目收束记录](docs/engineering/PROJECT_CLOSURE.md)记录本轮入口整理与实际清理。历史[REPRODUCE](REPRODUCE.md)保留旧论文口径，当前规格以 `docs/reproduction/` 为准。

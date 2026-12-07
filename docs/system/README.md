@@ -1,6 +1,6 @@
 # System｜CLEAVE 双核交付与证据总账
 
-> V35 P8/P9：闭集五画派，Zero-DINO，纯前向。当前不再进行主线架构搜索。E/P 是两个独立训练的专门化模型，不是44M单核，也不要求每个请求执行两核。
+> 本页汇总 V35 P8/P9 冻结交付及历史系统证据：闭集五画派，推理不依赖 DINO，纯前向。E/P 是两个独立训练的专门化模型，不是44M单核，也不要求每个请求执行两核。当前研究消融见[计划](../ablation/plan.md)与[进度](../ablation/progress.md)；新候选不自动替换生产权重。
 
 **整体结果入口**：[2026-11-28 整体实验报告](OVERALL_REPORT.md)，统一列出闭集、One-shot、Cross600/All750及部署证据与限制。
 
@@ -19,11 +19,11 @@ RGB source -> A0 encoder + Conditioning
 
 | 模块 | 参数 | 权威说明 |
 |---|---:|---|
-| E | 11.13M | [单步编辑](../e-core/README.md) |
-| P | 44.54M | [条件重绘/A3/CFG](../p-core/README.md) |
+| E | 11.13M | [单步编辑](../model/e-core/README.md) |
+| P | 44.54M | [条件重绘/A3/CFG](../model/p-core/README.md) |
 | A3 | 0 | P起点，不是额外模型 |
-| S10B | 10.66M | [Decoder](../decoder/README.md) |
-| A0 + ConvNeXt | 34.16M + 12.35M | [Conditioning](../conditioning/README.md) |
+| S10B | 10.66M | [Decoder](../model/decoder/README.md) |
+| A0 + ConvNeXt | 34.16M + 12.35M | [Encoder](../model/encoder/README.md) · [Conditioning](../model/conditioning/README.md) |
 | 生成+解码 | 66.33M | E+P+S10 |
 | 完整常驻 | 112.84M | 含公共编码器 |
 
@@ -88,6 +88,7 @@ P9e 等规模对照：Unified58M（58.04M 单 Flow）vs E+P（55.67M）；C=.50 
 - **现役 Final 训练配方与资产生产链**：[E/P 配方和上游资产](TRAINING_RECIPE.md)，区分训练监督、离线教师/缓存和部署推理，并注明可复现边界。
 - **JSON 驱动的 V35 训练入口**：[入口与配置说明](../1130/README.md)，命令统一为 `python train.py --config <json>`；历史阶段脚本仍用于对应归档实验复现。
 - **4090 R5 训练速度审计**：[SWD-off 范围、单臂实测时间和热路径瓶颈](optimization/training/R5_TRAINING_COST.md)。
-- **仓库代码与文档维护**：[维护与探查计划](maintenance/PLAN.md) 是唯一待办与提交台账；本地重构不覆盖运行中远端源码、配置或 manifest。
+- **当前 A/B/C 消融**：[计划](../ablation/plan.md) · [进度](../ablation/progress.md) · [结论](../ablation/conclusions.md) · [训练合同与恢复记录](../ablation/training_contract.md)。历史大 batch 与新小 batch 结果分列，训练完成不等于质量验收。
+- **仓库代码与文档维护**：[工程导航](../engineering/README.md)与[维护与探查计划](maintenance/PLAN.md)记录工程事项；消融运行与验收由上述专用文档维护。本地整理不覆盖运行中远端源码、配置或 manifest。
 
-原始完整报告：[V35 Final](../archive/historical/v35/V35_FINAL_REPORT.md) · [专家资产与调用链](../archive/historical/v35/EXPERT_OPTIMIZATION_DOSSIER.md) · [P8 JSON](../archive/historical/v35/data/p8_final_report.json) · [P9 JSON](../archive/historical/v35/data/p9_paper_audit_report.json)。历史文件保持原件，跨目录失效链接可从[归档前快照](https://github.com/KiritoFD/WEAVE/tree/0e314629099b18d7f4a91ec4ca69507549eb279f/docs/v35)查阅。
+本 checkout 的系统与资产入口：[整体实验报告](OVERALL_REPORT.md) · [Final 专家交接](../performance-final/README.md) · [资产与复现条件](../reproduction/ASSET_MANIFEST.md)。原始 `V35_FINAL_REPORT.md`、`EXPERT_OPTIMIZATION_DOSSIER.md`、`data/p8_final_report.json` 和 `data/p9_paper_audit_report.json` 不在本 checkout 的 `docs/archive/historical/v35/` 中；其历史位置可从[归档前 Git 快照](https://github.com/KiritoFD/WEAVE/tree/0e314629099b18d7f4a91ec4ca69507549eb279f/docs/v35)查阅，本次未核验远端快照内容。

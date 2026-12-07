@@ -133,7 +133,7 @@ test750 曾用于研发与调度选择，不能宣称为从未触碰的盲测集
 | Hist2Style | 600 | 0.9083 / 0.3643 / 12.00% | 150 / 95.33% | 750 | 0.9139 / 0.4115 / 28.67% |
 | Qwen-Image-2.1-Turbo NF4 | 600 | 0.7016 / 0.4660 / 42.17% | 未完成 | — | 未完成 |
 
-来源：[基线聚合快照](../baseline/evaluation/paper_rgb_v1_aggregates.json)、[基线说明](../baseline/README.md)、[Qwen 专项 JSON](../archive/historical/v28/qwen_turbo_cross600_summary.json)。这些读数是本仓库重评结果，不能替代各论文原测试集成绩。
+来源：[基线聚合快照](../baseline/evaluation/paper_rgb_v1_aggregates.json)、[基线说明](../baseline/README.md)、Qwen 专项 JSON（历史资料当前checkout缺失：`../archive/historical/v28/qwen_turbo_cross600_summary.json`）。这些读数是本仓库重评结果，不能替代各论文原测试集成绩。
 
 WCT/SaMST 等低内容或接近单类输出的读数只代表现存实现与输出，尚不构成对方法理论能力的否定。StyleShot 缺5任务、Seedream 缺30任务；现有均值前沿仅支持有效样本上的二维比较，不能升级为完整同任务显著支配。公开文献前沿不包含商业 Seedream；SD-Turbo 作参照点。
 
@@ -203,7 +203,7 @@ S10B 参数较49.49M原版减少78.5%，P2解码记录提速3.43×。它与旧 S
 
 Partial-FGW 在受控翻转、同80.08%覆盖率下，将精确patch命中30.08%→53.69%、纹理MAE .00567→.00238；这支持几何约束匹配，不证明跨画作部件注入有效。Part-Bank 新方案没有因这份计划自动成为生产组成。Stage 2a 历史评测 ER/Uki 已到77/120、61/120，Same无旁路82.67%；此后系统又经历草稿路由、Zero-DINO、A3和容量控制等迭代，最终以第3节当前模型为准。
 
-来源：[原综述复核及原始数据索引](../archive/historical/exp1123/04_SURVEY_FOLLOWUP.md)。历史失败路线与当前贡献串联的是**监督映射是否一致、是否解除源锁定、相同内容下是否改善目标画法**，不能简化成持续堆模块必然提升。
+来源：原综述复核及原始数据索引（历史资料当前checkout缺失：`../archive/historical/exp1123/04_SURVEY_FOLLOWUP.md`）。历史失败路线与当前贡献串联的是**监督映射是否一致、是否解除源锁定、相同内容下是否改善目标画法**，不能简化成持续堆模块必然提升。
 
 ## 7. One-shot：正式基线、续训结果和泛化
 
@@ -378,7 +378,7 @@ CFG学生12000步，P条件评估28→7（加E总8），B4达8.57img/s、1.582×
 
 | 证据 | 用途 |
 |---|---|
-| [P8原始报告](../archive/historical/v35/data/p8_final_report.json) / [P9](../archive/historical/v35/data/p9_paper_audit_report.json) | 最终闭集、同latent解码、双核/单核对照 |
+| P8原始报告（历史资料当前checkout缺失：`../archive/historical/v35/data/p8_final_report.json`） / P9（历史资料当前checkout缺失：`../archive/historical/v35/data/p9_paper_audit_report.json`） | 最终闭集、同latent解码、双核/单核对照 |
 | [聚合快照](../performance/protocol_comparison/comparison.json) / [基线聚合](../baseline/evaluation/paper_rgb_v1_aggregates.json) | 19个现役点及13方法、Cross/Same/All实际分母 |
 | [Qwen600原始评测](../../runs/v28_qwen_turbo_cross600/eval.json) | 独立生成基线；无Same150补全结论 |
 | [V37正式结果](../../runs/v37_editing/official_core750.json) / [Holdout](../../runs/v37_editing/holdouts/summary.json) | 14臂test750、24臂独立Holdout |

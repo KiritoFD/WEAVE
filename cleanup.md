@@ -1,6 +1,19 @@
+> **2026-12-08执行更新**：3060已按明确清单删除1,005个pip/pytest缓存与已安装传输包，回收3.26GiB；本地三份重复成果回收40.44MiB，4090未清理。逐文件回执和保护边界见[项目收束记录](docs/engineering/PROJECT_CLOSURE.md)。下文checkpoint归档策略保留为历史方案，尚未执行该资产迁移。
+
 # Checkpoint 与运行资产清理清单
 
 > 2026-11-27｜基于 main@0e314629 及 V35 专家简报。本文是**执行前清单，不是删除脚本**。Git 不含多数本地/远程权重，无法从仓库确认磁盘真实占用、当前活动任务与所有依赖。不得按 Vxx 目录批量删除。
+
+## 2026-12-06 远端临时文件清理记录
+
+删除前核对活动进程和目录范围，删除后确认三个目录均已移除。
+
+| 目录 | 文件数 | 回收字节 |
+|---|---:|---:|
+| `I:\Latent_Style\_tmp_evalperf\png_bench` | 750 | 76,047,088 |
+| `I:\Latent_Style\_tmp_evalperf\png_out` | 751 | 211,888,958 |
+| `C:\Users\Administrator\AppData\Local\Temp\torchinductor_administrator` | 37,122 | 1,183,344,118 |
+| 合计 | 38,623 | 1,471,280,164 |
 
 ## A. 热保留：最终部署不可缺少
 
@@ -16,7 +29,7 @@
 | Stiefel 基 | runs/v32_nodino/cache/cnx_stiefel_cache.pt | 必须保留 W_stiefel_cnx；当前 loader 仍读完整 1.03GB 缓存 |
 | Y16 投影 | runs/v18/cache/ccf_pool_cache.pt | 必须保留 luma_proj.w/b；当前 loader 仍读完整约1.4GB 缓存 |
 
-以上 hash 引自 [专家简报](docs/archive/historical/v35/EXPERT_OPTIMIZATION_DOSSIER.md)，不是本次独立磁盘校验。冻结配置：P-Core step3500 EMA、A3=(1,1)、ws_mul=1、wc_mul=1.2、dtau0=-.05、steps=6。必须保存完整配置与源码依赖。P 权重仅 EMA，不是可精确续训 checkpoint。
+以上 hash 引自 专家简报（历史资料当前checkout缺失：`docs/archive/historical/v35/EXPERT_OPTIMIZATION_DOSSIER.md`），不是本次独立磁盘校验。冻结配置：P-Core step3500 EMA、A3=(1,1)、ws_mul=1、wc_mul=1.2、dtau0=-.05、steps=6。必须保存完整配置与源码依赖。P 权重仅 EMA，不是可精确续训 checkpoint。
 
 **E-Core 教师血缘同样重要。** V22 clean teacher pool、生成监督缓存、数据索引、V28 Adv1NFE 配方、V32 E 训练配置至少保留一份可复现冷档。不能因为目前推理不加载教师就删除其唯一副本。
 
@@ -72,4 +85,4 @@ Get-ChildItem runs,deliver/checkpoints -Recurse -File -ErrorAction SilentlyConti
   Sort-Object Length -Descending | Select-Object FullName,Length,LastWriteTime
 ~~~
 
-扫描结果不得直接接 Remove-Item/rm；hash 计算和归档前复查活动进程。本文未执行任何磁盘删除或 checkpoint 移动。
+扫描结果不得直接接 Remove-Item/rm；hash 计算和归档前复查活动进程。上述checkpoint归档/移动尚未执行；本轮缓存和重复副本的实际删除见页首执行更新。

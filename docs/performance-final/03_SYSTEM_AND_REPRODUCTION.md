@@ -1,5 +1,7 @@
 # 双核系统、推理配方与复现契约
 
+> **资产状态覆盖（2026-12-08）**：本文后文的missing条目保留为原审计快照；当前V18结构/latent缓存、V22 teacher pool及Pool C已存在，V20旧bank仍未确认可用，逐文件presence、SHA、schema和消费者以[当前资产清单](../reproduction/ASSET_MANIFEST.md)为准，不能沿用旧missing判断当前复训能力。
+
 本文记录论文采纳的闭集系统如何把 E、Conditioning、A3、P 和 S10B 接成两条路径。P 与 E 的训练细节见[01 E-Core](01_E_CORE.md)与[02 P-Core](02_P_CORE.md)；历史证据、未探索项和专家建议见[04 决策报告](04_EVIDENCE_AND_TUNING.md)。
 
 ## 1. 系统边界与单请求路径
@@ -132,7 +134,7 @@ S10B 是 Taylor channel pruning `[64,128,192,256]` forward widths 后真实图 `
 
 ### 6.2 现役 S10 的四段实际训练链
 
-权威历史记录：[S10全流程](../archive/historical/vae/01_S10_TRAINING_FULL.md)。阶段叫P1/P0/P2/P3，目录名却为p1/p3/p4/p5，不按目录数字自行推断时间顺序。
+权威历史记录：S10全流程（历史资料当前checkout缺失：`../archive/historical/vae/01_S10_TRAINING_FULL.md`）。阶段叫P1/P0/P2/P3，目录名却为p1/p3/p4/p5，不按目录数字自行推断时间顺序。
 
 | 实际阶段 / checkpoint目录 | 初始化和数据 | 实际updates / 代码预算 | 峰值LR | Loss | 历史评测 L1 / LPIPS / CSD Keep |
 |---|---|---:|---:|---|---|
@@ -168,7 +170,7 @@ S10B 是 Taylor channel pruning `[64,128,192,256]` forward widths 后真实图 `
 
 独立test256最终为PSNR26.83、SSIM.7564、L1.06727、LPIPS512 .0926、CSD Keep .8535、HF corrL0 .4279。目标L1≤.075、LPIPS≤.10通过，CSD≥.90未通过而接受。oldS10相比A0重建的LPIPS .0926 vs .0784、CSD .8535 vs .9155有代价；不能把下游目标分类受益解释成重建全面支配。
 
-后来的官方SD0重新编码/Cold-SD0/Warm-A0、C0 Haar恢复、C1响应蒸馏是**不同研究权重**。C0/C1重建LPIPS .08588/.08504优于旧S10，但下游Q2A/Oracle未超旧S10；P9最新固定latent也支持S10作为当前闭集输出选择，详细见[04 §4.3](04_EVIDENCE_AND_TUNING.md)。S10B只是旧权重自包含包装，PQC/decoder body相同，[独立导出实证](../archive/historical/vae/10_S10B_FINAL.md)与现役A0的选择属于不同实验。
+后来的官方SD0重新编码/Cold-SD0/Warm-A0、C0 Haar恢复、C1响应蒸馏是**不同研究权重**。C0/C1重建LPIPS .08588/.08504优于旧S10，但下游Q2A/Oracle未超旧S10；P9最新固定latent也支持S10作为当前闭集输出选择，详细见[04 §4.3](04_EVIDENCE_AND_TUNING.md)。S10B只是旧权重自包含包装，PQC/decoder body相同，独立导出实证（历史资料当前checkout缺失：`../archive/historical/vae/10_S10B_FINAL.md`）与现役A0的选择属于不同实验。
 
 历史A0/S10输入LPIPS梯度cos≈.1946，仅说明该输入/损失下梯度对齐有限，不能扩张为所有Jacobian不匹配；P训练已经使用S10的梯度定义其目标，不能再按旧A0代理标准否定这一训练。若更换decoder并继续训练，应将重建、响应和生成前沿分开验证。
 

@@ -1,0 +1,143 @@
+{
+  "checked_at": "2026-12-08T02:50:04.377429+08:00",
+  "release": "/root/Workspace/WEAVE_ABLATION_SMALL_BATCH_E_20261208",
+  "arms": [
+    {
+      "arm": "B1_full_seed42",
+      "status": "TRAINED"
+    },
+    {
+      "arm": "B1_full_seed43",
+      "status": "TRAINED"
+    },
+    {
+      "arm": "B1_nogan_seed42",
+      "status": "TRAINED"
+    },
+    {
+      "arm": "B1_nogan_swd_off_seed42",
+      "status": "TRAINED"
+    },
+    {
+      "arm": "B1_swd_off_seed42",
+      "status": "TRAINED"
+    },
+    {
+      "arm": "B1_swd_off_seed43",
+      "status": "RUNNING"
+    },
+    {
+      "arm": "B2_cnx_only_seed42",
+      "status": "TRAINED"
+    },
+    {
+      "arm": "B2_lcn_off_seed42",
+      "status": "TRAINED"
+    },
+    {
+      "arm": "B2_vgg_only_seed42",
+      "status": "TRAINED"
+    }
+  ],
+  "gpu": "GPU-479cbf27-7957-1ecf-37ed-b31fd8efa3ab, 7390, 90",
+  "gpu_processes": [
+    "1156581, 1448",
+    "3973803, 2524",
+    "4079637, 12688"
+  ],
+  "processes": [
+    {
+      "pid": "27133",
+      "ppid": "1",
+      "state": "S",
+      "entry": [
+        "bash",
+        "-c",
+        "cd",
+        "/root/Workspace/xy/DiT"
+      ]
+    },
+    {
+      "pid": "1342636",
+      "ppid": "1",
+      "state": "Ss",
+      "entry": [
+        "tmux",
+        "new-session",
+        "-d",
+        "-s"
+      ]
+    },
+    {
+      "pid": "1343885",
+      "ppid": "1342636",
+      "state": "Ss+",
+      "entry": [
+        "bash",
+        "/root/Workspace/xy/DiT/cpolar_tunnel.sh",
+        "7860"
+      ]
+    },
+    {
+      "pid": "1343893",
+      "ppid": "1343885",
+      "state": "S+",
+      "entry": [
+        "tee",
+        "-a",
+        "/root/Workspace/xy/DiT/bundlecheck/dist/inference_s5/logs/cpolar.log"
+      ]
+    },
+    {
+      "pid": "1343894",
+      "ppid": "1343885",
+      "state": "S+",
+      "entry": [
+        "bash",
+        "/root/Workspace/xy/DiT/cpolar_tunnel.sh",
+        "7860"
+      ]
+    },
+    {
+      "pid": "2067708",
+      "ppid": "1",
+      "state": "S",
+      "entry": [
+        "grep",
+        "-lF",
+        "/root/Workspace/xy/DiT/assets/d_20261101/runs/GARL/checkpoints/0004000.pt",
+        "/proc/1/fd/0"
+      ]
+    },
+    {
+      "pid": "2382852",
+      "ppid": "1342636",
+      "state": "Ss+",
+      "entry": [
+        "bash",
+        "-c",
+        "cd",
+        "/root/Workspace/DiT"
+      ]
+    },
+    {
+      "pid": "2384759",
+      "ppid": "2384589",
+      "state": "Sl+",
+      "entry": [
+        "/opt/conda/envs/cu121/bin/python",
+        "-u",
+        "/root/Workspace/WEAVE_ABLATION_MAINTENANCE_20261207/resources/python.py",
+        "-m"
+      ]
+    }
+  ],
+  "log_tail": [
+    "/opt/conda/envs/cu121/lib/python3.10/site-packages/accelerate/utils/torch_xla.py:18: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.",
+    "  import pkg_resources",
+    "/opt/conda/envs/cu121/lib/python3.10/site-packages/transformers/utils/generic.py:309: FutureWarning: `torch.utils._pytree._register_pytree_node` is deprecated. Please use `torch.utils._pytree.register_pytree_node` instead.",
+    "  _torch_pytree._register_pytree_node(",
+    "[B1_swd_off_seed43]    1/2800 lat=0.4242 pix=0.1512 adv=0.000 D=1.088 gn=0.43 (2.230s/st)",
+    "[B1_swd_off_seed43]  400/2800 lat=0.3006 pix=0.1259 adv=1.059 D=0.162 gn=0.76 (0.354s/st)"
+  ]
+}
