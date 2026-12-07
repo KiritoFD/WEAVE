@@ -1,0 +1,2183 @@
+{
+  "kind": "ablation_A2",
+  "arm": "a2_no_cnx_s100",
+  "decoder": "S10",
+  "storage": "png",
+  "png_dir": "images",
+  "n_tasks": 750,
+  "ablation_contract_sha256": "bdec7f2992ee12fced8805c86271b5ceaaf76d7b677327fb3dd4a501e69741c5",
+  "complete": true,
+  "run_manifest_sha256": "47e237c66f897b61286329a46072874775b5ded62633b8bfcb6d21fadd189add",
+  "bundle_manifest_sha256": "297a4428238b1c8fb297b581c738cf2634308a7641963592679c352e77c8d845",
+  "checkpoint_sha256": {
+    "a0_encoder.pt": "70715532435ad6c254d69c21090d08a22f33f63b242320da034bdadcbbff1eee",
+    "a3_priors.pt": "ae88d1423af9643dcaf779a46c848c2cecb6260f86021d776a79590667af0571",
+    "ecore.pt": "9e226f6f8d1fc82f5aaf4d0f74954447008355f58b50080171fc89f4283535dc",
+    "k8_bank.pt": "481851e86278161bc7b77de2c514646e0d9f0ca0f5184412072783de710ff43a",
+    "pcore.pt": "50bcbb4fbc3daf527a0349d2e68b604914c216fae3ac9746b2a49efb3c36ad4c",
+    "s10b_decoder.pt": "ac0bf25007d28b2234aa6afcfeab3dd35242f5aef69f9ed49194a9a2ba83a58d",
+    "tiny_tensors.pt": "1edbaee7b0adc481a9d9b024291fa640b442467db7b335714f28d2c86e84ef56"
+  },
+  "random_route_seed": 20261206,
+  "batches": [
+    {
+      "offset": 0,
+      "ids": [
+        "Early_Renaissance/Early_Renaissance__andrea-mantegna_adoration-of-the-magi-central-panel-from-the-altarpiece/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__andrea-mantegna_adoration-of-the-magi-central-panel-from-the-altarpiece/Impressionism",
+        "Early_Renaissance/Early_Renaissance__andrea-mantegna_adoration-of-the-magi-central-panel-from-the-altarpiece/Minimalism",
+        "Early_Renaissance/Early_Renaissance__andrea-mantegna_adoration-of-the-magi-central-panel-from-the-altarpiece/Rococo",
+        "Early_Renaissance/Early_Renaissance__andrea-mantegna_adoration-of-the-magi-central-panel-from-the-altarpiece/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__andrea-mantegna_maria-with-the-sleeping-child-1455/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__andrea-mantegna_maria-with-the-sleeping-child-1455/Impressionism",
+        "Early_Renaissance/Early_Renaissance__andrea-mantegna_maria-with-the-sleeping-child-1455/Minimalism"
+      ],
+      "pixel_sha256": [
+        "362b57f6fe743d96400f00925b1ceaf5302f3687315ce1b76c72e0dcb6126e69",
+        "6e76d2f085cbb840b79c9cfc6cc2652f38670898fd38677a40fc62fb89b345a7",
+        "cf484ca0ead500a52e2b467efc0d19573abacdec4f6c146c5a72801ac5cb62c6",
+        "476f502d5d8f11354febd736f0701e049aaab2cf052fa7735a36f33f9340b537",
+        "27ef10818b9aa0630a926a2742ed512fbf8a677f456659316cf10c4c794c89e0",
+        "375b0b81fdf3e30358fbd713d673ca564fd3e4bc7348c057fd76127652d9ee71",
+        "b04058f55a5458c4c88b4f2f1594e1cefd4b857879990754959d4d67edf56cdc",
+        "a942f348d4c1b991e57c025b8d626d9f144a210506c8f1152c026bef54344309"
+      ]
+    },
+    {
+      "offset": 8,
+      "ids": [
+        "Early_Renaissance/Early_Renaissance__andrea-mantegna_maria-with-the-sleeping-child-1455/Rococo",
+        "Early_Renaissance/Early_Renaissance__andrea-mantegna_maria-with-the-sleeping-child-1455/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__andrea-mantegna_scenes-from-the-life-of-st-james-1448-2/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__andrea-mantegna_scenes-from-the-life-of-st-james-1448-2/Impressionism",
+        "Early_Renaissance/Early_Renaissance__andrea-mantegna_scenes-from-the-life-of-st-james-1448-2/Minimalism",
+        "Early_Renaissance/Early_Renaissance__andrea-mantegna_scenes-from-the-life-of-st-james-1448-2/Rococo",
+        "Early_Renaissance/Early_Renaissance__andrea-mantegna_scenes-from-the-life-of-st-james-1448-2/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__andrea-mantegna_the-circumcision-of-christ-1464/Early_Renaissance"
+      ],
+      "pixel_sha256": [
+        "f332bd1ba799d8acb9c9cccae24be2aba6bca22e6cb6e44fda549bfd5f85f274",
+        "680af02d08b10c0ca76b075cf2350794943bef625478403e530b0e731399bfa6",
+        "ce80ffc25db86e320a88dc3b0cc82697f5dad3855bcdca7a835941bff0f59b11",
+        "575c7156d694e08b693bf2f1be0cb691838213ba492fcf06d3ce9118eaffd0a2",
+        "7e06227ca6f9b19600edf880a5d1faf0231ea14cd8aff257ffb0d3332999646f",
+        "19a318ac97c0a810ca0a3e9d153bc587047337fdf71a756ad43dec701587fc39",
+        "2b38793eef70a09440bfebe2c25c3f41616e436c2b68b29a1e3b2f42cf844311",
+        "c6e0a1b9f39482ba80f5ffd32ac9e3f55703e9c7f6560d94bac43f80497a5aee"
+      ]
+    },
+    {
+      "offset": 16,
+      "ids": [
+        "Early_Renaissance/Early_Renaissance__andrea-mantegna_the-circumcision-of-christ-1464/Impressionism",
+        "Early_Renaissance/Early_Renaissance__andrea-mantegna_the-circumcision-of-christ-1464/Minimalism",
+        "Early_Renaissance/Early_Renaissance__andrea-mantegna_the-circumcision-of-christ-1464/Rococo",
+        "Early_Renaissance/Early_Renaissance__andrea-mantegna_the-circumcision-of-christ-1464/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__antonello-da-messina_painter-self-portrait/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__antonello-da-messina_painter-self-portrait/Impressionism",
+        "Early_Renaissance/Early_Renaissance__antonello-da-messina_painter-self-portrait/Minimalism",
+        "Early_Renaissance/Early_Renaissance__antonello-da-messina_painter-self-portrait/Rococo"
+      ],
+      "pixel_sha256": [
+        "423fe3cf1940ae1e150f5cf981b5155685f59a7696d919e0b816047b2841da21",
+        "67da033b255740d49604434bc7d86bc455778b4673ac1833a5712bc7f605fb30",
+        "c81e8aec78430ff74a95b5120bdb74fd75c7c00afc67e45402d2b4b657907de6",
+        "f1e838a613767844e4289e671ed39e7eed4cfa9eb538fde1b826329554f7f4a9",
+        "2d18699ce8b16d180c2667e0bb1b5b67d660d54f1e034911cc1abe9a907dbb84",
+        "25ae7ad5ff2560b4789b23221f3608cd2b4fd32cc67044b157dea9a4c588e670",
+        "53105cdd25fb393e05df6b705d2484fe0e9b5f85aeb8b67205125c783f5add46",
+        "caaf6e6e479cccd0a68054c02690c26ceab9263a86cd5efb109432642c09931e"
+      ]
+    },
+    {
+      "offset": 24,
+      "ids": [
+        "Early_Renaissance/Early_Renaissance__antonello-da-messina_painter-self-portrait/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__bartolome-bermejo_death-of-the-virgin-1462/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__bartolome-bermejo_death-of-the-virgin-1462/Impressionism",
+        "Early_Renaissance/Early_Renaissance__bartolome-bermejo_death-of-the-virgin-1462/Minimalism",
+        "Early_Renaissance/Early_Renaissance__bartolome-bermejo_death-of-the-virgin-1462/Rococo",
+        "Early_Renaissance/Early_Renaissance__bartolome-bermejo_death-of-the-virgin-1462/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__benozzo-gozzoli_madonna-and-child-1485/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__benozzo-gozzoli_madonna-and-child-1485/Impressionism"
+      ],
+      "pixel_sha256": [
+        "33e7f497e91956eb301e01d6ce48079ddc93e2d0ab0a94dcdd9adc04dd8ec9c1",
+        "36228f76c9c066d9e2d4b7a1c1f17d403775447bce1d6d25fecbf72084b64195",
+        "f19d591da1fd6531774c7dabe5391015d11a8a0381dce8c108d4e76ecf367117",
+        "cebf079bc02fa94ababbe6dcfd07e1e8b05ab43b5a38f528f45e0c8d43ae6c00",
+        "a4ddeb1a3d09356fdab1a495ce27e8e64bae42e0056b5e832bb30edb2b79d26e",
+        "5f7d39ef1e4887047fbb60cb7e7c28d103f738e2d819a15bd7ec3d3ce34878f8",
+        "0a599d493c1635849f8439f54700245fafd7227341337498daeba424a8fc1e98",
+        "06b0712e3b6b60e7bf010d5c505640133f3814e884ec534d7971af2f66a22056"
+      ]
+    },
+    {
+      "offset": 32,
+      "ids": [
+        "Early_Renaissance/Early_Renaissance__benozzo-gozzoli_madonna-and-child-1485/Minimalism",
+        "Early_Renaissance/Early_Renaissance__benozzo-gozzoli_madonna-and-child-1485/Rococo",
+        "Early_Renaissance/Early_Renaissance__benozzo-gozzoli_madonna-and-child-1485/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__benozzo-gozzoli_procession-of-the-magus-caspar-detail-1461-4/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__benozzo-gozzoli_procession-of-the-magus-caspar-detail-1461-4/Impressionism",
+        "Early_Renaissance/Early_Renaissance__benozzo-gozzoli_procession-of-the-magus-caspar-detail-1461-4/Minimalism",
+        "Early_Renaissance/Early_Renaissance__benozzo-gozzoli_procession-of-the-magus-caspar-detail-1461-4/Rococo",
+        "Early_Renaissance/Early_Renaissance__benozzo-gozzoli_procession-of-the-magus-caspar-detail-1461-4/Ukiyo_e"
+      ],
+      "pixel_sha256": [
+        "5872ab774ef6c406d6465d869a036ec89bc965cda1d41943fd812a5f99e994fc",
+        "074343a825e80fb68811bb4e0aa407bdeb7b882c190ebb256b7247c1e0a87011",
+        "5555ee5cafe4341ea28ce469c0a54936ff9268e2fbd2982aa242dc9753d18315",
+        "37aad206a335eacc72e0b0ff25544ab3a8c5a7ab1dd39075e22087d39d1bd990",
+        "76035317feeae2e1e3fbd6ef4d3173bcddbc072ae48f8dd64778174236835717",
+        "3e7d24d5b3eb12cdaf8e71473b22c5d8318eacfc5cf1d2d53e4a356525427541",
+        "b6854f46bb87ede5e41672864cce7af1dbbb87782a27b6a602a282d6daae941c",
+        "65ec2b464edc6c7bf9192238743ea01cc7cf3e4f565d416e140bb6c440190172"
+      ]
+    },
+    {
+      "offset": 40,
+      "ids": [
+        "Early_Renaissance/Early_Renaissance__benozzo-gozzoli_the-school-of-tagaste-1465-1/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__benozzo-gozzoli_the-school-of-tagaste-1465-1/Impressionism",
+        "Early_Renaissance/Early_Renaissance__benozzo-gozzoli_the-school-of-tagaste-1465-1/Minimalism",
+        "Early_Renaissance/Early_Renaissance__benozzo-gozzoli_the-school-of-tagaste-1465-1/Rococo",
+        "Early_Renaissance/Early_Renaissance__benozzo-gozzoli_the-school-of-tagaste-1465-1/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__carlo-crivelli_piet-1/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__carlo-crivelli_piet-1/Impressionism",
+        "Early_Renaissance/Early_Renaissance__carlo-crivelli_piet-1/Minimalism"
+      ],
+      "pixel_sha256": [
+        "dd8a80b34715bf3501dd5e5687eb9a87eee4f0aa394634ac12dcd38fe16cf92c",
+        "eeaef320c18c631ef82e61ff97f414b61f9d50f4d838323bac3caadd9963730d",
+        "4a48dc96ea09d43ee6129a9bcd95548bfacd125b194c90340221f3d1f824bb03",
+        "030f49f25aeb56eacf71c7b6ee4a1d8fd4ba2d8446bc3a23a88cd7dfb88496bc",
+        "1f1d11b1990fd58955225d0296f7b8d31c9a41a636085f0dcbe77b40876c6245",
+        "5a541b5c7632461fca9cf5bd6b3090be527a9e28ca69e9a1c3099a9b0552a2bd",
+        "a027f405bf414293b3cf82cca01c089212296e61d5fc0ce98b1dcb692ab54c80",
+        "a200cd6068555c13f18e8d6006c03889c6881a97be3abe3302902818aa7795f2"
+      ]
+    },
+    {
+      "offset": 48,
+      "ids": [
+        "Early_Renaissance/Early_Renaissance__carlo-crivelli_piet-1/Rococo",
+        "Early_Renaissance/Early_Renaissance__carlo-crivelli_piet-1/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__carlo-crivelli_saint-thomas-aquinas-1476/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__carlo-crivelli_saint-thomas-aquinas-1476/Impressionism",
+        "Early_Renaissance/Early_Renaissance__carlo-crivelli_saint-thomas-aquinas-1476/Minimalism",
+        "Early_Renaissance/Early_Renaissance__carlo-crivelli_saint-thomas-aquinas-1476/Rococo",
+        "Early_Renaissance/Early_Renaissance__carlo-crivelli_saint-thomas-aquinas-1476/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__domenico-ghirlandaio_st-jerome/Early_Renaissance"
+      ],
+      "pixel_sha256": [
+        "66f7ac327902f701a8141498775729a710067b01c234a6ccd9104c52e419e40e",
+        "865769c22eacbdc84d09eb353c608a5534d31b54b4f4fa3d55af4023a3961d70",
+        "18a5bd0ad8926005589cc85e66aaf6a769372ebcfce58030731eac5a2ef51c59",
+        "892f006369e5093addb41e7f04de2fc52784d47f39ce476b066c0a1939f21c03",
+        "b83470f66b311864329c5c673bcb8b0f22c2cd65e5df3659127da6b97c3d6628",
+        "dcc0195d4c4a0d1b9e231889e3727bd293113b59bb5c64893e0fa46a10161777",
+        "5500beb10c748702d4a4f5b9ddb001f9fde016e005ce4d3161de0d648a4963f5",
+        "06363f0f6ac3021730f91b127511847b77defbee8860983ef346b32965e45a03"
+      ]
+    },
+    {
+      "offset": 56,
+      "ids": [
+        "Early_Renaissance/Early_Renaissance__domenico-ghirlandaio_st-jerome/Impressionism",
+        "Early_Renaissance/Early_Renaissance__domenico-ghirlandaio_st-jerome/Minimalism",
+        "Early_Renaissance/Early_Renaissance__domenico-ghirlandaio_st-jerome/Rococo",
+        "Early_Renaissance/Early_Renaissance__domenico-ghirlandaio_st-jerome/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__domenico-ghirlandaio_st-stephen-st-jacobo-st-peter/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__domenico-ghirlandaio_st-stephen-st-jacobo-st-peter/Impressionism",
+        "Early_Renaissance/Early_Renaissance__domenico-ghirlandaio_st-stephen-st-jacobo-st-peter/Minimalism",
+        "Early_Renaissance/Early_Renaissance__domenico-ghirlandaio_st-stephen-st-jacobo-st-peter/Rococo"
+      ],
+      "pixel_sha256": [
+        "2cc2fe6b00b8693767b373d30497bd880e427987748bcc35abe22d3926c18b9c",
+        "6f56104c8ad705d68f8c93516fb459c437775f9e5e5596b8faee7e3b2aed1c51",
+        "bb55585e30c711dd33608fbdefda20772f332dad61ac0920baa539ba15c40fcd",
+        "7a0680cd463a4521f700eb0df6b989448dd3c245e2820fdb2ec4b9f393181285",
+        "8c901877f683e75d2809a60c7ec1f72322429300b9647e567125ef9533cb5c57",
+        "fcd6c6f34b3b1da435e7c075bf8f456c456d2881a654d3418847a847efb437fb",
+        "89822c98d3a1675fd84e786fb23d40eaeabf096e211438a838cb1d9e7761e08e",
+        "8a1bb791ebe482600dc43db076123a97b5c415ed09667996dbd0b5d9b288e7fb"
+      ]
+    },
+    {
+      "offset": 64,
+      "ids": [
+        "Early_Renaissance/Early_Renaissance__domenico-ghirlandaio_st-stephen-st-jacobo-st-peter/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__domenico-ghirlandaio_the-nativity-1/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__domenico-ghirlandaio_the-nativity-1/Impressionism",
+        "Early_Renaissance/Early_Renaissance__domenico-ghirlandaio_the-nativity-1/Minimalism",
+        "Early_Renaissance/Early_Renaissance__domenico-ghirlandaio_the-nativity-1/Rococo",
+        "Early_Renaissance/Early_Renaissance__domenico-ghirlandaio_the-nativity-1/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__domenico-veneziano_not-detected-269819/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__domenico-veneziano_not-detected-269819/Impressionism"
+      ],
+      "pixel_sha256": [
+        "9d2159f6ddd68569ffad8d52c1e4212dd906faca9908ec0245e334a0238a3f5e",
+        "97a8b43f4b236617f4f5ea933d6d01063cea4771d8a32c68b68b697939f31f85",
+        "474fe9e03d6cfef5843760ae50e291e2572bd85b3c029013658816747be9ee9c",
+        "edbe2f6c608fb07af725d0cb230a5eb82ec17cc0650aa8338329ef500ffc14d2",
+        "7f942fea4884e02a7e37bc00d166f29606b1be8ed5dc2d2fcde2d8a710303796",
+        "77f150c70a5e613372ba890a26a57012173a71171485e29759a407b0acde1acc",
+        "1d74db145271ac7b93e14e6645cbdc840addbcfc56629dc44154795a04ba70e3",
+        "799f1022d5958abe3d673d583f43554a043b7e11ddbf868ee80dde5f1f26db28"
+      ]
+    },
+    {
+      "offset": 72,
+      "ids": [
+        "Early_Renaissance/Early_Renaissance__domenico-veneziano_not-detected-269819/Minimalism",
+        "Early_Renaissance/Early_Renaissance__domenico-veneziano_not-detected-269819/Rococo",
+        "Early_Renaissance/Early_Renaissance__domenico-veneziano_not-detected-269819/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__filippo-lippi_adoration-of-the-magi-detail-2/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__filippo-lippi_adoration-of-the-magi-detail-2/Impressionism",
+        "Early_Renaissance/Early_Renaissance__filippo-lippi_adoration-of-the-magi-detail-2/Minimalism",
+        "Early_Renaissance/Early_Renaissance__filippo-lippi_adoration-of-the-magi-detail-2/Rococo",
+        "Early_Renaissance/Early_Renaissance__filippo-lippi_adoration-of-the-magi-detail-2/Ukiyo_e"
+      ],
+      "pixel_sha256": [
+        "4397097709ff850016af7b0c32fe1291b7f469f6395b8bebeaf64a75fea63bc3",
+        "c409a04dee959c69240c542de6ff46abee5916dedb38ac451eac3e234f73c87c",
+        "28a747c20acc442a8ee88eb0fdd4e9145de7d66a126756544a0d8a2b75c4bc83",
+        "ae4804bcb9c289969457830d8522a33858b35321f7fc7735b49346824166b98e",
+        "231d25eee0744d1d87271ae5ad5e23dd611180bbaf1d52d9dd06e95ec8e0a4bf",
+        "37d869cce81606a79069a1845c61e61fafae2e8b073fc71a82296f26d21e1702",
+        "c4713de14d43f9aaaa6b03095cd8678383030223c886e75bae5c385892228b30",
+        "705dea1ef8de290ccf98daf829618df535b1015a8a09039b970305992d8045e2"
+      ]
+    },
+    {
+      "offset": 80,
+      "ids": [
+        "Early_Renaissance/Early_Renaissance__filippo-lippi_confirmation-of-the-carmelite-rule/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__filippo-lippi_confirmation-of-the-carmelite-rule/Impressionism",
+        "Early_Renaissance/Early_Renaissance__filippo-lippi_confirmation-of-the-carmelite-rule/Minimalism",
+        "Early_Renaissance/Early_Renaissance__filippo-lippi_confirmation-of-the-carmelite-rule/Rococo",
+        "Early_Renaissance/Early_Renaissance__filippo-lippi_confirmation-of-the-carmelite-rule/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__fra-angelico_bosco-ai-frati-altarpiece/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__fra-angelico_bosco-ai-frati-altarpiece/Impressionism",
+        "Early_Renaissance/Early_Renaissance__fra-angelico_bosco-ai-frati-altarpiece/Minimalism"
+      ],
+      "pixel_sha256": [
+        "1af29d18b4502ad67261bf704ec50915c2099ddd9f2f3d6182433472db6a1f62",
+        "7be06203abd1bcb3d080950a3ddce05bc03b389f6231029bb346276181b5b655",
+        "de9311e2477bf22b4c60c5a022dc924dbac9951e29d42e53e672c351033c6d7e",
+        "7b9f6d4cb9ba9e4551875417d57530bba1d727e513092c33e086cef76a1fa8bf",
+        "7579edf3d41ef129d55cc9627aa71046be2748caf6ab41f167a21cc70667c514",
+        "4e388c0d383c644eddf2e47872f5da1a86f54cdaf68bdeec78e0139c6ff21448",
+        "3bf01439f9150ea7420100788d03575cc5871099926b65b73bf00acd2d153529",
+        "a67fc0ca9e7772821707987eb61c2bcf2f1c82965c4ace38c42b79774830ec96"
+      ]
+    },
+    {
+      "offset": 88,
+      "ids": [
+        "Early_Renaissance/Early_Renaissance__fra-angelico_bosco-ai-frati-altarpiece/Rococo",
+        "Early_Renaissance/Early_Renaissance__fra-angelico_bosco-ai-frati-altarpiece/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__fra-angelico_coronation-of-the-virgin-detail-1435-1/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__fra-angelico_coronation-of-the-virgin-detail-1435-1/Impressionism",
+        "Early_Renaissance/Early_Renaissance__fra-angelico_coronation-of-the-virgin-detail-1435-1/Minimalism",
+        "Early_Renaissance/Early_Renaissance__fra-angelico_coronation-of-the-virgin-detail-1435-1/Rococo",
+        "Early_Renaissance/Early_Renaissance__fra-angelico_coronation-of-the-virgin-detail-1435-1/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__fra-angelico_saint-cosmas-and-saint-damian-before-lisius-1440/Early_Renaissance"
+      ],
+      "pixel_sha256": [
+        "b11dcafaf374a1fdcfc620b77d1e7f3d663082ffface8b63d2dd3a0d9c5c9d43",
+        "df9517066550921f1526c9d9c02d9114463ef0868657492b213c286e9d2d75b7",
+        "2ab87aea62f0d67d7ca78c2e91afd85294849e0fdee9e954bf804c4af2f2d2c9",
+        "34d7394a4ac6831f242fe0a7d1af5993f134491c0855354b4d6f77676f704cf1",
+        "c102f97eb3239eefcfa424d48f4d9fe184246ab8b9403c1dbf620c439a4a36dd",
+        "9744ca6ea1570298e36509c2b36ef6b2ebe65ec8ca586940de23ad6be7062e10",
+        "4e4973f6907fdd413f4030689925adc1e6a6d5c83f1b32e5083fb3e511067231",
+        "b29202defe755c78996b7cdb187d1e50866898f696a26975955307aff39d64b8"
+      ]
+    },
+    {
+      "offset": 96,
+      "ids": [
+        "Early_Renaissance/Early_Renaissance__fra-angelico_saint-cosmas-and-saint-damian-before-lisius-1440/Impressionism",
+        "Early_Renaissance/Early_Renaissance__fra-angelico_saint-cosmas-and-saint-damian-before-lisius-1440/Minimalism",
+        "Early_Renaissance/Early_Renaissance__fra-angelico_saint-cosmas-and-saint-damian-before-lisius-1440/Rococo",
+        "Early_Renaissance/Early_Renaissance__fra-angelico_saint-cosmas-and-saint-damian-before-lisius-1440/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__giovanni-bellini_virgin-and-child-1488/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__giovanni-bellini_virgin-and-child-1488/Impressionism",
+        "Early_Renaissance/Early_Renaissance__giovanni-bellini_virgin-and-child-1488/Minimalism",
+        "Early_Renaissance/Early_Renaissance__giovanni-bellini_virgin-and-child-1488/Rococo"
+      ],
+      "pixel_sha256": [
+        "1a68b3c4207d9f773858dc22473eda34840de592de4e81b3a12c1363c85d01b0",
+        "925fff69173f92de84d944968ac5b69e5eb251ffed8fb3df8eec2c4846040561",
+        "9e84c2c854f493ba4c59a4970d4af939eef6b786f6dca4e1df4df42aea302dc8",
+        "389c7b38b975df9227bd1b0003a2d4e675d1d1076926d85817de6b657f4a2d05",
+        "aa38554d82acc3a099162befe2f2217a7e91433410a113bdaced9d4a9b3b571c",
+        "53b2e8bc68e45afc131ecf35db7e407fb9dc97174933b7a1b566fe1bed203eec",
+        "86a0db384bdf31cbd68dda602381550040872c5c258fa7d62b5a1188da7e649b",
+        "fcb1344263f9381f98aa32b96ecb97eab208b25e16ea2587e9bd372c66b78c21"
+      ]
+    },
+    {
+      "offset": 104,
+      "ids": [
+        "Early_Renaissance/Early_Renaissance__giovanni-bellini_virgin-and-child-1488/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__jacopo-bellini_view-of-a-fortification-of-jerusalem(1)/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__jacopo-bellini_view-of-a-fortification-of-jerusalem(1)/Impressionism",
+        "Early_Renaissance/Early_Renaissance__jacopo-bellini_view-of-a-fortification-of-jerusalem(1)/Minimalism",
+        "Early_Renaissance/Early_Renaissance__jacopo-bellini_view-of-a-fortification-of-jerusalem(1)/Rococo",
+        "Early_Renaissance/Early_Renaissance__jacopo-bellini_view-of-a-fortification-of-jerusalem(1)/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__leonardo-da-vinci_studies-of-a-bewalking/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__leonardo-da-vinci_studies-of-a-bewalking/Impressionism"
+      ],
+      "pixel_sha256": [
+        "4130cb0f9cc2a5a19974ac128d7457e48fa539bb1a51a8bed19d92af99a44a2d",
+        "0b5e936a99e8e89dbcd2c9c76c9947abdad75da5fcb3a7d020cd77aee818c0c8",
+        "477ea9acb436534fd965d0087b14abc2ab08711e31b2b192f692899278a931e2",
+        "6634f47e82c99a3d6544c8de46d6399ec769a377fa1b07fb2b8f477c4e4f72bc",
+        "7d7baee2100c9da83ec83f016d1dde380863a08f0d281713758081b4f5b684bf",
+        "cafcf1756f20f6840f47b345ff8197a2420bfd83cb00a1022068d183693710cf",
+        "8179305f10f62eeac3b703d40b9b44639c37daadd43c122e7b6fad093b6b7ac6",
+        "c1b18ded8c7627130ba62c0e635a79816ae000be3306a87f0d5b663fe67954cc"
+      ]
+    },
+    {
+      "offset": 112,
+      "ids": [
+        "Early_Renaissance/Early_Renaissance__leonardo-da-vinci_studies-of-a-bewalking/Minimalism",
+        "Early_Renaissance/Early_Renaissance__leonardo-da-vinci_studies-of-a-bewalking/Rococo",
+        "Early_Renaissance/Early_Renaissance__leonardo-da-vinci_studies-of-a-bewalking/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__leonardo-da-vinci_study-of-the-effect-of-light-on-a-profile-head-facsimile/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__leonardo-da-vinci_study-of-the-effect-of-light-on-a-profile-head-facsimile/Impressionism",
+        "Early_Renaissance/Early_Renaissance__leonardo-da-vinci_study-of-the-effect-of-light-on-a-profile-head-facsimile/Minimalism",
+        "Early_Renaissance/Early_Renaissance__leonardo-da-vinci_study-of-the-effect-of-light-on-a-profile-head-facsimile/Rococo",
+        "Early_Renaissance/Early_Renaissance__leonardo-da-vinci_study-of-the-effect-of-light-on-a-profile-head-facsimile/Ukiyo_e"
+      ],
+      "pixel_sha256": [
+        "3e2e2b74079c4d71cde0aab53be40dc9a59a4b8589e27c9fb8eed0d104e13d56",
+        "a04bb371945115bb17d42e297505622b4472830affc79aaa7bba5d7b0bfb8b20",
+        "4561f1736662e3dd72c511357710cf1e2da20efc2138f4df6814f23c8a87ab36",
+        "2191a548707a040d479b7e9954bcd91ee12baaa3027fbe0442c4ccf777163852",
+        "8b9006115b8f44f1bbf8048d0e15dd0179d91d26dbb110b6581346f2d588dc34",
+        "a66decefcb1da5d189d2c37c2ff4bbab87565d8e580a3c4bba03747b5026d667",
+        "5bfdfd30dfb22bbd9f90522bfe93a0000e5094bda112b234ff2d1341e1b7eb68",
+        "0fbbaaf18f97f1334ce250469460b2aff5a7c7d4734e6161a8d27f3c2ceda700"
+      ]
+    },
+    {
+      "offset": 120,
+      "ids": [
+        "Early_Renaissance/Early_Renaissance__paolo-uccello_scene-adoration-of-the-three-kings-1440/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__paolo-uccello_scene-adoration-of-the-three-kings-1440/Impressionism",
+        "Early_Renaissance/Early_Renaissance__paolo-uccello_scene-adoration-of-the-three-kings-1440/Minimalism",
+        "Early_Renaissance/Early_Renaissance__paolo-uccello_scene-adoration-of-the-three-kings-1440/Rococo",
+        "Early_Renaissance/Early_Renaissance__paolo-uccello_scene-adoration-of-the-three-kings-1440/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__piero-della-francesca_portrait-of-a-boy/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__piero-della-francesca_portrait-of-a-boy/Impressionism",
+        "Early_Renaissance/Early_Renaissance__piero-della-francesca_portrait-of-a-boy/Minimalism"
+      ],
+      "pixel_sha256": [
+        "487eafb5991345f48057f04ee9a262f04af8e44e0c36654078f5479cbeab3334",
+        "d62d34c8416567f6d638f1fb24e61957c3c254b926aa87a34cf0bb66530f56d8",
+        "00a25d1a04d7b5c3f20b931db4975bfad280f2b01cdd149ec804979185592cbf",
+        "44717d1e59c4e7b5dd1226e8853b553a53df8f0b66b2652b51003c2e52f9abe5",
+        "36cac87736b06b00aea6da1b8393776d90d36355b4e25a61a41161820dfe14c7",
+        "ee4d6dc17a50af86055758c72ab991b0f5b41b714a008eff73e18166b65d3648",
+        "4c1134aac1c89590767a4357b574ef2cf6cfae376b5a914e045681b28a0d140a",
+        "ebdc072104d0b863feaf29442694b3ff1ae6234e3c70c1893403e9edbb1e872e"
+      ]
+    },
+    {
+      "offset": 128,
+      "ids": [
+        "Early_Renaissance/Early_Renaissance__piero-della-francesca_portrait-of-a-boy/Rococo",
+        "Early_Renaissance/Early_Renaissance__piero-della-francesca_portrait-of-a-boy/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__pietro-perugino_giovanni-colombini/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__pietro-perugino_giovanni-colombini/Impressionism",
+        "Early_Renaissance/Early_Renaissance__pietro-perugino_giovanni-colombini/Minimalism",
+        "Early_Renaissance/Early_Renaissance__pietro-perugino_giovanni-colombini/Rococo",
+        "Early_Renaissance/Early_Renaissance__pietro-perugino_giovanni-colombini/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__pisanello_stork-1430/Early_Renaissance"
+      ],
+      "pixel_sha256": [
+        "9fe3c3a64dee343be89a62c5431858a4c0b3261ce5a0fba1caff1d48846748ab",
+        "4d14067f887390988ef14a90dece78f4ade3c5e24a9d4b1f69ae2e1906188d3b",
+        "5e926ce6481e9c973ee66ea1373b5e4007d1ac3e4c130e2c6a09e94da05c1842",
+        "cb7d1a91421c001a1cc8b83d843f0c89f78b96257a6b4f06ac8aa9a760b32f88",
+        "08f9bb6708cbb6ae45b7f1266d8b156d2cb2bbb3a6990ece60487c8493149854",
+        "3013df8da6416fc2672b627c720c45fde8707ff8b894f30a2f1d1568db4a4b04",
+        "1ff1f9a0d3f077d1836720741443e15afedc2a1260106cb83be52e6362ae2e57",
+        "eb809fc0632548dea93dcafcfed8f3970df75d178935c0fa269d101e5baf6262"
+      ]
+    },
+    {
+      "offset": 136,
+      "ids": [
+        "Early_Renaissance/Early_Renaissance__pisanello_stork-1430/Impressionism",
+        "Early_Renaissance/Early_Renaissance__pisanello_stork-1430/Minimalism",
+        "Early_Renaissance/Early_Renaissance__pisanello_stork-1430/Rococo",
+        "Early_Renaissance/Early_Renaissance__pisanello_stork-1430/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__sandro-botticelli_inferno-canto-xviii-1480(1)/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__sandro-botticelli_inferno-canto-xviii-1480(1)/Impressionism",
+        "Early_Renaissance/Early_Renaissance__sandro-botticelli_inferno-canto-xviii-1480(1)/Minimalism",
+        "Early_Renaissance/Early_Renaissance__sandro-botticelli_inferno-canto-xviii-1480(1)/Rococo"
+      ],
+      "pixel_sha256": [
+        "ef693ad32403d836a5c59b029306631ccf472175ed3415d6a9905e7a71de7ce1",
+        "8863ee8905217f5e35cede78cda89653b91d91b7f476c1102c2a055c1517ae7a",
+        "58920bb2fd2137e27dc9b171132070c1ea734cf73f14e7bfa9dd19b6773b82ff",
+        "0f8eb50b63faea28fcad61edd319761a3c2d95f5d54fcb76f71679a07592f182",
+        "a5a424e61b91e392729941633cff3fb00583a3dcd9db42fb495382356db60433",
+        "4730acd96ac135d4879d97415d2657fad9abe9025532c415c5ca330b9083be5f",
+        "a3c2cfa606262809c3536c612d6ebb7ea1d09ca4eba5b6e24491315b4933b6c6",
+        "76f4238e0dcf91116dfca47b4c0207b97b456d0f09f682640d0d5864805d5a8c"
+      ]
+    },
+    {
+      "offset": 144,
+      "ids": [
+        "Early_Renaissance/Early_Renaissance__sandro-botticelli_inferno-canto-xviii-1480(1)/Ukiyo_e",
+        "Early_Renaissance/Early_Renaissance__sandro-botticelli_trinity(1)/Early_Renaissance",
+        "Early_Renaissance/Early_Renaissance__sandro-botticelli_trinity(1)/Impressionism",
+        "Early_Renaissance/Early_Renaissance__sandro-botticelli_trinity(1)/Minimalism",
+        "Early_Renaissance/Early_Renaissance__sandro-botticelli_trinity(1)/Rococo",
+        "Early_Renaissance/Early_Renaissance__sandro-botticelli_trinity(1)/Ukiyo_e",
+        "Impressionism/Impressionism__alfred-sisley_riverbank-at-veneux-1881/Early_Renaissance",
+        "Impressionism/Impressionism__alfred-sisley_riverbank-at-veneux-1881/Impressionism"
+      ],
+      "pixel_sha256": [
+        "c95f75fc1645222591ac8493a10f8c6d2b7aab6fa7d98fda666c0ad04c86d1c1",
+        "1f839edb2b53b6037d5f99b469f25054b228c0b3418f9366475d638ea9a328a1",
+        "ce066cf23d3da0a1c0d672fa92db1e87519c9d63378265de63fb276a2d52d7b5",
+        "04bd7e55933226bd5677c6ee2e17893ebdfbf8752d83528f719db122ba6e4eab",
+        "733ef11d7a505ec184357533841b36522b6e8a4a5769ddcf8f49abafee8764a2",
+        "47d77cfe95c9ac1832ca6d91ebee3103d70374ff87e73653a8b9ab4e678fab4c",
+        "f973da229dd777bf15ae99b36e31ca1381a46582f733d15290360257e34d2b4b",
+        "a8454ce9cbd078ee926a84e5449cdf656f30c54e1ad5211f2be56dacac92c653"
+      ]
+    },
+    {
+      "offset": 152,
+      "ids": [
+        "Impressionism/Impressionism__alfred-sisley_riverbank-at-veneux-1881/Minimalism",
+        "Impressionism/Impressionism__alfred-sisley_riverbank-at-veneux-1881/Rococo",
+        "Impressionism/Impressionism__alfred-sisley_riverbank-at-veneux-1881/Ukiyo_e",
+        "Impressionism/Impressionism__alfred-sisley_the-banks-of-the-oise-1878/Early_Renaissance",
+        "Impressionism/Impressionism__alfred-sisley_the-banks-of-the-oise-1878/Impressionism",
+        "Impressionism/Impressionism__alfred-sisley_the-banks-of-the-oise-1878/Minimalism",
+        "Impressionism/Impressionism__alfred-sisley_the-banks-of-the-oise-1878/Rococo",
+        "Impressionism/Impressionism__alfred-sisley_the-banks-of-the-oise-1878/Ukiyo_e"
+      ],
+      "pixel_sha256": [
+        "469f8113a14617da6fb1ec570c39f323dbc338f7ce488b4a26e54bd09b72f362",
+        "fe5fdb2bb1341e3a523578178d7b2f38870896f5eadf68623b04cd6910f6711d",
+        "63f99f62415b366c1176e17b1132bbca915b7eb5768892e78c86b5e8f565d9ae",
+        "dcef645bc317f96b235aac49dffe3b4d3ce73bb5161f3b916a2be8a03ca78149",
+        "c2b66d90be00df50d642a23784b395acb39745305a674815226316a19633eaa1",
+        "632ca524b9ff6916276ebc1e898d80ee5cf4c866c14784eee4dbdf68d0a10f8b",
+        "0ab7b62c336b79f347e24b72edd7d49803b76583c1f64335d6d34f5a8efa6d99",
+        "c24d78fa09db5d8d5d6adb586ebad18d3cdd15f76d381c14798adc16299d2222"
+      ]
+    },
+    {
+      "offset": 160,
+      "ids": [
+        "Impressionism/Impressionism__antoine-blanchard_place-de-la-madeleine-hiver/Early_Renaissance",
+        "Impressionism/Impressionism__antoine-blanchard_place-de-la-madeleine-hiver/Impressionism",
+        "Impressionism/Impressionism__antoine-blanchard_place-de-la-madeleine-hiver/Minimalism",
+        "Impressionism/Impressionism__antoine-blanchard_place-de-la-madeleine-hiver/Rococo",
+        "Impressionism/Impressionism__antoine-blanchard_place-de-la-madeleine-hiver/Ukiyo_e",
+        "Impressionism/Impressionism__armand-guillaumin_valley-in-pontgibaud-1890/Early_Renaissance",
+        "Impressionism/Impressionism__armand-guillaumin_valley-in-pontgibaud-1890/Impressionism",
+        "Impressionism/Impressionism__armand-guillaumin_valley-in-pontgibaud-1890/Minimalism"
+      ],
+      "pixel_sha256": [
+        "f72d46c24ecb54d30926e79345cf24312c8989bc9d9cfded8860ea902033f140",
+        "635dfc417a1b07f8b696eeab5516059abc10af3446a016cd4717a584743417e8",
+        "2f442f8eebd6c1bd409bb274e971ad16970d459e428e05a09d616965c59aadd6",
+        "4d79f2e9dac490f2e0be6ce4fc1d11408f905afd89a836f3ff91d13d01c8ad3f",
+        "b1a3e3169833fe26ec32624a6834f30455576eaddd73177052570ccab0ed8e86",
+        "4b47a5672edee0b44b3c22b308a744037742cc63fc006b3147ef840022e854dd",
+        "7f1b42bf4e640a361cc0a8e2aa87ffd30b2e71e5f61f155b92fa49d60f6a1a9e",
+        "6780bb9ee86736fd7cf035fe5134bc0434ec61ed14211e05f0b0198474763820"
+      ]
+    },
+    {
+      "offset": 168,
+      "ids": [
+        "Impressionism/Impressionism__armand-guillaumin_valley-in-pontgibaud-1890/Rococo",
+        "Impressionism/Impressionism__armand-guillaumin_valley-in-pontgibaud-1890/Ukiyo_e",
+        "Impressionism/Impressionism__augustus-john_proven-al-landscape/Early_Renaissance",
+        "Impressionism/Impressionism__augustus-john_proven-al-landscape/Impressionism",
+        "Impressionism/Impressionism__augustus-john_proven-al-landscape/Minimalism",
+        "Impressionism/Impressionism__augustus-john_proven-al-landscape/Rococo",
+        "Impressionism/Impressionism__augustus-john_proven-al-landscape/Ukiyo_e",
+        "Impressionism/Impressionism__camille-pissarro_the-gardener-afternoon-sun-eragny-1899/Early_Renaissance"
+      ],
+      "pixel_sha256": [
+        "65b30bf0c69e4c405482bf5959660bbe4317d4e0e03155150b245e7fce723bd8",
+        "4ab12d3aaa9fbbfb67f45a80df7ab0e8f3f0a3db2b84ee05211550252ebc20ee",
+        "05bbfa23d70dfc21f9c7ca83eba8a760544bcb3934a63971c272563b92fb5f5c",
+        "97093296282bf0a5551df564b122eb97e57a1d7d86cf972b3995d5c5b5b7385f",
+        "0604ec4d599932cae70aed13c62d5ab35d515594d178d1e03e3d38b2d6bb07de",
+        "82cea19ac8aa7003c2d2c9d634d02b1ba33ee1f574d784d16e7353bfd1728844",
+        "e7b40d6f0570702330e98ec450169fdace33fd286c5b7bb47f966d6b3c00076a",
+        "5c8c1b30c26e8f2ed2684958114f2b749242cf004a80d5a4ca8e4c8803ed4036"
+      ]
+    },
+    {
+      "offset": 176,
+      "ids": [
+        "Impressionism/Impressionism__camille-pissarro_the-gardener-afternoon-sun-eragny-1899/Impressionism",
+        "Impressionism/Impressionism__camille-pissarro_the-gardener-afternoon-sun-eragny-1899/Minimalism",
+        "Impressionism/Impressionism__camille-pissarro_the-gardener-afternoon-sun-eragny-1899/Rococo",
+        "Impressionism/Impressionism__camille-pissarro_the-gardener-afternoon-sun-eragny-1899/Ukiyo_e",
+        "Impressionism/Impressionism__childe-hassam_evening-champs-elysees-aka-pres-du-louvre/Early_Renaissance",
+        "Impressionism/Impressionism__childe-hassam_evening-champs-elysees-aka-pres-du-louvre/Impressionism",
+        "Impressionism/Impressionism__childe-hassam_evening-champs-elysees-aka-pres-du-louvre/Minimalism",
+        "Impressionism/Impressionism__childe-hassam_evening-champs-elysees-aka-pres-du-louvre/Rococo"
+      ],
+      "pixel_sha256": [
+        "8128f4acfdc489d286ced7b40a364032e2d7d9919af703ce691c4d505e8644cb",
+        "6adcc24c2d732f610614844a13f6ddb5d175b469b182a254a259ae5e160307ea",
+        "e33f98ac5bd2a059626e0759fc506bb5f8f0cb1d6506a7a136e0e1a4a5ec9027",
+        "bfdf1a37bb337e15c6b1a17f44132654238fbe588201b9857e6c9539e7004eac",
+        "6070b28b8de31ca05eb53f560db11bfa8339137153ef6a73df5bf92c36ab9c29",
+        "cba7a05e0b560ec67dd15518c52498f375002f8208568be10497ac43f6ed5caa",
+        "07fd2ae71f63d2aa4d16b63048a402d525d00460e79c5ff0cf59498026fffb14",
+        "780af22a50551ecc5042053491dbf0290f796c1e4dab466cc9c4b08e41c9c966"
+      ]
+    },
+    {
+      "offset": 184,
+      "ids": [
+        "Impressionism/Impressionism__childe-hassam_evening-champs-elysees-aka-pres-du-louvre/Ukiyo_e",
+        "Impressionism/Impressionism__childe-hassam_september-moonrise/Early_Renaissance",
+        "Impressionism/Impressionism__childe-hassam_september-moonrise/Impressionism",
+        "Impressionism/Impressionism__childe-hassam_september-moonrise/Minimalism",
+        "Impressionism/Impressionism__childe-hassam_september-moonrise/Rococo",
+        "Impressionism/Impressionism__childe-hassam_september-moonrise/Ukiyo_e",
+        "Impressionism/Impressionism__claude-monet_bordighera-the-house-of-gardener/Early_Renaissance",
+        "Impressionism/Impressionism__claude-monet_bordighera-the-house-of-gardener/Impressionism"
+      ],
+      "pixel_sha256": [
+        "51820cda1497d90df716e78fc68440555da6a8132e90e5933f01f6e34a6072f3",
+        "08f21a9c470a265f67185fc77aa74fb87bf31fdaec7e91c47a941c1fd18263a0",
+        "ef27975b4506fe0f95260a5282c2468fd73695532c7885c475f36f8c2f3496cd",
+        "b7e032593d8e5bd3e03bbfbd2438d23d6f6a37da60b4fa42973737faebaaadf0",
+        "3505d035211e8ad6e94ff8033debb5429841eb7d44d6a556bef88c634f3ec025",
+        "3a6f856e599df21e9261db824ce30d2ccc3b0ecd6327023e08c1750a3ec6df63",
+        "56b60eed9d87d957d991d846086720f72a903d195619999a50745d283e19d93f",
+        "5a3786f244382d05f1eaf8151bfa61f505e16b856b44dc4dc82fc744e732657a"
+      ]
+    },
+    {
+      "offset": 192,
+      "ids": [
+        "Impressionism/Impressionism__claude-monet_bordighera-the-house-of-gardener/Minimalism",
+        "Impressionism/Impressionism__claude-monet_bordighera-the-house-of-gardener/Rococo",
+        "Impressionism/Impressionism__claude-monet_bordighera-the-house-of-gardener/Ukiyo_e",
+        "Impressionism/Impressionism__claude-monet_palazzo-contarini-2/Early_Renaissance",
+        "Impressionism/Impressionism__claude-monet_palazzo-contarini-2/Impressionism",
+        "Impressionism/Impressionism__claude-monet_palazzo-contarini-2/Minimalism",
+        "Impressionism/Impressionism__claude-monet_palazzo-contarini-2/Rococo",
+        "Impressionism/Impressionism__claude-monet_palazzo-contarini-2/Ukiyo_e"
+      ],
+      "pixel_sha256": [
+        "ea1d91459fa1e6c5d0ba5cf0a16c3e3aa06b922480206bceb1410c255a85cbef",
+        "e48a030a005107c245651d9f21ab69a493b2ced593bb14d1d951837c02684a69",
+        "dad8a266a19e8a6683f4e4a53c54295f0de35588f9637018bdcd5f6d978838fa",
+        "e7c21f022d2b12458309b15fc820d2e242cf281add9558a168d276bb42d8c664",
+        "fdff6691f84f824c68b07f70d4091b3dbe3029912dbe973f17bb239774efd818",
+        "210bb9c1d23cf5c459b581654bfe7f896c234448a2efa9a3a1ca92ba7402b6c9",
+        "aa49442f02646b79db80a4553ac4b57c992617269ae3194105d4f6a7529e8f8f",
+        "d209c9489b97ae6eaa63b042df2cebf85819e7b23ab6253c15b8fb6d781c9d81"
+      ]
+    },
+    {
+      "offset": 200,
+      "ids": [
+        "Impressionism/Impressionism__claude-monet_rouen-cathedral-the-portal-at-midday/Early_Renaissance",
+        "Impressionism/Impressionism__claude-monet_rouen-cathedral-the-portal-at-midday/Impressionism",
+        "Impressionism/Impressionism__claude-monet_rouen-cathedral-the-portal-at-midday/Minimalism",
+        "Impressionism/Impressionism__claude-monet_rouen-cathedral-the-portal-at-midday/Rococo",
+        "Impressionism/Impressionism__claude-monet_rouen-cathedral-the-portal-at-midday/Ukiyo_e",
+        "Impressionism/Impressionism__edgar-degas_ancer-with-red-stockings/Early_Renaissance",
+        "Impressionism/Impressionism__edgar-degas_ancer-with-red-stockings/Impressionism",
+        "Impressionism/Impressionism__edgar-degas_ancer-with-red-stockings/Minimalism"
+      ],
+      "pixel_sha256": [
+        "86e0087c272eef234f404236f2e0597c0a6ce0685b8d27d0f7bc7be27e5f55b6",
+        "b02f5becc41fadc3adb81f859c613249a35f4c319ed620a5051475e766b4b5f1",
+        "a82b780a382db5f4441b09d724c5fb11d3b056ad701d413a8ace54403092ad1b",
+        "82993ef681995e450a08686fe931bafba77d6da2803d2f2866f8dc1bb14d7d3c",
+        "5a8e78dfba0b123dd8c56af01f24f4744e0859764400450e025d84647de8a5af",
+        "04ed964b670ca5f37d91f2d7f471633987bbcc519c03e8b3525a22ccfe19a62e",
+        "78be7b8621090a23a87a86fcd2f4a79e50a5d671f061864387d33b00723f5a76",
+        "8c315efaf45857f79ef787724b468470225e01c938b63f28881a99b7033b4bae"
+      ]
+    },
+    {
+      "offset": 208,
+      "ids": [
+        "Impressionism/Impressionism__edgar-degas_ancer-with-red-stockings/Rococo",
+        "Impressionism/Impressionism__edgar-degas_ancer-with-red-stockings/Ukiyo_e",
+        "Impressionism/Impressionism__edgar-degas_study-of-gentile-bellini-1855/Early_Renaissance",
+        "Impressionism/Impressionism__edgar-degas_study-of-gentile-bellini-1855/Impressionism",
+        "Impressionism/Impressionism__edgar-degas_study-of-gentile-bellini-1855/Minimalism",
+        "Impressionism/Impressionism__edgar-degas_study-of-gentile-bellini-1855/Rococo",
+        "Impressionism/Impressionism__edgar-degas_study-of-gentile-bellini-1855/Ukiyo_e",
+        "Impressionism/Impressionism__edouard-manet_tarring-the-boat-1873/Early_Renaissance"
+      ],
+      "pixel_sha256": [
+        "11d3c31e764b41baedef97db60e4fcb8aafb657fffb1bcad4b3e884d968817e9",
+        "096180bdb6080db25797e6bedf9db7e4add00deb45f872b9fd21b19bdc13932b",
+        "a941c7e4fc51684b5046bd8eadecdfb368da62fb3b87160c9746f1b03e44195c",
+        "869b424614490e3ce9abab877c116a25b34b291f749032c351c615afdde27e5b",
+        "4c47759d572805cbbb68355ea05cc549a548aec6c71fa00a248af6268770b54d",
+        "3690c27981e5d38de6589de7417a0c636a92bafd7a051e869b85561ddcbcc252",
+        "78b328383fd7d55d14c253ccf3e9d642d243ab3c643c7c70be721022e179ecc8",
+        "137a7fc39f2b26a7c22dec2914f070dc546ffdca37714012c43b0f17cd39b079"
+      ]
+    },
+    {
+      "offset": 216,
+      "ids": [
+        "Impressionism/Impressionism__edouard-manet_tarring-the-boat-1873/Impressionism",
+        "Impressionism/Impressionism__edouard-manet_tarring-the-boat-1873/Minimalism",
+        "Impressionism/Impressionism__edouard-manet_tarring-the-boat-1873/Rococo",
+        "Impressionism/Impressionism__edouard-manet_tarring-the-boat-1873/Ukiyo_e",
+        "Impressionism/Impressionism__eugene-boudin_laundresses-on-the-banks-of-the-touques-9/Early_Renaissance",
+        "Impressionism/Impressionism__eugene-boudin_laundresses-on-the-banks-of-the-touques-9/Impressionism",
+        "Impressionism/Impressionism__eugene-boudin_laundresses-on-the-banks-of-the-touques-9/Minimalism",
+        "Impressionism/Impressionism__eugene-boudin_laundresses-on-the-banks-of-the-touques-9/Rococo"
+      ],
+      "pixel_sha256": [
+        "0d1403b9a02566fcba07080666b3c92e578625a268adaa7d5e695554bb424320",
+        "24e61e284417bc20fcced3d804ae84aa9e32bd579a93643f9e58969c24238a0c",
+        "05ab3095ced17e888d926eef9eebed6854cf506ca10b1bb7e741e8bf99b8cf65",
+        "24eb1e5d6da42a899c8d201ccd07601617ff7e341cec125c3a75c83b23ac8dc9",
+        "b64d80ed81cab712a491808589a899e3087593e476c397005551d378aa4986bf",
+        "d30ab6d4a64e3162a7560302878fa0367bc2db4554ebcd7c8f43757e37da19b3",
+        "e6045a0026b5667063f29d1e2564de950e1ee16168d0538623afa6e6be098625",
+        "cd16343df6c553cd586315dad3613e74cda650fd9048c0da38a4f6a87ae41f88"
+      ]
+    },
+    {
+      "offset": 224,
+      "ids": [
+        "Impressionism/Impressionism__eugene-boudin_laundresses-on-the-banks-of-the-touques-9/Ukiyo_e",
+        "Impressionism/Impressionism__eugene-boudin_the-port-ships-at-dock/Early_Renaissance",
+        "Impressionism/Impressionism__eugene-boudin_the-port-ships-at-dock/Impressionism",
+        "Impressionism/Impressionism__eugene-boudin_the-port-ships-at-dock/Minimalism",
+        "Impressionism/Impressionism__eugene-boudin_the-port-ships-at-dock/Rococo",
+        "Impressionism/Impressionism__eugene-boudin_the-port-ships-at-dock/Ukiyo_e",
+        "Impressionism/Impressionism__eugene-boudin_trouville-the-fish-market-1884/Early_Renaissance",
+        "Impressionism/Impressionism__eugene-boudin_trouville-the-fish-market-1884/Impressionism"
+      ],
+      "pixel_sha256": [
+        "daedbc0ddfb40ed41a2fe40e11b3c2e4ae4d8a89eb7a71db701c10205d35e12f",
+        "7041fe656c90e6cf93287b1b66cb1db3dd8d11c4c54ae8ee69aebe2ddeb01803",
+        "1ddc7de96bb93948676e80b4da3014c1b96022cfb63f365212f6a275ba29909e",
+        "da93aeeac74558cfd9dbc060b81ad93943834806f18df743f80354113fd6c327",
+        "bbb4f0e6166d8e0756425d76e36edaf6e770787b59abe691e66f8a98eeec7300",
+        "2679100d1d02a756f278cb91e8bd9200cba4897a3778c01b745c495b2dc51a3f",
+        "6cde77e1d20ea259aab3572c792acf11d82b0b17c90074a89da5315819f2a319",
+        "7cb60ac7f016807a1ddec6672e514601353a28684c7c2ddd66cb266c78a186e9"
+      ]
+    },
+    {
+      "offset": 232,
+      "ids": [
+        "Impressionism/Impressionism__eugene-boudin_trouville-the-fish-market-1884/Minimalism",
+        "Impressionism/Impressionism__eugene-boudin_trouville-the-fish-market-1884/Rococo",
+        "Impressionism/Impressionism__eugene-boudin_trouville-the-fish-market-1884/Ukiyo_e",
+        "Impressionism/Impressionism__henri-matisse_brittany-also-known-as-boat-1896/Early_Renaissance",
+        "Impressionism/Impressionism__henri-matisse_brittany-also-known-as-boat-1896/Impressionism",
+        "Impressionism/Impressionism__henri-matisse_brittany-also-known-as-boat-1896/Minimalism",
+        "Impressionism/Impressionism__henri-matisse_brittany-also-known-as-boat-1896/Rococo",
+        "Impressionism/Impressionism__henri-matisse_brittany-also-known-as-boat-1896/Ukiyo_e"
+      ],
+      "pixel_sha256": [
+        "952d35a0082bc1607e2657cd726133b0007cfbc13422872a9a874a0c23932c55",
+        "44462f78e7062e6e1fc2958c93de06a2e29f9e5873f4842285e501458899a877",
+        "edd1d4de29181a8b228c1ff6ace6e0492a6b942bb6783936bc73e5c30473d1ed",
+        "901220e54889bc930d9eef50db06c9cff23488ece16154d8bca914c93b7c6a64",
+        "122cea87245a281b14d788b5663c3b6c1008c5139d7b8ed729d24dfa6e8e3961",
+        "b849e348bedfd35683d3871a9d9ccf2b37553806797d6cf5c452ddf33cc424cc",
+        "66d1d1ecb4b80a43f69d92bd9eb06ccd1e71b889bbb438a50c1aec8b5e9deb3e",
+        "9bcef0d3463d6659ca1ce6f255b9afb1e45fb7fe3de91dfc644a535b087a78a9"
+      ]
+    },
+    {
+      "offset": 240,
+      "ids": [
+        "Impressionism/Impressionism__joaquã­n-sorolla_study-of-vineyard/Early_Renaissance",
+        "Impressionism/Impressionism__joaquã­n-sorolla_study-of-vineyard/Impressionism",
+        "Impressionism/Impressionism__joaquã­n-sorolla_study-of-vineyard/Minimalism",
+        "Impressionism/Impressionism__joaquã­n-sorolla_study-of-vineyard/Rococo",
+        "Impressionism/Impressionism__joaquã­n-sorolla_study-of-vineyard/Ukiyo_e",
+        "Impressionism/Impressionism__john-singer-sargent_lake-in-the-tyrol/Early_Renaissance",
+        "Impressionism/Impressionism__john-singer-sargent_lake-in-the-tyrol/Impressionism",
+        "Impressionism/Impressionism__john-singer-sargent_lake-in-the-tyrol/Minimalism"
+      ],
+      "pixel_sha256": [
+        "c09679206353ace338e8471f6c3cb5d97c0e30dd47ee28b961ffad62b3ffba42",
+        "85e119ee8ae7df7b8b0f213f73689b4f9b08252e24391fd439651267025ed8c6",
+        "dc4d2982d52e511799bc1e55fb3fb3da17a9c9f47de1d7dfa96a616b6945482b",
+        "1e22168ec1e32e03b2e9a16ff49d7f80fa4bf3ed94a954d32f33ba3af55177c2",
+        "9ff1053bbbd65e44f5017442f8c3d4579d2ea87a2b4af14a9ee8e4b330f1d5e5",
+        "47f1e1019f17b5b5590bf3f02e97884ff778a5a8f862b9085dfbc90cfa4beb74",
+        "0c2486d2c9f38e3c5ff726821196488e87e43731e492acf9bd86f011e051b89a",
+        "259660af646e963265bfe854e769946c901c34142d32b7e0df30c9257e2a1bcd"
+      ]
+    },
+    {
+      "offset": 248,
+      "ids": [
+        "Impressionism/Impressionism__john-singer-sargent_lake-in-the-tyrol/Rococo",
+        "Impressionism/Impressionism__john-singer-sargent_lake-in-the-tyrol/Ukiyo_e",
+        "Impressionism/Impressionism__konstantin-korovin_arctic-ocean-1913/Early_Renaissance",
+        "Impressionism/Impressionism__konstantin-korovin_arctic-ocean-1913/Impressionism",
+        "Impressionism/Impressionism__konstantin-korovin_arctic-ocean-1913/Minimalism",
+        "Impressionism/Impressionism__konstantin-korovin_arctic-ocean-1913/Rococo",
+        "Impressionism/Impressionism__konstantin-korovin_arctic-ocean-1913/Ukiyo_e",
+        "Impressionism/Impressionism__mihaly-munkacsy_dusty-country-road-ii-1883/Early_Renaissance"
+      ],
+      "pixel_sha256": [
+        "4480dc56af5500172445a62af743d6767a20934b649b0f460c8b8fd61644cd73",
+        "2cd4a2b0e43f695223a1918106527ec6daf892535d3e89523b15bd66530e00aa",
+        "cf748b3fbc781cdc74fbdb8fa1da6bfedb87e3696f14acde7444c419933ea785",
+        "daaebb0367694160301748fc90582724a0a1709fc92b9685eb78593fac8fd510",
+        "cbfc4379263fadafbfc2b6ebfae2954e068ebe8aa3b104390a7a51096aff7958",
+        "8c2285b64ec3d5c7c1cf0bd46d24f2ec06e5d98f623dcec0cda04ceee82ca58b",
+        "5e2c6873c56c70932673b60c8fc2bed6f31c9390cc461f807a10f2b5ac3b0e70",
+        "c746034e70fdbb35c4a7d1f51e6a1e425385eadc8cc252106866ba22936162b1"
+      ]
+    },
+    {
+      "offset": 256,
+      "ids": [
+        "Impressionism/Impressionism__mihaly-munkacsy_dusty-country-road-ii-1883/Impressionism",
+        "Impressionism/Impressionism__mihaly-munkacsy_dusty-country-road-ii-1883/Minimalism",
+        "Impressionism/Impressionism__mihaly-munkacsy_dusty-country-road-ii-1883/Rococo",
+        "Impressionism/Impressionism__mihaly-munkacsy_dusty-country-road-ii-1883/Ukiyo_e",
+        "Impressionism/Impressionism__nicolae-vermont_rotterdam-port-1928/Early_Renaissance",
+        "Impressionism/Impressionism__nicolae-vermont_rotterdam-port-1928/Impressionism",
+        "Impressionism/Impressionism__nicolae-vermont_rotterdam-port-1928/Minimalism",
+        "Impressionism/Impressionism__nicolae-vermont_rotterdam-port-1928/Rococo"
+      ],
+      "pixel_sha256": [
+        "5e7f0e320ff77e634161389f9320111e765b294c35b5c240a15ff8fb3a90c1f3",
+        "eebdb2cbe86c6299eea1955804d228d9bd997a5ea16c933dd9f7348f98cdfba4",
+        "ad6e30ccf91def776475a2ccb0e03133323c5f0626d1ee2bd564652989dc9e96",
+        "41e3f809be0302f8d40a8523131537e1c86b87bb05a57d036e6dd41764589db1",
+        "3ed424b19e45517a1824d2c1fcb45bfeaebcf32edf40abc90ff359e848352216",
+        "cc3a77d13d6c11b96a0431b1cb6dbbf4245cad94fcc7209ec224bd5809be410a",
+        "6c8c2edf387e86d21c9c7322ce67adc4a209503ceaa16ce9e7fd5ec0e206c42c",
+        "ca53ffb2f33417ee8de91f9b19f919d204bf9828ddcbc72f5364019185c3503f"
+      ]
+    },
+    {
+      "offset": 264,
+      "ids": [
+        "Impressionism/Impressionism__nicolae-vermont_rotterdam-port-1928/Ukiyo_e",
+        "Impressionism/Impressionism__nikolay-bogdanov-belsky_connoisseurs-of-books-knowledge-is-power/Early_Renaissance",
+        "Impressionism/Impressionism__nikolay-bogdanov-belsky_connoisseurs-of-books-knowledge-is-power/Impressionism",
+        "Impressionism/Impressionism__nikolay-bogdanov-belsky_connoisseurs-of-books-knowledge-is-power/Minimalism",
+        "Impressionism/Impressionism__nikolay-bogdanov-belsky_connoisseurs-of-books-knowledge-is-power/Rococo",
+        "Impressionism/Impressionism__nikolay-bogdanov-belsky_connoisseurs-of-books-knowledge-is-power/Ukiyo_e",
+        "Impressionism/Impressionism__pierre-auguste-renoir_still-life-with-apples-and-pomegranates-1901/Early_Renaissance",
+        "Impressionism/Impressionism__pierre-auguste-renoir_still-life-with-apples-and-pomegranates-1901/Impressionism"
+      ],
+      "pixel_sha256": [
+        "f5eb4eec0562c8becc15188a3deeaa0a8c243e12ce72b6c6f777e13bfb5f8598",
+        "b433a2aa0848db2d077c9ee1413d275ce4b778f0f9704c29615368314e5a398a",
+        "5234a120ec3d4c75e42dfda95c6f4467e7bcc5d191d9089fd5d75c69fba35c89",
+        "0abbf8584d8a9e2d4a26ed52d754b6dd4e2db00f3521ea328ebdd63416449d6a",
+        "6777e54ad39ebe62d33822c71b8fa0f441bc8b58c3cfb58bbefaf4406fb291c1",
+        "79dabe37ddb5d783e25abe4f880dfe4e9aec1a3817129f78791dc8d269b978be",
+        "74dbe41d7879e7acecea5b5f13ac6ceda2b8329fa680b6d30d0480e15199a8a0",
+        "712e92ee8b964e65502c7e228580c96e55c15163559fb5e4a401aff4f95627d3"
+      ]
+    },
+    {
+      "offset": 272,
+      "ids": [
+        "Impressionism/Impressionism__pierre-auguste-renoir_still-life-with-apples-and-pomegranates-1901/Minimalism",
+        "Impressionism/Impressionism__pierre-auguste-renoir_still-life-with-apples-and-pomegranates-1901/Rococo",
+        "Impressionism/Impressionism__pierre-auguste-renoir_still-life-with-apples-and-pomegranates-1901/Ukiyo_e",
+        "Impressionism/Impressionism__rudolf-schweitzer-cumpana_str-du-n-atena/Early_Renaissance",
+        "Impressionism/Impressionism__rudolf-schweitzer-cumpana_str-du-n-atena/Impressionism",
+        "Impressionism/Impressionism__rudolf-schweitzer-cumpana_str-du-n-atena/Minimalism",
+        "Impressionism/Impressionism__rudolf-schweitzer-cumpana_str-du-n-atena/Rococo",
+        "Impressionism/Impressionism__rudolf-schweitzer-cumpana_str-du-n-atena/Ukiyo_e"
+      ],
+      "pixel_sha256": [
+        "749e0e2fcb478cc87132e5ccb93c5426513268a56986423b8e7b47996df4d4c0",
+        "6c775a7572023c04b535aa8e227c3638102b3ffd3029ca2fb2366d19b97c11ef",
+        "3b0b0230c658383cafa3d585d45188d554dd0adab0556f72b52996c73faa2f69",
+        "5d5130ad04f152734140ca16fb999b0bbe44420c1582fa67915194cd7708b0fa",
+        "78a6db5481aa874d03933b7ded07016ef71657eea8162fba96af0898b5419fb3",
+        "185a48d373ec168dcc01855e85de2a04dc3ad6228e74fd3ba5055d29db29e009",
+        "67893a0643badd86224ef0ee3b7e833d36fc198d9b601dd83fd9f752e6a35548",
+        "da64d4dd9df6bc47cb94fc5c286be72d2a91d38811973a296eadf800411c5afb"
+      ]
+    },
+    {
+      "offset": 280,
+      "ids": [
+        "Impressionism/Impressionism__stefan-dimitrescu_cabaret/Early_Renaissance",
+        "Impressionism/Impressionism__stefan-dimitrescu_cabaret/Impressionism",
+        "Impressionism/Impressionism__stefan-dimitrescu_cabaret/Minimalism",
+        "Impressionism/Impressionism__stefan-dimitrescu_cabaret/Rococo",
+        "Impressionism/Impressionism__stefan-dimitrescu_cabaret/Ukiyo_e",
+        "Impressionism/Impressionism__william-merritt-chase_at-the-boat-landing/Early_Renaissance",
+        "Impressionism/Impressionism__william-merritt-chase_at-the-boat-landing/Impressionism",
+        "Impressionism/Impressionism__william-merritt-chase_at-the-boat-landing/Minimalism"
+      ],
+      "pixel_sha256": [
+        "72abcc9f7970b85f868fbfa0404f01f547794ae6591fb2ad2e93c8c739ae49a3",
+        "8c7efdd5c6f7e0e55078e45cf7eda9d4c2b0794a01e7d6dfe8b4a459dd312d00",
+        "8666bb1da662deddbf3931776215374ddba816af76ee10f6e9651478d96641e0",
+        "18a6ee0d65161cdf25a0d104cec46052026cbde1c9095a1f2b8062cf8bb53c18",
+        "6183c192b6c8fca8cb6d8219ec8110b5811e8af24832e825f37e0ac4e6d1dec4",
+        "fe87bab88e1df5cb5c205964b7481110dae7ef8390ceb948e8c0083c7caa238d",
+        "dc1a684769334da5fda58000faa02add20afa9d1557ceb42712bec9bcdacf9e4",
+        "980871b574ed65780eab0c2d91eb64280aec980d06ffd40f0635a302539bfa8b"
+      ]
+    },
+    {
+      "offset": 288,
+      "ids": [
+        "Impressionism/Impressionism__william-merritt-chase_at-the-boat-landing/Rococo",
+        "Impressionism/Impressionism__william-merritt-chase_at-the-boat-landing/Ukiyo_e",
+        "Impressionism/Impressionism__william-merritt-chase_gray-day-on-the-lagoon-a-passenger-boat-venice/Early_Renaissance",
+        "Impressionism/Impressionism__william-merritt-chase_gray-day-on-the-lagoon-a-passenger-boat-venice/Impressionism",
+        "Impressionism/Impressionism__william-merritt-chase_gray-day-on-the-lagoon-a-passenger-boat-venice/Minimalism",
+        "Impressionism/Impressionism__william-merritt-chase_gray-day-on-the-lagoon-a-passenger-boat-venice/Rococo",
+        "Impressionism/Impressionism__william-merritt-chase_gray-day-on-the-lagoon-a-passenger-boat-venice/Ukiyo_e",
+        "Impressionism/Impressionism__winston-churchill_distant-view-of-the-pyramids-1921-1(1)/Early_Renaissance"
+      ],
+      "pixel_sha256": [
+        "9c6dd63cab7753a2d4665f040e90df3792273aeaef67042b35611b0cce210812",
+        "6b6cce56340b8f7c653ba60d52f3cb92154012bd239f713a668581778861ae77",
+        "6131ea50a0c4c238e641eb6b4c909ea0bb41acbb81663a3e3a2ffbaf03a16e7b",
+        "45489358c88816ebf27ffa1965da6374205a85e17e8e408966400a203e06aa6c",
+        "a4f01fd6b47f15428350aa52b6a8ec37ba66320d50725d7c6e8ec5cf30b088a2",
+        "c4b64badf21f65735a05ecb79bd919b26460dba2832bd3e7c0c46f825f2b7591",
+        "e1f206c97f7a7b49e14a6693b2d150e1f3bc32e17bd3fa3e8b58275c69b45726",
+        "fa64ca1f2f5c554050954c9740585dc0b5a58542f7fc787aa7ae4f5db7eaead0"
+      ]
+    },
+    {
+      "offset": 296,
+      "ids": [
+        "Impressionism/Impressionism__winston-churchill_distant-view-of-the-pyramids-1921-1(1)/Impressionism",
+        "Impressionism/Impressionism__winston-churchill_distant-view-of-the-pyramids-1921-1(1)/Minimalism",
+        "Impressionism/Impressionism__winston-churchill_distant-view-of-the-pyramids-1921-1(1)/Rococo",
+        "Impressionism/Impressionism__winston-churchill_distant-view-of-the-pyramids-1921-1(1)/Ukiyo_e",
+        "Minimalism/Minimalism__agnes-martin_happy-valley-1967/Early_Renaissance",
+        "Minimalism/Minimalism__agnes-martin_happy-valley-1967/Impressionism",
+        "Minimalism/Minimalism__agnes-martin_happy-valley-1967/Minimalism",
+        "Minimalism/Minimalism__agnes-martin_happy-valley-1967/Rococo"
+      ],
+      "pixel_sha256": [
+        "d3aadbb3fdb2c8ebb5ddb3e0df570620adc0432e78639aba5d48a0bf579742b1",
+        "012bec32c094c660299f5ce7557b08db2ae5c9f627dd99fc84468de717dcc6b7",
+        "c4d96b42beb7d833465a142889a2f48a12c6ce515398a19f3c279e272b59f0aa",
+        "08a623f7662ebd68ac75d93e0fb2c12680e8f313732afb9902386ebc31335444",
+        "76ff0863f69faf6e8c94a139363c5158bc351d034e3021b532f70b4600a05cfd",
+        "4dca728eca2101b63a739852d17d852d85a5615cdd89d6c788f127f9b8557133",
+        "8f135f93d555883c6c228611eb800f4dc9bb722db707d528de16cb2fb2ab328d",
+        "84f91b6e94769993cd78cbb5bccd48bf3b2d9f09d7ab9b3391d427dcdd04d434"
+      ]
+    },
+    {
+      "offset": 304,
+      "ids": [
+        "Minimalism/Minimalism__agnes-martin_happy-valley-1967/Ukiyo_e",
+        "Minimalism/Minimalism__alvaro-lapa_criminals-and-their-properties-1974/Early_Renaissance",
+        "Minimalism/Minimalism__alvaro-lapa_criminals-and-their-properties-1974/Impressionism",
+        "Minimalism/Minimalism__alvaro-lapa_criminals-and-their-properties-1974/Minimalism",
+        "Minimalism/Minimalism__alvaro-lapa_criminals-and-their-properties-1974/Rococo",
+        "Minimalism/Minimalism__alvaro-lapa_criminals-and-their-properties-1974/Ukiyo_e",
+        "Minimalism/Minimalism__brice-marden_joined-2011/Early_Renaissance",
+        "Minimalism/Minimalism__brice-marden_joined-2011/Impressionism"
+      ],
+      "pixel_sha256": [
+        "eb95eb1e96e0e22bf9ecd9310a4beab88cc12e1384e24fd9b0857016fa6b2e89",
+        "988b1e45474514aad5b8ed26599a7cf54e26d7f03625c9b772b3532c1ab37cf9",
+        "f767b19b81e0e31719915e8cc98d1f2f4098019de5a6de5730d7faa8a9924047",
+        "e7ca5c5d6195f3f59ddccbd4e110d0a6f6cc1220e218b7aac43bdca3b6222830",
+        "56d350546c97a777886e18ba7ed7e6782144c10e248705429449c7d1ab6aacdd",
+        "816282a808abca3aaefe9baa506ea2cc8f582ead2bb0909bcc7dbbc05c61ef3f",
+        "36cc0b0a6d9223d08ac92c7c948dbe0ca711021ba3adb3bbe81b7254d21569ff",
+        "23d69fbb46c34900c52c42772b2aeb52c493f88d2dc7d8352841469c222e1275"
+      ]
+    },
+    {
+      "offset": 312,
+      "ids": [
+        "Minimalism/Minimalism__brice-marden_joined-2011/Minimalism",
+        "Minimalism/Minimalism__brice-marden_joined-2011/Rococo",
+        "Minimalism/Minimalism__brice-marden_joined-2011/Ukiyo_e",
+        "Minimalism/Minimalism__bruce-nauman_la-brea-art-tips-rat-spit-tar-pits-1972/Early_Renaissance",
+        "Minimalism/Minimalism__bruce-nauman_la-brea-art-tips-rat-spit-tar-pits-1972/Impressionism",
+        "Minimalism/Minimalism__bruce-nauman_la-brea-art-tips-rat-spit-tar-pits-1972/Minimalism",
+        "Minimalism/Minimalism__bruce-nauman_la-brea-art-tips-rat-spit-tar-pits-1972/Rococo",
+        "Minimalism/Minimalism__bruce-nauman_la-brea-art-tips-rat-spit-tar-pits-1972/Ukiyo_e"
+      ],
+      "pixel_sha256": [
+        "e95836f871dada4bee3d60c2f972c40def35d11326ffa84edfdcc4e107cba9d6",
+        "aab806fd11edadb331bc325e7bd5094d9b358fe9cf70701fb84b0ad5e65c9577",
+        "7a9e9ac90f63efcf80bbd2f31db115083c56bb63afb0601d811d5fda3f1885d5",
+        "718b6e100d41b753ddbba890d5f04c36fe2eb0e3806fa05e8c390b8f468cea37",
+        "04a5a84c465d1e1fb59bac4f20a1e2995908b0c7b86e0369c1b6673d083a0f2f",
+        "cf72ed4992e6b3c169be918ae53e0543e8699ce7060f95018ff39f0f2cc988e5",
+        "d061fdb733a3639fe9253f894c2d0f6fd191c27b40d830d81a8bf7e8f279cb3b",
+        "5081ba72473c6b2137b398d9d5de0ac65a54004bebb3359b33852f698078b82e"
+      ]
+    },
+    {
+      "offset": 320,
+      "ids": [
+        "Minimalism/Minimalism__dan-flavin_greens-crossing-greens-to-piet-mondrian-who-lacked-green-1966/Early_Renaissance",
+        "Minimalism/Minimalism__dan-flavin_greens-crossing-greens-to-piet-mondrian-who-lacked-green-1966/Impressionism",
+        "Minimalism/Minimalism__dan-flavin_greens-crossing-greens-to-piet-mondrian-who-lacked-green-1966/Minimalism",
+        "Minimalism/Minimalism__dan-flavin_greens-crossing-greens-to-piet-mondrian-who-lacked-green-1966/Rococo",
+        "Minimalism/Minimalism__dan-flavin_greens-crossing-greens-to-piet-mondrian-who-lacked-green-1966/Ukiyo_e",
+        "Minimalism/Minimalism__ellsworth-kelly_diagonal-1951/Early_Renaissance",
+        "Minimalism/Minimalism__ellsworth-kelly_diagonal-1951/Impressionism",
+        "Minimalism/Minimalism__ellsworth-kelly_diagonal-1951/Minimalism"
+      ],
+      "pixel_sha256": [
+        "0b3bc9ffc86fe59e156e8228c4a00f3abe00ec22ad6a1c3cadc0e32ee6800769",
+        "f59a45bb053c4af5b82119cf505c4d1c965ba4d66ca9f24330374d35ede68607",
+        "3a7b966c24f354a60360118a0dccf8cf93860596b7ffb21b6950b1243fae373d",
+        "c47848602ae4784b8de8dfcc09b4ec5eb3b474620ae0f571763dc253098ac04a",
+        "1fb11047c1d4eeebdda13ba17d99235b9128ca078995824fa224d9960554d1fc",
+        "eacd0eb21adfd03517c26b5158c59905df5831e5f8ae38872f56edfab2c9ccfd",
+        "3eeaa3cafbd8cacf5c46847753739584c32b5ca471f8e2a794ead6aaad57417a",
+        "304d9a7bcb42d1b51c3e1a8fa2bcad3c4679744efb46e4f365769a246e349e10"
+      ]
+    },
+    {
+      "offset": 328,
+      "ids": [
+        "Minimalism/Minimalism__ellsworth-kelly_diagonal-1951/Rococo",
+        "Minimalism/Minimalism__ellsworth-kelly_diagonal-1951/Ukiyo_e",
+        "Minimalism/Minimalism__eva-hesse_expanded-expansion-1969/Early_Renaissance",
+        "Minimalism/Minimalism__eva-hesse_expanded-expansion-1969/Impressionism",
+        "Minimalism/Minimalism__eva-hesse_expanded-expansion-1969/Minimalism",
+        "Minimalism/Minimalism__eva-hesse_expanded-expansion-1969/Rococo",
+        "Minimalism/Minimalism__eva-hesse_expanded-expansion-1969/Ukiyo_e",
+        "Minimalism/Minimalism__fernando-lanhas_o39-68-1968/Early_Renaissance"
+      ],
+      "pixel_sha256": [
+        "1248b55279483e7d9c8a6e95d1f748583acaf7841f4177c58b6123d894ffeb9e",
+        "672bf0a0011aaa89cbc285f9c47eddafc6afd0be56d390ff89e82fe7a3461c1a",
+        "f688417ebae605d2185c753e7077cd88e36954a69cf3f55e42ae0cad1dd90f46",
+        "5009009425c38b7033050f90c4b73813f09a405863d54797abf35d4e984fd498",
+        "51c2b20f062f226fd99c1eb097cecc2c5cdb034b063d630434818296939437fb",
+        "dff53d40aee4b8405a4df486091ca67d39c1fc65a5734e24666316ef1b8c0d2c",
+        "b512c7efe9989eb4110e015c7f38515aec5fe859ddb7c450fd5d7f0f7f22f46b",
+        "4be0368b5520e5cf3ee27bad41eb36e3f8a010b2cdc7ba10a3af6eb82d38422e"
+      ]
+    },
+    {
+      "offset": 336,
+      "ids": [
+        "Minimalism/Minimalism__fernando-lanhas_o39-68-1968/Impressionism",
+        "Minimalism/Minimalism__fernando-lanhas_o39-68-1968/Minimalism",
+        "Minimalism/Minimalism__fernando-lanhas_o39-68-1968/Rococo",
+        "Minimalism/Minimalism__fernando-lanhas_o39-68-1968/Ukiyo_e",
+        "Minimalism/Minimalism__frank-stella_gezira-from-black-series-ii-1967/Early_Renaissance",
+        "Minimalism/Minimalism__frank-stella_gezira-from-black-series-ii-1967/Impressionism",
+        "Minimalism/Minimalism__frank-stella_gezira-from-black-series-ii-1967/Minimalism",
+        "Minimalism/Minimalism__frank-stella_gezira-from-black-series-ii-1967/Rococo"
+      ],
+      "pixel_sha256": [
+        "0e27e8853d139d01e69f162c3abff7ece6b67c88105d1fd2495acafae43a0977",
+        "287d444cb74dc57f73357d69d808f8e7e089d856b002e73fdb9436b49ff6e336",
+        "d27789017e2a8acfc796f670ad006de16b34cd28cedec9317df13d3f3e4f69db",
+        "e83dee948f9e9dcf5fc5385b3a16e3d37d749eb2c5cf2185d6b7f7657b1ebad9",
+        "54d907a49d7dd43331da999b0df4ee94393af29a84020c84605db6fedcc2e04c",
+        "473f1ce324c488346f2a858291e64bd478c7c70ec29e7f4069427a0bf10e26f1",
+        "10386ee04fc319ffffb9576cce6fdc730da2d90c9d40cd8fc326aeca63467174",
+        "d4f04763767dea5a84385e91e14ba8f1c24e61eebfe7cccb0543c84f33d45957"
+      ]
+    },
+    {
+      "offset": 344,
+      "ids": [
+        "Minimalism/Minimalism__frank-stella_gezira-from-black-series-ii-1967/Ukiyo_e",
+        "Minimalism/Minimalism__imi-knoebel_weiss-und-schwarz-4-2009/Early_Renaissance",
+        "Minimalism/Minimalism__imi-knoebel_weiss-und-schwarz-4-2009/Impressionism",
+        "Minimalism/Minimalism__imi-knoebel_weiss-und-schwarz-4-2009/Minimalism",
+        "Minimalism/Minimalism__imi-knoebel_weiss-und-schwarz-4-2009/Rococo",
+        "Minimalism/Minimalism__imi-knoebel_weiss-und-schwarz-4-2009/Ukiyo_e",
+        "Minimalism/Minimalism__joan-hernandez-pijuan_nuvol-rosa-2-1990/Early_Renaissance",
+        "Minimalism/Minimalism__joan-hernandez-pijuan_nuvol-rosa-2-1990/Impressionism"
+      ],
+      "pixel_sha256": [
+        "9b7dcdbd92920cff33e6233161160877ea5a4b50642cdcf7a78f1b66ffcb4395",
+        "2a205997048a2bf1a96839db6ab316e3915027e00e143b77a1bb6f5bad75ae2a",
+        "6cabf052686e7c92048dab88941495b743549ccd1255e53696a85fc6737981d0",
+        "f72312315dbc9015decf1ac57ea78d22227c4f7a226169c714769c1ddb9921cc",
+        "bf310e661d8da98201de2cd853c0066fd9dfa3a9f955365e2cad2b8582391339",
+        "0e2c5ba569249e463dbe2d5dcdb2105567f48beac3959dee04f3c903dda3640d",
+        "42e0109ef1c59f522c1da620d1a67729000aadca29a54f5d0be60725a04546d5",
+        "a8dbeed846af77ece1115983e005c683140fa7172bb941f7606f562766af5bab"
+      ]
+    },
+    {
+      "offset": 352,
+      "ids": [
+        "Minimalism/Minimalism__joan-hernandez-pijuan_nuvol-rosa-2-1990/Minimalism",
+        "Minimalism/Minimalism__joan-hernandez-pijuan_nuvol-rosa-2-1990/Rococo",
+        "Minimalism/Minimalism__joan-hernandez-pijuan_nuvol-rosa-2-1990/Ukiyo_e",
+        "Minimalism/Minimalism__joan-hernandez-pijuan_untitled-120-1999/Early_Renaissance",
+        "Minimalism/Minimalism__joan-hernandez-pijuan_untitled-120-1999/Impressionism",
+        "Minimalism/Minimalism__joan-hernandez-pijuan_untitled-120-1999/Minimalism",
+        "Minimalism/Minimalism__joan-hernandez-pijuan_untitled-120-1999/Rococo",
+        "Minimalism/Minimalism__joan-hernandez-pijuan_untitled-120-1999/Ukiyo_e"
+      ],
+      "pixel_sha256": [
+        "bd9c1266df55189eccd66c43010aea9368754f73c15c91a49aabd72ffb0f6ad3",
+        "b1cd90927a86886a5fe3b785c2771706555b5acbd7b0a41487a2cc020919c9e7",
+        "f6cd46dff49f9a33758cd86d09ec3d4dc127ef7f46dfddadf94009620b4e9bb0",
+        "c15cc0d6140fe3ddbe1b122052832bbdd66a50e753c2ce18ce7a5dc3962ddf97",
+        "3a99bd64f29b1a40993e2933beb97d08c6a8f258005c6f72a11476134b894925",
+        "4385f6dc5a940569874f4bdad2a0af36150e75f1264819e693ff102ab13358a3",
+        "3da370c8d34663ab31928c2e175c0251204897eb1708a560daaebf63f5d4eb08",
+        "ccbf1c5a4b53e0ea3681de42b228a214e6fcec419cd0166c6488694a3ec7e246"
+      ]
+    },
+    {
+      "offset": 360,
+      "ids": [
+        "Minimalism/Minimalism__john-mclaughlin_number-13-1973/Early_Renaissance",
+        "Minimalism/Minimalism__john-mclaughlin_number-13-1973/Impressionism",
+        "Minimalism/Minimalism__john-mclaughlin_number-13-1973/Minimalism",
+        "Minimalism/Minimalism__john-mclaughlin_number-13-1973/Rococo",
+        "Minimalism/Minimalism__john-mclaughlin_number-13-1973/Ukiyo_e",
+        "Minimalism/Minimalism__john-mclaughlin_number-4/Early_Renaissance",
+        "Minimalism/Minimalism__john-mclaughlin_number-4/Impressionism",
+        "Minimalism/Minimalism__john-mclaughlin_number-4/Minimalism"
+      ],
+      "pixel_sha256": [
+        "b0a73c52464de4aee9d59911844948033e70b37542552efad21ddd8e1bdadcde",
+        "556d077d90d5554d2859e24d00cf2b88665fb9672ad3158d913f1d0600d2c53e",
+        "45c54918cceb256c9b1d7ef88dd25fadfa4d59ccd4ed064ba138933e41061159",
+        "8201f99f13885dca9cd6b394db8b5fa3de4980f4a389210bb498a6c373ff80da",
+        "d369ca68dde5f45d4203e76201326fc1113d98793e69e6ad3e60162e4290ecb2",
+        "37daa69bbbce20718679f8ad21ec78fef228cee34673fd3104bff80e17da2c6a",
+        "b7fe688ef46b9ef819b553824a9b687cccc563047536af3b7c054055544fdb87",
+        "2bf7f74a68eabf379385fdbee04dac3ee31a31a20a9b5d0c0392ebea005fdd8a"
+      ]
+    },
+    {
+      "offset": 368,
+      "ids": [
+        "Minimalism/Minimalism__john-mclaughlin_number-4/Rococo",
+        "Minimalism/Minimalism__john-mclaughlin_number-4/Ukiyo_e",
+        "Minimalism/Minimalism__judy-chicago_morning-fan-1971/Early_Renaissance",
+        "Minimalism/Minimalism__judy-chicago_morning-fan-1971/Impressionism",
+        "Minimalism/Minimalism__judy-chicago_morning-fan-1971/Minimalism",
+        "Minimalism/Minimalism__judy-chicago_morning-fan-1971/Rococo",
+        "Minimalism/Minimalism__judy-chicago_morning-fan-1971/Ukiyo_e",
+        "Minimalism/Minimalism__mira-schendel_untitled-1984/Early_Renaissance"
+      ],
+      "pixel_sha256": [
+        "1fbaaea165caeb50e6cfcd9796a0b337416bed0fce0f13cfc4a8322714e7a86b",
+        "55246306dc4a159967cf615e88fc7f716b2257384ddc9b694c52bfbafb53873c",
+        "214558a513ea3b6a90705358543c713a6e6755df3c237b06bb72ad9ca6658cdc",
+        "fe77141a4150cc1e90ceba4b15b52fc1fb2fdb6f8cbf3495a669bb79015ee486",
+        "8ab8f35e99801d1458f334463712f50cfc0986027fd7eb1805aae63b3bde7255",
+        "d02346282da663de514be485ac9c796572443f7594832049269a3059ce0a706e",
+        "0090b4f3ed33cb862553bb124c998ed5b986093e86dc0a866557bf96e6799a38",
+        "665812330dfeb86a62a6a43cdf7cc8995a9cc528ac2b541a49ae7d2403bac436"
+      ]
+    },
+    {
+      "offset": 376,
+      "ids": [
+        "Minimalism/Minimalism__mira-schendel_untitled-1984/Impressionism",
+        "Minimalism/Minimalism__mira-schendel_untitled-1984/Minimalism",
+        "Minimalism/Minimalism__mira-schendel_untitled-1984/Rococo",
+        "Minimalism/Minimalism__mira-schendel_untitled-1984/Ukiyo_e",
+        "Minimalism/Minimalism__pino-pinelli_pittura-r-1993/Early_Renaissance",
+        "Minimalism/Minimalism__pino-pinelli_pittura-r-1993/Impressionism",
+        "Minimalism/Minimalism__pino-pinelli_pittura-r-1993/Minimalism",
+        "Minimalism/Minimalism__pino-pinelli_pittura-r-1993/Rococo"
+      ],
+      "pixel_sha256": [
+        "32a2b7562a1038e2426a91a27d5ed3c68c5a1c95b0dc7c315811a4e57827204a",
+        "52db32fb3c21bd48183af045601248290f027649e4da212786593cb906a13b82",
+        "209587a00c3fd12d94fcc23952af5aa6d67081d65800149e1a95ce20637f08f8",
+        "39885cfcf6cefc39a5dff955ae6c0264d1d9c3688cb9c643a80d5cb324dde6a0",
+        "c2066c764c9cb904f77632c952cd4553618a8559402e9505a1f19026903eacdb",
+        "b96ccdad63cebd2a98f2395b99a9c5369adcffe48d9ac8113ac15f8677f27d3e",
+        "d4ad8eb00f46ca91e2f1815c75972d623e632be7480e634b0129572ede5ba676",
+        "1c85f8d8382dd3d5386e1e27542578c6b4795ee3b00db96156b9ea7f22eeb51f"
+      ]
+    },
+    {
+      "offset": 384,
+      "ids": [
+        "Minimalism/Minimalism__pino-pinelli_pittura-r-1993/Ukiyo_e",
+        "Minimalism/Minimalism__richard-tuttle_relative-to-our-society-1990/Early_Renaissance",
+        "Minimalism/Minimalism__richard-tuttle_relative-to-our-society-1990/Impressionism",
+        "Minimalism/Minimalism__richard-tuttle_relative-to-our-society-1990/Minimalism",
+        "Minimalism/Minimalism__richard-tuttle_relative-to-our-society-1990/Rococo",
+        "Minimalism/Minimalism__richard-tuttle_relative-to-our-society-1990/Ukiyo_e",
+        "Minimalism/Minimalism__robert-mangold_ellow-black-zone-painting-iv-1996/Early_Renaissance",
+        "Minimalism/Minimalism__robert-mangold_ellow-black-zone-painting-iv-1996/Impressionism"
+      ],
+      "pixel_sha256": [
+        "5f2c6fe2b53030b976e03219546c12e039345e55e7f32e0c3915fd4f2cc6fed2",
+        "8ed4d02a0568fb4d3850377a7d30226a00e8edc34b3f7fa6642b128a94437bfb",
+        "67c7bd3106c86aad21209bc66203bb83ce796babf07180413812f68d49b20e95",
+        "fa159eb53934ad6d21dc5e9b7b5e9ea91e77b9f57152128e2b9b1be646d03e12",
+        "7df7d3f6185219e9bfe0bb6a0b500d0bac8e3b589070b6f012488799177f187c",
+        "0e8d3519bdaf63544cb34eb9c639ad73b4289a26d3b7d164fc8f1cc7ced84b2e",
+        "9d44cd22fff326fded35bb513fe48e19b46f1377adefc2faeafa22e517757e31",
+        "ce1e45584542137f0ee2c081230b2a85efea92a82b17c98f7a35ca8a72993af9"
+      ]
+    },
+    {
+      "offset": 392,
+      "ids": [
+        "Minimalism/Minimalism__robert-mangold_ellow-black-zone-painting-iv-1996/Minimalism",
+        "Minimalism/Minimalism__robert-mangold_ellow-black-zone-painting-iv-1996/Rococo",
+        "Minimalism/Minimalism__robert-mangold_ellow-black-zone-painting-iv-1996/Ukiyo_e",
+        "Minimalism/Minimalism__robert-mangold_untitled-fcpa-1995/Early_Renaissance",
+        "Minimalism/Minimalism__robert-mangold_untitled-fcpa-1995/Impressionism",
+        "Minimalism/Minimalism__robert-mangold_untitled-fcpa-1995/Minimalism",
+        "Minimalism/Minimalism__robert-mangold_untitled-fcpa-1995/Rococo",
+        "Minimalism/Minimalism__robert-mangold_untitled-fcpa-1995/Ukiyo_e"
+      ],
+      "pixel_sha256": [
+        "916392d483484d0bec02af1d3432cf237d86ff85230e80eed3e038dc3a9f8423",
+        "1be47b8a0027ba20f8758135db41cfa71f7f215255d11ef074107b40784cb332",
+        "21bc423c0f355ca5d33c89d8df3ebd4b604006a72300d47ea44a89cf434a98c8",
+        "14a125259c722fc4d03ee4efb889779d5ca58d44d5ff160e380a200a2d0b7d8b",
+        "673fb9295e4cac737ff31172fa43fced5dde749b8ebd3216f1d90ab576a90600",
+        "36f4da44d5ddb1a81354ae3c34ca1cd80d9a812a8a8dbbbb115e606c28bfc05b",
+        "b7b77ff077f6602429828bc5ad0ba543631969f2a26627f3bbc97dfa3a0b212c",
+        "83c6d1335e7ab22b1a7b44d7876bf757585f0c98b41d947676f7ba62735f50ad"
+      ]
+    },
+    {
+      "offset": 400,
+      "ids": [
+        "Minimalism/Minimalism__robert-morris_box-with-the-sound-of-its-own-making-1961/Early_Renaissance",
+        "Minimalism/Minimalism__robert-morris_box-with-the-sound-of-its-own-making-1961/Impressionism",
+        "Minimalism/Minimalism__robert-morris_box-with-the-sound-of-its-own-making-1961/Minimalism",
+        "Minimalism/Minimalism__robert-morris_box-with-the-sound-of-its-own-making-1961/Rococo",
+        "Minimalism/Minimalism__robert-morris_box-with-the-sound-of-its-own-making-1961/Ukiyo_e",
+        "Minimalism/Minimalism__robert-ryman_conversion-2003/Early_Renaissance",
+        "Minimalism/Minimalism__robert-ryman_conversion-2003/Impressionism",
+        "Minimalism/Minimalism__robert-ryman_conversion-2003/Minimalism"
+      ],
+      "pixel_sha256": [
+        "35dfe45efb774122b029f825f22a4402f1d5c379a7e7af5a9bb06e13b73a8929",
+        "339d45207376352e35d9c66c8dce43cd8f460822cd8f96af198df20482d977e8",
+        "089f6dff20455cc5fd508fe74d315c461937ea187e6e61f4e17aaa5e479b55ba",
+        "75a4e48f36b83ec16ca7b319544f7922ebce6caa77a807e98f7e16f1c3976202",
+        "b8db7d5623029f97aa9a98685028d5fdc78442b5b59729b7efa84b4e07372c73",
+        "a0e8b38e3fa814416740cdd9b3ecb77d2eb276027558f69ae64910366e6d869a",
+        "78333ce1357f591fc5e93fc79a8edaaa8fa765727d103eb559d4c6372cfe8903",
+        "ab613734b21e7673dc99b2171aeb96295ec11a8175ab39199de46a09a30162cb"
+      ]
+    },
+    {
+      "offset": 408,
+      "ids": [
+        "Minimalism/Minimalism__robert-ryman_conversion-2003/Rococo",
+        "Minimalism/Minimalism__robert-ryman_conversion-2003/Ukiyo_e",
+        "Minimalism/Minimalism__robert-ryman_surface-veil-1970/Early_Renaissance",
+        "Minimalism/Minimalism__robert-ryman_surface-veil-1970/Impressionism",
+        "Minimalism/Minimalism__robert-ryman_surface-veil-1970/Minimalism",
+        "Minimalism/Minimalism__robert-ryman_surface-veil-1970/Rococo",
+        "Minimalism/Minimalism__robert-ryman_surface-veil-1970/Ukiyo_e",
+        "Minimalism/Minimalism__ronald-davis_zig-zag-times-two-1966/Early_Renaissance"
+      ],
+      "pixel_sha256": [
+        "6a487d75bd4e458dacf833336a91536f4c9991add452a9ff2e599a875f3ec0e3",
+        "9680277823c15f3c663ebe3555906075e3b43e1d3acd9df7f2862c18ee78b1f5",
+        "b6a14bd8628f4321fcd23b2860bfab118fc72b25d4a904c82e00e56ae359e11a",
+        "43060326f264e5e088c2d55e22d658f8d00f1caf1d9446fb6fd8c8c647f20159",
+        "4a2a69768acb7dd6c7f3332932e91ad8b7a029ff6d3f6f9f2fbcbb7209278439",
+        "9c6a66b7a2707af3945b0e1c29ddf6d26b5bb29f2fc9ca4ded2338d693afd4e6",
+        "830e20f78aa8b50a6b2d59d43c563c3ed2a5972ef54e0fc2f146d28b037d3136",
+        "20b4a3c2ecfe1eee120f22ceca2dd17223972bd7427c12653b4470389aec71b6"
+      ]
+    },
+    {
+      "offset": 416,
+      "ids": [
+        "Minimalism/Minimalism__ronald-davis_zig-zag-times-two-1966/Impressionism",
+        "Minimalism/Minimalism__ronald-davis_zig-zag-times-two-1966/Minimalism",
+        "Minimalism/Minimalism__ronald-davis_zig-zag-times-two-1966/Rococo",
+        "Minimalism/Minimalism__ronald-davis_zig-zag-times-two-1966/Ukiyo_e",
+        "Minimalism/Minimalism__ruth-vollmer_trimer-monomer-dimer-1965/Early_Renaissance",
+        "Minimalism/Minimalism__ruth-vollmer_trimer-monomer-dimer-1965/Impressionism",
+        "Minimalism/Minimalism__ruth-vollmer_trimer-monomer-dimer-1965/Minimalism",
+        "Minimalism/Minimalism__ruth-vollmer_trimer-monomer-dimer-1965/Rococo"
+      ],
+      "pixel_sha256": [
+        "05fbb50be5f69e73cc13153131c70804bb3e520e5e1ba9494e6e423eed005dde",
+        "7cd0566519579f46e0331ad4711a389f7daf337a07a8283490e7896f20fd8f48",
+        "7f0afa9cff0a2dd939c1cdc6b3e12fb3774a93fa7f6b13c935e02077a4921e61",
+        "88049dc34153a166e70c5f9310ceecae76fa82931df3682ad5da7d4637cf0eb0",
+        "6553e7cb3d0037a96faeeb76ec1c76cb438cdb8b92618365aa2cd4568430f478",
+        "952c7d197c5a524b32069e7f86f4c894f6ab0db834378d1122de02cdb4404e0e",
+        "7e5a89652bd2b37c4bfe438b2cd70b3526c155e10a4fd128ead264588b6981e4",
+        "ba846747bd338fe29ee44a7541013b909e8cabf7ebef1db036e6c00d001a1ee9"
+      ]
+    },
+    {
+      "offset": 424,
+      "ids": [
+        "Minimalism/Minimalism__ruth-vollmer_trimer-monomer-dimer-1965/Ukiyo_e",
+        "Minimalism/Minimalism__sean-scully_untitled-1973/Early_Renaissance",
+        "Minimalism/Minimalism__sean-scully_untitled-1973/Impressionism",
+        "Minimalism/Minimalism__sean-scully_untitled-1973/Minimalism",
+        "Minimalism/Minimalism__sean-scully_untitled-1973/Rococo",
+        "Minimalism/Minimalism__sean-scully_untitled-1973/Ukiyo_e",
+        "Minimalism/Minimalism__tony-smith_die-1968/Early_Renaissance",
+        "Minimalism/Minimalism__tony-smith_die-1968/Impressionism"
+      ],
+      "pixel_sha256": [
+        "da37be4416d380db03b56fb2fbda5b0a3d2fc4cb23db0cefde88e4c5b148e33d",
+        "5bbeb3ea156f529a89fa95a0f83c24cfac17a9851cd48d98bceae145a3765eee",
+        "c62b84a7633e4495d0010f1630c1ba50ff141e48a7ef8ad4b5d52047bfd5d7f9",
+        "2121c2e4d23df4f8e023d5169dc10a14e84eb6e50f248b9e79a7e83e45e1159f",
+        "62cf0ef9ab653107993d69a7b7da3e435025d3aa325f871675a29455ca4896aa",
+        "50d37f0227049ea6adc2fe9188d95109a4ab5df3fdd8294d81e79e26946bfe59",
+        "76eb731734de70eebcf6d7a84f8f56b288cce41031513e68953cfb69b82af8e5",
+        "9fd67d68743fc9e54feb8149b97fb201e09519ec472572f88c18271b1efaf79d"
+      ]
+    },
+    {
+      "offset": 432,
+      "ids": [
+        "Minimalism/Minimalism__tony-smith_die-1968/Minimalism",
+        "Minimalism/Minimalism__tony-smith_die-1968/Rococo",
+        "Minimalism/Minimalism__tony-smith_die-1968/Ukiyo_e",
+        "Minimalism/Minimalism__william-scott_bowl-white-on-grey-1962/Early_Renaissance",
+        "Minimalism/Minimalism__william-scott_bowl-white-on-grey-1962/Impressionism",
+        "Minimalism/Minimalism__william-scott_bowl-white-on-grey-1962/Minimalism",
+        "Minimalism/Minimalism__william-scott_bowl-white-on-grey-1962/Rococo",
+        "Minimalism/Minimalism__william-scott_bowl-white-on-grey-1962/Ukiyo_e"
+      ],
+      "pixel_sha256": [
+        "5d834459439013edd84fcdb783fec4156579d0f337ce9aca7c28c564a73a5e36",
+        "89dea0f74159ea267fc28a1c41ea2c3f4a0ee423f98d428bc2b44afb7a74c4f2",
+        "6869785e75e6093ccc65ff9fb4051a363f75463ae1d654476b0d5850a5eebdf1",
+        "fb72c56dd8cf017c22d7fe60b9098adeaa450d05b6b93a019b71f47b24e19894",
+        "5bb28dfd2c6b416edb03756b5eee492db2f60181ba3328beda037dfddf11de24",
+        "0c72aad27e246e590ca34e2019d4d19e521af6ad12e42f8269d02a34fccfdf4c",
+        "a16da7008b7657e245ce9a23a01563dab73a4d0049c94d66b97e769a3ec6bedc",
+        "5d83e0e4744a1b6a5c009ad9cad9cd5d55dd32d95aec2e58118f9c92195e27c2"
+      ]
+    },
+    {
+      "offset": 440,
+      "ids": [
+        "Minimalism/Minimalism__yves-gaucher_traces-2000/Early_Renaissance",
+        "Minimalism/Minimalism__yves-gaucher_traces-2000/Impressionism",
+        "Minimalism/Minimalism__yves-gaucher_traces-2000/Minimalism",
+        "Minimalism/Minimalism__yves-gaucher_traces-2000/Rococo",
+        "Minimalism/Minimalism__yves-gaucher_traces-2000/Ukiyo_e",
+        "Minimalism/Minimalism__yves-klein_untitled-yellow-monochrome-1956/Early_Renaissance",
+        "Minimalism/Minimalism__yves-klein_untitled-yellow-monochrome-1956/Impressionism",
+        "Minimalism/Minimalism__yves-klein_untitled-yellow-monochrome-1956/Minimalism"
+      ],
+      "pixel_sha256": [
+        "1d5f1a62120ffd88fd7571b0400378ff461d0144dd7c203c43c618377d57f50a",
+        "73ad96f1dbeddc90293c9bfcb881b4a07343541b12da0f1818eb970769442b8d",
+        "9ee383545446bd4ce6a09f07f12227e364d1bae3b03e92436d16131beafb6e37",
+        "87d7aa504e218d196990abcf8cae5f4b3ac54b13ed39ff1ee596a8eadbe672e3",
+        "e530da44d42426751adbdc4b8b48648501228c77d71e0eb701fd1e25ec14ab9c",
+        "dcf92b229f2f368a30282d90405850eb50c4cc085ec500c121401a0dee4155f1",
+        "0d22dd316f41a74cb1cd90ad9c31a70cc7e4cec1602b0f0b7bc4e9f22108f0c3",
+        "96ac173b6b4d362563eba460f6ecb9d4614e5fb07d43bb850101505fd97496fb"
+      ]
+    },
+    {
+      "offset": 448,
+      "ids": [
+        "Minimalism/Minimalism__yves-klein_untitled-yellow-monochrome-1956/Rococo",
+        "Minimalism/Minimalism__yves-klein_untitled-yellow-monochrome-1956/Ukiyo_e",
+        "Rococo/Rococo__antoine-pesne_carl-heinrich-graun/Early_Renaissance",
+        "Rococo/Rococo__antoine-pesne_carl-heinrich-graun/Impressionism",
+        "Rococo/Rococo__antoine-pesne_carl-heinrich-graun/Minimalism",
+        "Rococo/Rococo__antoine-pesne_carl-heinrich-graun/Rococo",
+        "Rococo/Rococo__antoine-pesne_carl-heinrich-graun/Ukiyo_e",
+        "Rococo/Rococo__antoine-watteau_head-of-a-man/Early_Renaissance"
+      ],
+      "pixel_sha256": [
+        "a9b11484944463626a8feb19645c6da3679f586489243d0feafa4ec01734f9e0",
+        "ec6592b6fffcb68d92aa516b9916413b9c8251552512cbe16ec19eb4b97f6986",
+        "be0a439ed3ec475c2b1f6e311ba34d3fbaf17c4a26148f2e0ce0be67c92b7586",
+        "844503e76501319e7e04c3839bc331e18e9a11bf068fec1eba91056285319a52",
+        "e9c26dbc353d29e96bf7093edffad4499dbf80c880e0626f0f3579642efc0d06",
+        "58c61493bc7c1748f1d453128951dbd62cd839c7a8f3c78a9de3c2ebb37fa201",
+        "9d4088c3ee50cd7e29b5635292a0c376c6bc23a36dc6ea856c9d9411c1d4f948",
+        "cc710b958aa30370336370c8bfd8fe99de80328469b6eb1b5643744cdeb25285"
+      ]
+    },
+    {
+      "offset": 456,
+      "ids": [
+        "Rococo/Rococo__antoine-watteau_head-of-a-man/Impressionism",
+        "Rococo/Rococo__antoine-watteau_head-of-a-man/Minimalism",
+        "Rococo/Rococo__antoine-watteau_head-of-a-man/Rococo",
+        "Rococo/Rococo__antoine-watteau_head-of-a-man/Ukiyo_e",
+        "Rococo/Rococo__antoine-watteau_the-delicate-musician/Early_Renaissance",
+        "Rococo/Rococo__antoine-watteau_the-delicate-musician/Impressionism",
+        "Rococo/Rococo__antoine-watteau_the-delicate-musician/Minimalism",
+        "Rococo/Rococo__antoine-watteau_the-delicate-musician/Rococo"
+      ],
+      "pixel_sha256": [
+        "424b3f1f2b9e1398c12af1a2f7d6169c69589dd113f96124e79fdd625e8ac97e",
+        "10389c893399fa93fc926f75afe7a1222497eb121cd0b6f873cdf07d073a7d92",
+        "42871f443feffc8c8f10908f5dc2978f546207a0320e5bc190284e9630965a77",
+        "e25e22335573f12a7046ff1b0460415680fcdfdf453bf8ddae3414069f2c36b1",
+        "e2ce1db95a8e96f294f854efa16677c1ffb13c0d2edec0e9399400243b2742ab",
+        "dbe305efebe024b544d0dd063f9bc660e8a830f7b1c14eb47a1d41d902a5277a",
+        "1256593e177235cff1bce874fca540d21a371de19aa947cc9acade2e28f01ba2",
+        "30a3299ce4d0ae26642b1e0a156d39510b73fa8fe8d3f126de2d61dc0daafe25"
+      ]
+    },
+    {
+      "offset": 464,
+      "ids": [
+        "Rococo/Rococo__antoine-watteau_the-delicate-musician/Ukiyo_e",
+        "Rococo/Rococo__benjamin-west_self-portrait-1770/Early_Renaissance",
+        "Rococo/Rococo__benjamin-west_self-portrait-1770/Impressionism",
+        "Rococo/Rococo__benjamin-west_self-portrait-1770/Minimalism",
+        "Rococo/Rococo__benjamin-west_self-portrait-1770/Rococo",
+        "Rococo/Rococo__benjamin-west_self-portrait-1770/Ukiyo_e",
+        "Rococo/Rococo__benjamin-west_the-angel-of-the-lord-announcing-the-resurrection-1805/Early_Renaissance",
+        "Rococo/Rococo__benjamin-west_the-angel-of-the-lord-announcing-the-resurrection-1805/Impressionism"
+      ],
+      "pixel_sha256": [
+        "a1153bd00749b45a0c8ab1c70acec35f7a124f8587c970c9c6662fc48205cdf4",
+        "8a8d5b00e8e4e5ddab00bc489efbc31596c06583771699464b5e38c6ab4ac83a",
+        "b33df9d71bb37175bdafc60b23357296dcdc9681a9dda8f56be689175b52a896",
+        "67eed3e14263e7cf58f8f8b69eac282ab8b258298c63e5d7ce9c76cee0d83222",
+        "84d6e774a9b68c2fa2fc9abc656ebdb53225b9b177bf97561f11f41fde524493",
+        "e966c20e2c7b7ede9b1832f005da59c9a209979b000da882bff29aabfe814489",
+        "5241564ece1b84f9498d2205b0b04a9914a0763ec7b4d3c44319b7a0211cdccd",
+        "465503c90ea9e9bc3110a489cb53178eda02e55975060fa3f5234725a46b2545"
+      ]
+    },
+    {
+      "offset": 472,
+      "ids": [
+        "Rococo/Rococo__benjamin-west_the-angel-of-the-lord-announcing-the-resurrection-1805/Minimalism",
+        "Rococo/Rococo__benjamin-west_the-angel-of-the-lord-announcing-the-resurrection-1805/Rococo",
+        "Rococo/Rococo__benjamin-west_the-angel-of-the-lord-announcing-the-resurrection-1805/Ukiyo_e",
+        "Rococo/Rococo__bernardo-bellotto_pirna-seen-from-the-right-bank-of-the-elbe/Early_Renaissance",
+        "Rococo/Rococo__bernardo-bellotto_pirna-seen-from-the-right-bank-of-the-elbe/Impressionism",
+        "Rococo/Rococo__bernardo-bellotto_pirna-seen-from-the-right-bank-of-the-elbe/Minimalism",
+        "Rococo/Rococo__bernardo-bellotto_pirna-seen-from-the-right-bank-of-the-elbe/Rococo",
+        "Rococo/Rococo__bernardo-bellotto_pirna-seen-from-the-right-bank-of-the-elbe/Ukiyo_e"
+      ],
+      "pixel_sha256": [
+        "79ae033a8e59b522acfa5cf1573bc6d4c2c1cb47b43198131b2e9c2ca4818b6a",
+        "a2fef7ed8fe6526389ab29475ffff3d478b913aec6daad47082880748eb20e2b",
+        "ba04313529652e1e7e70b8d2b4b2f3581307b5503b86f5a9af6361e13bf70b8e",
+        "58e9b2f17183382c19572ef12a1bafd5ce3bfc7b132fa72337232b6f7871ebbe",
+        "6741d0a81c0c8431259864b71827cc41b132e32dbd9082c1b0c39e31428925dd",
+        "18ba89861f2bd3f6eef47bc7a996ef39313b2906b8a678574abfacb78ea0e1d8",
+        "90180f512a1c36ecdc3ddeb32a0b6cbb45a280376e7b939ff8b27353fe31066d",
+        "9c2d7ec237c059c278b952897a82c8c06a262e58ac2aec3df838b326448e6b88"
+      ]
+    },
+    {
+      "offset": 480,
+      "ids": [
+        "Rococo/Rococo__bernardo-bellotto_view-of-dresden-the-dresden-fortifications-moat-with-a-bridge-between-gate-and-post-mile-pillar/Early_Renaissance",
+        "Rococo/Rococo__bernardo-bellotto_view-of-dresden-the-dresden-fortifications-moat-with-a-bridge-between-gate-and-post-mile-pillar/Impressionism",
+        "Rococo/Rococo__bernardo-bellotto_view-of-dresden-the-dresden-fortifications-moat-with-a-bridge-between-gate-and-post-mile-pillar/Minimalism",
+        "Rococo/Rococo__bernardo-bellotto_view-of-dresden-the-dresden-fortifications-moat-with-a-bridge-between-gate-and-post-mile-pillar/Rococo",
+        "Rococo/Rococo__bernardo-bellotto_view-of-dresden-the-dresden-fortifications-moat-with-a-bridge-between-gate-and-post-mile-pillar/Ukiyo_e",
+        "Rococo/Rococo__canaletto_london-the-thames-and-the-city-of-london-from-the-terrace-of-richmond-house/Early_Renaissance",
+        "Rococo/Rococo__canaletto_london-the-thames-and-the-city-of-london-from-the-terrace-of-richmond-house/Impressionism",
+        "Rococo/Rococo__canaletto_london-the-thames-and-the-city-of-london-from-the-terrace-of-richmond-house/Minimalism"
+      ],
+      "pixel_sha256": [
+        "39a6a22fb0eeaec8108b60b32ecab873053b2f7e9341b621791ede4223a87291",
+        "13a2582e7f5f7e2e2401709459fe19ca2a6c0bf93f15068aff2aa8a423338e19",
+        "bf9a81c4b0e6ac22b425ca9b17535da222d0a6b61f0643c4dfc25026de1bfb5f",
+        "30a0fa5b38c9016d990f86be6286f015017083726a6fdc823d69acabb8e59044",
+        "a532e8815b4d21563a3a5915dfa6cd3889a781c1e7bd82ef51630dbb33aba6e0",
+        "cc27a2d7f71e48d1890c8405fc7870a4e2af58cb80ec6e565b90a1f445f0299d",
+        "13bf52f57c0b84cdb04fb2551537b0f6974c0abc7de650d30dd7392822205d80",
+        "2ff08b10ffd0be26bd913942e1c228f7f075e034999f225dcb7a897b16b14778"
+      ]
+    },
+    {
+      "offset": 488,
+      "ids": [
+        "Rococo/Rococo__canaletto_london-the-thames-and-the-city-of-london-from-the-terrace-of-richmond-house/Rococo",
+        "Rococo/Rococo__canaletto_london-the-thames-and-the-city-of-london-from-the-terrace-of-richmond-house/Ukiyo_e",
+        "Rococo/Rococo__carl-ludwig-johann-christineck_nikolai-mordvinov-1771/Early_Renaissance",
+        "Rococo/Rococo__carl-ludwig-johann-christineck_nikolai-mordvinov-1771/Impressionism",
+        "Rococo/Rococo__carl-ludwig-johann-christineck_nikolai-mordvinov-1771/Minimalism",
+        "Rococo/Rococo__carl-ludwig-johann-christineck_nikolai-mordvinov-1771/Rococo",
+        "Rococo/Rococo__carl-ludwig-johann-christineck_nikolai-mordvinov-1771/Ukiyo_e",
+        "Rococo/Rococo__carl-ludwig-johann-christineck_portrait-of-paul-of-russia-dressed-as-chevalier-of-the-order-of-st-andrew-1760/Early_Renaissance"
+      ],
+      "pixel_sha256": [
+        "9551043e3e15d2ae0cf6f350dd2513987685c9b9e6dd34380c8c9e1d0751a0ca",
+        "e96dd4bd869c83f37e53e7a74bbf6ba2513bcda32d6bc65f2940eae09cce4da9",
+        "f9053253ff25effa2bc516cf9ac5bb3f26fc974290200b05839580e3a87579cc",
+        "7c850b33fd5af043dce9679a63189752b5880a4f862318e5cbb54f33ec936e7f",
+        "69373f727e10787495906f7b1423863e729095021b6c4fbf5d185b5d4c8917c1",
+        "e4c18a282a75c02e8c4a3e773aba65f4695c311bb87b1d03fb61523d2d780cbe",
+        "8ec5360448230f19b595a40d94f80e0db6feec3e35783cff7f091460dec327f6",
+        "9b6403b998099e675e3a7e0b4a1d7c263e5065de6c5a98f4ca20fc5ed639b974"
+      ]
+    },
+    {
+      "offset": 496,
+      "ids": [
+        "Rococo/Rococo__carl-ludwig-johann-christineck_portrait-of-paul-of-russia-dressed-as-chevalier-of-the-order-of-st-andrew-1760/Impressionism",
+        "Rococo/Rococo__carl-ludwig-johann-christineck_portrait-of-paul-of-russia-dressed-as-chevalier-of-the-order-of-st-andrew-1760/Minimalism",
+        "Rococo/Rococo__carl-ludwig-johann-christineck_portrait-of-paul-of-russia-dressed-as-chevalier-of-the-order-of-st-andrew-1760/Rococo",
+        "Rococo/Rococo__carl-ludwig-johann-christineck_portrait-of-paul-of-russia-dressed-as-chevalier-of-the-order-of-st-andrew-1760/Ukiyo_e",
+        "Rococo/Rococo__dmitry-levitzky_maria-feodorovna/Early_Renaissance",
+        "Rococo/Rococo__dmitry-levitzky_maria-feodorovna/Impressionism",
+        "Rococo/Rococo__dmitry-levitzky_maria-feodorovna/Minimalism",
+        "Rococo/Rococo__dmitry-levitzky_maria-feodorovna/Rococo"
+      ],
+      "pixel_sha256": [
+        "6677279f7fd8914f57ec320b8a29aaadda05f19c928e124b67e7dd89e03aea11",
+        "6ed444d91913e007856837e2b51aafb3afa8fc0045f6db9d06c2faebd26ccad1",
+        "adf94b80691df733902cfe1222a39dbe8faff3e47f5761f99e146600864987a5",
+        "7de6b85b3bcf29331e57f22e15601f377372403022561568a0dac71297714173",
+        "7e33b5de4417e10dca9d5c47b9c7156a433fcedeb32c88d39fb077ee63127672",
+        "df1d31faa7b7385516feba14aec040f9554fd8ec1aa756315860c16c6836cdd7",
+        "5eb09258ddbaf4d7c4a5d99f5b51f552cdce3686b52bd8804c01853aa2b4196e",
+        "1781c822ff93e90e81348062e6e383a7230372bde4d55765eea7c9e7c5580d04"
+      ]
+    },
+    {
+      "offset": 504,
+      "ids": [
+        "Rococo/Rococo__dmitry-levitzky_maria-feodorovna/Ukiyo_e",
+        "Rococo/Rococo__dmitry-levitzky_portrait-of-maria-palovna-narychkina-1773/Early_Renaissance",
+        "Rococo/Rococo__dmitry-levitzky_portrait-of-maria-palovna-narychkina-1773/Impressionism",
+        "Rococo/Rococo__dmitry-levitzky_portrait-of-maria-palovna-narychkina-1773/Minimalism",
+        "Rococo/Rococo__dmitry-levitzky_portrait-of-maria-palovna-narychkina-1773/Rococo",
+        "Rococo/Rococo__dmitry-levitzky_portrait-of-maria-palovna-narychkina-1773/Ukiyo_e",
+        "Rococo/Rococo__dmitry-levitzky_portrait-of-unknown-woman-with-a-rose-1788/Early_Renaissance",
+        "Rococo/Rococo__dmitry-levitzky_portrait-of-unknown-woman-with-a-rose-1788/Impressionism"
+      ],
+      "pixel_sha256": [
+        "caf84a1539d7fd4d160b26097905cf698fb4ef73f259d0ba3c06890c0ef4d816",
+        "53f63b732649f1338018972cce0005535da651858e1795c2ed462765ed7ec44d",
+        "dfac73b232f2acfc4dcb3baea9f124202c18a1e8b0f3504de725d100c63f645c",
+        "33d9b3b79869e6a1e8a7225e5163cb69b61ec8b109a1f8bce0ca5250e70c9bdb",
+        "33672e4a8bacd3b59780b134a5a3c5dc83cf4af3c06652b8fa5dc2edfbd83d99",
+        "af93c8aca76eef201b6486d12b685634723f4c09987b27f4a978ffce3a91f6a2",
+        "f606fbfbee9510c189c26268cd13955a3e21499c0f685164afbbd524376052bf",
+        "b7fdbfbb492b9376dc13dd5f72193ac3245ea7298b2d22519049d3c95660053f"
+      ]
+    },
+    {
+      "offset": 512,
+      "ids": [
+        "Rococo/Rococo__dmitry-levitzky_portrait-of-unknown-woman-with-a-rose-1788/Minimalism",
+        "Rococo/Rococo__dmitry-levitzky_portrait-of-unknown-woman-with-a-rose-1788/Rococo",
+        "Rococo/Rococo__dmitry-levitzky_portrait-of-unknown-woman-with-a-rose-1788/Ukiyo_e",
+        "Rococo/Rococo__francois-boucher_portrait-of-madame-boucher-1745/Early_Renaissance",
+        "Rococo/Rococo__francois-boucher_portrait-of-madame-boucher-1745/Impressionism",
+        "Rococo/Rococo__francois-boucher_portrait-of-madame-boucher-1745/Minimalism",
+        "Rococo/Rococo__francois-boucher_portrait-of-madame-boucher-1745/Rococo",
+        "Rococo/Rococo__francois-boucher_portrait-of-madame-boucher-1745/Ukiyo_e"
+      ],
+      "pixel_sha256": [
+        "28791923e5fd6980d2f0c5db6700d36fded95662b4511443b71b511a48307aba",
+        "01a52fbae252498f8d8d5d7f79e1dfda2a893502d8961803c909120cd85fac9b",
+        "b02f6e5b0c60f261d82bc44c5f3d1751ff018d1d77fb6d8f5200fee1991c235b",
+        "8d0b2f65fd65774f2d2fbb11a6087e7a89dc327e580136b7e9abe7e2a7109eef",
+        "98c33d259a65c8137674cf5b1fb72195bd665e8bb950613aa5e5fc7dde28477b",
+        "6b5ef7a231bd6d8d0411b570f22f05621d76836fe2262d95707f4c47fe59e053",
+        "d2fedba19dfdde79b5897462ea6f87679a4044c928a2c24520e34b441be8d705",
+        "7c0029fcdbfe986e839739ab290013d76f5b1d767717e6402b11673a515d5ef3"
+      ]
+    },
+    {
+      "offset": 520,
+      "ids": [
+        "Rococo/Rococo__giovanni-domenico-tiepolo_christ-s-fall-on-the-way-to-calvary-1772/Early_Renaissance",
+        "Rococo/Rococo__giovanni-domenico-tiepolo_christ-s-fall-on-the-way-to-calvary-1772/Impressionism",
+        "Rococo/Rococo__giovanni-domenico-tiepolo_christ-s-fall-on-the-way-to-calvary-1772/Minimalism",
+        "Rococo/Rococo__giovanni-domenico-tiepolo_christ-s-fall-on-the-way-to-calvary-1772/Rococo",
+        "Rococo/Rococo__giovanni-domenico-tiepolo_christ-s-fall-on-the-way-to-calvary-1772/Ukiyo_e",
+        "Rococo/Rococo__giovanni-domenico-tiepolo_the-new-world-1797/Early_Renaissance",
+        "Rococo/Rococo__giovanni-domenico-tiepolo_the-new-world-1797/Impressionism",
+        "Rococo/Rococo__giovanni-domenico-tiepolo_the-new-world-1797/Minimalism"
+      ],
+      "pixel_sha256": [
+        "0a46f86f36eaa13e6f5b98e827ff7caa13bd129371422acc65b4870b5797890f",
+        "4a8283d0b6009c7e295f10d8b666d0cf8d6af665df897a7d784b761411a3c588",
+        "b77ad1766c2a13916f2807c265a77600d8939bf13886da276e90720d65b22109",
+        "266afd9b27be1cead3540334f50acc36a53cd6ea3293ae0c41eddf90eca009cf",
+        "eb50b8f9a5abae906fcbcc775a9e59fedecea61cf65c96445f5e2cb1609ece91",
+        "2a97609f7fa43019e9308e8e28696b98588bf1549ffa758f726686cbef87ffa5",
+        "4989f74e1d426284482375ece7771ba84d81cdef3071a93fcc9bab43ee32a341",
+        "c7284ab3f51179b4d37bed7e9722d8c5bd06458fff36ebbd1c0b2c01228867ce"
+      ]
+    },
+    {
+      "offset": 528,
+      "ids": [
+        "Rococo/Rococo__giovanni-domenico-tiepolo_the-new-world-1797/Rococo",
+        "Rococo/Rococo__giovanni-domenico-tiepolo_the-new-world-1797/Ukiyo_e",
+        "Rococo/Rococo__jean-marc-nattier_portrait-of-louis-tocqu-1762/Early_Renaissance",
+        "Rococo/Rococo__jean-marc-nattier_portrait-of-louis-tocqu-1762/Impressionism",
+        "Rococo/Rococo__jean-marc-nattier_portrait-of-louis-tocqu-1762/Minimalism",
+        "Rococo/Rococo__jean-marc-nattier_portrait-of-louis-tocqu-1762/Rococo",
+        "Rococo/Rococo__jean-marc-nattier_portrait-of-louis-tocqu-1762/Ukiyo_e",
+        "Rococo/Rococo__joseph-wright_d-ewes-coke-his-wife-hannah-and-daniel-parker-coke/Early_Renaissance"
+      ],
+      "pixel_sha256": [
+        "0f46e714a9c94a8978161b5ee4ff824ef7408d262093549fd26f7c59a90a4869",
+        "080fe6082890a525219d240c9692322f9cffa688b227a6ee5548700479860a89",
+        "adbc49614b3b52ed602634ce94ad003d8e832250fecdb9e7446fba59d3f78614",
+        "1d75f080b84ac29cac9ad86dcaaf98450a3ce396c04960c178192bed23812d6a",
+        "052e5199919b1c138b4e7b660f7d77053ff0046e4816059750519c87a0faeaec",
+        "0513a28551f66d0488f3092da156fbdfbc0a01ee50fd4b94a616afc79cd2ca2b",
+        "26e4d6694011531a2e7deb3fe9b805aaad483b2fec35333e84846cc1d5ef7512",
+        "9e91689feea8a7c65c6638ed8fe20503898ee11aca699e0ef692b48b9fe9cc10"
+      ]
+    },
+    {
+      "offset": 536,
+      "ids": [
+        "Rococo/Rococo__joseph-wright_d-ewes-coke-his-wife-hannah-and-daniel-parker-coke/Impressionism",
+        "Rococo/Rococo__joseph-wright_d-ewes-coke-his-wife-hannah-and-daniel-parker-coke/Minimalism",
+        "Rococo/Rococo__joseph-wright_d-ewes-coke-his-wife-hannah-and-daniel-parker-coke/Rococo",
+        "Rococo/Rococo__joseph-wright_d-ewes-coke-his-wife-hannah-and-daniel-parker-coke/Ukiyo_e",
+        "Rococo/Rococo__joseph-wright_mr-and-mrs-thomas-coltman/Early_Renaissance",
+        "Rococo/Rococo__joseph-wright_mr-and-mrs-thomas-coltman/Impressionism",
+        "Rococo/Rococo__joseph-wright_mr-and-mrs-thomas-coltman/Minimalism",
+        "Rococo/Rococo__joseph-wright_mr-and-mrs-thomas-coltman/Rococo"
+      ],
+      "pixel_sha256": [
+        "858751dfb7c03b76cefbb17f816ddc876af744310c6586770048147a8950e4bb",
+        "54522adbdfbb36561d2138a3e4fdd4bb40e17319a53afbba147169f841810ef2",
+        "160034ca9c574ea262edd03a4d1a083ae53ff188d4af399b9209b1c1a5f76cda",
+        "de65146e205d8b00345beb78d2667e4e6e9667c8300a960451e6a77c8c74ad0e",
+        "0a0890ecfac73f568420bbd196ea19d4eafb132f93b60e4a2e856886b5502e5c",
+        "c7e311d78e61d9421bcb3466cb59b700752e1ecbd11c1beb0cd34014c22d1806",
+        "f8aee23724168c09bcca41428ba9110d85e524df8d6e823b01b1ddeeb9d3fdbb",
+        "d1571a153d58d4303f762eed9ef5dd5d39abb523fd953d6fbe77d82781ab514f"
+      ]
+    },
+    {
+      "offset": 544,
+      "ids": [
+        "Rococo/Rococo__joseph-wright_mr-and-mrs-thomas-coltman/Ukiyo_e",
+        "Rococo/Rococo__joshua-reynolds_colonel-george-k-h-coussmaker-grenadier-guards/Early_Renaissance",
+        "Rococo/Rococo__joshua-reynolds_colonel-george-k-h-coussmaker-grenadier-guards/Impressionism",
+        "Rococo/Rococo__joshua-reynolds_colonel-george-k-h-coussmaker-grenadier-guards/Minimalism",
+        "Rococo/Rococo__joshua-reynolds_colonel-george-k-h-coussmaker-grenadier-guards/Rococo",
+        "Rococo/Rococo__joshua-reynolds_colonel-george-k-h-coussmaker-grenadier-guards/Ukiyo_e",
+        "Rococo/Rococo__louise-elisabeth-vigee-le-brun_portrait-of-joseph-vernet-1778/Early_Renaissance",
+        "Rococo/Rococo__louise-elisabeth-vigee-le-brun_portrait-of-joseph-vernet-1778/Impressionism"
+      ],
+      "pixel_sha256": [
+        "591107bca133f0ba5d2c35c247c1550cfbd6fb0abd8010e514c46ba144b8933f",
+        "59680a41f10a7114749e84da9a7b9996dc00426c8f68424da2bda245bb83fbc6",
+        "8c35dc08039929d75c1134a1e5304dc2aceef8667f4eb7b83935da083496aa30",
+        "a42b086e110408c2d98d9900d50f80b4532efc44301f9de4c71c0753a74d1c0f",
+        "7328a348d6c759ed1eef2d9523ac8d09664e635c4050bddd275a59f871ad6410",
+        "45f1885102fff1ee95b7ca0bba1df819170ec481c17801f06b54b42c962c59c3",
+        "70d0a2fc18b0a20968ce0715c5e37c26c5f3876dc619914f02e4d46049b56611",
+        "698be47544f8fc9dd66b9fd39113d8493c134975261031972cec9372ac675f44"
+      ]
+    },
+    {
+      "offset": 552,
+      "ids": [
+        "Rococo/Rococo__louise-elisabeth-vigee-le-brun_portrait-of-joseph-vernet-1778/Minimalism",
+        "Rococo/Rococo__louise-elisabeth-vigee-le-brun_portrait-of-joseph-vernet-1778/Rococo",
+        "Rococo/Rococo__louise-elisabeth-vigee-le-brun_portrait-of-joseph-vernet-1778/Ukiyo_e",
+        "Rococo/Rococo__louise-elisabeth-vigee-le-brun_the-bather-1792/Early_Renaissance",
+        "Rococo/Rococo__louise-elisabeth-vigee-le-brun_the-bather-1792/Impressionism",
+        "Rococo/Rococo__louise-elisabeth-vigee-le-brun_the-bather-1792/Minimalism",
+        "Rococo/Rococo__louise-elisabeth-vigee-le-brun_the-bather-1792/Rococo",
+        "Rococo/Rococo__louise-elisabeth-vigee-le-brun_the-bather-1792/Ukiyo_e"
+      ],
+      "pixel_sha256": [
+        "6d4e8f8052b6143872d116935e7963adcccc5d161b1757f4881b8815e5c1baf5",
+        "1ec4ced1bcdf00d0dce1fb07f03737b8508d246d6877ee6c0c5268edd83b170b",
+        "2bb9818c512ff3738a6b8f731abbfbc5d339071cb2542d334ede0c28c5b31b2b",
+        "f29d47f08f835e0be2a926a7ac44d3db132c3137c56dde277694c6fb6f93c3ad",
+        "e3d10a7aa82a43694d085c592c35c0f21811dae712fe5b00aa449a8d66fd33a5",
+        "a794994f1c86e44c106af0cbeaa8d51d191959c057fef48d738193d07db29273",
+        "4d208a65e34f62add823ec2cbe3edf4b729b5cc8f213fbda3d38ad7f57c838a8",
+        "a42ffb49298f90585ceb966794ec3e87908fad9cfb0f2a4863d4e1c6147b416e"
+      ]
+    },
+    {
+      "offset": 560,
+      "ids": [
+        "Rococo/Rococo__maurice-quentin-de-la-tour_marie-josephe-of-saxony-1/Early_Renaissance",
+        "Rococo/Rococo__maurice-quentin-de-la-tour_marie-josephe-of-saxony-1/Impressionism",
+        "Rococo/Rococo__maurice-quentin-de-la-tour_marie-josephe-of-saxony-1/Minimalism",
+        "Rococo/Rococo__maurice-quentin-de-la-tour_marie-josephe-of-saxony-1/Rococo",
+        "Rococo/Rococo__maurice-quentin-de-la-tour_marie-josephe-of-saxony-1/Ukiyo_e",
+        "Rococo/Rococo__maurice-quentin-de-la-tour_study-for-portrait-of-mademoiselle-dangeville-1/Early_Renaissance",
+        "Rococo/Rococo__maurice-quentin-de-la-tour_study-for-portrait-of-mademoiselle-dangeville-1/Impressionism",
+        "Rococo/Rococo__maurice-quentin-de-la-tour_study-for-portrait-of-mademoiselle-dangeville-1/Minimalism"
+      ],
+      "pixel_sha256": [
+        "376817c3464101ca876f58601005e3eac97812bafdd31832b7aac6c94b0e0051",
+        "167cb0cf579b44ae7ed3ccb0d0b91d59a2852d08404dbc3c9eed1dfb3d495bc3",
+        "c2384fa67f7171604e06d126f1149f68785feefa58539f6b05dbd402f98347ef",
+        "7cb74d921aed284b988c685f7fc48a8111f4b4c2214ab8f746a4b658ebb18a9b",
+        "6513c1773bc573d8a04b9e7331824dad31a6fc7c78c36826c7a8f3776b2e1d48",
+        "4396c598a35a56c319e66cd49b70a15b3a50cd3745ad43a287a495b12e5b9513",
+        "b9806b4ba923c90c9ea6afb24a8836afcd72ee8c57bee016424485d3ebcc3037",
+        "d5da1f2b1658e10bff8ccb051670b8a4037268250ee92be7641dce7e8891b14c"
+      ]
+    },
+    {
+      "offset": 568,
+      "ids": [
+        "Rococo/Rococo__maurice-quentin-de-la-tour_study-for-portrait-of-mademoiselle-dangeville-1/Rococo",
+        "Rococo/Rococo__maurice-quentin-de-la-tour_study-for-portrait-of-mademoiselle-dangeville-1/Ukiyo_e",
+        "Rococo/Rococo__pietro-longhi_the-tooth-extractor/Early_Renaissance",
+        "Rococo/Rococo__pietro-longhi_the-tooth-extractor/Impressionism",
+        "Rococo/Rococo__pietro-longhi_the-tooth-extractor/Minimalism",
+        "Rococo/Rococo__pietro-longhi_the-tooth-extractor/Rococo",
+        "Rococo/Rococo__pietro-longhi_the-tooth-extractor/Ukiyo_e",
+        "Rococo/Rococo__thomas-gainsborough_a-coastal-landscape-1782/Early_Renaissance"
+      ],
+      "pixel_sha256": [
+        "28a28912ee91763f2432da5962f1e3e5362d73d18973c2548d1ba13342bffdfe",
+        "3d2fba4c74e2af55fb475b65d224c9641f8c24b67b70d2de4f6745d53325e14b",
+        "302f55f87dbc8990b8547f35d4b255488f9daf58f09178665fb0be55d745e690",
+        "f00fadafb9bd571cf9b04947e1857d17339d0df39d1a38abeb245caa7a15fd7a",
+        "a8be21ab06d038fb74e94d117529733dd482a89489124a9b8dcf06f5f36f64a8",
+        "fc9139d9e0eedea9e098f2e25977d0dba27eae75870067f0c2cfb54855c0cd4e",
+        "8948f973f8cd1cdd49ba0a192b331d8a28d66ed5acdd1a71bc37c3f3170ca855",
+        "c7ec7203c74247e75f24fd4ed6f2ab79e3efd017df4f22a15e1534457a2ba6bc"
+      ]
+    },
+    {
+      "offset": 576,
+      "ids": [
+        "Rococo/Rococo__thomas-gainsborough_a-coastal-landscape-1782/Impressionism",
+        "Rococo/Rococo__thomas-gainsborough_a-coastal-landscape-1782/Minimalism",
+        "Rococo/Rococo__thomas-gainsborough_a-coastal-landscape-1782/Rococo",
+        "Rococo/Rococo__thomas-gainsborough_a-coastal-landscape-1782/Ukiyo_e",
+        "Rococo/Rococo__thomas-gainsborough_a-peasant-girl-with-dog-and-jug-1785/Early_Renaissance",
+        "Rococo/Rococo__thomas-gainsborough_a-peasant-girl-with-dog-and-jug-1785/Impressionism",
+        "Rococo/Rococo__thomas-gainsborough_a-peasant-girl-with-dog-and-jug-1785/Minimalism",
+        "Rococo/Rococo__thomas-gainsborough_a-peasant-girl-with-dog-and-jug-1785/Rococo"
+      ],
+      "pixel_sha256": [
+        "0cbc4a53d928512e47ab30fefc3d739a58592c7d0a5bf962d040f18eb1886ef1",
+        "dad5f8016364bba269d701b3b87c73ad657ddebe6a60a4b40d2e55fb72c595f4",
+        "025a1c32103ef906ffb732bde55389e1bc3b83ac07cc4f4bcf2c6a26dd44329b",
+        "24032d439abbc6c41d93374e333e7bd26889ef0e041025e56d49c5565bf61b39",
+        "81710aab7f708ba3a5278111b0b129b1f0d01e7c9cdcd836c4875240358995ba",
+        "c9655449281547f464fe16e35e2bc4f300f343b0eb77dbe1748e1d886decb2d1",
+        "e9546d4daa1ad5cdaec27a9ac774b83519928edef447828250f9c2d820bf2da9",
+        "19667e0a388c20a5e90dd0a35a45042c912901942a766abdea64008636fadf45"
+      ]
+    },
+    {
+      "offset": 584,
+      "ids": [
+        "Rococo/Rococo__thomas-gainsborough_a-peasant-girl-with-dog-and-jug-1785/Ukiyo_e",
+        "Rococo/Rococo__thomas-gainsborough_john-plampin/Early_Renaissance",
+        "Rococo/Rococo__thomas-gainsborough_john-plampin/Impressionism",
+        "Rococo/Rococo__thomas-gainsborough_john-plampin/Minimalism",
+        "Rococo/Rococo__thomas-gainsborough_john-plampin/Rococo",
+        "Rococo/Rococo__thomas-gainsborough_john-plampin/Ukiyo_e",
+        "Rococo/Rococo__thomas-gainsborough_robert-butcher-of-walthamstan/Early_Renaissance",
+        "Rococo/Rococo__thomas-gainsborough_robert-butcher-of-walthamstan/Impressionism"
+      ],
+      "pixel_sha256": [
+        "dcf69cbe39164c24ffa7888dd5e56335dabbe009d2bef52054b3153ad5472fc1",
+        "cfe4b1fcd63d7aceba11b0260867299d465f463c83cb62db85e83cb0224fcd66",
+        "3b993015c7d0f60ca0b88413dfa026edc24f9c371e3821a79aa6bfe1283f99f9",
+        "cca747afb63b9a33c2270420342c40502765c09cabe521ecd08e8faf02a6ecce",
+        "3bf6568f54dcd32fdee8d12aeac900b87673a57b80e10e7d4c14aedb88e4c485",
+        "39d8d5417538e595c11f8e31d8722d40bca0b10e1b3dbfe2da78ee06d902fe2b",
+        "3e3c9e7981d9e2ef2091f2170602e2ce4f7cdb6fa77ff2e3f7e52d1cde365305",
+        "2a02e26cffc42c1e7509fc25cce49253da2f2344a6f7040f72ecd673c49df26b"
+      ]
+    },
+    {
+      "offset": 592,
+      "ids": [
+        "Rococo/Rococo__thomas-gainsborough_robert-butcher-of-walthamstan/Minimalism",
+        "Rococo/Rococo__thomas-gainsborough_robert-butcher-of-walthamstan/Rococo",
+        "Rococo/Rococo__thomas-gainsborough_robert-butcher-of-walthamstan/Ukiyo_e",
+        "Rococo/Rococo__william-hogarth_the-countess-s-morning-levee/Early_Renaissance",
+        "Rococo/Rococo__william-hogarth_the-countess-s-morning-levee/Impressionism",
+        "Rococo/Rococo__william-hogarth_the-countess-s-morning-levee/Minimalism",
+        "Rococo/Rococo__william-hogarth_the-countess-s-morning-levee/Rococo",
+        "Rococo/Rococo__william-hogarth_the-countess-s-morning-levee/Ukiyo_e"
+      ],
+      "pixel_sha256": [
+        "c6dcf5568c21745ead46e352f6964763573aa77e574f5589e70c3150faf8d0c7",
+        "4ae97affb22852737b40e3ae6e418ef4ed099b8cc9d4d36c7730842f9e583be3",
+        "face066e2fb9c61029ac228599570e0624a0dfe01c4e7c8470df5a2155757416",
+        "6e07f8f92353c369ec1a8e276f700dc4ba1ccfba560e03125a079b50bf449e6f",
+        "cd939660e340d47ff008794e0ae9646b32ab2fddf109f88b64a2b51a4f03e85f",
+        "4bf40694b233e51e202e376b7e3bba17e5f82faa401a00720040924896391176",
+        "00da78b85ba7ba5cfa7f8f12885578ae1953050974f1fb567256e60317699d38",
+        "2e249466f0d07307d1efa962aaeab2239bbbe233454de682ef4bc78cfedebb52"
+      ]
+    },
+    {
+      "offset": 600,
+      "ids": [
+        "Ukiyo_e/Ukiyo_e__hiroshige_hakone-kosuizu/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__hiroshige_hakone-kosuizu/Impressionism",
+        "Ukiyo_e/Ukiyo_e__hiroshige_hakone-kosuizu/Minimalism",
+        "Ukiyo_e/Ukiyo_e__hiroshige_hakone-kosuizu/Rococo",
+        "Ukiyo_e/Ukiyo_e__hiroshige_hakone-kosuizu/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__hiroshige_oiso-toraga-ame-shower-1835/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__hiroshige_oiso-toraga-ame-shower-1835/Impressionism",
+        "Ukiyo_e/Ukiyo_e__hiroshige_oiso-toraga-ame-shower-1835/Minimalism"
+      ],
+      "pixel_sha256": [
+        "8ce6a7017a001d3561fa9e4233c92ea345e72b9500876065efd8e3645d53a953",
+        "454521237c54f8ca0021f5477ef3a7b3c24a12ee19255264999d7114b873bf84",
+        "409b0cb913a6b594eb9eced845833fa3ee27a4c8c79a11310c647b2673b51f01",
+        "8fbc837e1ece04c39ef14c16fbe223168d2ba3bcf63a8a94801920c4e88cf6f6",
+        "b4696f9d70fcfd5109cf382367853cabd02eca67640c1e05f82439dc93fcbe9b",
+        "bdd757bb41737c22733fe42f80e9f1ca46a2619d26b58901ab75e331f18e04e1",
+        "07e709d6797c4816fcf50b25c5ac65117fe98fb3bd95e5ac312961ccb95a9088",
+        "ea8fc5bc3ae8545e0aca9477f2fab1e2b7490146ea113163baab1e15ccf55c15"
+      ]
+    },
+    {
+      "offset": 608,
+      "ids": [
+        "Ukiyo_e/Ukiyo_e__hiroshige_oiso-toraga-ame-shower-1835/Rococo",
+        "Ukiyo_e/Ukiyo_e__hiroshige_oiso-toraga-ame-shower-1835/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_cargo-ship-and-wave/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_cargo-ship-and-wave/Impressionism",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_cargo-ship-and-wave/Minimalism",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_cargo-ship-and-wave/Rococo",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_cargo-ship-and-wave/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_fishing-in-the-bay-uraga/Early_Renaissance"
+      ],
+      "pixel_sha256": [
+        "35b3dbc0c5f838c647dfb0b83c5eda833bde57c90e2e64cd1f5e0a2827888c72",
+        "196efb16e84396550c104c91f82315912f26ab00494b6cc5346953376f4216ec",
+        "c34e4c0ca90e3cc6d8140eb32849dee1b304a50eb0e47be42b5f52626a973b4e",
+        "ba2bfabdc2f973acc9e1d38750b7f6e189df8be35ba91bb1c8bdd8a349c21068",
+        "a1320af73da0e8b32979036c96a2be48ebedcad02a9b6820fb6fbe0d0ead9977",
+        "4343870100cd975cc808fa9cdebc352e41c1237224d5f81e88ea5b1fe68e4aef",
+        "49220ef23c91d059e9eebe3b965f1361921df39ed25934868398e1703521bae2",
+        "7f76d09c4d952416803114ef2989db648f970da04315f4e45122f7f98c0fd327"
+      ]
+    },
+    {
+      "offset": 616,
+      "ids": [
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_fishing-in-the-bay-uraga/Impressionism",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_fishing-in-the-bay-uraga/Minimalism",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_fishing-in-the-bay-uraga/Rococo",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_fishing-in-the-bay-uraga/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_fishing-in-the-river-kinu/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_fishing-in-the-river-kinu/Impressionism",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_fishing-in-the-river-kinu/Minimalism",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_fishing-in-the-river-kinu/Rococo"
+      ],
+      "pixel_sha256": [
+        "c5662e7d102775e2d8abaf6cf10177887d4d2a7390142201431fa490dac9612d",
+        "e4f7753539865fc5a767593ab8e0ca257dc223eff1dc9b360a60a00c0028d917",
+        "8e05b34d180c96f116f138f7fcf8a5148f4f62da9100631c3901c7bbd7cad874",
+        "24c5926c850e17e7602e451bc9ead02ab4a685a76b157fcc35d6ba4c7638eca5",
+        "27a6586d52bb09caf2e85387bae8616d5a9ccb0a5e186b5d027e67291eaf34a5",
+        "f780b66c8eb5e01d544a45b26e5aa2bc54ec0c2648118b510bfb5db48967b51a",
+        "87e5ec8498bf1a042b5d34f4cc2343ef5bff2e49f3919af6573da30c5c8bcc1f",
+        "d1c244784dd8dda63938f575943a7c590ede07e359d3ea0360d6d0f7081ce010"
+      ]
+    },
+    {
+      "offset": 624,
+      "ids": [
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_fishing-in-the-river-kinu/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_ono-shindon-in-the-suraga-province/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_ono-shindon-in-the-suraga-province/Impressionism",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_ono-shindon-in-the-suraga-province/Minimalism",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_ono-shindon-in-the-suraga-province/Rococo",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_ono-shindon-in-the-suraga-province/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_woman-looking-at-herself-in-a-mirror/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_woman-looking-at-herself-in-a-mirror/Impressionism"
+      ],
+      "pixel_sha256": [
+        "241bf5af5921f52b644bb892f6e1b2f14283e8f82232ad517ccf553f47539af6",
+        "db73ab1a9ffab450e61bfbbc44e6b750a686e1e01f223e1e2d225cf3a963c24b",
+        "75b72f4ecc79e0e76a6e539d2af83fe77eae8225582731dc194388025c005245",
+        "479ca6c799f27a10b82a0b15c34877750e97b868c9a2a73c5cc52a325c08602a",
+        "e7bb3d52d0ea771f3dfb9e64d22ef8af8d869ce7857447a6154db22c71cf70ae",
+        "40f915098e693d24659f13afb95ad49215a3717d472c51b6c8b71054ade309b2",
+        "369e88d3a9cd03cbd143f5f43e04bf91dc9dd35c67d13ba505f6ecb199a415bc",
+        "a1ae0c2b3e7614f2a8756372c5391eeb90d5757b452502b3536e39dd8e6473cb"
+      ]
+    },
+    {
+      "offset": 632,
+      "ids": [
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_woman-looking-at-herself-in-a-mirror/Minimalism",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_woman-looking-at-herself-in-a-mirror/Rococo",
+        "Ukiyo_e/Ukiyo_e__katsushika-hokusai_woman-looking-at-herself-in-a-mirror/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__keisai-eisen_the-courtesan-kaoru-of-owariya-matched-with-okitsu-1825(1)/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__keisai-eisen_the-courtesan-kaoru-of-owariya-matched-with-okitsu-1825(1)/Impressionism",
+        "Ukiyo_e/Ukiyo_e__keisai-eisen_the-courtesan-kaoru-of-owariya-matched-with-okitsu-1825(1)/Minimalism",
+        "Ukiyo_e/Ukiyo_e__keisai-eisen_the-courtesan-kaoru-of-owariya-matched-with-okitsu-1825(1)/Rococo",
+        "Ukiyo_e/Ukiyo_e__keisai-eisen_the-courtesan-kaoru-of-owariya-matched-with-okitsu-1825(1)/Ukiyo_e"
+      ],
+      "pixel_sha256": [
+        "f0905cb16360e764e0082e9eba98e9bb770150c8753a2997fcaea37d190ee4f1",
+        "0e7d75679e70cc3619fbe764ecd5b1312dc2ff93f7eb19096cbfaefd160a939a",
+        "04d8a553011bf03a10c3dc068b262586cd9ea3efce29c1ab5577cbc9d1a28c3f",
+        "18fd6a8caa7466729b39af0fd67b5a0af23d85f28dbd7bcc5c982fc14de75b47",
+        "db244b3fd8360651bef6f814e71d18ac33a18cfb86cffb5c6cd6ca679fdb2ca3",
+        "5cf5ef79851394ddbd5f0d1e94f7a26ae8224262abbdeda1a100d649b9e48b08",
+        "fc2108f0746e556d299c56ddd03f66a2593eecbd46f48e68ab0df431eb263979",
+        "cbc53590b96b5dfed598e03f09ae07cb2f3ec4ca8a76715e0ad5cf6f3fa7e15e"
+      ]
+    },
+    {
+      "offset": 640,
+      "ids": [
+        "Ukiyo_e/Ukiyo_e__keisai-eisen_yabai-with-two-women-1840/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__keisai-eisen_yabai-with-two-women-1840/Impressionism",
+        "Ukiyo_e/Ukiyo_e__keisai-eisen_yabai-with-two-women-1840/Minimalism",
+        "Ukiyo_e/Ukiyo_e__keisai-eisen_yabai-with-two-women-1840/Rococo",
+        "Ukiyo_e/Ukiyo_e__keisai-eisen_yabai-with-two-women-1840/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__kitagawa-utamaro_the-hour-of-the-horse/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__kitagawa-utamaro_the-hour-of-the-horse/Impressionism",
+        "Ukiyo_e/Ukiyo_e__kitagawa-utamaro_the-hour-of-the-horse/Minimalism"
+      ],
+      "pixel_sha256": [
+        "254b8338b2137b7511a7e142a9018d69af26566a67657a7a2f6ec0c852f7624e",
+        "87dd7d1bdc6df63e764f92024d2d847165416feeec872f2b246e4e96d0d23616",
+        "8a779719e0f66aad41c941b10aec2621e1d66488a8250a6d15d837e8a72f43ef",
+        "b0a98d916fc19f25473e366c5ad5bc638490c2b728e90510dc980a98b2765807",
+        "7b29294d79530f5f85d299412883be36248697c0eefe327986746d2802a89fac",
+        "6427652770c8d493d5bbc96ce83358e73b805bc50cc2fcab48278a12102f9d14",
+        "a1b4867cec19d447b0d6b5b7fb67aed95f4a6d198952dcb186eb3f1c482a78db",
+        "1bf7e85c62f4aa3da244469cdb0b43a135d5485d0742390d7ea17eb21afbf223"
+      ]
+    },
+    {
+      "offset": 648,
+      "ids": [
+        "Ukiyo_e/Ukiyo_e__kitagawa-utamaro_the-hour-of-the-horse/Rococo",
+        "Ukiyo_e/Ukiyo_e__kitagawa-utamaro_the-hour-of-the-horse/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__kitagawa-utamaro_upon-my-oath/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__kitagawa-utamaro_upon-my-oath/Impressionism",
+        "Ukiyo_e/Ukiyo_e__kitagawa-utamaro_upon-my-oath/Minimalism",
+        "Ukiyo_e/Ukiyo_e__kitagawa-utamaro_upon-my-oath/Rococo",
+        "Ukiyo_e/Ukiyo_e__kitagawa-utamaro_upon-my-oath/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__kitagawa-utamaro_yama-uba-and-kintaro-1/Early_Renaissance"
+      ],
+      "pixel_sha256": [
+        "e7722fc58f54cf5e0232f50dd6117004dd4c4d5c42b624e6596753828ad678a8",
+        "c8891f4530b02ec3f358cbd7f33aba34ede847078aae18f3ae50cda4621bc784",
+        "a1dd2096f8de0e0184551c033972c2bfda3a748d8e894426e25cff2baea5471a",
+        "4761cf2dc0647a077c2f94538d63825e6bbe41897cff1684168627893737d728",
+        "3e7a91c6cff3add47d8f0f4df759e1bfa759abeb0695c92cfd4cd7c3ae6d3218",
+        "b6d7daad9843317f933a56e44acdf0c573bacf6db786d1691becc367eb856da2",
+        "ae8ac6dda9e7d9944ab9d699a73dddf1e802c883a33bf2088d221a42e40316c0",
+        "589172ef8b1974b8779cef796b7081ee261703e6a91c0234fc1cb4acef3f6bf3"
+      ]
+    },
+    {
+      "offset": 656,
+      "ids": [
+        "Ukiyo_e/Ukiyo_e__kitagawa-utamaro_yama-uba-and-kintaro-1/Impressionism",
+        "Ukiyo_e/Ukiyo_e__kitagawa-utamaro_yama-uba-and-kintaro-1/Minimalism",
+        "Ukiyo_e/Ukiyo_e__kitagawa-utamaro_yama-uba-and-kintaro-1/Rococo",
+        "Ukiyo_e/Ukiyo_e__kitagawa-utamaro_yama-uba-and-kintaro-1/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__ogata-gekko_nihon-hana-zue-1896/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__ogata-gekko_nihon-hana-zue-1896/Impressionism",
+        "Ukiyo_e/Ukiyo_e__ogata-gekko_nihon-hana-zue-1896/Minimalism",
+        "Ukiyo_e/Ukiyo_e__ogata-gekko_nihon-hana-zue-1896/Rococo"
+      ],
+      "pixel_sha256": [
+        "8af839a78776569785e649b249dec3fc60410b433c259a65a55f89b0dbbc26d5",
+        "fbfb85310976eda35eca86e89364369f5574f082893d4af6b650c30c14a76b3d",
+        "b8c10cad748fd93289ae2204ff391549d45c8861724fef3643d98b96f452c28e",
+        "f185986a91ca28e8ee11502cf3883a9f612c3ef05f4b47dd1479b9aed5864464",
+        "c57c8194dc371cf24055a54e561b9b45c0ec3f80cff3dc44fa2f41c1c609f0f1",
+        "bf105ce8825282c6d0b79e3bc90d6adbc3ef3f3904904fe545292136ec0b8b17",
+        "bd2e7ecc25589e55e70ca79de60b7ba29c3dc8cd21c28557cb457b35748ef213",
+        "824f3e6ad5b2770f18f79998e858016c7f9d8774abe90687bfcd1b347cc410aa"
+      ]
+    },
+    {
+      "offset": 664,
+      "ids": [
+        "Ukiyo_e/Ukiyo_e__ogata-gekko_nihon-hana-zue-1896/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__ogata-gekko_print-from-series-women-s-customs-and-manners-1895-1/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__ogata-gekko_print-from-series-women-s-customs-and-manners-1895-1/Impressionism",
+        "Ukiyo_e/Ukiyo_e__ogata-gekko_print-from-series-women-s-customs-and-manners-1895-1/Minimalism",
+        "Ukiyo_e/Ukiyo_e__ogata-gekko_print-from-series-women-s-customs-and-manners-1895-1/Rococo",
+        "Ukiyo_e/Ukiyo_e__ogata-gekko_print-from-series-women-s-customs-and-manners-1895-1/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__tsukioka-yoshitoshi_not_detected_242419/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__tsukioka-yoshitoshi_not_detected_242419/Impressionism"
+      ],
+      "pixel_sha256": [
+        "96c40c0b24b9f7f933b3616f6bdf48e5abb0a44c410c24b232ae034457dff818",
+        "a2c05d427b76882ae46b2a6c4141b38a50ad9a67afcbeeabece34a5895b9b67a",
+        "e57ee5abc08beb03df832124651a0bc69333fa17ec67002523ec2bfc0ee405cc",
+        "5199c38c47c9b6f2c6207b778043b87c18b9c473fff02c830120092de25885ae",
+        "612bc61c496f99663df05c043670122740ac1bcf7c3e75c1d696f5dd6316d103",
+        "a4995d9dc08bc5599f23afa0a6224ea99bf5d2e56177031ffc40a1b10a6270c0",
+        "9a0ec5674d60033e44918a97c7e49767f1d18cf5154436f1ddbe3037db9c33e8",
+        "bda01d2a6abbc2332a6223628a855dbcec13b67270a1d0f194eb00e33ea43e4d"
+      ]
+    },
+    {
+      "offset": 672,
+      "ids": [
+        "Ukiyo_e/Ukiyo_e__tsukioka-yoshitoshi_not_detected_242419/Minimalism",
+        "Ukiyo_e/Ukiyo_e__tsukioka-yoshitoshi_not_detected_242419/Rococo",
+        "Ukiyo_e/Ukiyo_e__tsukioka-yoshitoshi_not_detected_242419/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada-ii_oichi-from-the-beauties-of-tokyo-series/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada-ii_oichi-from-the-beauties-of-tokyo-series/Impressionism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada-ii_oichi-from-the-beauties-of-tokyo-series/Minimalism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada-ii_oichi-from-the-beauties-of-tokyo-series/Rococo",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada-ii_oichi-from-the-beauties-of-tokyo-series/Ukiyo_e"
+      ],
+      "pixel_sha256": [
+        "9e583cfd6b000d0f626e7a64692a3637cedb60da616747eaedd2bcee664f5a9c",
+        "8e5319e6f25e90681da6d57a59cab0e0dae8fc04fa2c4199216855c4f2ee185c",
+        "715f7ff3b245c3e99ed4ef090f9cc46de1477266dec9a039d69a010e361255ef",
+        "666d9171abda7d9ad4784e2fecd6ad44061be04d956d2863472a7d7dd39d56b5",
+        "6428d98e464a32c8b41616105ee809d74301185fece1d42f5a3495087e3d5775",
+        "2d230d0c3e491f8e5116fddfc93a3f079cda1de8fa36e9ccbe6c344021cbaaa4",
+        "44619839691970fa657ef5dd8c8b7740732371a3fd6ae61a8703716a8c1178f7",
+        "a712605bd961016da17c1cf005497afe636b8c39bdd0bd168e2145db84dcaf78"
+      ]
+    },
+    {
+      "offset": 680,
+      "ids": [
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240333/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240333/Impressionism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240333/Minimalism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240333/Rococo",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240333/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240347/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240347/Impressionism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240347/Minimalism"
+      ],
+      "pixel_sha256": [
+        "dd83a866508f8b339e0c53181a63d8f1ade92c3acbeae609838658d2461a995e",
+        "c3e3183dc907ef519ce1c682f57d64bd470221987ae399d75a88f9b117e43feb",
+        "6772ca36782943088f8f7af7233122434111d5a8c14db08764ff57dfa847e6ea",
+        "0de6cb4ff83338679dec8342ddcf62f0ef159de9be5302a29dc43e77c396c2d6",
+        "9663ad8cafbc0f16f2de075191f3a3a822ee2d947598cb02debc2213b9798d66",
+        "637edafbfe9a7b79c760cefe3c196b8974a79420f36ae8b4cf8c4f3f5776d0be",
+        "7bf2c46f38ac09d909061c00f957aafbb460f2d97fcbd62394c28c48861112a5",
+        "fee3e2c2553e7ce4dd7f1a452c5906f53ea974e3d18a409efde039cf1b4d4ff1"
+      ]
+    },
+    {
+      "offset": 688,
+      "ids": [
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240347/Rococo",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240347/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240353/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240353/Impressionism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240353/Minimalism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240353/Rococo",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240353/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240381(1)/Early_Renaissance"
+      ],
+      "pixel_sha256": [
+        "d3592f353c106d607286033fff6ad0c34ca29ce510de280bf3960665c2eeb2f7",
+        "7a21968805bcbb3164c8bb3578ce82600eafc63a6e615a345d54e7860b069f87",
+        "53338dd1dc1aa8afa6f1c7982a290504c3466895d28ccc36536d2944f8732c7b",
+        "f9921ccbbc02e2e6171169131abe04282ffa1110d77bd810764a1bbbd9636536",
+        "ebc1b6839cc250d447cf16814808c7621702bcd1ee9d7c57c071e52463fc2c53",
+        "cf9d3c433986d7ae143d938adc04e3baa88049c81aa6f147cf18dbd2361ca701",
+        "faac9cc999831c5faf52eae603b9b61e38259aa1af9157db1a6c3f47638bcac1",
+        "bded2db7364eee04f8bdd468a4737bd5187a4d15fb13f07a3f8ac68707f1a598"
+      ]
+    },
+    {
+      "offset": 696,
+      "ids": [
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240381(1)/Impressionism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240381(1)/Minimalism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240381(1)/Rococo",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_not_detected_240381(1)/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_the-actor/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_the-actor/Impressionism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_the-actor/Minimalism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_the-actor/Rococo"
+      ],
+      "pixel_sha256": [
+        "585c8538ca3188d3006cb67a9b88a9dad46f6cfb0bea570f10ca852953749c06",
+        "ae9d2273869eff90f69ff571253110c2b232848583ae73600474a3a1d4f4b218",
+        "528741ad50b88fc8987e9c779e670beb86904c7f02b5bb71833372778b1288b1",
+        "0a5aeb6de6e1abd8b155b968b3438b2c7ad37357e0d4ef9da7cfc8598872f49d",
+        "14173a9b6eed6e2e30161bc7ff728a769d352e213578a5d7551d5ea53213e82c",
+        "5cbe1761b2e421950583cda4763b78e08d3f942de1a9d8c546ca7acb2adca9f6",
+        "1dd6f6083d27ef8f98ffdebd58b2db327550e2c72dae3ade81bcecdda481fdd4",
+        "131f84718f032e89032ec7dbef9cec09a4b139ee2f366f0f35b4bff1b48714d6"
+      ]
+    },
+    {
+      "offset": 704,
+      "ids": [
+        "Ukiyo_e/Ukiyo_e__utagawa-kunisada_the-actor/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_a-man-confronted-with-an-apparition-of-the-fox-goddess/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_a-man-confronted-with-an-apparition-of-the-fox-goddess/Impressionism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_a-man-confronted-with-an-apparition-of-the-fox-goddess/Minimalism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_a-man-confronted-with-an-apparition-of-the-fox-goddess/Rococo",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_a-man-confronted-with-an-apparition-of-the-fox-goddess/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_a-record-of-origins-of-the-great-country-of-japan/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_a-record-of-origins-of-the-great-country-of-japan/Impressionism"
+      ],
+      "pixel_sha256": [
+        "581023023b0872886216c28969e340614e58acb3701502e2002d33179e79acaf",
+        "2d0b1267c30cca599de288c57da1a6ab8d6910001973583cd45423fc5aa4751d",
+        "575e6466c131da6be35ad68cda330400af3855103c343e93ac942a629451ced9",
+        "f3cdda88714503206b1cdead0e8dd02926a6ac54fe8cd786e54e578c66072dda",
+        "9df4ea7bf6cf2450358fdb5c7e8c218fdb4cf8cf659bf3d73e7fcbcd3c74169e",
+        "abdc4fe1a1f1a92776a5f19265987b4383483a153fe11a184f1636a935727918",
+        "0b434e97a22b84750e979c9dddff1b6aa5f3ee71635a3718160a9e6a60bb317f",
+        "c96e7b584ae2056e51d071267f741c2ad6898cc98c496550b2152d16f9b54f05"
+      ]
+    },
+    {
+      "offset": 712,
+      "ids": [
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_a-record-of-origins-of-the-great-country-of-japan/Minimalism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_a-record-of-origins-of-the-great-country-of-japan/Rococo",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_a-record-of-origins-of-the-great-country-of-japan/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_high-noon-at-kasumigaseki/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_high-noon-at-kasumigaseki/Impressionism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_high-noon-at-kasumigaseki/Minimalism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_high-noon-at-kasumigaseki/Rococo",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_high-noon-at-kasumigaseki/Ukiyo_e"
+      ],
+      "pixel_sha256": [
+        "1c4032f5ad7c62deb9eaa33af8adc54809126e02cdd769decde0f04ae8204914",
+        "75eca8918e810e829b6a8cbf1cb42dcd3eeb79c2eab046af051ed9869ad3bea0",
+        "cfdef86718578ddcefb80a32529a61a332df4d078e8976ee5d341c9627f59b6e",
+        "a0e5505e919a4a9d16e0a696870ee0bb5f2d0082b4d13dbde82847930d079ca7",
+        "a40472336e475976b3d31ae84710ed5436e93de07617b85a4ba811a0a7934bf5",
+        "38f7a46397b3e737ae938756aa73cd055bdb5a942bdf582de4c8f90ee439bbfc",
+        "14811db7bd8e6ed09f8d61625cdd48a16458973649c9973c7257221c97714036",
+        "64fb0ec311eab5599279fb7cea3715361e40fcb282272aa87be8a674c81d9756"
+      ]
+    },
+    {
+      "offset": 720,
+      "ids": [
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_ishiyakushi/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_ishiyakushi/Impressionism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_ishiyakushi/Minimalism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_ishiyakushi/Rococo",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_ishiyakushi/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_kuzunoha/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_kuzunoha/Impressionism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_kuzunoha/Minimalism"
+      ],
+      "pixel_sha256": [
+        "f3495b874ac19949025ffed9aec35e47f88f2f60d9e4b53827fb3b20562a8e96",
+        "6837aa1153bb25728b0e720df87f989b84c38ac5984f4a410320554144cf56f5",
+        "b05a88411c2aa27b59754202a1d67da879ca06a2854d50e70e7e5d6b777cae51",
+        "cd140ac2360b770f5048a84019a5871e1bd3b64572e46a4352fb96b0bbf15f95",
+        "258041c948a83aa21c4ab44ce88177e2589069947876db17719d126d2df1af3b",
+        "5d393fb1cbaaa515d1c159ea46c92e4c7c3a1900ae85b7b3b5d551e0132c1606",
+        "ca3dde49c357a327be61eb42196fa00909ce30e103c552d39f6fd8480382ac65",
+        "f8474b6b8349a54eeeaeffc1b69b3367760dfa4b15c61ed8b8cc048beddb3d9f"
+      ]
+    },
+    {
+      "offset": 728,
+      "ids": [
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_kuzunoha/Rococo",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_kuzunoha/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_tamatori-being-pursued-bya-dragon/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_tamatori-being-pursued-bya-dragon/Impressionism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_tamatori-being-pursued-bya-dragon/Minimalism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_tamatori-being-pursued-bya-dragon/Rococo",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_tamatori-being-pursued-bya-dragon/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_tsuchigumo/Early_Renaissance"
+      ],
+      "pixel_sha256": [
+        "327a34f5cf46c3870f8d3b925973019a12247da96f932c81882879b178899213",
+        "5e7945872b78cb6ea0979e49ade8ea8266cea658febc5a48df56a26bc5264c89",
+        "643a440a99792ec4ac17dbc040c9808dfe7724eaa98003a8de6cffe59d62ef90",
+        "83f2b7e3848bb87c0525093136aa6c2a741981ba53309f1df362647efcbc9fcb",
+        "019343f360020533e608a1c47406fd892624b711ee2827c3a5f5dbf250408cbb",
+        "670000e5f3767562c556a33a6fcc0dd37c6bf087370643896e2d7e19d4f51f3a",
+        "18289c40497db721343395e85644a0b74d015ca59622bbb5e9956b87a09c9178",
+        "433c1ae435f350cb42943a8f15550506b42865efe2b88f368ad5f70335ab02fa"
+      ]
+    },
+    {
+      "offset": 736,
+      "ids": [
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_tsuchigumo/Impressionism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_tsuchigumo/Minimalism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_tsuchigumo/Rococo",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_tsuchigumo/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_woman-seated-under-a-cherry-blossoms/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_woman-seated-under-a-cherry-blossoms/Impressionism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_woman-seated-under-a-cherry-blossoms/Minimalism",
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_woman-seated-under-a-cherry-blossoms/Rococo"
+      ],
+      "pixel_sha256": [
+        "c476d975bcef255142cf4b22239aa4b59a5c676bd7d297c1e6d82931fbc8a286",
+        "10e63eec8876a08bf0ed738ba34423cc9a5926ac02ee293f48c9dee32368a46f",
+        "13160e548075d650c846a23781901d8553cbd56f079342971ddd9ec2eaa558da",
+        "52135ff4dac1e7961967d5005a7fd5f1f6e77be074ab5189a5ae65265adf0bbf",
+        "d6243ae95c17e2db70a337af4e0b0cd557e3b49f868d6b3cc6de02f572bce16a",
+        "a1702c47a74b1baed51a3f75c474ff2b53d8e56d5f0c9eed784ed8d7b96b303a",
+        "74884c2a34218a06b7b58913466f679ea8937c2f8dcd944e4b132b87eefce656",
+        "d29263ce296ca68485ee16ffc1c95234bf5a15a09bfb33eb079d8b65d2583df0"
+      ]
+    },
+    {
+      "offset": 744,
+      "ids": [
+        "Ukiyo_e/Ukiyo_e__utagawa-kuniyoshi_woman-seated-under-a-cherry-blossoms/Ukiyo_e",
+        "Ukiyo_e/Ukiyo_e__utagawa-toyokuni_the-heian-courtier/Early_Renaissance",
+        "Ukiyo_e/Ukiyo_e__utagawa-toyokuni_the-heian-courtier/Impressionism",
+        "Ukiyo_e/Ukiyo_e__utagawa-toyokuni_the-heian-courtier/Minimalism",
+        "Ukiyo_e/Ukiyo_e__utagawa-toyokuni_the-heian-courtier/Rococo",
+        "Ukiyo_e/Ukiyo_e__utagawa-toyokuni_the-heian-courtier/Ukiyo_e"
+      ],
+      "pixel_sha256": [
+        "e8d6ec0e3f794f9bc6ece57926ecc29aa66848bdaa33ffe70419e74322dbe7ec",
+        "b29747d6a4279f265db0e100859901f9864b2eb120ac2c46b05bd3cd3aebc74a",
+        "99a5dbdc8a4fe047cb767cb56f25d8907e0d790469e6988bb245c414c809a4d1",
+        "a92a3c433be6eaa4d21da4e9a2c4c0a445885e2733ec80916c6d9d88a6a8419d",
+        "50a931103317742be89744205e7a4ed1d7b7d537ebb52c9b1a61f55e27d7f9f0",
+        "3a9aa3242e0561a47bb02387e967bde358600e32c6898407a73876333c78bcd6"
+      ]
+    }
+  ],
+  "n_written": 750
+}

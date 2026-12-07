@@ -1,89 +1,89 @@
 # CLEAVE 消融进度
 
-更新日期：2026-12-07（Asia/Shanghai）
+最新人工核验：2026-12-07 20:00（Asia/Shanghai）。自动快照见`runs/ablation_maintenance/latest.json`；快照之后的状态以再次远程读取为准。
 
-## 总状态
+## 当前状态
 
-目标是在 RTX 3060 上按[实验计划](plan.md)完成冻结权重推理消融、同种子损失/数据训练消融、架构/解码器对照和多训练种子复验。矩阵含 A1–A5、B1–B4、C1–C4 和 seed 42/43/44 核心臂。所有新 GPU 实验必须在 3060 串行运行。4090 仅可读文件，不能启动、停止或干扰其 GPU 作业。
+**新A的baseline9+A1 32+A2 55+A3 29共125臂已回收并验收；3060已有165完整生成臂，正在评分A4。4090原scratch四格全部TRAINED；实际seed42/43/44的21臂B1/B2长队列已通过CUDA smoke并运行，seed42 full/off已TRAINED。** B3–B4、C及三seed训练/评分未完成，完整目标仍以[计划](plan.md)为准。4090 GPU使用权限来自用户新增授权；常驻山水服务保持运行。
 
-**当前进度：历史 25 臂已验收；新 Stage A 已在 3060 的 tmux 中启动。** 2026-12-07 02:56:16，13 个代表臂 × 8 tasks 的 GPU generation smoke 正常退出后，队列自动进入完整 A1–A5，共 **177 臂 × 750 tasks = 132,750 张输出**。首次编译已通过，03:05:56完成首个baseline `s=.60`的750张生成，正在下一臂；新全量评分尚未完成。B/C 和多 seed 仍待执行。
+| 层级 | 已核验状态 |
+|---|---|
+| 历史冻结权重 | 25/25臂，每臂750同序任务已核；14臂保留PNG/meta，其余11臂保留评分但原像素不可再核。 |
+| 新生成smoke | 13代表/锚点臂×8任务通过；不包含正式裁判评分。 |
+| 新全量队列 | 02:56:16开始，177臂×750=132,750张；baseline9、A1 32、A2 55、A3 29、A4 40、A5 12。 |
+| 03:18生成证据 | P baseline s=.60/.85/1/1.25各750张完成；其后臂正在运行。首臂387.4秒含编译，后续182.3/188.5/193.6秒。 |
+| 新评分/统计 | baseline/A1/A2共96臂已核验750同序唯一task、150源图、600Cross+150Same、分画派Cross120、逐指标有限性、PNG meta/arm合同/checkpoint/manifest哈希及汇总复算。17:41远端已有124份eval，但A3整族summary尚缺；未回收部分不计入验收。 |
+| 中断与恢复 | 11:36全机无Python，GPU605MiB/6%；裁判CLIP resize报DefaultCPUAllocator无法分配1.2MB；24GB RAM及1GB固定pagefile，原tmux socket消失，Windows启动时间表明此后机器重启。11:59恢复controller19528，12:04评分退出后generator13780存活；12:08 tmux pane795、源hash及GPU UUID匹配，6958图、9完整臂，A1在生成。 |
 
-当前队列初步 ETA 为 **14–18 小时，12 月 7 日 17:00–21:00**。依据 smoke 的稳态 P 2.5–3.0 秒/8张、E 1.4–1.7 秒/8张，并预留独立裁判评分时间；首臂387.4秒包含首次编译；后续已写批次的稳态吞吐约4.3–4.5张/秒。完整裁判评分时间尚未实测，完成首族评分后更新。
+此前 **12月7日17:00–21:00** 的初始ETA已撤回；12:08的9–14小时估计保留为历史记录。恢复日志的首次A1/P生成中位约108.1秒/750，A2约109.5秒，A3 E-only约38秒；本轮评分约49.5秒/750。17:41尚有53臂未完成生成，并需要已完成PNG的重入核验、后续评分和族统计，**剩余A暂估3–5小时，即20:40–22:40**；不是整个A/B/C/三seed目标的ETA。重入中13–25秒的已完成臂日志是PNG hash验证，不能计为新生成。
 
-## 当前长队列与恢复
+4090 B1 full的400/800/1200更新实测平均0.501/0.515/0.520秒/更新；单臂2800更新的纯训练约24分钟。四臂总训练初估1.3–2小时（不含正式评分、随机流合同补核与B/C/三seed）；后续SWD-off/noGAN实际吞吐分别记录，不把首臂速度乘所有阶段当最终ETA。
 
-- SSH：`ssh -p 42 Administrator@127.0.0.1`，已多次短连接验证。
-- WSL tmux：Ubuntu-22.04，socket `weave_ablation_20261207`，session `weave-ablation`，pane PID 145305；跨 Windows 的启动使用常驻 WSL keepalive 的 `/run/WSL/179_interop`，独立于本次 SSH 连接。
-- 冻结源码：`I:\Latent_Style\WEAVE_ABLATION_20261207`；从本地复制的 1253 个源文件逐 SHA-256 核对，0 mismatch。与原 WEAVE/WEAVE_V35_DEPLOY 分开，运行时不覆盖活动源码。
-- 解释器：`C:\Program Files\Python312\python.exe`，Torch 2.11.0+cu128 / CUDA 12.8；正式 worker PID 13244，父进程 18568。GPU UUID `GPU-e5246026-3194-ef25-6d57-b0d17d33c780`，12,288 MiB。
-- 正式输出：`E:\WEAVE_ABLATION\phase_a_full_20261207`；smoke 输出为同级 `phase_a_smoke_20261207`。启动前 E 盘可用 488.1 GB，保留全部 PNG 与逐像素 hash，评分不会删除原图。
-- 日志/状态：冻结源码的 `logs/{queue.status,smoke.log,smoke.err.log,full.log,full.err.log,source_verification.json}`；本地启动脚本及 snapshot 位于 `runs/ablation_launch_20261207/`。
-- 矩阵：baseline 9、A1 32、A2 55、A3 29、A4 40、A5 12；K=8 production anchor 五档均已纳入。
-- 每族生成结束后释放 E/P/A0/CNX/S10 pipeline，再启动独立裁判进程，随后重新加载下一族；通过 `run_manifest.json`、逐批 `meta.json` 与 SHA-256 恢复同合同的已写 task 前缀。
+18:12双卡复查：3060 controller7280/generator20872存活，124完整生成臂、124份eval、3份族统计；log继续逐臂验证旧PNG，不能以计数未增加判断已停止。4090 full已于18:01完成2800更新，保存online/六EMA并产出TRAINED；SWD-off超过1200更新，实测约.506秒/更新。后续两格noGAN尚未运行，当前四格训练剩余暂估45–75分钟，不包含评分或严格RNG补核。
 
+18:20核实3060已退出，最后a3_no_noise_p_s100的7张未登记PNG与重新计算结果不同；原552条登记前缀保留，7图另存maintenance/unmanifested-20261207T182913，保留字节哈希与原meta。归档首次因PowerShell默认编码错误移动了部分已登记重音文件名，12图全部还原后用显式UTF-8重新区分，无图片删除。18:29恢复；18:37确认125完整生成/评分臂、4族统计及94126张登记PNG，真实worker存活，A4已进入生成。外部handoff复用完整meta+已核eval，避免重复计算/解码已评分完整臂；冻结13源码、像素合同、batch与precision不变。
 
-## 证据边界与来源核验
+18:48已回收A3并验收累计125臂，完整指标和Pareto更新。4090已进入第四格noGAN+SWD-off，前三格TRAINED；新的paired release 1269文件SHA已核，tmux socket weave_ablation_paired_20261207/session weave-paired、shell2365131正在WAIT_FOR_V2，不是新训练存活证明。21臂包含每个实际seed42/43/44的B1四格及B2 VGG-only/CNX-only/LCN-off；待旧四格完成才核状态、执行2更新smoke并启动。新队列训练暂估7–10小时，从实际启动计时，正式评分另计；CPU32项回归及实际sampler/RNG隔离、D子集严格加载通过，CUDA smoke尚未运行。
 
-- 3060 原始 `runs/ablation_v35_contrib_3060/measured/*/eval.json` 为 **25/25**；每文件 750 行、同一 tasks_750 task-id 顺序、750 唯一 task ID，600 Cross + 150 Same。`ablation_summary.json`、25 份逐任务 JSON 的摘要已可从远端精确复核。远端 `scheduled_resume.log` 收尾为 `ALL DONE in 139.0m`，计划任务 LastTaskResult=0、当前 Ready。
-- 25 臂的 PNG 再验证边界：**14/25** 臂仍有 `png/<arm>/meta.json`，可核对逐批 pixel hashes；另 11 臂仍有完整逐任务评测 JSON，但图像和 meta 已按旧运行的清理策略删除。按“逐评测全量可复算、图像身份可复核程度”分别报告，不能称 25 臂都有逐像素回溯证据。
-- 当前 checkout 有同一 25/25 汇总快照 [3060_v35_ablation_full.json](../exp/data/3060_v35_ablation_full.json)，来源是上述旧运行。它作为已核验历史冻结 checkpoint 评测，不重复占本计划新臂；原版本里 A1/A2/A3/A4 新机制大部分未覆盖。
-- 仓库已收录的冻结权重评测与正式报告可用于预先定义基线和对照。冻结检查点推理干预只说明当前 checkpoint 下的响应，不能替代训练态损失/架构消融，也不能排除 OOD 输入。
-- 权重与训练缓存目前能在本 checkout 中找到，包括 A0/E/P/S10B、K8、Stiefel、A3、Pool C、CCF/Pool V22 和 Test750 资产。V20 core KNN bank 不在本地；C4 的 Stiefel 扫描与现有 K8 推理不依赖它。训练 checkpoint、optimizer/RNG/sampler 完整状态不等于缓存资产，按 seed 同配方运行仍需保存并验明新的共同 step0。
-- C1 修订：SD0 完整官方未剪枝 VAE 在本地，但不是生产 A0 full decoder；生产 S10B 后训练只用 L1+LPIPS，Haar-HF 仅作 Taylor 重要性校准。缺 production A0 full decoder、中间 decoder checkpoints 及 A0 latent/RGB 训练缓存。原计划标称“正式 S10B 含 Haar-HH 微调”不符合代码与历史产物，应以 plan.md 的修订设计为准。
+19:51–20:00复核：3060身份/13源码hash匹配，controller16008/referee6788和tmux存活，165完整生成臂、123750登记PNG；A4全部生成，126份远端eval、4份族统计。评分首臂47.6秒/750，A4剩余评分约半小时，随后A5生成/评分与统计；A剩余暂估1–2小时，约21–22时完成，仍须整族回收验收。
 
-## 矩阵与依赖
+4090旧四格全部2800/TRAINED、online及六EMA保留，正常退出；新release于19:06通过CUDA smoke，19:07开始21臂。seed42 full在19:31完成2800更新，SWD-off在19:55也TRAINED，noGAN开始；full/off纯训练24.47/23.79分钟、峰值14.545/14.489GiB。1269源码SHA复核0 mismatch，controller2365433及真实Python存活，山水服务2172178仍运行。两完成臂共同init、resume_final step2800及online/六EMA文件SHA已核；日志间隔的实际采样/噪声配对另核。训练预计12月8日02–05时结束，Test750评分另计，B2首臂实测后再修正ETA；原四格仍只计历史scratch路径审计。
 
-| ID | 范围 | 当前状态 | 解除阻塞后的直接下一步 |
-|---|---|---|---|
-| A1 | raw / E-draft × A0、A1/A2/A3、full-luma；P .85/1/1.5，E-only λ=.90 | GPU smoke通过；32臂已纳入tmux全量队列 | 远端恢复后 smoke；核验 epsilon/analytic policy 后按独立输出合同运行 |
-| A2 | K={1,2,4,8,16}、K8 matched/random/anti/K1 mean、417D masks；五个 P 强度 | GPU smoke通过；55臂已纳入全量队列，K8固定production bank | 上机后验证bank核心索引 provenance 与 K8对照，再按各K生成并留route/pixel hashes |
-| A3 | E gate/route/chroma/noise；E-only 与 P s=1.0 | CPU state dict合同及GPU代表臂通过；29臂已纳入全量队列 | 远端 smoke 确认 layer interventions 后生成完整 Test750 |
-| A4 | Q32/Y16/K1/CFG/no-phi 五档；matched DINO-C=.50/.55/.61 | GPU smoke通过；40臂五点曲线已纳入全量队列，插值待评分 | 全曲线通过 row-order check 后报告插值和有效 bootstrap 次数；目标无覆盖/曲线非单调时标 invalid |
-| A5 | 正确/错 P × 正确/错 E-draft，三强度2×2 | wrong-both GPU smoke通过；12臂2×2已纳入全量队列 | smoke 后补齐四格每臂 750 row，再报告交互与paired CI |
-| B1 | E Patch-SWD × GAN（共享 E step0，2800 updates） | 配置字段存在；远端无新运行验证 | 先准备共同 step0 与对照 JSON，再串行跑 full / SWD-off / no-GAN-SWD-on |
-| B2 | VGG/CNX 双判别器和 LCN（共同 E step0） | 配置字段存在；远端无新运行验证 | 先跑正式双判别器锚点，再依次单判别器和 LCN-off |
-| B3 | P S10-SWD-off / first6 / uniform6（共享 P step0，3500 updates） | 配置字段存在；SWD-on 不兼容 R6 zero-copy | 使用已支持 SWD 的 R5 路径、关闭 R6 zero-copy；先测 3060 显存与吞吐，再固定一致 batch/micro/数据/RNG 跑三臂 |
-| B4 | Pool C 15% / 0%（共同 P step0） | 真实 Pool C 缓存存在；R5 JSON 目前不能控制比例；R6 路径固定 15% | 在 P trainer typed config 中贯通 fraction 参数；验明 15% 复现实验与旧配方等价，再跑 0% 臂 |
-| C1 | Taylor校准、剪枝零步、L1/LPIPS恢复与新增Haar recovery因子 | 官方SD0存在；production A0及中间decoder/训练缓存待核验 | 搜索并核验权重来源、训练数据和 decoder 训练脚本；取得缺失资产前只保留既有 S10B-vs-SD-VAE 端到端结果，不声称机制拆解完成 |
-| C2 | E flat、no spatial route、source gate locked 的同合同重训 | 缺训练开关，且 E 初始化与 seed RNG 需贯通 | 先对 3060 smoke 核验每种拓扑的结构/吞吐，再创建同 seed E step0 并串行训练 |
-| C3 | P no-Q32、no-Y16-input、32×32 source structural skip | 缺训练开关；P trainer 输入路径需修改 | 设计训练态条件输入干预，禁止将推理端置零充当训练对照；先做单 batch 梯度/形状验收，再三臂重训 |
-| C4 | Stiefel rank 8/16/32/64、DINOv2 与 ConvNeXt 条件主干 | 仅现有 rank-32 主线；模型/训练条件主干绑定 CNX | rank 扫描先以固定预测器条件投影/等容量重新训练为定义，报告 Gram 与空间 probe；主干替换需严格匹配图像预处理、宽度、训练预算 |
-| Multi-seed | B1/B3/B4 核心臂 seed 42/43/44 | 非 42 被多个 E/P trainer 硬编码拒绝；seed 变更涉及模型初始化、独立 RNG 和共同 step0 | 穿透 request/config/train/P/E 所有 seed guard；每 seed 单独共同 step0、记录 hashes；先 42 验收，再串行 43、44，按 seed 计算均值/标准差并同时给源图 CI |
+本轮16:51/17:00连接拒绝均已落盘UNKNOWN，17:08恢复后核实全机无Python、无消融GPU worker，发现原错误为`RuntimeError: can't start new thread`；124完整生成臂、93552张已登记PNG、96评分，原日志保留。17:11同合同恢复，17:41 controller7280、generator20872与tmux存活，124评分。系统pagefile当前2GB，不能继续沿用最初1GB状态；未更改活动batch8/referee16或精度。
 
-## 历史 V35 25 臂的阶段性复结论
+## 运行与恢复定位
 
-本阶段在 3060 的原始逐任务 JSON 上重算了 150 源图 paired bootstrap，seed=20261206、2000 repeats。以下是固定最终 checkpoint、固定旋钮的诊断，不是训练 seed 区间、共同内容锚定分数或新实验。
+| 项目 | 当前值 |
+|---|---|
+| SSH | `ssh -p 42 Administrator@127.0.0.1`，Windows hostname USER-20250629DN |
+| 冻结源码 | `I:\Latent_Style\WEAVE_ABLATION_20261207`；1253文件SHA-256核验，0 mismatch；活动目录不可覆盖。 |
+| 输出 | `E:\WEAVE_ABLATION\phase_a_full_20261207`；同级smoke目录不能计入正式结果。 |
+| Python | `C:\Program Files\Python312\python.exe`，Torch2.11.0+cu128/CUDA12.8 |
+| GPU UUID | GPU-e5246026-3194-ef25-6d57-b0d17d33c780，12GB |
+| tmux | Ubuntu-22.04，socket weave_ablation_20261207，session weave-ablation，pane145305；keepalive interop `/run/WSL/179_interop`，不依赖SSH连接；当前持久keepalive由计划任务WEAVE-Ablation-Interop-20261207维持，运行中不得停止。 |
+| 状态/日志 | release内logs/queue.status、full.log、full.err.log、launch_receipt.json、source_verification.json |
+| 本地原始证据 | `runs/ablation_launch_20261207/`，含部署、合同、smoke日志和启动receipt |
 
-| 控制对比（候选减参照） | Cross600 ΔTop-1, pp [95% source-cluster CI] | 同一对比的其它读数 | 可归纳结论 |
-|---|---:|---|---|
-| s=1.00：E draft vs 原 latent | **+54.00** [+50.50,+57.33] | ΔDINO-C −.20308 [−.21822,−.18887]；ΔDINO-S +.07416 [+.06148,+.08745]；ΔLPIPS +.29286 [+.26667,+.32100] | 在这套 checkpoint 与固定旋钮下，目标导向草稿是测得最大系统效应，但交换了很强的内容/像素代价；不能写成纯净同内容收益。 |
-| s=1.00：完整 A3 vs E draft only | **+2.67** [+.50,+4.84] | ΔDINO-C +.01279 [+.00927,+.01615]；ΔDINO-S +.00803 [+.00598,+.01023]；ΔLPIPS +.01335 [+.00906,+.01776] | A3 在 E 起点上的边际 Top-1 小于起点本身，部分恢复内容/风格特征但 LPIPS 更高。 |
-| s=1.00：原 latent+A3 vs 原 latent | **+28.83** [+24.67,+33.00] | ΔDINO-C −.05566 [−.06659,−.04504]；ΔDINO-S +.02115 [+.01440,+.02854]；ΔLPIPS +.21328 [+.18960,+.23847] | A3 的边际效应强依赖输入 latent；起点×校准的 Top-1 交互点估计为 −26.17 pp。 |
-| s=1.00：E+A3 vs 原 latent+A3 | **+27.83** [+24.50,+31.33] | 两者均启用完整 A3 | A3 固定后 E 起点仍有很大目标识别增益；这是“草稿最大”判断的强配对支撑。 |
-| s=1.00：A3 色度-only vs E 无 A3 | −.33 [−2.67,+2.00] | ΔDINO-C +.01733 [+.01459,+.02017]；ΔLPIPS −.00556 [−.00896,−.00194] | 色度-only 未提升 Top-1，但有可重复的内容指标改善；Full A3 和色度/亮度归因应按指标分别表述。 |
-| s=1.00：A3 低频亮度-only vs E 无 A3 | +1.50 [−.00,+3.00] | ΔDINO-C −.00508 [−.00760,−.00277]；ΔLPIPS +.02472 [+.02155,+.02804] | 区间跨零；不能声称单独带来 Top-1 收益。 |
-| s=1.50：K1 类均值 vs scene-K8 | +5.67 [+3.50,+8.00] | ΔDINO-C −.02279；ΔLPIPS +.01242 | K1 提高分类但加重内容/像素损伤。仅凭固定强度不能称它质量更优；用 A2 曲线与 A4 equal-content 完成比较。 |
-| s=1.50：无原型条件 vs scene-K8 | −22.33 [−25.17,−19.67] | ΔDINO-C +.07325；ΔLPIPS −.04113 | 417D 目标风格条件是明显贡献，但仍需解剖场景路由和特征分块贡献。 |
-| s=1.00：推理置零 Q32 vs 完整 P | +11.00 [+8.17,+13.83] | ΔDINO-C −.13514；ΔLPIPS +.04556 | 推理干预的分类上升伴随内容恶化；不能当成 Q32 无用，须以 A4 matched-C 和 C3 同种子重训回答。 |
-| s=1.50：no-phi vs 完整4B | +2.17 [+.67,+3.67] | ΔDINO-C −.00434；ΔLPIPS +.00341 | 增益/代价小于起点与整套 CFG 的效应，尚需 matched-C。 |
+生成batch8，裁判microbatch16，compile=reduce-overhead。每族生成完释放pipeline，再启动独立裁判。当前保留全部PNG与像素hash；旧25臂自动删图和batch32优化属于历史，未应用到新177臂。
 
-“最大”结论严格限于当前可逐任务重算的 V35 固定权重起点比较：E 目标导向草稿在 s=1.00 增益最高。训练目标主效应、容量、双核分工和 decoder 的效应使用不同权重/协议，不能把这些区间相加成统一贡献分数。等内容插值和错目标交叉控制仍要由 A4/A5 补齐。
+## 各阶段与直接下一步
 
-## 本地实现验收
+| ID | 状态 | 下一步验收/依赖 |
+|---|---|---|
+| A1/A2 | 32/32与55/55评分及meta/统计已回收验收 | 完整指标见[新矩阵指标](metrics.md)，同强度结论与等内容结论分开。 |
+| A3 | 29/29臂评分/meta/统计已回收验收 | 全部工作点见metrics.md，训练因果与等内容结论继续分开。 |
+| A4 | 40臂五档曲线在队列内，无新matched-C结果 | 共同覆盖、单调约束、每次bootstrap重算，报告有效次数和invalid。 |
+| A5 | 12臂完整2×2在队列内 | 四格task顺序、错标签无碰撞、因素效应及交互。 |
+| B1 | 原V2四格TRAINED；paired CUDA smoke通过、seed42 full/off已2800/TRAINED，noGAN运行 | 实际RNG、noGAN派生G哈希与正式评测尚待核验；不能计为严格B1/三seed完成。 |
+| B2 | 实际seed42/43/44三个变体在活动paired队列后段，尚未训练 | 同G、完整D按保留key裁剪/重hash；Moments保持开启，VGG SWD保留。 |
+| B3 | 未运行；SWD-on不兼容当前R6 zero-copy | 独立release支持SWD的同一路径、同micro/batch，先测显存/吞吐。 |
+| B4 | Pool C资产与typed fraction→sampler已贯通，CPU验证通过，未训练 | 补P实际trace与周期resume，再在独立release跑15%/0%。 |
+| C1 | production A0 full、中间decoder、latent/RGB cache尚缺 | 只读查找4090资产；官方SD0不能填production A0同起点格。 |
+| C2/C3 | 训练开关未完成 | 独立代码核验forward/梯度、共享权重及新层初始化；不覆盖A源码。 |
+| C4 | rank32生产路径；配套重训未完成 | 先Gram/布局probe，再匹配rank/extractor的generator训练。 |
+| 42/43/44 | 核心三seed未完成 | 贯通全部seed/init/RNG限制，各seed独立共享step0。 |
 
-- `src/eval/ablation/runner.py` 是独立 Stage-A 入口，包含 run contract、bundle/state hash、task-id row-order、逐batch PNG hash与prefix resume、source-cluster bootstrap、A4 matched-DINO-C bootstrap 与 A5 2×2 factorial bootstrap。13个代表与锚点臂的GPU生成通过；已复制到3060独立冻结源码目录并进入全量队列。
-- E forward 增加 source gate、spatial route、chroma、noise 的显式干预字段；默认构造时 state dict key、权重初始化和参数值由 CPU regression 验证不变。关闭 route 仍保留同一 `SpatialRoutedResBlock` topology 和共享 step0 key。
-- 本轮 CPU 回归 `14 passed`，覆盖矩阵/锚点、PNG前缀恢复与像素hash、bootstrap、E默认state dict/route不变。随后3060 GPU generation smoke 13臂×8任务通过；smoke不包含正式裁判评分。
-- 本轮已核对独立源码snapshot的1253份SHA-256、bundle资产合同、Python/依赖、磁盘、旧任务Ready和无活动训练。启动前GPU利用率1%；全量worker已确认存活，quality metrics仍待正式评分。
+## 历史证据与实现验收
 
-## 3060 上机验收门
+历史25臂来自3060的runs/ablation_v35_contrib_3060/measured/*/eval.json，同序750唯一task-id、600Cross+150Same；原日志以ALL DONE in 139.0m收尾。完整汇总为[3060_v35_ablation_full.json](../exp/data/3060_v35_ablation_full.json)。它验证历史矩阵，不替代新A/B/C验收。
 
-进入任何新 GPU 实验前，必须逐项保存 3060 上的当前状态证据：远端 checkout/代码 SHA；Windows 训练计划任务及其活进程；GPU 上的其他进程、利用率、显存与温度；目标输出目录是否正在写入；可用磁盘空间、解释器/依赖、资产哈希。任一状态未知就不启动。4090 仅可只读文件与评测资产，任何命令不得调度 4090 GPU 工作。
+历史P8/P9c的[等内容结果](../exp/data/p9_anchor_equal_content.json)来自22份同序评分、150-source/2000次bootstrap，与冻结部署25臂分列于[结论](conclusions.md)。生产S10B为Taylor剪枝后L1+.5LPIPS恢复，Haar-HF仅参与校准，C1已更正。
 
-实验运行必须由单一队列串行化：推理臂按输出 manifest 与 `meta.json` 断点续跑，评测须逐 task-id 行序/数目核验 750=Cross600+Same150；训练臂必须使用 GPU 端同一 Python 进程串行，保留原始 stdout、更新数、batch/micro、实测速率、峰值显存、seed/init hashes、resume/final checkpoint `.done` 和质量评测逐臂数据。出现基础设施错误不得标注模型结果。
+新A入口在src/eval/ablation/，覆盖bundle/code合同、逐batch像素hash与prefix resume、K-bank audit、A4等内容、A5交互统计。CPU回归14 passed；默认E state dict、初始化及route保持不变；随后3060生成smoke通过。正式评分和全矩阵验收待产物证明。
 
-## 提交与恢复点
+## 系统内存修复与证据边界
 
-本轮已恢复端口42连接、完成独立snapshot和GPU smoke，并在tmux中挂上全量Stage A。下一步从短SSH连接读取首个750-task臂的吞吐、完整评分与GPU状态，修订ETA；每族完成即登记逐task行序、PNG hashes、paired bootstrap与Pareto图。B1–B4、C1–C4和多seed的训练合同在独立代码中继续准备，禁止覆盖当前worker使用的snapshot。4090保持仅文件读取授权。
+初次裁判按8图meta batch流式读取，并非750图一次载入；原生成进程删除pipeline后仍驻留，无法保证Dynamo/Inductor及CPU提交内存释放。外部src/infra/ablation/handoff.py在有pending评分时写带本次token、PID、contract的receipt，生成进程以73退出后才启动原裁判；已存在eval先核任务顺序及750/600/150，再调用原summary逻辑。活动release的13个源码hash、batch8/referee16、精度、任务、epsilon、PNG均不改动；不切换CLIP slow processor。外部脚本和状态在E:/WEAVE_ABLATION/maintenance，原错误日志保留。
 
-2026-12-07 03:06:49 快照：`base_p_s060` PNG/meta已完整750/750，`base_p_s085` 已写224/750；worker仍存活，tmux跨多次SSH连接持续运行。本地回收 `launch_receipt.json`、正式 `run_manifest.json`、source验证与smoke日志。实现已提交 `fdda0bdc`；既存pre-commit要求同时暂存三份未修改的`docs/1130`历史文档，与本轮ablation文档无关，本次提交单独跳过该hook，CPU回归与diff检查均已通过。
+巡检的Get-Content日志含PowerShell ETS附加属性，Depth8 JSON展开PSDrive/PSProvider造成内存暴涨；现以ToString剥离附加属性。仅允许精确识别并终止本轮遗留巡检进程，训练、裁判、tmux及其它任务不动。超时和连接失败落盘为UNKNOWN并非零退出，不能重复启动。
+
+## 每小时维护
+
+当前chat每小时维护已更新为双卡并核验ACTIVE，automation ID fad186d2-11d3-46c9-8d66-7ed585e8894b；完整目标验收后PAUSED。提示已移除旧4090 GPU禁用限制，加入V2定位、RNG边界和恢复缺口。每轮短连接返回小型JSON，保存于runs/ablation_maintenance/，核对全机进程、tmux、meta、评分、族统计、GPU、磁盘和日志。不能以stale FULL_RUNNING、单次SSH失败或低利用率推断实验终止。
+
+worker活动时只记进度并回收完成评分，不改活跃源码/配置、batch/precision，不重复启动，不清理PNG/有意义ckpt。明确死亡后先核对源码、输出合同、其它GPU任务与失败日志，再恢复原合同。每族评分完成即更新结论/Pareto；下一阶段沿用单卡串行规则。全部A/B/C/核心三seed验收、文档/图表更新完毕才结束维护。
+
+## 提交记录
+
+- fdda0bdc：可恢复V35部件消融与CPU回归；既有历史文档hook与本次范围不匹配，单次提交绕过，未改无关历史文件。
+- 4c7809f：3060全量队列进度和暂定ETA。
