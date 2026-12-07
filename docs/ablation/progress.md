@@ -1,6 +1,16 @@
 # CLEAVE 消融进度
 
-最新人工核验：2026-12-07 22:30（Asia/Shanghai）。自动快照见`runs/ablation_maintenance/latest.json`；快照之后的状态以再次远程读取为准。
+最新人工核验：2026-12-07 23:09（Asia/Shanghai）。A自动快照见`runs/ablation_maintenance/latest.json`；正式B快照见`runs/ablation_maintenance/trained/latest.json`。快照之后的状态以再次远程读取为准。
+
+## 23:09 用户让出4090，3060正式B继续
+
+用户要求停止我们在4090上的任务，覆盖此前4GiB空闲启动授权。E controller、当前seed43 noGAN worker和P等待启动器已停止，两个专用tmux已关闭；23:09:52核消融GPU进程消失，GPU利用率0%，空闲20851MiB，只有山水与DiT两个推理GPU进程。未操作两个服务。维护automation已禁止4090自动重启；此前E完成时刻和P训练ETA失效，后续训练等待用户重新授权。
+
+E已完成seed42七臂及seed43 full/SWD-off，累计9/21 TRAINED；seed43 noGAN中断并保留23:05周期resume.pt，已核2600成功更新及SHA，不能算训练完成。P0/12，全部冻结release与有效checkpoint保留。23:17复核空闲20073MiB，仅两个推理GPU进程；3060真实worker9532已进入第四权重生成，11250 PNG、0 eval。
+
+3060正式B首批已在22:57真实启动，覆盖seed42 B1四格的online/fixed994八权重、每权重五工作点，共40×750。八份CPU预检均成功，原A1253文件加trained6文件形成1259冻结源码；锁定24裁判权重/缓存/预处理SHA。23:00真实Python8900、GPU100%/5837MiB、累计1636 PNG，生成尚未等于评分。新tmux为weave_ablation_trained_e_20261207/weave-trained-e；新release为I:\Latent_Style\WEAVE_ABLATION_EVAL_20261207，输出E:\WEAVE_ABLATION\trained_e_b1_seed42_20261207。先八个独立生成进程全部退出，再八个独立评分进程，batch8/referee16/reduce-overhead与CSD FP32权重口径固定。只读巡检入口为`python src/infra/ablation/trained/monitor.py`。
+
+回收时逐checkpoint核run_manifest、PNG/meta、eval/summary/score_receipt、generation receipt与trained_summary；750同序、600+150及标签/hash之外，须显式检查全部指标finite。评分组时间按组去重，生成seconds_this_invocation含准备/编译，不作为中断前累计成本。全A证据和报告已精确提交f331f574，首批B评分与全B/C尚未完成。
 
 ## 22:30 恢复后续消融，保留4GiB余量
 

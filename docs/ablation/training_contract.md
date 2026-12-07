@@ -1,8 +1,14 @@
 # B/C训练合同与恢复记录
 
-更新：2026-12-07，Asia/Shanghai。用户本轮授权4090参与消融；3060继续原A队列，各GPU内部串行。旧“4090只读”边界由此次授权覆盖，常驻服务不得停止。
+更新：2026-12-07 23:18，Asia/Shanghai。用户最新要求停止4090消融让出GPU；3060正式B评测继续，常驻推理服务不得操作。
 
-## 22:30 现行显存与接续合同
+## 23:09 让出4090的现行合同
+
+E worker及E/P调度已停止，两个专用tmux已关闭，禁止自动恢复4090训练/评测/CUDA smoke，等待用户重新授权。E9/21 TRAINED，seed43 noGAN中断，周期resume.pt核2600成功更新、401202441字节、SHA-256 b7d1ea467345ff5141411cf83297cd2be480abbbc33b82f0a5047d004220d401；原status仍RUNNING，仅为中断前状态，不能当作完成或当前worker证据。P0/12，冻结源码/config与有效权重保留。23:17复核GPU仅两个推理进程，free20073MiB。
+
+3060八独立checkpoint请求均通过CPU合同验证，1259冻结源码和24裁判文件SHA锁定；全部生成进程退出后才独立评分，online/fixed994分别报告。23:17累计11250 PNG、0 eval，当前生成第四权重。矩阵验收须额外核所有逐任务指标finite；评分成本按组去重，不能以trained_summary状态或重复group_scoring_seconds宣称完成或累计耗时。
+
+## 22:30 历史显存与接续合同（已被23:09让卡要求覆盖）
 
 用户澄清4090仅需留至少4GiB空闲、可启动后续消融，覆盖下方21:56固定占用上限。E原controller已恢复，seed43 full完成、SWD-off运行；两个推理服务不操作，最新free7170MiB。P仅替换未训练的等待启动器，冻结1272源码/config SHA不变；新socket weave_ablation_paired_p_guarded_20261207/session weave-paired-p，外部资源脚本位于/root/Workspace/WEAVE_ABLATION_MAINTENANCE_20261207/resources/。每P CUDA worker从当前free扣除4096MiB及512MiB余量设置allocator fraction，--check跳过CUDA，子训练进程递归使用相同wrapper；不改变数学、batch或精度。CPU预算/--check fixture、远端CPU--check、bash语法和简化检查通过；实际CUDA预算receipt和吞吐须在E21后的P smoke/正式训练中核验。继续巡检实际整卡free，不能把allocator fraction称硬件隔离。
 
