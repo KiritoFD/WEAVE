@@ -2,7 +2,17 @@
 
 更新：2026-12-07，Asia/Shanghai。用户本轮授权4090参与消融；3060继续原A队列，各GPU内部串行。旧“4090只读”边界由此次授权覆盖，常驻服务不得停止。
 
+## 22:30 现行显存与接续合同
+
+用户澄清4090仅需留至少4GiB空闲、可启动后续消融，覆盖下方21:56固定占用上限。E原controller已恢复，seed43 full完成、SWD-off运行；两个推理服务不操作，最新free7170MiB。P仅替换未训练的等待启动器，冻结1272源码/config SHA不变；新socket weave_ablation_paired_p_guarded_20261207/session weave-paired-p，外部资源脚本位于/root/Workspace/WEAVE_ABLATION_MAINTENANCE_20261207/resources/。每P CUDA worker从当前free扣除4096MiB及512MiB余量设置allocator fraction，--check跳过CUDA，子训练进程递归使用相同wrapper；不改变数学、batch或精度。CPU预算/--check fixture、远端CPU--check、bash语法和简化检查通过；实际CUDA预算receipt和吞吐须在E21后的P smoke/正式训练中核验。继续巡检实际整卡free，不能把allocator fraction称硬件隔离。
+
+## 21:56 历史显存上限（已被22:30澄清覆盖）
+
+当前4090消融瞬时占用12944MiB；山水1448MiB、另一个DiT推理进程2682MiB。仅操作本消融controller，两个服务不得发信号、重启或改配置；新启动不得超过12944MiB消融预算。E初始化历史max_memory_allocated为14.545GiB，高于当前占用，所以旧自动队列不能未经预算验证直接接续。21:56 SIGSTOP自己的E controller2365433与P等待shell2366440，当前E worker2370969继续完成seed43 full，未暂停训练worker；仅在独立release满足峰值预算后恢复排队，禁止把挂起controller当作故障重复启动。P尚未通过CUDA，等待shell不计训练。
+
 ## B1当前运行
+
+22:00补核：E controller2365433已确认T，worker2370969仍R且1200/2800；P shell2366440为S等待，SIGSTOP未核为T，仍受存在的E controller阻止自动接续。恢复时以实际进程状态为准。
 
 独立冻结release为`/root/Workspace/WEAVE_ABLATION_TRAIN_20261207_V2`，1263文件哈希已核；输出为release内`runs/ablation_training_20261207`。tmux socket `weave_ablation_train_20261207`、session `weave-b1`；Python `/opt/conda/envs/cu121/bin/python`，Torch2.5.1+cu121，GPU UUID `GPU-479cbf27-7957-1ecf-37ed-b31fd8efa3ab`。既有山水服务容器PID2172178与宿主PID1156581已匹配，常驻约1.4GB显存，未停止。
 
@@ -35,3 +45,11 @@ V1在2步smoke的初始化阶段因R5错误引用空R4 recipe而失败，未进�
 CPU验收：32项既有训练回归通过；实际E sampler四格×5步配对、42/43/44区分、恢复按step重建、D子集strict加载及final补齐fixture通过。P Pool C比例已贯通typed配置/wrapper；0%不读该资产，15%保留原比例，B3/B4尚未排入当前E队列。CUDA smoke2和首两臂实际训练已通过；seed42 full/off各2800更新，共同init hash为`4a253f77f7061e79eb4b3ed7573452be3168ddc177a1ac43f9ed684db835acca`，resume_final step2800、online及六EMA字节SHA存于本地`runs/ablation_maintenance/paired_final_20261207T2000.json`。完整跨臂trace和Test750仍待验收，训练完成不能写成B/三seed完成。
 
 P实际trace尚未写磁盘，周期resume为`<arm>_resume.pt`而wrapper尚未选择它；下一独立P release须补两项，再挂每seed full(first6+PoolC15)/SWD-off/uniform6/PoolC0各3500更新。当前E活动release不修改。
+
+## 21:10训练及P接续核验
+
+paired E seed42四格已2800/TRAINED；resume_final step2800、online/fixed994文件SHA与1269源码SHA复核并回收，正式raw-RGB质量评分待做。full/off日志step1/400/800/1200/1600/2000/2400/2800数据/最后micro噪声hash一致；E trace不覆盖有效batch全部noise。B2 VGG-only实测约.484秒/更新，20:55真实worker2366729/controller2365433及GPU存活；山水服务保留。
+
+P已部署独立release `/root/Workspace/WEAVE_ABLATION_PAIRED_P_20261207`（1272源码SHA已核），输出runs/ablation_paired_p_training_20261207，tmux socket weave_ablation_paired_p_20261207/session weave-paired-p。20:17启动shell2366440，20:55仍WAIT_FOR_PAIRED_E；E21全部TRAINED、规范化请求、step2800及online/六EMA检查通过后才自动check、CUDA smoke2和12臂长队列。每seed42/43/44为B3 full（SWD-on first6 PoolC15）、SWD-off、uniform6及B4 PoolC0，各3500更新、batch128/micro32/BF16；online/六EMA保留。P CUDA和实测ETA尚待。
+
+CPU32回归、full-batch实际trace/采样、周期resume与step3500序列化中断→final补齐→verify_trained通过。Pool15 self计数28/18/18/18/27，Pool0为33/21/21/21/32；共同109个self前缀按相同RNG抽样，保留ER/Uki原1.5×权重，Pool0不读取无关锚点资产。P变体默认全路径相同batch/precision，未切换R6 zero-copy。生产代码提交3a18d7e9，不覆盖当前E release。

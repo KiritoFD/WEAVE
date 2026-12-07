@@ -1,10 +1,28 @@
 # CLEAVE 消融进度
 
-最新人工核验：2026-12-07 20:00（Asia/Shanghai）。自动快照见`runs/ablation_maintenance/latest.json`；快照之后的状态以再次远程读取为准。
+最新人工核验：2026-12-07 22:30（Asia/Shanghai）。自动快照见`runs/ablation_maintenance/latest.json`；快照之后的状态以再次远程读取为准。
+
+## 22:30 恢复后续消融，保留4GiB余量
+
+用户澄清4090只需保留至少4GiB空闲，可启动后续消融，覆盖21:56的固定显存上限。22:20恢复原E controller，未重启已完成臂；seed43 full已2800/TRAINED，SWD-off真实worker2372559在22:30达到800/2800、.513秒/更新，E21累计8完成/1训练/12待启动。最新GPU实际free7170MiB，消融12760MiB，山水1448MiB、DiT2672MiB，两个服务未操作。
+
+P未训练的旧等待shell已替换成外部资源启动器；新socket weave_ablation_paired_p_guarded_20261207/session weave-paired-p、pane2373851，22:29:55记录WAIT_FOR_PAIRED_E_WITH_4GIB_RESERVE。1272冻结源码SHA全核一致；每P worker按当前free减4096MiB余量及512MiB上下文余量设置PyTorch allocator cap，保留batch128/micro32/BF16和原请求。预算保护已通过CPU fixture、远端CPU--check与bash语法核验，P CUDA及训练仍待E21完成后自动接续；显存预算不是硬件隔离，维护继续检查整卡实际free。启动证据见runs/ablation_maintenance/resource_guard_launch_20261207.json。
+
+E余量实测预算约4.5–5.5小时，预计12月8日03–04时训练结束；P12纯训练暂估6–10小时，尚未实测。正式评分和C另计，完整目标仍未完成。
+
+## 21:56 历史显存边界与进展（已被22:30澄清覆盖）
+
+用户要求4090消融显存不高于当前占用，禁止触碰另一个推理进程。两次nvidia-smi核当前消融占12944MiB（12.64GiB），山水1448MiB、DiT2682MiB，GPU总17108MiB；两个推理进程均保留。训练器历史E峰值14.545GiB是另一口径，且高于当前占用，不能作为后续扩大显存授权。21:56暂挂起自己的E controller与P等待启动器，当前seed43 E worker继续训练；后续须先满足12944MiB预算再接续，不修改活动训练源码、batch或精度。
+
+E seed42的B1四格与B2三格全部2800/TRAINED，纯训练分钟分别24.47/23.79/20.64/20.32/22.59/23.32/24.71，合计159.84分钟；新正式E21为7完成、1在跑、13未启动。seed43 full于21:48启动，21:55实际日志800/2800、.520秒/更新。P12仍未开始CUDA或训练。3060连接正常，原A177/177完整且无训练/评分worker，当前桌面315MiB；B正式评测入口CPU验证完成，但40首批工作点尚未启动。
+
+22:00复核E controller为T，当前E worker为R且日志1200/2800、.525秒/更新；P shell实际为S等待，并非确认T，存在的E controller仍阻止它接续。两个推理服务继续存活、消融显存12944MiB。挂起的是E后续调度，当前臂没有暂停。
+
+按seed42全七臂的实测速率，E剩余约5–6小时，显存门通过并恢复后才适用；P12暂列6–10小时历史预算，首臂实测前不是确认ETA。B21 E+12 P、online/fixed994各五工作点，共330×750=247500条正式评分，按A生成/评分实测暂估3060需12–16小时，可与4090训练并行；显存门及时通过时，B完整质量验收暂估12月8日下午至晚间。C2/C3的27配置、CPU接线/梯度/加载器验证已完成，尚缺source32缓存身份与Test750输入接线、CUDA和真实训练/评分；C1生产A0资产、C4匹配重训仍缺，完整计划没有可信确定完成时间。
 
 ## 当前状态
 
-**新A的baseline9+A1 32+A2 55+A3 29共125臂已回收并验收；3060已有165完整生成臂，正在评分A4。4090原scratch四格全部TRAINED；实际seed42/43/44的21臂B1/B2长队列已通过CUDA smoke并运行，seed42 full/off已TRAINED。** B3–B4、C及三seed训练/评分未完成，完整目标仍以[计划](plan.md)为准。4090 GPU使用权限来自用户新增授权；常驻山水服务保持运行。
+**新A全部177/177臂已回收验收：baseline9+A1 32+A2 55+A3 29+A4 40+A5 12，132,750条评分；A4/A5统计已精确复算，Pareto更新。3060原A controller正常结束，暂无A worker。4090实际三seed E队列正在运行，seed42 B1四格已TRAINED；B2 VGG-only在20:55达2000更新。P每seed四臂、共12臂已部署tmux等待E21全部完成。** B/C及三seed正式质量评测未完成，完整目标仍按[计划](plan.md)。
 
 | 层级 | 已核验状态 |
 |---|---|
@@ -52,12 +70,12 @@
 |---|---|---|
 | A1/A2 | 32/32与55/55评分及meta/统计已回收验收 | 完整指标见[新矩阵指标](metrics.md)，同强度结论与等内容结论分开。 |
 | A3 | 29/29臂评分/meta/统计已回收验收 | 全部工作点见metrics.md，训练因果与等内容结论继续分开。 |
-| A4 | 40臂五档曲线在队列内，无新matched-C结果 | 共同覆盖、单调约束、每次bootstrap重算，报告有效次数和invalid。 |
-| A5 | 12臂完整2×2在队列内 | 四格task顺序、错标签无碰撞、因素效应及交互。 |
+| A4 | 40/40臂及24等内容估计已验收 | 每比较2000/2000有效；统计精确复算、指标/Pareto已更新。 |
+| A5 | 12/12臂及三工作点2×2已验收 | 四格/效应/交互从原始评分精确复算；同族正确格独立。 |
 | B1 | 原V2四格TRAINED；paired CUDA smoke通过、seed42 full/off已2800/TRAINED，noGAN运行 | 实际RNG、noGAN派生G哈希与正式评测尚待核验；不能计为严格B1/三seed完成。 |
 | B2 | 实际seed42/43/44三个变体在活动paired队列后段，尚未训练 | 同G、完整D按保留key裁剪/重hash；Moments保持开启，VGG SWD保留。 |
-| B3 | 未运行；SWD-on不兼容当前R6 zero-copy | 独立release支持SWD的同一路径、同micro/batch，先测显存/吞吐。 |
-| B4 | Pool C资产与typed fraction→sampler已贯通，CPU验证通过，未训练 | 补P实际trace与周期resume，再在独立release跑15%/0%。 |
+| B3 | P12独立release已部署，WAIT_FOR_PAIRED_E | first6 full/SWD-off/uniform6各三seed；E21后自动check→CUDA smoke2→串行长跑。 |
+| B4 | P12包含每seed PoolC0，正式15%复用B3 full | CPU full-batch trace/周期resume/final补齐已验证；CUDA和真实训练/评分待。 |
 | C1 | production A0 full、中间decoder、latent/RGB cache尚缺 | 只读查找4090资产；官方SD0不能填production A0同起点格。 |
 | C2/C3 | 训练开关未完成 | 独立代码核验forward/梯度、共享权重及新层初始化；不覆盖A源码。 |
 | C4 | rank32生产路径；配套重训未完成 | 先Gram/布局probe，再匹配rank/extractor的generator训练。 |
@@ -87,3 +105,13 @@ worker活动时只记进度并回收完成评分，不改活跃源码/配置、b
 
 - fdda0bdc：可恢复V35部件消融与CPU回归；既有历史文档hook与本次范围不匹配，单次提交绕过，未改无关历史文件。
 - 4c7809f：3060全量队列进度和暂定ETA。
+
+## 21:10完整A验收与下一执行阶段
+
+20:55远端核身份/13源码hash一致、177完整生成臂、132750登记PNG、177份eval及6份族统计，末日志为PHASE A CONTROLLER DONE，全机A worker已退出。原queue.status仍是旧状态，因此不沿用它判断失败；本地monitor已结合真实worker/完整计数/结束receipt修正判定，并显式UTF-8读JSON。回收361份文件后collector验收177臂；A4 matched-C及A5三组2×2从原始eval精确复算，未覆盖/失败项没有被删。
+
+4090 20:55真实controller2365433、B2 VGG-only worker2366729存活，GPU94%/14413MiB；E seed42 B1四格已2800/TRAINED，resume_final step及online/fixed994 SHA已核并回收供正式评测。full/off step1/400/800/1200/1600/2000/2400/2800 trace相同；全四格配对仍复核，E噪声字段仅last_micro_only。
+
+P独立release `/root/Workspace/WEAVE_ABLATION_PAIRED_P_20261207` 已核1272源码SHA，socket weave_ablation_paired_p_20261207/session weave-paired-p，shell2366440在WAIT_FOR_PAIRED_E。12臂为42/43/44各B3 full/SWD-off/uniform6与B4 PoolC0，3500更新、batch128/micro32/BF16、online/六EMA，保留共同109个self前缀及ER/Uki 1.5×采样权重；E21全部TRAINED且final合同通过才自动check/CUDA smoke2/长队列，等待不等于训练开始。P尚无真实速度，ETA另计。
+
+代码已精确提交3a18d7e9；旧precommit仅因未改的docs/1130历史文档拒绝，按用户禁止历史文件阻塞提交的要求，该次使用临时core.hooksPath=，未改hook或历史文档。下一步在独立3060 release复用正式raw-RGB/Test750/A0/S10协议评测新训练online/fixed994；不使用旧cached-latent路径冒充正式验收。E21仍暂估12月8日02–05时训练结束，正式评分及P/C另计。
