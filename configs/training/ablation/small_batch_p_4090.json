@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "run_name": "B3_full_seed42",
+  "cores": ["P"],
+  "device": "cuda:0",
+  "output_dir": "runs/ablation_small_batch_p_20261208",
+  "evaluate": false,
+  "scratch": true,
+  "seed": 42,
+  "shared_init_dir": "runs/ablation_small_batch_p_20261208/init_seed42",
+  "p": {
+    "updates": 3500,
+    "lr": 0.0003,
+    "batch_size": 64,
+    "micro": 16,
+    "seed_offset": 0,
+    "checkpoint_interval": 200,
+    "disable_s10_swd": false,
+    "swd_policy": "first6",
+    "pool_c_fraction": 0.15,
+    "paired_rng": true,
+    "ema_weights": ["fixed_990", "fixed_994", "fixed_996", "fixed_998", "fixed_999", "ramp_998"]
+  },
+  "assets": {
+    "convnext": "@weights/convnext_tiny-983f1562.pth",
+    "vgg16": "@weights/vgg16-397923af.pth",
+    "s10": "deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt",
+    "pool_c": "runs/v28_unified/pools/pool_C.pt"
+  }
+}

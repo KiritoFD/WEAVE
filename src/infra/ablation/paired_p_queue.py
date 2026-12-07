@@ -92,7 +92,6 @@ def main() -> None:
     base = json.loads(args.config.read_text(encoding="utf-8"))
     assert base["cores"] == ["P"] and base["scratch"] and not base["evaluate"]
     assert base["p"]["paired_rng"] and base["p"]["updates"] == 3500
-    assert base["p"]["batch_size"] == 128 and base["p"]["micro"] == 32
     assert base["p"]["pool_c_fraction"] == .15 and base["p"]["swd_policy"] == "first6"
     assert base["p"]["disable_s10_swd"] is False
     fixed_assets = ("runs/v18/cache/ccf_pool_cache.pt", "runs/v32_nodino/cache/cnx_stiefel_cache.pt",

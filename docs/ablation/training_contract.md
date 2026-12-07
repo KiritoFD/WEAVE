@@ -1,10 +1,25 @@
 # B/C训练合同与恢复记录
 
-更新：2026-12-07 23:18，Asia/Shanghai。用户最新要求停止4090消融让出GPU；3060正式B评测继续，常驻推理服务不得操作。
+更新：2026-12-08 00:38，Asia/Shanghai。用户重新授权4090并要求缩小batch，覆盖下方23:09禁令；两个推理服务仍不得操作，4090保留至少4GiB空闲。
+
+## 12月8日统一小batch合同与实际启动
+
+原seed43 noGAN从已核SHA的2600断点按原batch96/micro32配方恢复，于00:30完成2800/TRAINED；原E大batch结果累计10/21，源码、配置、resume及online/六EMA全部保留。原队列与原P启动器不恢复；这些结果与新合同分列。
+
+| 队列 | 新合同 | 独立release / 输出 |
+|---|---|---|
+| E B1/B2 × seed42/43/44，21臂 | batch32 / micro32 / pixel4；2800更新、BF16、原EMA及loss规则 | `/root/Workspace/WEAVE_ABLATION_SMALL_BATCH_E_20261208` / `runs/ablation_small_batch_e_20261208` |
+| P B3/B4 × seed42/43/44，12臂 | batch64 / micro16；3500更新、LR=.0003、BF16、原EMA及loss规则 | `/root/Workspace/WEAVE_ABLATION_SMALL_BATCH_P_20261208` / `runs/ablation_small_batch_p_20261208` |
+
+新E由原1269文件冻结源码复制，仅新增配置，1270文件逐项SHA通过；新P由1272文件冻结源码复制，仅新增配置并移除队列batch128/micro32硬编码，typed config仍检查正数与整除，1273文件逐项SHA通过。没有复制共享checkout中的在制模型/C实现修改，也没有覆盖旧活动源码。部署证据及配置SHA见[data/trained_deployment/small_batch_20261208.json](data/trained_deployment/small_batch_20261208.json)。
+
+tmux socket `weave_ablation_small_batch_20261208` / session `weave-small-batch`，外部启动器 `.../WEAVE_ABLATION_MAINTENANCE_20261207/resources/small_batch.sh` 持独占gpu.lock。E CPUcheck及CUDA smoke2通过，smoke峰值14.043GiB；00:35进入正式B1_full_seed42，首400步日志为.362秒/更新。P CPUcheck已通过，CUDA smoke和12臂训练仅在E21全部成功退出后接续；等待不能写为已训练。每worker按当前free−4096−512MiB设置allocator cap，00:35全卡实际free6946MiB；该预算不是硬件隔离，持续核整卡free。
+
+E每臂latent样本曝光从268800减至89600，P从448000减至224000，均不是同曝光预算。冻结E源码确认像素/SWD/GAN仅使用**首micro前pixel4**，每更新像素监督数量不变；只有RNG trace的noise是last_micro_only，不得据此声称D使用最后micro。P PoolC15%的整数数量从19/109变为10/54，Y16逐micro归约也随micro变化；这些变化不是严格数值等价优化。新三seed内各因素严格使用同一新合同，分别报告新旧质量与成本，不能混算配对差或跨seed标准差。首400步只给局部更新速率，整体加速需加初始化、预处理、缓存装载和多EMA序列化，并计入新三seed重新训练成本。
 
 23:59部署补充：B1八权重40工作点已生成30000 PNG并进入独立评分；B2在全新release、独立maintenance/next_e_b2与tmux完成六权重30工作点CPU预检，等待B1全部生成/评分DONE。请求family/seed与预期权重数贯通；上游FAILED拒绝、接续前全机Python空闲/UUID核验、六生成全退出后六评分，原B1活动源码/config/queue不覆盖。B2只读取已训练的4090资产，未启动4090 CUDA。分组巡检快照分别保存，等待状态不算生成开始。
 
-## 23:09 让出4090的现行合同
+## 23:09 让出4090的历史合同（已被12月8日授权覆盖）
 
 E worker及E/P调度已停止，两个专用tmux已关闭，禁止自动恢复4090训练/评测/CUDA smoke，等待用户重新授权。E9/21 TRAINED，seed43 noGAN中断，周期resume.pt核2600成功更新、401202441字节、SHA-256 b7d1ea467345ff5141411cf83297cd2be480abbbc33b82f0a5047d004220d401；原status仍RUNNING，仅为中断前状态，不能当作完成或当前worker证据。P0/12，冻结源码/config与有效权重保留。23:17复核GPU仅两个推理进程，free20073MiB。
 

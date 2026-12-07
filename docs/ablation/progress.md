@@ -1,6 +1,14 @@
 # CLEAVE 消融进度
 
-最新人工核验：2026-12-07 23:59（Asia/Shanghai）。A自动快照见`runs/ablation_maintenance/latest.json`；正式B按组保存`runs/ablation_maintenance/trained/trained_e_b1_seed42_latest.json`及`trained_e_b2_seed42_latest.json`。快照之后的状态以再次远程读取为准。
+最新人工核验：2026-12-08 00:38（Asia/Shanghai）。A自动快照见`runs/ablation_maintenance/latest.json`；正式B按组保存`runs/ablation_maintenance/trained/trained_e_b1_seed42_latest.json`及`trained_e_b2_seed42_latest.json`。快照之后的状态以再次远程读取为准。
+
+## 12月8日恢复4090，统一缩小batch
+
+用户重新授权4090，覆盖下方历史停卡禁令；两个推理服务仍保留，整卡至少4GiB空闲。原seed43 noGAN按原batch96合同从2600恢复完成2800，00:30已TRAINED，原大batchE累计10/21。新E三seed21臂全部按batch32/micro32/pixel4、2800更新训练，保留旧结果并分列；新P三seed12臂统一batch64/micro16、3500更新。独立release各1270/1273文件SHA通过，P CPUcheck通过，E CUDA smoke2通过（14.043GiB），00:35正式E长队列已开始，首400步.362秒/更新；此前大batch full约.52秒/更新只是局部对照，固定RGB4/初始化/EMA成本使总wall不能按batch比例推断。
+
+长队列在tmux `weave_ablation_small_batch_20261208/weave-small-batch` 内串行执行E21→P smoke2→P12。外部gpu.lock与每worker allocator预算保护，00:35核free6946MiB；两推理服务未发信号、未重启、未改配置。新小batch训练曝光降低，因此旧10臂不补入新三seed，完整质量矩阵仍未验收；详情见[训练合同](training_contract.md)。小时维护已恢复双卡并保留失败时停止接续的规则。
+
+3060于00:25核B1已经25/40点评分、30000 PNG，真实worker2128正在noGAN+SWD-off online评分；B2仍WAIT_FOR_UPSTREAM、0 PNG/0 eval，正常等待。原release/config与正式batch8/referee16口径不变，未重复启动。新小batch权重后续通过CPU导出及独立release追加到3060串行队列，不能混用旧权重路径。
 
 ## 23:59 B1完成生成、B2等待同卡串行接续
 
