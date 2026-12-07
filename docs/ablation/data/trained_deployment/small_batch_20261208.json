@@ -1,0 +1,134 @@
+{
+  "checked_at": "2026-12-08T00:41:56.648282+08:00",
+  "old_e_resume": {
+    "status": "TRAINED",
+    "updates": 2800,
+    "resume_final_sha256": "02dece896b14971c8b4f9fc465af5cd56d75197945a6e585178e46ff9669311e",
+    "init_sha256": "5af10ed203d0dd4e6a9df707b9edaa7986ae50f56063eb54eed7e38c0dfa58ef",
+    "original_batch": 96,
+    "original_micro": 32
+  },
+  "new_releases": {
+    "E": {
+      "installation": {
+        "base": "/root/Workspace/WEAVE_ABLATION_PAIRED_20261207",
+        "release": "/root/Workspace/WEAVE_ABLATION_SMALL_BATCH_E_20261208",
+        "files": 1270,
+        "base_manifest_sha256": "02cdf544628eec8eac5301bafcc3dfe5050e277c1f2d6d4390b69e7d3250b82b",
+        "overlays": {
+          "configs/training/ablation/small_batch_e_4090.json": "40c879a3bdb42ca560a1c18df785d3d750c9e0d4b37c2f7843d96f0d90183092"
+        }
+      },
+      "request": {
+        "schema_version": 1,
+        "run_name": "B1_full_seed42",
+        "cores": [
+          "E"
+        ],
+        "device": "cuda:0",
+        "output_dir": "runs/ablation_small_batch_e_20261208",
+        "evaluate": false,
+        "scratch": true,
+        "seed": 42,
+        "shared_init_dir": "runs/ablation_small_batch_e_20261208/init_full_seed42",
+        "e": {
+          "updates": 2800,
+          "batch_size": 32,
+          "micro": 32,
+          "pixel_micro": 4,
+          "disable_patch_swd": false,
+          "disable_moment_matching": false,
+          "disable_gss": false,
+          "disable_lcn": false,
+          "include_gan_discriminator": true,
+          "include_vgg_discriminator": true,
+          "include_cnx_discriminator": true,
+          "checkpoint_interval": 200,
+          "ema_weights": [
+            "fixed_990",
+            "fixed_992",
+            "fixed_994",
+            "fixed_996",
+            "fixed_998",
+            "ramp_998"
+          ],
+          "paired_rng": true
+        },
+        "assets": {
+          "convnext": "@weights/convnext_tiny-983f1562.pth",
+          "vgg16": "@weights/vgg16-397923af.pth",
+          "s10": "deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt"
+        }
+      },
+      "source_manifest_sha256": "c835ddfae2d5fd536e55f9903214a4427f26c971dc5a4bdd7ad8ee93863f419f"
+    },
+    "P": {
+      "installation": {
+        "base": "/root/Workspace/WEAVE_ABLATION_PAIRED_P_20261207",
+        "release": "/root/Workspace/WEAVE_ABLATION_SMALL_BATCH_P_20261208",
+        "files": 1273,
+        "base_manifest_sha256": "aa26da1c4181cd11e529eae472b1146263f378f9b492d72ec22e498139f4cada",
+        "overlays": {
+          "src/infra/ablation/paired_p_queue.py": "7a4acc8847deee5f312ffb5b8e038ef0cf85d1bae27a673c7ecdde40730b665e",
+          "configs/training/ablation/small_batch_p_4090.json": "f9762a51fdd34c65f084b60eef8e70e4d4beb59d00f82d4415308c134dff2792"
+        }
+      },
+      "request": {
+        "schema_version": 1,
+        "run_name": "B3_full_seed42",
+        "cores": [
+          "P"
+        ],
+        "device": "cuda:0",
+        "output_dir": "runs/ablation_small_batch_p_20261208",
+        "evaluate": false,
+        "scratch": true,
+        "seed": 42,
+        "shared_init_dir": "runs/ablation_small_batch_p_20261208/init_seed42",
+        "p": {
+          "updates": 3500,
+          "lr": 0.0003,
+          "batch_size": 64,
+          "micro": 16,
+          "seed_offset": 0,
+          "checkpoint_interval": 200,
+          "disable_s10_swd": false,
+          "swd_policy": "first6",
+          "pool_c_fraction": 0.15,
+          "paired_rng": true,
+          "ema_weights": [
+            "fixed_990",
+            "fixed_994",
+            "fixed_996",
+            "fixed_998",
+            "fixed_999",
+            "ramp_998"
+          ]
+        },
+        "assets": {
+          "convnext": "@weights/convnext_tiny-983f1562.pth",
+          "vgg16": "@weights/vgg16-397923af.pth",
+          "s10": "deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt",
+          "pool_c": "runs/v28_unified/pools/pool_C.pt"
+        }
+      },
+      "source_manifest_sha256": "265ab06165adcea185c4e47927f3f6229c536de82e3484b3f45a9dd38954c72b"
+    }
+  },
+  "gpu": "uuid, memory.total [MiB], memory.used [MiB], memory.free [MiB], utilization.gpu [%]\nGPU-479cbf27-7957-1ecf-37ed-b31fd8efa3ab, 24564 MiB, 16894 MiB, 7190 MiB, 85 %\n",
+  "gpu_processes": "pid, process_name, used_gpu_memory [MiB]\n1156581, [Not Found], 1448 MiB\n3973803, [Not Found], 2524 MiB\n4007680, [Not Found], 12888 MiB\n",
+  "tmux": "2384589:0:bash\n",
+  "recent_step_logs": [
+    "[B1_full_seed42]    1/2 lat=0.4008 pix=0.2013 adv=0.000 D=1.159 gn=0.85 (2.536s/st)",
+    "[B1_full_seed42]    2/2 lat=0.3719 pix=0.3024 adv=0.000 D=1.610 gn=0.80 (1.454s/st)",
+    "[B1_full_seed42]    1/2800 lat=0.4008 pix=0.2013 adv=0.000 D=1.159 gn=0.85 (2.530s/st)",
+    "[B1_full_seed42]  400/2800 lat=0.3245 pix=0.1083 adv=0.261 D=0.030 gn=0.38 (0.362s/st)",
+    "[B1_full_seed42]  800/2800 lat=0.3197 pix=0.1768 adv=0.297 D=0.316 gn=1.28 (0.370s/st)"
+  ],
+  "limitations": [
+    "Different effective batch changes exposure and RNG; new and old cohorts separate.",
+    "P CPU check passed; CUDA and long training wait for E21.",
+    "E RGB/SWD/GAN uses first micro pixel4; trace noise last_micro_only.",
+    "Allocator budget is not a hardware partition."
+  ]
+}
