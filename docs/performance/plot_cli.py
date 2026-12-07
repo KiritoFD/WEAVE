@@ -7,6 +7,11 @@ import sys
 
 def run_standard(namespace: dict) -> None:
     """Keep the large historical plotting module below its source-size limit."""
+    if '--phase-a-results' in sys.argv:
+        from src.eval.reporting.ablation_pareto import render
+        position = sys.argv.index('--phase-a-results')
+        render(namespace, Path(sys.argv[position + 1]).resolve())
+        return
     if sys.argv[1:2] == ["--r6-1-results"]:
         from src.eval.reporting.r6_training import cli
         cli(namespace["REPO"], namespace["FIG_DIR"], sys.argv[2:])

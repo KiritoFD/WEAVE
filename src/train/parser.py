@@ -96,7 +96,8 @@ def validate_assets(request: TrainingRequest, root: Path) -> dict:
         if request.evaluate:
             passed_required.add("s10")
     if "P" in request.cores:
-        passed_required.add("pool_c")
+        if round(request.p.batch_size * request.p.pool_c_fraction):
+            passed_required.add("pool_c")
         fixed_required.add("cnx_bank")
         if not request.p.disable_s10_swd:
             passed_required |= {"convnext", "vgg16", "s10"}

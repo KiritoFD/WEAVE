@@ -69,6 +69,8 @@ class PCoreConfig:
     compile_mode: str = "none"
     cuda_graph: bool = False
     r6_zero_copy: bool = False
+    paired_rng: bool = False
+    pool_c_fraction: float = 0.15
     ema_weights: tuple[str, ...] = ()
 
     def validate(self) -> None:
@@ -109,8 +111,12 @@ class PCoreConfig:
             raise ValueError("P min_lr must be between zero and lr")
         if self.compute_dtype not in {"bf16", "fp32"} or self.compile_mode not in {"none", "model", "regional"}:
             raise ValueError("invalid P runtime precision or compile mode")
-        if any(type(value) is not bool for value in (self.channels_last, self.fused_adamw, self.cuda_graph, self.r6_zero_copy)):
+        if any(type(value) is not bool for value in (self.channels_last, self.fused_adamw, self.cuda_graph, self.r6_zero_copy, self.paired_rng)):
             raise TypeError("P runtime switches must be JSON booleans")
+        if not 0 <= self.pool_c_fraction <= 1:
+            raise ValueError("P pool_c_fraction must be in [0,1]")
+        if self.paired_rng and self.r6_zero_copy:
+            raise ValueError("paired RNG requires the R5 scratch path")
         if self.ema_weights and (len(self.ema_weights) != 6 or "fixed_996" not in self.ema_weights):
             raise ValueError("P EMA contract must select six tracks including fixed_996")
 
@@ -161,6 +167,7 @@ class ECoreConfig:
     compile_mode: str = "none"
     cuda_graph: bool = False
     r6_zero_copy: bool = False
+    paired_rng: bool = False
     ema_weights: tuple[str, ...] = ()
 
     def validate(self) -> None:
@@ -195,8 +202,10 @@ class ECoreConfig:
                 or not isinstance(self.include_gan_discriminator, bool)
                 or not isinstance(self.include_cnx_discriminator, bool)
                 or any(type(value) is not bool for value in
-                       (self.channels_last, self.fused_adamw, self.cuda_graph, self.r6_zero_copy))):
+                       (self.channels_last, self.fused_adamw, self.cuda_graph, self.r6_zero_copy, self.paired_rng))):
             raise TypeError("E loss and discriminator switches must be JSON booleans")
+        if self.paired_rng and self.r6_zero_copy:
+            raise ValueError("paired RNG requires the R5 scratch path")
         if self.ema_weights and (len(self.ema_weights) != 6 or "fixed_994" not in self.ema_weights):
             raise ValueError("E EMA contract must select six tracks including fixed_994")
         if self.micro <= 0 or self.batch_size % self.micro or not 0 < self.pixel_micro <= self.micro:
@@ -286,8 +295,13 @@ class TrainingRequest:
             raise ValueError("invalid evaluation, smoke, device or output settings")
         if type(self.smoke_steps) is not int or type(self.seed) is not int or not isinstance(self.scratch, bool):
             raise TypeError("smoke_steps/seed must be integers and scratch must be boolean")
-        if self.scratch and self.seed != 42:
+        paired = all((self.e if core == 'E' else self.p).paired_rng for core in self.cores)
+        if self.seed < 0:
+            raise ValueError("seed must be nonnegative")
+        if self.scratch and self.seed != 42 and not paired:
             raise ValueError("R5 shared scratch initialization currently requires seed=42")
+        if not self.scratch and (self.e.paired_rng or self.p.paired_rng or self.p.pool_c_fraction != .15):
+            raise ValueError("paired RNG and Pool C ablations require scratch=true")
         if any(not isinstance(name, str) or not name or any(c in name for c in '/\\.')
                for name in self.eval_weights):
             raise ValueError("eval_weights must contain path-safe weight names")

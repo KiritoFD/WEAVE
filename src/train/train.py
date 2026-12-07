@@ -19,6 +19,7 @@ E_EMA_SPECS = tuple({"name": f"fixed_{int(beta * 1000):03d}", "kind": "fixed", "
 
 def _recipe(request: TrainingRequest, core: str) -> dict:
     config = asdict(request.p if core == "P" else request.e)
+    config["seed"] = request.seed
     config["optimizer"] = config.pop("optimizer", "adamw")
     config["muon_scale"] = float(config.pop("muon_scale", 1.0))
     config["muon_momentum"] = float(config.pop("muon_momentum", 0.95))
@@ -76,10 +77,12 @@ def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path
         # exact train_ecore_nodino run_dir used by its atomic scratch resume.
         resume_dir = (run_root / "e" / "ecore" / request.run_name
                       if core == "E" else run_root / "p" / request.run_name)
-        # Prefer the most recent periodic resume; after clean completion only
-        # the immutable final full-state checkpoint may remain.
+        # Prefer the immutable final full-state checkpoint; otherwise discover
+        # the core-specific periodic resume before the historical generic name.
         resume_path = next((path for path in (resume_dir / ("resume_final.pt" if core == "E"
                                                              else f"{request.run_name}_final_resume.pt"),
+                                               resume_dir / ("resume.pt" if core == "E"
+                                                              else f"{request.run_name}_resume.pt"),
                                                resume_dir / "resume.pt")
                             if path.is_file() and path.stat().st_size > 0), resume_dir / "resume.pt")
         if core == "P" and request.p.archive_checkpoints and resume_path.is_file():
@@ -94,7 +97,7 @@ def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path
                 "updates", "lr", "batch_size", "micro", "betas", "weight_decay", "ema_decay",
                 "warmup_steps", "min_lr", "grad_clip", "seed_offset", "checkpoint_interval",
                 "disable_s10_swd")}
-            kwargs.update(pool_c_path=assets["pool_c"], r5_recipe=recipe,
+            kwargs.update(pool_c_path=assets["pool_c"], pool_c_fraction=cfg["pool_c_fraction"], r5_recipe=recipe,
                           r5_ema_specs=_selected_ema_specs(cfg["ema_weights"], "P"),
                           r5_init_path=init_path,
                           r5_resume_from=resume_path if resume_path.is_file() else None,

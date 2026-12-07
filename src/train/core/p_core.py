@@ -20,6 +20,10 @@ from src.train.core.support.r5_state import (
     restore_fixed_ema, state_sha256, update_shadow, validate_ema_specs,
     validate_explicit_resume, validate_resume_step,
 )
+from src.train.core.support.paired_rng import derive_seed, generator as paired_generator
+from src.train.core.support.paired_p_sampling import (
+    p_step_generators, paired_y16_augmentation, paired_p_indices, record_p_rng_trace,
+)
 from src.train.core.optim import (
     TailSWA,
     build_optimizer,
@@ -125,6 +129,8 @@ def _train_pcore_v34_impl(
     r4_pixel_cap_ratio: float = 0.25,
     r4_swd_rotate_groups: bool = False,
     r4_pool_c_fraction: float = 0.15,
+    r4_paired_rng: bool = False,
+    r4_seed: int = 42,
     r4_pool_synthetic_q_cache: str | Path | None = None,
     r4_pool_synthetic_q_fraction: float = 0.0,
     r4_coarse_noise_power: float = 2.0,
@@ -164,7 +170,7 @@ def _train_pcore_v34_impl(
 ) -> dict[str, Any]:
     """Train a V34 arm with shared data, updates, and loss objective, with 500-step atomic resume."""
     sanitize_cuda_env()
-    seed_all(SEED_V34 + seed_offset)
+    seed_all(derive_seed(r4_seed, "p_runtime") % (2**32) if r4_paired_rng else SEED_V34 + seed_offset)
     torch.backends.cudnn.allow_tf32 = True
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.backends.cudnn.benchmark = True
@@ -185,6 +191,10 @@ def _train_pcore_v34_impl(
         raise ValueError("coarse noise power must be positive")
 
     r5_enabled = r5_init_path is not None
+    if not r4_paired_rng and r4_seed != 42:
+        raise ValueError("actual P seeds other than 42 require paired_rng=True")
+    if r4_paired_rng and (not r5_enabled or style_mode != "k8" or use_adapter or analytic_mode != "A0"):
+        raise ValueError("paired P RNG requires the scratch K8/A0 architecture")
     if r6_zero_copy and (not r5_enabled or not str(device).startswith("cuda")):
         raise ValueError("R6 zero-copy requires scratch initialization and a CUDA device")
     if r6_zero_copy and not disable_s10_swd:
@@ -372,7 +382,7 @@ def _train_pcore_v34_impl(
         c64_tr = tr["c_64"]
 
     if r5_enabled:
-        seed_all(420042)
+        seed_all(derive_seed(r4_seed, "p_generator_init") % (2**32) if r4_paired_rng else 420042)
     model, cfg = build_pcore_v34(
         base_dim=base_dim,
         u_dim=u_dim,
@@ -382,6 +392,8 @@ def _train_pcore_v34_impl(
     )
     cfg.update({"style_mode": style_mode, "analytic_mode": analytic_mode, "updates": updates})
     cfg["disable_s10_swd"] = bool(disable_s10_swd)
+    if r4_paired_rng:
+        cfg.update(seed=r4_seed, paired_rng=True, rng_contract="sha256_stream_step_pool_prefix_v2")
     model.train().requires_grad_(True)
     ema = copy.deepcopy(model).eval().requires_grad_(False)
     if r6_zero_copy and r6_channels_last:
@@ -428,20 +440,24 @@ def _train_pcore_v34_impl(
     if r5_enabled:
         if r6_zero_copy and arm_name == "P111":
             initial_state = {key: value.detach().clone() for key, value in model.state_dict().items()}
-            atomic_save({"model": initial_state, "step": 0, "seed": 42,
+            atomic_save({"model": initial_state, "step": 0, "seed": r4_seed if r4_paired_rng else 42,
                          "config": cfg}, r5_init_path)
         elif r6_zero_copy:
             initial = torch.load(r5_init_path, map_location="cpu", weights_only=False)
-            if initial.get("step") != 0 or initial.get("seed") != 42:
+            if initial.get("step") != 0 or initial.get("seed") != (r4_seed if r4_paired_rng else 42):
                 raise ValueError("R6 P shared init is not random step0")
+            if r4_paired_rng and initial["config"]["paired_rng"] is not True:
+                raise ValueError("paired P RNG cannot reuse a legacy step0")
             if set(initial["model"]) != set(model.state_dict()):
                 raise ValueError("R6 P shared init architecture mismatch")
             model.load_state_dict(initial["model"], strict=True)
             ema.load_state_dict(initial["model"], strict=True)
         elif r5_init_path.is_file():
             initial = torch.load(r5_init_path, map_location="cpu", weights_only=False)
-            if initial.get("step") != 0 or initial.get("seed") != 42:
+            if initial.get("step") != 0 or initial.get("seed") != (r4_seed if r4_paired_rng else 42):
                 raise ValueError("R5 P shared init is not random step0")
+            if r4_paired_rng and initial["config"]["paired_rng"] is not True:
+                raise ValueError("paired P RNG cannot reuse a legacy step0")
             if not r6_zero_copy and initial.get("provenance", {}) != dict(r5_shared_init_provenance or r5_provenance or {}):
                 raise ValueError("R5 P shared step0 provenance mismatch")
             if set(initial["model"]) != set(model.state_dict()):
@@ -456,7 +472,7 @@ def _train_pcore_v34_impl(
         else:
             initial_state = clone_model_state(model)
             r5_init_sha = None if r6_zero_copy else state_sha256(initial_state)
-            atomic_save({"model": initial_state, "step": 0, "seed": 42,
+            atomic_save({"model": initial_state, "step": 0, "seed": r4_seed if r4_paired_rng else 42,
                          **({} if r6_zero_copy else {"state_sha256": r5_init_sha}),
                          "provenance": dict(r5_shared_init_provenance or r5_provenance or {}),
                          "config": cfg}, r5_init_path)
@@ -493,7 +509,8 @@ def _train_pcore_v34_impl(
     recipe = None
     if r4_enabled or r5_enabled:
         runtime_recipe = {}
-        recipe = ({"initialization": "shared_random_step0", "seed": 42,
+        recipe = ({"initialization": "shared_random_step0", "seed": r4_seed if r4_paired_rng else 42,
+                  **({"paired_rng": True, "rng_contract": "sha256_stream_step_pool_prefix_v2"} if r4_paired_rng else {}),
                   "y16_full_batch": r5_y16_full_batch, "swd_policy": r5_swd_policy,
                   "pixel_cap_ratio": r5_pixel_cap_ratio, "disable_s10_swd": bool(disable_s10_swd),
                   "updates": updates,
@@ -705,12 +722,16 @@ def _train_pcore_v34_impl(
         raise ValueError("R6 P zero-copy requires the configured Pool C fraction")
     n_self = batch_size - n_pc
     self_counts = _build_style_counts(n_self)
+    paired_full_counts = _build_style_counts(batch_size) if r4_paired_rng else None
+    paired_common_counts = _build_style_counts(batch_size - round(batch_size * .15)) if r4_paired_rng else None
     synthetic_q_generator = torch.Generator(device=device if r6_zero_copy else "cpu").manual_seed(SEED_V34 + seed_offset + 61771)
     sample_generator = torch.Generator(device=device).manual_seed(SEED_V34 + seed_offset + 420042)
     if sample_rng_state is not None:
         sample_generator.set_state(sample_rng_state)
     if r5_enabled and start_step == 0:
-        if r6_zero_copy:
+        if r4_paired_rng:
+            seed_all(derive_seed(r4_seed, "p_training_global") % (2**32))
+        elif r6_zero_copy:
             torch.manual_seed(1042)
             torch.cuda.manual_seed_all(1042)
         else:
@@ -914,18 +935,37 @@ def _train_pcore_v34_impl(
                 pg["lr"] = cur_lr
 
         pools = core_cls if (step % 5 != 0) else all_cls
+        if r4_paired_rng:
+            data_rng, style_rng, aug_rng, drop_rng, noise_rng, tau_rng, swd_rng = p_step_generators(
+                r4_seed, step, device=device, data_device=device if r6_zero_copy else "cpu")
+            synthetic_q_generator = paired_generator(r4_seed, "p_synthetic_q", step)
+        else:
+            data_rng = sample_generator if r6_zero_copy else None
+            style_rng = drop_rng = noise_rng = tau_rng = data_rng
+            aug_rng = None
+            swd_rng = torch.Generator(device=device if r6_zero_copy else "cpu").manual_seed(4200000 + step)
         if r6_zero_copy:
-            idx_self = torch.cat([ci[torch.randint(0, len(ci), (cnt,), device=device, generator=sample_generator)]
+            idx_self = torch.cat([ci[torch.randint(0, len(ci), (cnt,), device=device, generator=data_rng)]
                                   for ci, cnt in zip(pools, self_counts)], dim=0)
-            p_pick = (torch.randint(0, len(pc_tid), (n_pc,), device=device, generator=sample_generator)
+            p_pick = (torch.randint(0, len(pc_tid), (n_pc,), device=device, generator=data_rng)
                       if n_pc else torch.empty(0, dtype=torch.long, device=device))
             tid = torch.cat([sid_all[idx_self], pc_tid[p_pick]], dim=0)
             real_indices = torch.cat([idx_self, pc_ridx[p_pick]], dim=0)
             z1 = torch.cat([z_all[idx_self], pc_zreal[p_pick]], dim=0).float()
             q16 = torch.cat([q16_all[idx_self], pc_q16[p_pick]], dim=0).float()
+        elif r4_paired_rng:
+            idx_self = paired_p_indices(pools, batch_size, n_pc, r4_seed, step, device="cpu",
+                                        full_counts=paired_full_counts, common_counts=paired_common_counts)
+            p_pick = (torch.randint(len(pc_tid), (n_pc,), generator=paired_generator(r4_seed, "p_pool_c", step))
+                      if n_pc else torch.empty(0, dtype=torch.long))
+            z1 = torch.cat([z_all[idx_self], pc_zreal[p_pick]], dim=0).to(device, non_blocking=True).float()
+            tid_cpu = torch.cat([sid_all[idx_self], pc_tid[p_pick]], dim=0)
+            tid = tid_cpu.to(device, non_blocking=True)
+            q16 = torch.cat([q16_all[idx_self], pc_q16[p_pick]], dim=0).to(device, non_blocking=True).float()
+            real_indices = torch.cat([idx_self, pc_ridx[p_pick]], dim=0)
         else:
-            idx_self = torch.cat([ci[torch.randint(0, len(ci), (cnt,))] for ci, cnt in zip(pools, self_counts)], dim=0)
-            p_pick = (torch.randint(0, len(pc_tid), (n_pc,)) if n_pc else torch.empty(0, dtype=torch.long))
+            idx_self = torch.cat([ci[torch.randint(0, len(ci), (cnt,), generator=data_rng)] for ci, cnt in zip(pools, self_counts)], dim=0)
+            p_pick = (torch.randint(0, len(pc_tid), (n_pc,), generator=data_rng) if n_pc else torch.empty(0, dtype=torch.long))
             z1 = torch.cat([z_all[idx_self], pc_zreal[p_pick]], dim=0).to(device, non_blocking=True).float()
             tid_cpu = torch.cat([sid_all[idx_self], pc_tid[p_pick]], dim=0)
             tid = tid_cpu.to(device, non_blocking=True)
@@ -949,13 +989,13 @@ def _train_pcore_v34_impl(
         if style_mode == "k8":
             u_ex = norm417_all[real_indices].float()
             sub_k = torch.randint(0, 8, (batch_size,), device=device,
-                                  generator=sample_generator if r6_zero_copy else None)
+                                  generator=style_rng)
             if r6_zero_copy:
                 u_sub = sub_raw417[tid, sub_k].float()
             else:
                 u_sub = sub_raw417[tid_cpu, sub_k].to(device, non_blocking=True).float()
             u_in = torch.where(torch.rand(batch_size, 1, device=device,
-                                          generator=sample_generator if r6_zero_copy else None) < 0.75,
+                                          generator=style_rng) < 0.75,
                                u_ex, u_sub)
         else:
             assert u_inst_all is not None and knn8_all is not None
@@ -986,27 +1026,30 @@ def _train_pcore_v34_impl(
         else:
             q32_hi_aug = None
 
-        q16_aug = q16 + 0.06 * torch.randn_like(q16)
+        q16_noise = (torch.randn(q16.shape, device=device, dtype=q16.dtype, generator=aug_rng)
+                     if r4_paired_rng else torch.randn_like(q16))
+        q16_aug = q16 + 0.06 * q16_noise
         q16_aug = q16_aug - q16_aug.mean(dim=(2, 3), keepdim=True)
-        y16_aug, y16_clean_m = _blur_or_drop_y16(y16, drop_prob=0.40)
+        y16_aug, y16_clean_m = (paired_y16_augmentation(y16, aug_rng) if r4_paired_rng
+                               else _blur_or_drop_y16(y16, drop_prob=0.40))
 
-        ds = torch.rand(batch_size, device=device, generator=sample_generator if r6_zero_copy else None) < 0.15
-        dc = torch.rand(batch_size, device=device, generator=sample_generator if r6_zero_copy else None) < 0.30
+        ds = torch.rand(batch_size, device=device, generator=drop_rng) < 0.15
+        dc = torch.rand(batch_size, device=device, generator=drop_rng) < 0.30
         lscale = torch.where(dc, torch.zeros(batch_size, device=device), 0.25 + 0.75 * torch.rand(
-            batch_size, device=device, generator=sample_generator if r6_zero_copy else None))
+            batch_size, device=device, generator=drop_rng))
         gamma_b = torch.where(
-            torch.rand(batch_size, device=device, generator=sample_generator if r6_zero_copy else None) < 0.40,
+            torch.rand(batch_size, device=device, generator=drop_rng) < 0.40,
             torch.ones(batch_size, device=device),
             0.15 + 0.85 * torch.rand(batch_size, device=device,
-                                      generator=sample_generator if r6_zero_copy else None),
+                                      generator=drop_rng),
         )
 
         z0 = torch.randn(z1.shape, device=device, dtype=z1.dtype,
-                         generator=sample_generator if r6_zero_copy else None)
+                         generator=noise_rng)
         from src.train.core.p_conditions import sample_train_tau
         tau = sample_train_tau(batch_size, r4_time_sampling_mode if r4_enabled else "uniform",
                                device=device, high_fraction=r4_time_high_fraction,
-                               generator=sample_generator if r6_zero_copy else None)
+                               generator=tau_rng)
         zt = (1.0 - tau).view(batch_size, 1, 1, 1) * z0 + tau.view(batch_size, 1, 1, 1) * z1
         target_v = z1 - z0
 
@@ -1035,7 +1078,6 @@ def _train_pcore_v34_impl(
                 target_v[a_pos] = tv_br
 
         step_stats = {}
-        swd_rng = torch.Generator(device=device if r6_zero_copy else "cpu").manual_seed(4200000 + step)
         phuber_acc, st_acc, pix_val, gn = run_pcore_train_step(
             model=model, opt=opt, ema=ema, params_list=params_list, swd_critic=swd_critic,
             w_luma=w_luma, b_luma=b_luma,
@@ -1043,7 +1085,8 @@ def _train_pcore_v34_impl(
             y16=y16_target, y16_aug=y16_aug, y16_clean_m=y16_clean_m, q16_aug=q16_aug,
             tid=tid, u_in=u_in, tau=tau, ds=ds, dc=dc, lscale=lscale, gamma_b=gamma_b,
             micro=micro, accum=accum, swd_micro=swd_micro, step=step,
-            seed_base=SEED_V34 + seed_offset if r4_enabled else SEED_V34,
+            seed_base=(derive_seed(r4_seed, "p_loss_projection") if r4_paired_rng
+                       else SEED_V34 + seed_offset if r4_enabled else SEED_V34),
             use_adapter=use_adapter, q32_hi_aug=q32_hi_aug, device=device,
             r4_y16_full_batch=(r5_y16_full_batch if r5_enabled else r4_y16_full_batch), r4_is_pool_c=is_pool_c,
             r4_y_mode=r4_y_mode, r4_swd_policy=(r5_swd_policy if r5_enabled else r4_swd_policy),
@@ -1069,6 +1112,19 @@ def _train_pcore_v34_impl(
             tail_swa.update(model, step)
         r6_profile.step()
         if not r6_zero_copy and (step == 1 or step % 400 == 0 or step == target_steps):
+            if r4_paired_rng:
+                record_p_rng_trace(run_dir, r4_seed, step, {
+                    "self_indices": idx_self, "common_self_indices": idx_self[:batch_size - round(batch_size * .15)],
+                    "pool_pick": p_pick, "real_indices": real_indices, "target_style": tid,
+                    "style_417": u_in, "style_subcluster": sub_k, "tau": tau, "noise": z0,
+                    "common_target_style": tid[:batch_size - round(batch_size * .15)],
+                    "common_style_417": u_in[:batch_size - round(batch_size * .15)],
+                    "common_y16_aug": y16_aug[:batch_size - round(batch_size * .15)],
+                    "common_q32_aug": q16_aug[:batch_size - round(batch_size * .15)],
+                    "q32_aug": q16_aug, "y16_aug": y16_aug, "y16_clean_mask": y16_clean_m,
+                    "drop_style": ds, "drop_content": dc, "layout_scale": lscale, "gamma": gamma_b,
+                }, {**step_stats, "policy": r5_swd_policy, "disabled": disable_s10_swd,
+                    "pool_c_fraction": r4_pool_c_fraction}, batch_size=batch_size)
             dt = (time.monotonic() - t0) / max(1, step - start_step)
             print(
                 f"[{arm_name}] {step:4d}/{target_steps} phuber={float(phuber_acc):.4f} st={float(st_acc):.4f} "
@@ -1215,6 +1271,9 @@ def train_pcore_v35(
     seed_offset: int = 0,
     checkpoint_interval: int = 500,
     pool_c_path: Path | None = None,
+    pool_c_fraction: float = .15,
+    paired_rng: bool = False,
+    seed: int = 42,
     disable_s10_swd: bool = True,
     convnext_path: Path | None = None,
     vgg16_path: Path | None = None,
@@ -1249,7 +1308,7 @@ def train_pcore_v35(
                "pixel_cap_ratio", "optimizer", "muon_mode", "muon_relative_lr", "muon_momentum",
                "muon_ns_steps", "muon_weight_decay", "muon_weight_decay_mode",
                "muon_scale", "muon_calibration_sha256", "muon_calibration", "muon_control_lr",
-               "muon_control_arm", "provenance"}
+               "muon_control_arm", "provenance", "paired_rng", "seed", "pool_c_fraction"}
     if set(values) - allowed:
         raise ValueError(f"unknown R5 P recipe fields: {sorted(set(values) - allowed)}")
     if values and r5_init_path is None:
@@ -1282,6 +1341,11 @@ def train_pcore_v35(
     warmup_steps = int(values.get("warmup_steps", warmup_steps))
     min_lr = float(values.get("min_lr", min_lr))
     grad_clip = float(values.get("grad_clip", grad_clip))
+    if "paired_rng" in values:
+        paired_rng = bool(values["paired_rng"])
+    if "seed" in values:
+        seed = int(values["seed"])
+    pool_c_fraction = float(values.get("pool_c_fraction", pool_c_fraction))
     return _train_pcore_v34_impl(
         arm_name,
         run_dir,
@@ -1303,6 +1367,9 @@ def train_pcore_v35(
         seed_offset=seed_offset,
         checkpoint_interval=checkpoint_interval,
         r4_pool_c_path=pool_c_path,
+        r4_pool_c_fraction=pool_c_fraction,
+        r4_paired_rng=paired_rng,
+        r4_seed=seed,
         disable_s10_swd=disable_s10_swd,
         r4_convnext_path=convnext_path,
         r4_vgg16_path=vgg16_path,
