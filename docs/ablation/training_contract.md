@@ -2,6 +2,8 @@
 
 更新：2026-12-07 23:18，Asia/Shanghai。用户最新要求停止4090消融让出GPU；3060正式B评测继续，常驻推理服务不得操作。
 
+23:59部署补充：B1八权重40工作点已生成30000 PNG并进入独立评分；B2在全新release、独立maintenance/next_e_b2与tmux完成六权重30工作点CPU预检，等待B1全部生成/评分DONE。请求family/seed与预期权重数贯通；上游FAILED拒绝、接续前全机Python空闲/UUID核验、六生成全退出后六评分，原B1活动源码/config/queue不覆盖。B2只读取已训练的4090资产，未启动4090 CUDA。分组巡检快照分别保存，等待状态不算生成开始。
+
 ## 23:09 让出4090的现行合同
 
 E worker及E/P调度已停止，两个专用tmux已关闭，禁止自动恢复4090训练/评测/CUDA smoke，等待用户重新授权。E9/21 TRAINED，seed43 noGAN中断，周期resume.pt核2600成功更新、401202441字节、SHA-256 b7d1ea467345ff5141411cf83297cd2be480abbbc33b82f0a5047d004220d401；原status仍RUNNING，仅为中断前状态，不能当作完成或当前worker证据。P0/12，冻结源码/config与有效权重保留。23:17复核GPU仅两个推理进程，free20073MiB。

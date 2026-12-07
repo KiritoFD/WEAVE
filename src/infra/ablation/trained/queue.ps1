@@ -1,7 +1,19 @@
+param(
+    [string]$Release = 'I:\Latent_Style\WEAVE_ABLATION_EVAL_20261207',
+    [string]$RequestGroup = 'trained_e_b1_seed42',
+    [int]$ExpectedCount = 8,
+    [string]$WaitForRelease = ''
+)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$release = 'I:\Latent_Style\WEAVE_ABLATION_EVAL_20261207'
 $python = 'C:\Program Files\Python312\python.exe'
+while ($WaitForRelease) {
+    $upstream = [IO.File]::ReadAllText("$WaitForRelease\logs\queue.status")
+    if ($upstream.StartsWith('TRAINED_E_TEST750_DONE ')) { break }
+    if ($upstream -match '_FAILED') { throw 'Upstream evaluation failed; do not launch' }
+    'WAIT_FOR_UPSTREAM ' + (Get-Date -Format o) | Set-Content -LiteralPath "$release\logs\queue.status" -Encoding UTF8
+    Start-Sleep -Seconds 30
+}
 $workers = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'python.exe' })
 if ($workers.Count) { throw 'A Python worker exists; do not duplicate GPU work' }
 $uuid = & nvidia-smi --query-gpu=uuid --format=csv,noheader
@@ -20,8 +32,8 @@ $env:TRANSFORMERS_OFFLINE = '1'
 $env:WEAVE_CSD_FP16 = '0'
 Remove-Item Env:PYTORCH_CUDA_ALLOC_CONF -ErrorAction SilentlyContinue
 Remove-Item Env:PYTORCH_ALLOC_CONF -ErrorAction SilentlyContinue
-$requests = @(Get-ChildItem -LiteralPath "$release\requests\trained_e_b1_seed42" -Filter '*.json' | Sort-Object Name)
-if ($requests.Count -ne 8) { throw 'Expected eight fixed checkpoint requests' }
+$requests = @(Get-ChildItem -LiteralPath "$release\requests\$RequestGroup" -Filter '*.json' | Sort-Object Name)
+if ($requests.Count -ne $ExpectedCount -or $ExpectedCount -le 0) { throw 'Fixed checkpoint request count mismatch' }
 foreach ($mode in @('generate','score')) {
     foreach ($request in $requests) {
         $name = $request.BaseName

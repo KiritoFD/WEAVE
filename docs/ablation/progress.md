@@ -1,6 +1,14 @@
 # CLEAVE 消融进度
 
-最新人工核验：2026-12-07 23:09（Asia/Shanghai）。A自动快照见`runs/ablation_maintenance/latest.json`；正式B快照见`runs/ablation_maintenance/trained/latest.json`。快照之后的状态以再次远程读取为准。
+最新人工核验：2026-12-07 23:59（Asia/Shanghai）。A自动快照见`runs/ablation_maintenance/latest.json`；正式B按组保存`runs/ablation_maintenance/trained/trained_e_b1_seed42_latest.json`及`trained_e_b2_seed42_latest.json`。快照之后的状态以再次远程读取为准。
+
+## 23:59 B1完成生成、B2等待同卡串行接续
+
+B1四格的online/fixed994八权重、40工作点、30000 PNG于23:49全部生成，随后进入独立评分；首个full/fixed994的五工作点评分进程23:56正常退出，第二full/online正在score-only。尚未回收全40评分、finite和配对统计，不能称B1质量矩阵验收。每权重生成receipt约354–359秒，八份合计约47.48分钟；全生成调度22:57–23:49约52分钟，包含每请求额外CPU预检/装载。首权重评分调度约7分15秒，其中每750纯measure约31秒，不能只按纯measure估总ETA。
+
+仅CPU读取4090已有B2 seed42的VGG-only/CNX-only/LCN-off，online/fixed994六权重已上传；导出包12文件、247871753字节，SHA-256 9a0d9fc1e48109348bfc19d8552e68e3683c8ee25fd86a7843d19f936d44dd29。B2新release为I:\Latent_Style\WEAVE_ABLATION_EVAL_B2_20261207，输出E:\WEAVE_ABLATION\trained_e_b2_seed42_20261207；原A1253+trained6=1259源码、相同payload及24裁判文件SHA，六CPU预检全部通过。23:57已在weave_ablation_trained_b2_20261207/weave-trained-b2挂起等待，23:59仍WAIT_FOR_UPSTREAM、0 PNG/0 eval，不能记作已开始生成。
+
+B2只在原B1全生成/评分DONE、全机Python空闲及3060 UUID核验后开始六独立生成→六独立评分，上游FAILED直接拒绝；原B1活动release/config/queue未覆盖，GPU任务串行。B1评分暂估12月8日00:45–01:05结束；B2生成/评分暂估02:10–02:45结束，首组后持续重估。4090仍禁止GPU启动，完整B/C和剩余训练无确定ETA。
 
 ## 23:09 用户让出4090，3060正式B继续
 
@@ -32,7 +40,7 @@ E seed42的B1四格与B2三格全部2800/TRAINED，纯训练分钟分别24.47/23
 
 ## 当前状态
 
-**新A全部177/177臂已回收验收：baseline9+A1 32+A2 55+A3 29+A4 40+A5 12，132,750条评分；A4/A5统计已精确复算，Pareto更新。3060原A controller正常结束，暂无A worker。4090实际三seed E队列正在运行，seed42 B1四格已TRAINED；B2 VGG-only在20:55达2000更新。P每seed四臂、共12臂已部署tmux等待E21全部完成。** B/C及三seed正式质量评测未完成，完整目标仍按[计划](plan.md)。
+**新A全部177/177臂已回收验收，132,750条评分及A4/A5统计、Pareto完整。4090按用户要求让出GPU，E9/21 TRAINED、seed43 noGAN保留2600更新resume，P0/12；禁止自动恢复。3060正式B1已生成40/40工作点并在评分，B2六权重30工作点已预检且等待上游完成后串行执行。** B/C及三seed正式质量评测未完成，完整目标仍按[计划](plan.md)。
 
 | 层级 | 已核验状态 |
 |---|---|

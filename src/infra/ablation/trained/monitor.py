@@ -25,11 +25,12 @@ snapshot = {'checked_at_local': now.isoformat(), 'connection': 'CHECKING',
 def save():
     content = json.dumps(snapshot, ensure_ascii=False, indent=2)
     (save_dir / 'latest.json').write_text(content, encoding='utf-8')
+    (save_dir / f'{args.request_group}_latest.json').write_text(content, encoding='utf-8')
     (save_dir / f'{args.request_group}_{now:%Y%m%dT%H%M%S}.json').write_text(content, encoding='utf-8')
 
 
 code = Path(__file__).with_name('inspect.ps1').read_text(encoding='utf-8')
-parameters = ' '.join(f"-{key} '{value.replace(chr(39), chr(39)*2)}'" for key, value in
+parameters = ' '.join("-{} '{}'".format(key, value.replace("'", "''")) for key, value in
                       [('Release', args.release), ('RequestGroup', args.request_group),
                        ('Socket', args.socket), ('Session', args.session)])
 code = '& {\n' + code + '\n} ' + parameters

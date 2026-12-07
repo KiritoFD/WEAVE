@@ -1,4 +1,4 @@
-"""Freeze the original A source and declare the first trained-E Test750 batch."""
+"""Freeze the original A source and declare independent trained-E Test750 batches."""
 import argparse
 import hashlib
 import importlib.util
@@ -93,16 +93,19 @@ def request(args):
     referee.update({str(p): sha(p) for p in weight_files})
     checkpoint_root = root / "runs/ablation_e_checkpoints_20261207"
     items = []
-    for arm in ("B1_full_seed42", "B1_swd_off_seed42", "B1_nogan_seed42", "B1_nogan_swd_off_seed42"):
+    families = {"B1": ("full", "swd_off", "nogan", "nogan_swd_off"),
+                "B2": ("vgg_only", "cnx_only", "lcn_off")}
+    for variant in families[args.family]:
+        arm = f"{args.family}_{variant}_seed{args.seed}"
         training_path = checkpoint_root / f"{arm}.json"
         training = json.loads(training_path.read_text(encoding="utf-8"))
         status = json.loads((checkpoint_root / arm / "status.json").read_text(encoding="utf-8"))
         assert status["status"] == "TRAINED" and status["cores"]["E"]["updates"] == 2800
-        assert training["seed"] == 42 and training["e"]["paired_rng"]
+        assert training["seed"] == args.seed and training["e"]["paired_rng"]
         for weight in ("online", "fixed_994"):
             path = checkpoint_root / arm / "e/ecore" / arm / f"{weight}.pt"
             items.append({"name": f"{arm}_{weight}", "path": path.relative_to(root).as_posix(),
-                "sha256": sha(path), "weight_type": weight, "step": 2800, "seed": 42,
+                "sha256": sha(path), "weight_type": weight, "step": 2800, "seed": args.seed,
                 "training_request": training_path.relative_to(root).as_posix(),
                 "training_request_sha256": sha(training_path)})
     payload = {"schema_version": 1, "component": "E", "production_bundle": "runs/deploy_bundle_v35",
@@ -111,7 +114,7 @@ def request(args):
         "output_dir": str(args.output_dir), "checkpoints": items,
         "batch_size": 8, "referee_batch": 16, "compile_mode": "reduce-overhead",
         "referee_files": referee, "referee_csd_fp16": False}
-    destination = root / "requests/trained_e_b1_seed42.json"
+    destination = root / f"requests/trained_e_{args.family.lower()}_seed{args.seed}.json"
     destination.parent.mkdir(parents=True, exist_ok=True)
     content = json.dumps(payload, indent=2, ensure_ascii=False)
     if destination.exists():
@@ -139,5 +142,7 @@ for name in ("base", "release", "payload", "checkpoint-tar"):
 build = commands.add_parser("request")
 for name in ("release", "asset-root", "output-dir"):
     build.add_argument(f"--{name}", type=Path, required=True)
+build.add_argument("--family", choices=("B1", "B2"), default="B1")
+build.add_argument("--seed", type=int, choices=(42, 43, 44), default=42)
 arguments = parser.parse_args()
 stage(arguments) if arguments.command == "stage" else request(arguments)

@@ -1,10 +1,23 @@
+param(
+    [string]$Release = 'I:\Latent_Style\WEAVE_ABLATION_EVAL_20261207',
+    [string]$OutputDir = 'E:\WEAVE_ABLATION\trained_e_b1_seed42_20261207',
+    [string]$CheckpointTar = 'E:\WEAVE_ABLATION\maintenance\ablation_e_b1_seed42_20261207T2100.tar.gz',
+    [ValidateSet('B1','B2')][string]$Family = 'B1',
+    [ValidateSet(42,43,44)][int]$Seed = 42,
+    [string]$QueueSource = 'E:\WEAVE_ABLATION\maintenance\queue_trained.ps1',
+    [string]$StateDirectory = 'E:\WEAVE_ABLATION\maintenance'
+)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $base = 'I:\Latent_Style\WEAVE_ABLATION_20261207'
-$release = 'I:\Latent_Style\WEAVE_ABLATION_EVAL_20261207'
-$state = 'E:\WEAVE_ABLATION\maintenance'
+$requestGroup = 'trained_e_' + $Family.ToLower() + '_seed' + $Seed
+$active = @(Get-CimInstance Win32_Process | Where-Object {
+    $_.Name -eq 'python.exe' -and $_.CommandLine.Contains($Release)
+})
+if ($active.Count) { throw 'Refusing to install into an active release' }
+$state = $StateDirectory
 $python = 'C:\Program Files\Python312\python.exe'
-& $python "$state\prepare_trained.py" stage --base $base --release $release --payload "$state\trained_payload.zip" --checkpoint-tar "$state\ablation_e_b1_seed42_20261207T2100.tar.gz"
+& $python "$state\prepare_trained.py" stage --base $base --release $Release --payload "$state\trained_payload.zip" --checkpoint-tar $CheckpointTar
 if ($LASTEXITCODE -ne 0) { throw 'Frozen release staging failed' }
 foreach ($name in @('data','runs\deploy_bundle_v35','runs\v32_nodino\cache','runs\v6_r2\cache','eval_protocol\cache')) {
     $target = Join-Path $base $name
@@ -25,11 +38,11 @@ $env:WEAVE_EVAL_CACHE_ROOT = 'I:\Latent_Style\eval_cache'
 $env:PYTHONUTF8 = '1'
 $env:PYTHONIOENCODING = 'utf-8'
 New-Item -ItemType Directory -Path "$release\logs" -Force | Out-Null
-Copy-Item -LiteralPath "$state\queue_trained.ps1" -Destination "$release\queue.ps1"
+Copy-Item -LiteralPath $QueueSource -Destination "$release\queue.ps1"
 Set-Location -LiteralPath $release
-& $python "$state\prepare_trained.py" request --release $release --asset-root 'I:\Latent_Style' --output-dir 'E:\WEAVE_ABLATION\trained_e_b1_seed42_20261207'
+& $python "$state\prepare_trained.py" request --release $release --asset-root 'I:\Latent_Style' --output-dir $OutputDir --family $Family --seed $Seed
 if ($LASTEXITCODE -ne 0) { throw 'Formal request construction failed' }
-foreach ($request in Get-ChildItem -LiteralPath "$release\requests\trained_e_b1_seed42" -Filter '*.json') {
+foreach ($request in Get-ChildItem -LiteralPath "$release\requests\$requestGroup" -Filter '*.json') {
     & $python -u -m src.eval.ablation.trained.runner --config $request.FullName --validate-only
     if ($LASTEXITCODE -ne 0) { throw "Formal request CPU validation failed: $($request.Name)" }
 }
