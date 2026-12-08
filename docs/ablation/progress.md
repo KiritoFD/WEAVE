@@ -1,5 +1,11 @@
 # CLEAVE 消融进度
 
+## 2026-12-08 23:15 巡检（覆盖下方运行快照）
+
+当前用户合同为3060执行、4090只读；4090不再启动消融GPU任务。4090只读核查：P V4 输出已有12份`training_verified.json`，表示12臂训练合同已核，**仍需正式Test750评分**。之后的E slim队列显示no_noise、no_route、no_chroma已写TRAINED，`E_slim_loss_seed42`训练失败并中止，`E_ultimate_clean`未开始；失败日志及权重保留。现场4090 GPU仅见DiT推理进程、空闲约21.0GiB，无消融worker；不得将旧14:50的RUNNING快照视为当前状态。
+
+3060的本地`127.0.0.1:42`端口在23:14拒绝SSH连接，直连别名亦超时；该卡B1/B2 seed44→Artist-Holdout→P评分队列的**当前执行状态为UNKNOWN**，不能据网络失败重启或宣称完成。映射恢复后须先核主机/GPU UUID、tmux、queue.status、worker与产物，再按同卡独占门接续。每小时automation已改为3060单卡合同。
+
 ## 2026-12-08 15:05 3060 P 补评队列已建好并挂上
 
 **新 release** `I:\Latent_Style\WEAVE_ABLATION_EVAL_SMALL_P_S4243_20261208`：从 B2 评测 release 复制代码，7 个 `fixed_996` 权重（B3_full/swd_off/uniform6 × seed42/43、B4_pool_c_zero_seed42）从 1.15GB 导出包解到 `runs/ablation_p_checkpoints_20261208`，请求 `requests/trained_p_s4243/*.json` 用 `component=P`、`knobs=[0.85,1.00,1.50]`（21 个工作点 = 15,750 张）。`--validate-only` 通过：`checkpoints=1 arms=3`。
