@@ -40,6 +40,8 @@
 
 ## 长消融与维护
 
+11:40 复核本机 `ssh 3060`：SSH 配置解析为 `Administrator@127.0.0.1:42`，实际登录主机 `USER-20250629DN`、GPU UUID `GPU-e5246026-3194-ef25-6d57-b0d17d33c780`。四份新 seed43/44 release 安装回执、1259 文件源码清单、请求文件及传输包 SHA 均核对后，用[定向清理脚本](../../src/infra/cleanup/clean_3060_small_transfers.ps1)删除 4 个已解包 tar 和 1 个临时 payload zip，共 5 文件、1,153,297,854 字节（约 1.07 GiB）；[dry run](data/3060_small_e_cleanup_dryrun_20261208.jsonl)和[逐文件删除回执](data/3060_small_e_cleanup_receipt_20261208.jsonl)留存。权重、PNG、评分、seed42 原始证据包未删；清理后 seed43 B1 仍在生成，4090 P V4 仍在训练。
+
 11:35 更新连接与接续：本机SSH别名 `3060` 指向 `Administrator@127.0.0.1:42`，实测主机/UUID正确。小batch seed42 B1/B2共70点、52,500条评分已回收CPU验收，原始证据包与明文指标见[结果表](../ablation/metrics_small_batch_e_seed42.md)。seed43 B1已生成运行，后续seed43 B2→seed44 B1→seed44 B2在独立release中依次等待；四组训练权重/裁判/源码已核，活动GPU任务串行。4090 E21/21已TRAINED，P V4首臂完成并经外部控制器复核后接续SWD-off，旧失败记录保留；P质量评分和三seed汇总仍未完成。
 
 11:17 本机重新映射3060到SSH端口42，`ssh 3060` 已验证主机和GPU身份；小batch seed42 B1/B2队列均DONE，分别40/30份评分JSON与30000/22500张PNG，仍待逐任务验收。11:12的连接异常已结束，接续seed43/44前先回收与复核已有结果。
