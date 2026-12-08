@@ -739,9 +739,24 @@ let currentMode = 'pcore';
 let currentStyleIdx = 0;
 let currentStrength = 0.70;
 let currentViewMode = 'side';
+let uiReady = false;
+let changeId = 0;
+let rendering = false;
+let renderTimer = null;
 
-function setStyleIndex(idx) {
+function scheduleStylize(delay = 180) {
+  if (!uiReady || (!uploadedFile && !selectedPreset)) return;
+  changeId++;
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(() => {
+    renderTimer = null;
+    runStylize(false);
+  }, delay);
+}
+
+function setStyleIndex(idx, auto = true) {
   idx = Math.max(0, Math.min(2, Number(idx) || 0));
+  const changed = currentStyleIdx !== idx;
   currentStyleIdx = idx;
   const info = STYLE_META[idx];
   document.getElementById('styleSlider').value = String(idx);
@@ -763,11 +778,13 @@ function setStyleIndex(idx) {
     igRow.classList.toggle('dimmed', idx !== 0);
     igHint.textContent = idx === 0 ? '消残色保浓淡（当前可用）' : '仅对「水墨」画风生效';
   }
+  if (changed && auto) scheduleStylize();
 }
 
 document.getElementById('styleSlider').addEventListener('input', (e) => {
-  setStyleIndex(e.target.value);
+  setStyleIndex(e.target.value, false);
 });
+document.getElementById('styleSlider').addEventListener('change', () => scheduleStylize());
 
 function polar(cx, cy, r, deg) {
   const rad = (deg - 90) * Math.PI / 180;
@@ -837,25 +854,29 @@ function updateKnobUI(s) {
   }
 }
 
-function setStrength(v) { updateKnobUI(v); }
+function setStrength(v) { updateKnobUI(v); scheduleStylize(); }
 
 function setMode(mode) {
   if ((mode === 'ep' || mode === 'ecore') && !hasEcore) return;
+  const changed = currentMode !== mode;
   currentMode = mode;
   document.querySelectorAll('#modeControl .seg-opt').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.mode === mode);
   });
   updateKnobUI(currentStrength);
+  if (changed) scheduleStylize();
 }
 
 function nudgeSteps(delta) {
   const inp = document.getElementById('stepsInput');
   const next = Math.max(2, Math.min(20, (parseInt(inp.value, 10) || 6) + delta));
   inp.value = next;
+  scheduleStylize();
 }
 
 function randomizeSeed() {
   document.getElementById('seedInput').value = Math.floor(Math.random() * 100000);
+  scheduleStylize();
 }
 
 (() => {
@@ -868,15 +889,20 @@ function randomizeSeed() {
   svg.addEventListener('pointermove', (e) => {
     if (!dragging) return;
     updateKnobUI(startS + (startY - e.clientY) / 160);
+    scheduleStylize(250);
   });
-  svg.addEventListener('pointerup', () => { dragging = false; });
+  svg.addEventListener('pointerup', () => { if (dragging) scheduleStylize(); dragging = false; });
+  svg.addEventListener('pointercancel', () => { dragging = false; });
   svg.addEventListener('wheel', (e) => {
     e.preventDefault();
     updateKnobUI(currentStrength + (e.deltaY < 0 ? 0.03 : -0.03));
+    scheduleStylize(250);
   }, { passive: false });
   document.getElementById('strengthSlider').addEventListener('input', (e) => {
     updateKnobUI(parseFloat(e.target.value));
+    scheduleStylize(250);
   });
+  document.getElementById('strengthSlider').addEventListener('change', () => scheduleStylize());
 })();
 
 function presetCategory(p) {
@@ -973,7 +999,8 @@ function acceptCustomFile(f) {
   document.getElementById('srcPreview').src = objUrl;
   document.getElementById('cmpSrc').src = objUrl;
   clearOutput();
-  document.getElementById('statusText').textContent = '已载入本地照片，点击「挥毫成画 · 512×512」开始推理。';
+  document.getElementById('statusText').textContent = '已载入本地照片，正在生成山水画。';
+  scheduleStylize();
 }
 
 function onFilePicked(e) {
@@ -1002,7 +1029,8 @@ function selectPreset(id, title, mtime = '') {
   document.getElementById('srcPreview').src = url;
   document.getElementById('cmpSrc').src = url;
   clearOutput();
-  document.getElementById('statusText').textContent = `已选入「${title}」，调节风格与强度后点击「挥毫成画 · 512×512」。`;
+  document.getElementById('statusText').textContent = `已选入「${title}」，正在生成山水画。`;
+  scheduleStylize();
 }
 
 function pickRandomPreset() {
@@ -1019,7 +1047,13 @@ async function refreshPresets() {
   document.getElementById('statusText').textContent = `已重新扫描样例目录，共发现 ${allPresets.length} 张测试图。`;
 }
 
-async function runStylize() {
+async function runStylize(manual = true) {
+  if (manual) {
+    changeId++;
+    clearTimeout(renderTimer);
+    renderTimer = null;
+  }
+  if (rendering) return;
   const btn = document.getElementById('runBtn');
   const st = document.getElementById('statusText');
   const box = document.getElementById('outBox');
@@ -1027,13 +1061,17 @@ async function runStylize() {
     st.textContent = '请先选择一张样例图或上传本地照片。';
     return;
   }
+  const requestId = changeId;
+  const strength = currentStrength;
+  const presetId = selectedPreset;
+  rendering = true;
   const styleInfo = STYLE_META[currentStyleIdx];
   btn.disabled = true;
   box.classList.add('loading');
   st.textContent = `正在以「${styleInfo.zh}」画风执行 512×512 山水迁移推理...`;
   try {
     const fd = new FormData();
-    fd.append('strength', currentStrength.toFixed(3));
+    fd.append('strength', strength.toFixed(3));
     fd.append('mode', currentMode);
     fd.append('style', styleInfo.id);
     fd.append('ink_gray', document.getElementById('inkGrayToggle').checked ? 'true' : 'false');
@@ -1042,11 +1080,12 @@ async function runStylize() {
     if (uploadedFile) {
       fd.append('image', uploadedFile);
     } else {
-      fd.append('preset_id', selectedPreset);
+      fd.append('preset_id', presetId);
     }
     const resp = await fetch('/api/stylize', { method: 'POST', body: fd });
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.detail || '推理失败');
+    if (requestId !== changeId) return;
     const dataUrl = 'data:image/png;base64,' + data.image_b64;
     const outImg = document.getElementById('outPreview');
     outImg.src = dataUrl;
@@ -1055,7 +1094,7 @@ async function runStylize() {
     document.getElementById('outEmpty').style.display = 'none';
     const dl = document.getElementById('downloadBtn');
     dl.href = dataUrl;
-    dl.download = `shanshui_${styleInfo.id}_${selectedPreset || 'custom'}_s${currentStrength.toFixed(2)}.png`;
+    dl.download = `shanshui_${styleInfo.id}_${presetId || 'custom'}_s${strength.toFixed(2)}.png`;
     dl.style.display = 'inline-flex';
     const m = data.meta;
     document.getElementById('outInfo').textContent =
@@ -1066,10 +1105,14 @@ async function runStylize() {
     const postNote = m.ink_postprocess === 'gray_stretch' ? ' | Ink Gray' : '';
     st.textContent = `完成 | mode=${m.mode} | ${styleNote}${postNote} | 512×512 | ${m.latency_ms} ms | 峰值显存 ${m.peak_vram_gb} GB`;
   } catch (err) {
-    st.textContent = '出错: ' + err.message;
+    if (requestId === changeId) st.textContent = '出错: ' + err.message;
   } finally {
-    box.classList.remove('loading');
-    btn.disabled = false;
+    rendering = false;
+    if (requestId !== changeId && !renderTimer) runStylize(false);
+    if (requestId === changeId) {
+      box.classList.remove('loading');
+      btn.disabled = false;
+    }
   }
 }
 
@@ -1104,6 +1147,10 @@ async function init() {
   } else {
     setMode('pcore');
   }
+  uiReady = true;
+  document.getElementById('inkGrayToggle').addEventListener('change', () => scheduleStylize());
+  document.getElementById('stepsInput').addEventListener('change', () => scheduleStylize());
+  document.getElementById('seedInput').addEventListener('change', () => scheduleStylize());
 
   renderPresetGrid();
   if (allPresets.length > 0) {

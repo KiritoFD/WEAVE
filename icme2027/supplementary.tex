@@ -1,0 +1,35 @@
+\documentclass[10pt,doubleanonymous]{ieeeconf}
+\usepackage{booktabs}
+\usepackage{stfloats}
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\ieeeconf@printanonymousauthors}{Anonymous submission}{Anonymous ICME Submission}{}{\errmessage{Anonymous title label not found}}
+\makeatother
+
+\title{Supplementary Material for CLEAVE: Breaking Source-Style Leakage for Real-Time Artistic Style Transfer}
+\addauthor{Anonymous ICME Submission}{}
+
+\begin{document}
+\maketitle
+\nolinenumbers
+
+\begin{figure*}[b]
+\centering
+\includegraphics[width=.98\textwidth]{figures/fig4_subtractive_all750.pdf}
+\caption{All750 subtractive audit. Left: frozen-weight inference changes at matched content with source-cluster bootstrap intervals. Right: two training seeds comparing E-Core objectives. The matching raw point records and complete figure statistics accompany this PDF.}
+\end{figure*}
+
+\section{Subtractive audit and evaluation scope}
+The companion archive contains the 357 accepted audit points, one row per setting, with source evaluation references. Those historical point records report Cross600 and Same150 separately. The figure below recomputes a selected frozen-weight and dual-seed subset directly on all 750 tasks. Its All750 comparisons must not be numerically interchanged with the original split-level CSV. The figure data file records the task sources, bootstrap seed, and confidence intervals.
+
+The frozen-weight audit changes one inference component at a time. Replacing scene routing with the class-mean style bank improves All750 target Top-1 by 2.11--2.49 percentage points at matched content. Removing P structural inputs can increase target specificity at high redraw strength; this is a property of the frozen checkpoint and tested operating points. A one-branch CFG surrogate loses target Top-1 at all three tested content anchors and does not reduce P calls in the current implementation. These observations do not change the checkpoint used for the main comparison.
+
+\section{Training and implementation details}
+E-Core predicts a latent residual with a source gate that decreases as edit strength increases. Its latent objective combines Huber and Haar terms. Four cross-movement samples per update pass through the frozen S10B decoder for VGG moments, VGG/ConvNeXt/RGB patch distribution losses, grayscale self-similarity, and source-layout LCN. Six trainable projection-discriminator heads supply the adversarial loss after a ramp; the VGG and ConvNeXt feature trunks remain frozen. The latent L1 weight declines from 1 at $\lambda\leq .40$ to .14 at $\lambda\geq .75$.
+
+P-Core uses noise-to-data flow matching over 3,500 EMA updates, with 85\% target-painting k-nearest-neighbor pairs and 15\% reversed pairs from a broader pool. Structural maps enter only at the $16\times16$ bottleneck. The four CFG evaluations remain separate calls in the reported implementation. A3 is an analytic, parameter-free low-frequency luminance and chroma calibration; its luminance filter is Gaussian, not Haar. The decoder comparison re-renders stored identical latents through full SD-VAE, WikiArt-tuned full SD-VAE, and the 10.66M-parameter channel-pruned S10B.
+
+\section{Additional qualitative comparison}
+The companion archive includes two contact sheets with ten preselected Chinese Shan-shui photo tasks and their matched references, along with the file manifest. They support visual inspection across different landscape geometries. No aggregate Shan-shui claim is drawn from these selected examples.
+
+\end{document}

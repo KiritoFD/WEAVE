@@ -149,7 +149,7 @@ def plot_fig1_all750_pareto() -> None:
     layout = (
         ("dc", "ds", "DINO-C (Content) ↑", "DINO-S (Style) ↑", "(a) All750 Content vs. Style Similarity"),
         ("dc", "t1", "DINO-C (Content) ↑", "CSD Top-1 (%) ↑", "(b) All750 Content vs. Style Specificity"),
-        ("ips", "slog", "Throughput (img/s, log) ↑", "Balanced Log-Composite ↑", "(c) Speed vs. Balanced Quality"),
+        ("ips", "t1", "Throughput (img/s, log) ↑", "CSD Top-1 (%) ↑", "(c) All750 Target Accuracy vs. Speed"),
     )
     core_colors = {"P": FINAL_GRN, "E": TEAL}
     env_col = "#1e293b"
@@ -160,8 +160,7 @@ def plot_fig1_all750_pareto() -> None:
         avail = [p for p in avail if p not in off_scale]
 
         disp_ours = ours_raw if panel < 2 else [
-            max((p for p in ours_raw if p["branch"] == b), key=lambda p: p[ykey])
-            for b in ("E", "P")
+            p for p in ours_raw if p["knob"] in ("l050", "l075", "l090", "s085", "s100", "s150")
         ]
 
         public = [p for p in avail if p.get("literature")]
@@ -215,7 +214,8 @@ def plot_fig1_all750_pareto() -> None:
             col = PURPLE if (is_sg or is_seed) else "#b45f06" if is_qwen else BLUE
             ax.scatter(p[xkey], p[ykey], s=120 if is_sg else 62 if is_qwen else 38,
                        marker="*" if is_sg else "D" if (is_seed or is_qwen) else "s",
-                       facecolors=col, edgecolors=col, linewidths=0.7, zorder=5)
+                       facecolors=col if p["name"] in ("CUT", "SD-Turbo") else "white",
+                       edgecolors=col, linewidths=1.1, zorder=5)
             lbl = "AesPA-Net" if p["name"] == "AesPA" else p["name"]
             if p["n"] != 750:
                 lbl += "†"
@@ -241,13 +241,6 @@ def plot_fig1_all750_pareto() -> None:
             ax.annotate(lbl, (p[xkey], p[ykey]), xytext=off, textcoords="offset points",
                         ha=ha, fontsize=7.7, color=col, fontweight="bold" if is_sg else "normal")
 
-        if panel == 2:
-            idt_slog = float(np.log(1.0) + 0.5 * (np.log(0.4116) + np.log(0.20)))
-            ax.axhline(idt_slog, color=CRIMSON, lw=1.05, ls=(0, (5, 3)), alpha=0.75, zorder=2)
-            ax.annotate(f"Identity {idt_slog:.2f}", xy=(0.74, idt_slog), xycoords=("axes fraction", "data"),
-                        xytext=(-2, 3), textcoords="offset points", ha="right", va="bottom",
-                        fontsize=7.0, color=CRIMSON)
-
         for p in best_front:
             ax.scatter(p[xkey], p[ykey], s=38, marker="o" if p["branch"] == "P" else "D",
                        c=core_colors[p["branch"]], edgecolors="white", linewidths=0.65, zorder=6)
@@ -255,8 +248,6 @@ def plot_fig1_all750_pareto() -> None:
             if panel == 2 or p["knob"] in ("l040", "l075", "l100", "s085", "s100", "s150"):
                 amt = int(p["knob"][1:]) / 100.0
                 lbl = f"P s={amt:.2f}" if p["branch"] == "P" else f"E λ={amt:.2f}"
-                if panel == 2:
-                    lbl += " (best)"
                 off = (7, 10) if p["branch"] == "E" else (6, 6)
                 if panel == 0 and p["knob"] == "l040":
                     off = (7, -11)
@@ -285,7 +276,7 @@ def plot_fig1_all750_pareto() -> None:
         if panel == 2:
             ax.set_xscale("log")
             all_x = [p[xkey] for p in avail] + [p[xkey] for p in disp_ours]
-            all_y = [p[ykey] for p in avail] + [p[ykey] for p in disp_ours] + [idt_slog]
+            all_y = [p[ykey] for p in avail] + [p[ykey] for p in disp_ours]
             ax.set_xlim(*_auto_bounds(all_x, log=True, pad_lo=0.07, pad_hi=0.10))
             ax.set_ylim(*_auto_bounds(all_y, log=False, pad_lo=0.08, pad_hi=0.16))
         else:
@@ -306,6 +297,7 @@ def plot_fig1_all750_pareto() -> None:
         Line2D([], [], color=TEAL, marker="D", lw=2.0, label="CLEAVE E (1-NFE, λ≥0.40)"),
         Line2D([], [], color=env_col, ls=(0, (4, 3)), lw=1.5, label="Joint frontier"),
         Line2D([], [], color="#64748b", ls="--", lw=1.35, label="Literature front"),
+        Line2D([], [], color=BLUE, marker="s", markerfacecolor="white", lw=0, label="Online reference"),
     ]
     axes[0].legend(handles=handles, ncol=1, loc="lower left", bbox_to_anchor=(0.14, 0.04),
                    frameon=True, facecolor="white", framealpha=0.92, edgecolor="#e2e8f0",
