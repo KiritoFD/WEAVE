@@ -1,5 +1,31 @@
 # CLEAVE 消融进度
 
+## 2026-12-08 11:12 现场复核（覆盖下方早间状态）
+
+4090 的小 batch E 队列已生成 21 份独立臂状态，P 接续已进入独立 V4 release。P V2 因风格 bank CPU/GPU 索引设备不一致失败，V3 在 S10 六图反向解码时 OOM；两次失败日志和状态保留，未计作训练完成。V4 于 10:50:09 通过冻结源码校验、CPU check 和两步 CUDA smoke 后进入 12 臂串行队列；smoke 报峰值 11.791GiB。11:11 真实 worker `2393531` 正运行 `B3_full_seed42`，日志到 2800/3500，累计约 0.474 秒/更新；首臂尚未 TRAINED，P 正式 Test750 尚未开始。两推理服务显存约 1448/2524MiB，整卡空闲约 10.7GiB，4090 工作区空闲 352GiB。不得重复启动或改写活动 V4 release。
+
+V4 将 SWD 六张选图分为最多两张一组并加权累计，因而**不是原计划的 pooled-six SWD 数值统计**；V4 内四臂共享此合同，可做同 release 因子比较，不能与旧 pooled-six 权重作严格单因素差值。[训练合同](training_contract.md)记录完整边界。3060 的本地转发端口与曾用 IPv6 路径当前均无法连接，队列状态记为 **未核验**；连接失败不意味着任务停止，不启动重复评测。下方 02:50 状态为历史快照。
+
+11:14 复核 E 目录有 21/21 份含 `TRAINED` 的臂状态；这仅完成训练，仍需逐臂正式 Test750 质量验收。
+
+
+## 2026-12-08 02:50 当前汇总（覆盖下方历史快照）
+
+A177/177和132750条评分已验收。旧batch96seed42 B1/B2分别8/6权重、40/30工作点、30000/22500评分行已回收验收；B1十组2×2已复算，B2源簇比较另核实际初始化合同。online/fixed994分列，完整指标和中文PDF/Pareto随已验收结果更新；不计为小batch三seed完成。
+
+4090小batch E8/21 TRAINED，第9臂B1_swd_off_seed43实测400/2800，.354秒/更新；free7390MiB，两推理进程显存1448/2524MiB保留。E21成功后自动接续P12，P只有CPUcheck，尚无CUDA吞吐。E剩余暂估3–4小时，P仍按未实测预算3–6小时另计；新batch改变曝光，不能按batch比例直接声称整体加速，完整B/C暂无承诺ETA。
+
+3060小batchseed42新长队列在02:48启动：14权重/70完整Test750点（52500图），B1八生成全退出→八评分→B2六生成全退出→六评分。02:49真实B1worker1716/parent22616、tmux8411；02:55首权重3750 PNG全部生成，已进入online第二权重worker4480，尚未评分；B2 tmux8426正常WAIT_FOR_UPSTREAM。新独占`E:/WEAVE_ABLATION/maintenance/trained_gpu.lock`在上游完成后获取，核全机Python空闲/GPU UUID后才生成；失败直接停止接续，tmux与现有interop计划任务保留。以旧同协议B1/B2实际109/82分钟墙钟作暂定预算，新70点剩余约2.5–3.5小时，首阶段receipt后重估。
+
+| 项目 | 新冻结release / output | socket / session |
+|---|---|---|
+| 小batch B1seed42 | `I:/Latent_Style/WEAVE_ABLATION_EVAL_SMALL_B1_S42_20261208` / `E:/WEAVE_ABLATION/small_e_b1_seed42_20261208` | `weave_ablation_small_b1_s42_20261208` / `weave-small-b1` |
+| 小batch B2seed42 | `I:/Latent_Style/WEAVE_ABLATION_EVAL_SMALL_B2_S42_20261208` / `E:/WEAVE_ABLATION/small_e_b2_seed42_20261208` | `weave_ablation_small_b2_s42_20261208` / `weave-small-b2` |
+
+新权重CPU导出显式锁定4090small_batch输出根、batch32/micro32/step2800/seed、typed配置及runtime provenance/SHA、online/fixed994 recipe与weight_type；17/13文件包329450324/247174195字节分别SHA核验。两独立evalrelease各1259源码/24裁判SHA、8/6 CPU预检全通过，原batch96活动release/config未覆盖。正式rawRGB/A0/S10、batch8/referee16/reduce-overhead/CSD FP32与实际epsilon20261185沿用冻结评测。
+
+3060缓存清理已按实际清单删除1005文件、3504073481字节；pip下载缓存、pytest和已安装传输包以外的科学资产保留，4090未清理。[项目收束](../engineering/PROJECT_CLOSURE.md)记录导航/旧协议更正、精确回执及余项。原生goal虽被用户清除，本轮按最新普通请求继续；不会据旧goal记录自动重建goal。
+
 最新人工核验：2026-12-08 00:44（Asia/Shanghai）。A自动快照见`runs/ablation_maintenance/latest.json`；正式B按组保存`runs/ablation_maintenance/trained/trained_e_b1_seed42_latest.json`及`trained_e_b2_seed42_latest.json`。快照之后的状态以再次远程读取为准。
 
 ## 12月8日恢复4090，统一缩小batch
