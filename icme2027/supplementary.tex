@@ -30,6 +30,16 @@ E-Core predicts a latent residual with a source gate that decreases as edit stre
 P-Core uses noise-to-data flow matching over 3,500 EMA updates, with 85\% target-painting k-nearest-neighbor pairs and 15\% reversed pairs from a broader pool. Structural maps enter only at the $16\times16$ bottleneck. The four CFG evaluations remain separate calls in the reported implementation. A3 is an analytic, parameter-free low-frequency luminance and chroma calibration; its luminance filter is Gaussian, not Haar. The decoder comparison re-renders stored identical latents through full SD-VAE, WikiArt-tuned full SD-VAE, and the 10.66M-parameter channel-pruned S10B.
 
 \section{Additional qualitative comparison}
-The companion archive includes two contact sheets with ten preselected Chinese Shan-shui photo tasks and their matched references, along with the file manifest. They support visual inspection across different landscape geometries. No aggregate Shan-shui claim is drawn from these selected examples.
+The companion archive includes two contact sheets with ten preselected Chinese Shan-shui photo tasks and their matched references, along with the file manifest. It also includes a scripted screen recording of the running local studio: the strength slider is dragged through three values, then the target substyle changes twice; every displayed result comes from a fresh CUDA inference request. These examples support visual inspection across different landscape geometries. No aggregate Shan-shui claim is drawn from the selected contact sheets.
+
+\clearpage
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.98\textwidth]{figures/fig_s2_mechanism_visual.pdf}
+\caption{Aligned visual controls on one Early Renaissance source and Ukiyo-e target. (a) Source-chroma, E-draft, and E-draft+A3 starts use the controlled P-Core start-point comparison. (b) Unified and specialized transport use the same source, target, and $s=1.00$ setting; aggregate matched-content scores are reported separately in the main paper. (c) Full SD-VAE and pruned S10B decode the exact same stored latent. The two rightmost tiles show the identical face region at $2\times$ scale. Full outputs are uncropped.}
+\label{fig:supp-mechanism}
+\end{figure*}
+\section{Aligned mechanism images}
+The archive includes all source, target-reference, and output PNGs behind \figurename~\ref{fig:supp-mechanism}, plus the exact task ID, raw-batch arm names, and extraction and rendering scripts. The seven generated outputs are taken unchanged from stored RGB batches; the source is resized to the model's $512\times512$ canvas. This figure illustrates one aligned task and is distinct from the All750 mechanism aggregates in the main paper.
 
 \end{document}

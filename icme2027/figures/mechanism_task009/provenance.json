@@ -1,0 +1,18 @@
+{
+  "task_id": "Early_Renaissance/Early_Renaissance__andrea-mantegna_maria-with-the-sleeping-child-1455/Ukiyo_e",
+  "batch_index": 9,
+  "target_reference": "datasets\\distinct5_512\\train\\Ukiyo_e\\Ukiyo_e__katsushika-hokusai_tea-house-at-koishikawa-the-morning-after-a-snowfall.jpg",
+  "source": "data\\test\\Early_Renaissance\\Early_Renaissance__andrea-mantegna_maria-with-the-sleeping-child-1455.jpg",
+  "raw_batch_root": "/root/Workspace/WEAVE/runs/v35_final/raw",
+  "arms": {
+    "source_chroma": "P1_A1_src_chroma_s100",
+    "e_draft": "P1_A2_ecore_s100",
+    "e_a3": "P1_A3_ecore_a3_s100",
+    "shared_flow": "P9_U58_self_ep_s100",
+    "specialized_flow": "P8_CLEAVE_Final_s100",
+    "full_decoder": "P9B_p8_s100_D0_sdvae",
+    "pruned_decoder": "P9B_p8_s100_D2_s10b"
+  },
+  "decoder_latents_identical": true,
+  "source_resize": "512x512 bicubic; outputs exported unchanged from rgb_u8"
+}
