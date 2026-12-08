@@ -1,5 +1,17 @@
 # CLEAVE 消融进度
 
+## 2026-12-08 15:05 3060 P 补评队列已建好并挂上
+
+**新 release** `I:\Latent_Style\WEAVE_ABLATION_EVAL_SMALL_P_S4243_20261208`：从 B2 评测 release 复制代码，7 个 `fixed_996` 权重（B3_full/swd_off/uniform6 × seed42/43、B4_pool_c_zero_seed42）从 1.15GB 导出包解到 `runs/ablation_p_checkpoints_20261208`，请求 `requests/trained_p_s4243/*.json` 用 `component=P`、`knobs=[0.85,1.00,1.50]`（21 个工作点 = 15,750 张）。`--validate-only` 通过：`checkpoints=1 arms=3`。
+
+**代码**（提交 a8e1786a）：`Request.knobs` 子集、`weight_type` 接受 `fixed_\d{3}`（P 用 `fixed_996`）、`--validate-only` 臂数随 knobs。
+
+**踩坑与修复（重要）**：WSL 里 `ln -s` 创建的软链在 Windows Python 下**不可见**（`os.path.exists` 为 False），会直接 `OSError: [Errno 22]`。holdout release 的 `data`/`runs` 与两个 release 的 `eval_protocol/cache` 都因此失效，已全部改用 PowerShell `New-Item -ItemType SymbolicLink` 重建，并逐条用 Windows Python 验证 `manifest.json` / `references_v1_features.pt` / `k8_cnx417_bank.pt` / `data/test/...jpg` 可读。**若不修，holdout 队列会在启动时崩掉。**
+
+**队列链（单 GPU 串行，均持 `trained_gpu.lock`）**：
+`B1_seed44(8 请求)` → `B2_seed44(6 请求)` → `Artist-Holdout(11 臂)` → `P fixed_996(7 请求 × 3 档)`。
+
+
 ## 2026-12-08 14:50 双卡并行已挂长队列
 
 | 卡 | tmux / 会话 | 内容 | 状态 |
