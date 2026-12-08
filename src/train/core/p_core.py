@@ -24,6 +24,7 @@ from src.train.core.support.paired_rng import derive_seed, generator as paired_g
 from src.train.core.support.paired_p_sampling import (
     p_step_generators, paired_y16_augmentation, paired_p_indices, record_p_rng_trace,
 )
+from src.train.core.support.architecture import load_source32_cache, load_p_inherited_init
 from src.train.core.optim import (
     TailSWA,
     build_optimizer,
@@ -48,7 +49,7 @@ from exp.v27_single.bare_q32 import load_cache
 from exp.v28_unified.student_models import build_student_model
 from exp.v29_biglittle import POOL_C_PATH, atomic_save
 from exp.v32_nodino.build_cnx_assets import build_or_load_cnx_assets
-from src.train.core.assets import load_r5_cnx_training_assets, load_cache as load_training_cache
+from src.train.core.assets import load_adapt_cnx_training_assets, load_r5_cnx_training_assets, load_cache as load_training_cache
 from exp.v33_semantic_control.assets import build_or_load_q64_hi32_cache, build_or_load_s2_pert_cache
 from exp.v34_frontier import SEED_V34, V32_ECORE_CKPT
 from exp.v34_frontier.stage_a_startpoint import build_or_load_analytic_priors, reconstruct_analytic_draft
@@ -129,6 +130,7 @@ def _train_pcore_v34_impl(
     r4_pixel_cap_ratio: float = 0.25,
     r4_swd_rotate_groups: bool = False,
     r4_pool_c_fraction: float = 0.15,
+    r4_cache_pool_c_fraction: float | None = None,
     r4_paired_rng: bool = False,
     r4_seed: int = 42,
     r4_pool_synthetic_q_cache: str | Path | None = None,
@@ -141,10 +143,16 @@ def _train_pcore_v34_impl(
     r4_calibration_path: Path | None = None,
     r4_should_stop=None,
     r5_init_path: Path | None = None,
+    r5_recipe: dict[str, Any] | None = None,
     r5_provenance: dict[str, Any] | None = None,
     r5_ema_specs: tuple[dict, ...] | None = None,
     r5_disable_y16: bool = False,
     r5_shared_init_provenance: dict[str, Any] | None = None,
+    y16_input: bool = True,
+    q32_input: bool = True,
+    source32_adapter: bool = False,
+    source32_input: bool = True,
+    source32_cache_path: Path | None = None,
     r5_y16_full_batch: bool = False,
     r5_swd_policy: str = "first6",
     r5_pixel_cap_ratio: float = 0.25,
@@ -191,6 +199,8 @@ def _train_pcore_v34_impl(
         raise ValueError("coarse noise power must be positive")
 
     r5_enabled = r5_init_path is not None
+    if source32_adapter and (not r5_enabled or not r5_init_path.is_file()):
+        raise FileNotFoundError("pure32 C3 requires the baseline arm's immutable shared step0")
     if not r4_paired_rng and r4_seed != 42:
         raise ValueError("actual P seeds other than 42 require paired_rng=True")
     if r4_paired_rng and (not r5_enabled or style_mode != "k8" or use_adapter or analytic_mode != "A0"):
@@ -208,6 +218,8 @@ def _train_pcore_v34_impl(
     if r6_zero_copy and (style_mode != "k8" or use_adapter or analytic_mode != "A0"
                          or r4_pool_synthetic_q_fraction != 0 or r4_pool_c_fraction != .15):
         raise ValueError("R6 zero-copy is defined for K8/A0 with the fixed Pool C recipe")
+    if r5_enabled and r4_pool_c_fraction > 0:
+        raise ValueError("V35 P Pool C uses a 5-style endpoint teacher and is not valid for adapted datasets")
     if r5_enabled:
         if (not r5_ema_specs or r5_checkpoint_interval <= 0 or r4_warmstart_ckpt is not None
                 or r4_initial_state_label is not None or r4_enable_burn_in or r4_enable_tail_swa):
@@ -292,18 +304,28 @@ def _train_pcore_v34_impl(
     if not r4_enabled and not r5_enabled and smoke_steps == 0 and (ckpt_p.exists() or resume_p.exists()):
         raise FileExistsError(f"V35 P run already has weights/state: {run_dir}; choose a new run_name")
 
-    assets = (load_r5_cnx_training_assets(core="P") if r5_enabled
+    adapt_cache = Path(r5_recipe["cache_root"]) if r5_enabled and r5_recipe and r5_recipe.get("cache_root") else None
+    assets = (load_adapt_cnx_training_assets(adapt_cache / "runs/v32_nodino/cache", core="P")
+              if adapt_cache is not None else load_r5_cnx_training_assets(core="P") if r5_enabled
               else build_or_load_cnx_assets(device=device))
     if r5_should_stop is not None and r5_should_stop() and not smoke_steps:
         raise InterruptedError("P execution deadline reached after asset loading")
     stiefel, cnx_bank = assets["stiefel"], assets["bank"]
-    q16_all = stiefel["train"]["q32"]
-    if r6_zero_copy:
-        q16_all = q16_all.to(device)
     norm417_all = cnx_bank["norm_417_all"]
     sub_raw417 = cnx_bank["sub_raw417"]
     core_cls = [ci.long() for ci in cnx_bank["core_idx_per_style"]]
-
+    if adapt_cache is not None:
+        v18 = load_training_cache(adapt_cache / "runs/v18/cache/ccf_pool_cache.pt", mmap=True)
+        cnx_full = torch.load(adapt_cache / "runs/v32_nodino/cache/cnx_stiefel_cache.pt", map_location="cpu", weights_only=False)
+        cnx_bank = torch.load(adapt_cache / "runs/v32_nodino/cache/k8_cnx417_bank.pt", map_location="cpu", weights_only=False)
+        stiefel = {"train": cnx_full["train"]}
+        norm417_all = cnx_bank["norm_417_all"]
+        sub_raw417 = cnx_bank["sub_raw417"]
+        core_cls = [ci.long() for ci in cnx_bank["core_idx_per_style"]]
+        r4_pool_c_path = adapt_cache / "runs/v28_unified/pools/pool_C.pt"
+    q16_all = stiefel["train"]["q32"]
+    if r6_zero_copy:
+        q16_all = q16_all.to(device)
     inst_cache = (build_or_load_style_instances(
         device=device, convnext_path=r4_convnext_path, s10_path=r4_s10_path,
     ) if style_mode != "k8" else None)
@@ -316,14 +338,19 @@ def _train_pcore_v34_impl(
 
     q64_cache = build_or_load_q64_hi32_cache(device=device) if use_adapter else None
     q32_hi_all = q64_cache["train"]["q32_hi"] if q64_cache is not None else None
+    source32_provenance = None
     pert_vars = build_or_load_s2_pert_cache(n_variants=2, device=device)["variants"] if use_adapter else None
 
-    v18 = load_training_cache("runs/v18/cache/ccf_pool_cache.pt", mmap=True) if r5_enabled else load_cache(
-        "runs/v18/cache/ccf_pool_cache.pt")
+    cache_path = adapt_cache / "runs/v18/cache/ccf_pool_cache.pt" if r5_enabled and r5_recipe and r5_recipe.get("cache_root") else "runs/v18/cache/ccf_pool_cache.pt"
+    v18 = load_training_cache(cache_path, mmap=True) if r5_enabled else load_cache(cache_path)
     tr = v18["train"]
     w_luma = v18["luma_proj"]["w"].to(device).float()
     b_luma = v18["luma_proj"]["b"].to(device).float()
     z_all = tr["z"]
+    if source32_adapter:
+        if use_adapter or not r4_paired_rng:
+            raise ValueError("pure32 C3 requires paired R5 with the canonical P architecture")
+        q32_hi_all, source32_provenance = load_source32_cache(source32_cache_path, len(z_all))
     sid_all = tr["sid"].long()
     if r6_zero_copy:
         z_all = z_all.to(device)
@@ -336,8 +363,9 @@ def _train_pcore_v34_impl(
         y16_all = coarse_y16_lcn(tr["y_64"].float()).half()
     all_cls = [(sid_all == style).nonzero(as_tuple=True)[0] for style in range(5)]
 
+    cache_pool_fraction = r4_pool_c_fraction if r4_cache_pool_c_fraction is None else r4_cache_pool_c_fraction
     pool_c, pc_y16, pc_zreal, pc_y16_real, pc_tid, pc_ridx, pc_q16, pc_q32_hi = load_pool_conditions(
-        r4_pool_c_path or POOL_C_PATH, r4_pool_c_fraction, batch_size=batch_size, z=z_all, y16=y16_all,
+        r4_pool_c_path or POOL_C_PATH, cache_pool_fraction, batch_size=batch_size, z=z_all, y16=y16_all,
         q16=q16_all, q32_hi=q32_hi_all, y_mode=r4_y_mode, w_luma=w_luma, b_luma=b_luma,
         coarse_y=coarse_y16_lcn, project_y=project_latent_y16_lcn, device=device if r6_zero_copy else "cpu")
     if r6_zero_copy:
@@ -389,9 +417,13 @@ def _train_pcore_v34_impl(
         cond_dim=cond_dim,
         use_adapter=use_adapter,
         device=device,
+        y16_input=y16_input, q32_input=q32_input,
+        source32_adapter=source32_adapter, source32_input=source32_input,
     )
     cfg.update({"style_mode": style_mode, "analytic_mode": analytic_mode, "updates": updates})
     cfg["disable_s10_swd"] = bool(disable_s10_swd)
+    if source32_adapter:
+        cfg["source32_provenance"] = source32_provenance
     if r4_paired_rng:
         cfg.update(seed=r4_seed, paired_rng=True, rng_contract="sha256_stream_step_pool_prefix_v2")
     model.train().requires_grad_(True)
@@ -460,13 +492,22 @@ def _train_pcore_v34_impl(
                 raise ValueError("paired P RNG cannot reuse a legacy step0")
             if not r6_zero_copy and initial.get("provenance", {}) != dict(r5_shared_init_provenance or r5_provenance or {}):
                 raise ValueError("R5 P shared step0 provenance mismatch")
-            if set(initial["model"]) != set(model.state_dict()):
+            if set(initial["model"]) != set(model.state_dict()) and not source32_adapter:
                 raise ValueError("R5 P shared init architecture mismatch")
             if not r6_zero_copy and state_sha256(initial["model"]) != initial.get("state_sha256"):
                 raise ValueError("R5 P shared step0 state hash mismatch")
-            model.load_state_dict(initial["model"], strict=True)
-            ema.load_state_dict(initial["model"], strict=True)
-            r5_init_sha = None if r6_zero_copy else initial["state_sha256"]
+            if source32_adapter:
+                load_p_inherited_init(model, initial["model"])
+                ema.load_state_dict(model.state_dict(), strict=True)
+                cfg["shared_parent_init_sha256"] = initial["state_sha256"]
+                r5_init_sha = state_sha256(model.state_dict())
+                atomic_save({"model": clone_model_state(model), "state_sha256": r5_init_sha,
+                             "parent_state_sha256": initial["state_sha256"], "step": 0,
+                             "seed": r4_seed, "config": cfg}, run_dir / "architecture_step0.pt")
+            else:
+                model.load_state_dict(initial["model"], strict=True)
+                ema.load_state_dict(initial["model"], strict=True)
+                r5_init_sha = None if r6_zero_copy else initial["state_sha256"]
         elif r5_optimizer == "muon_adamw":
             raise FileNotFoundError("P Muon requires the control run's immutable random step0; it will not create a new one")
         else:
@@ -559,6 +600,11 @@ def _train_pcore_v34_impl(
                   "pool_synthetic_q_sha256": synthetic_q_sha,
                   "coarse_noise_power": r4_coarse_noise_power,
                   "tail_start_after": r4_tail_start_after if r4_tail_start_after is not None else updates // 2})
+        if not y16_input or not q32_input or source32_adapter:
+            recipe.update(y16_input=y16_input, q32_input=q32_input,
+                          source32_adapter=source32_adapter, source32_input=source32_input,
+                          source32_provenance=source32_provenance,
+                          architecture_contract="p_projected_q32_y16_mask_pure32_v1")
         atomic_json(run_dir / "recipe.json", recipe)
 
     if r5_enabled and r5_optimizer == "muon_adamw" and not (run_dir / "param_groups.json").is_file():
@@ -987,13 +1033,13 @@ def _train_pcore_v34_impl(
         elif r4_y_mode not in {"src", "skip_pool", "real"}:
             raise ValueError(f"unknown R4 P Y16 mode: {r4_y_mode}")
         if style_mode == "k8":
-            u_ex = norm417_all[real_indices].float()
+            u_ex = norm417_all[real_indices].to(device, non_blocking=True).float()
             sub_k = torch.randint(0, 8, (batch_size,), device=device,
                                   generator=style_rng)
             if r6_zero_copy:
                 u_sub = sub_raw417[tid, sub_k].float()
             else:
-                u_sub = sub_raw417[tid_cpu, sub_k].to(device, non_blocking=True).float()
+                u_sub = sub_raw417[tid_cpu, sub_k.cpu()].to(device, non_blocking=True).float()
             u_in = torch.where(torch.rand(batch_size, 1, device=device,
                                           generator=style_rng) < 0.75,
                                u_ex, u_sub)
@@ -1025,6 +1071,8 @@ def _train_pcore_v34_impl(
             q32_hi_aug = q32_hi_aug - q32_hi_aug.mean(dim=(2, 3), keepdim=True)
         else:
             q32_hi_aug = None
+        if source32_adapter:
+            q32_hi_aug = torch.cat([q32_hi_all[idx_self], pc_q32_hi[p_pick]], 0).to(device).float()
 
         q16_noise = (torch.randn(q16.shape, device=device, dtype=q16.dtype, generator=aug_rng)
                      if r4_paired_rng else torch.randn_like(q16))
@@ -1123,8 +1171,12 @@ def _train_pcore_v34_impl(
                     "common_q32_aug": q16_aug[:batch_size - round(batch_size * .15)],
                     "q32_aug": q16_aug, "y16_aug": y16_aug, "y16_clean_mask": y16_clean_m,
                     "drop_style": ds, "drop_content": dc, "layout_scale": lscale, "gamma": gamma_b,
+                    **({"source32": q32_hi_aug} if source32_adapter else {}),
                 }, {**step_stats, "policy": r5_swd_policy, "disabled": disable_s10_swd,
-                    "pool_c_fraction": r4_pool_c_fraction}, batch_size=batch_size)
+                    "pool_c_fraction": r4_pool_c_fraction,
+                    **({"y16_input": y16_input, "q32_input": q32_input,
+                        "source32_adapter": source32_adapter, "source32_input": source32_input}
+                       if not y16_input or not q32_input or source32_adapter else {})}, batch_size=batch_size)
             dt = (time.monotonic() - t0) / max(1, step - start_step)
             print(
                 f"[{arm_name}] {step:4d}/{target_steps} phuber={float(phuber_acc):.4f} st={float(st_acc):.4f} "
@@ -1272,6 +1324,7 @@ def train_pcore_v35(
     checkpoint_interval: int = 500,
     pool_c_path: Path | None = None,
     pool_c_fraction: float = .15,
+    source_pool_fraction: float | None = None,
     paired_rng: bool = False,
     seed: int = 42,
     disable_s10_swd: bool = True,
@@ -1293,6 +1346,11 @@ def train_pcore_v35(
     smoke_steps: int = 0,
     device: str = "cuda",
     disable_y16: bool = False,
+    y16_input: bool = True,
+    q32_input: bool = True,
+    source32_adapter: bool = False,
+    source32_input: bool = True,
+    source32_cache_path: Path | None = None,
     r6_zero_copy: bool = False,
     r6_compute_dtype: str = "bf16",
     r6_channels_last: bool = True,
@@ -1303,7 +1361,7 @@ def train_pcore_v35(
 ) -> dict[str, Any]:
     """Stable V35 P API; translate clean recipe options into the legacy core once."""
     values = dict(r5_recipe or {})
-    allowed = {"updates", "lr", "batch_size", "eff_batch", "micro", "betas", "weight_decay", "ema_decay",
+    allowed = {"updates", "lr", "batch_size", "eff_batch", "micro", "betas", "weight_decay", "ema_decay", "cache_root",
                "warmup_steps", "min_lr", "grad_clip", "y16_full_batch", "swd_policy",
                "pixel_cap_ratio", "optimizer", "muon_mode", "muon_relative_lr", "muon_momentum",
                "muon_ns_steps", "muon_weight_decay", "muon_weight_decay_mode",
@@ -1346,6 +1404,8 @@ def train_pcore_v35(
     if "seed" in values:
         seed = int(values["seed"])
     pool_c_fraction = float(values.get("pool_c_fraction", pool_c_fraction))
+    values["cache_root"] = str(pool_c_path.parents[3])
+    source_pool_fraction = float(values["pool_c_fraction"])
     return _train_pcore_v34_impl(
         arm_name,
         run_dir,
@@ -1353,6 +1413,9 @@ def train_pcore_v35(
         cond_dim=384,
         style_mode="k8",
         use_adapter=False,
+        y16_input=y16_input, q32_input=q32_input,
+        source32_adapter=source32_adapter, source32_input=source32_input,
+        source32_cache_path=source32_cache_path,
         analytic_mode="A0",
         updates=updates,
         lr=lr,
@@ -1368,6 +1431,7 @@ def train_pcore_v35(
         checkpoint_interval=checkpoint_interval,
         r4_pool_c_path=pool_c_path,
         r4_pool_c_fraction=pool_c_fraction,
+        r4_cache_pool_c_fraction=source_pool_fraction if values.get("cache_root") else pool_c_fraction,
         r4_paired_rng=paired_rng,
         r4_seed=seed,
         disable_s10_swd=disable_s10_swd,
@@ -1375,6 +1439,7 @@ def train_pcore_v35(
         r4_vgg16_path=vgg16_path,
         r4_s10_path=s10_path,
         r5_init_path=r5_init_path,
+        r5_recipe=values,
         r5_provenance=r5_provenance,
         r5_ema_specs=r5_ema_specs,
         r5_shared_init_provenance=shared_init_provenance,

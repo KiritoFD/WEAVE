@@ -26,7 +26,7 @@ from src.train.core.duel import (
     _sample_duel_batch,
     relaxed_l1_weight,
 )
-from src.train.core.assets import load_r5_cnx_training_assets, load_r5_test750_q32, load_cache as load_training_cache
+from src.train.core.assets import load_adapt_cnx_training_assets, load_r5_cnx_training_assets, load_r5_test750_q32, load_cache as load_training_cache
 from src.train.core.checkpoint import atomic_json
 from src.train.core.optim import muon_parameter_manifest
 from src.train.core.training.data_sampling import _compute_targets
@@ -92,6 +92,8 @@ R4_E_DEFAULTS = {
     "teacher_pair_fraction": 1.0,
     "teacher_pair_seed": 20261130,
     "teacher_pool_path": None,
+    "teacher_pool_sha256": None,
+    "priors_path": None,
 }
 
 R5_E_DEFAULTS = {
@@ -567,6 +569,8 @@ def train_ecore_nodino(
         validate_explicit_resume(r5_resume_from, smoke_steps=smoke_steps)
         r5["updates"] = updates
     recipe = None
+    if r5 is not None:
+        recipe = r5
     if r4_warmstart_ckpt is not None or r4_recipe is not None:
         candidate = dict(R4_E_DEFAULTS)
         candidate.update({
@@ -610,18 +614,27 @@ def train_ecore_nodino(
     if smoke_steps == 0 and recipe is None and r5 is None and (ckpt_p.exists() or resume_p.exists()):
         raise FileExistsError(f"V35 E run already has weights/state: {run_dir}; choose a new run_name")
 
-    assets = (load_r5_cnx_training_assets(core="E") if r5 is not None
+    adapt_cache = Path(r5["teacher_pool_path"]).parents[2] if r5 is not None and r5["teacher_pool_path"] else None
+    assets = (load_adapt_cnx_training_assets(adapt_cache / "runs/v32_nodino/cache", core="E")
+              if adapt_cache is not None else load_r5_cnx_training_assets(core="E") if r5 is not None
               else build_or_load_cnx_assets(device=device))
     if r5_should_stop is not None and r5_should_stop() and not smoke_steps:
         raise InterruptedError("E execution deadline reached after asset loading")
     stiefel, ec_a = assets["stiefel"], assets.get("ec_stats")
+    if adapt_cache is not None:
+        stiefel_file = torch.load(adapt_cache / "runs/v32_nodino/cache/cnx_stiefel_cache.pt",
+                                  map_location="cpu", weights_only=False)
+        stiefel = {"train": stiefel_file["train"]}
+        ec_a = torch.load(adapt_cache / "runs/v32_nodino/cache/ecore_raw_stats_cnx417.pt",
+                          map_location="cpu", weights_only=False)
     q32_tr = stiefel["train"]["q32"]
     q32_750 = None
     raw_stats = (ec_a["raw_stats"].to(device).float() if ec_a is not None else
                  load_cache("runs/v32_nodino/cache/ecore_raw_stats_cnx417.pt")["raw_stats"].to(device).float())
 
-    v18 = load_training_cache("runs/v18/cache/ccf_pool_cache.pt") if r5 is not None else load_cache(
-        "runs/v18/cache/ccf_pool_cache.pt")
+    cache_path = (adapt_cache / "runs/v18/cache/ccf_pool_cache.pt" if adapt_cache is not None
+                  else "runs/v18/cache/ccf_pool_cache.pt")
+    v18 = load_training_cache(cache_path) if r5 is not None else load_cache(cache_path)
     tr = v18["train"]
     warm_contract = None
     start_contract_path = r4_calibration_init_ckpt or r4_warmstart_ckpt
@@ -636,6 +649,10 @@ def train_ecore_nodino(
             raise ValueError(f"R4 E warm-start missing checkpoint fields: {sorted(required - set(warm_contract))}")
         raw_stats = warm_contract["raw_stats"].to(device).float()
         priors = {key: value.to(device).float() for key, value in warm_contract["priors"].items()}
+    elif r5 is not None and r5["priors_path"]:
+        priors_path = adapt_cache / "runs/deploy_bundle_v35/a3_priors.pt" if adapt_cache is not None else Path(r5["priors_path"])
+        priors = torch.load(priors_path, map_location="cpu", weights_only=False)
+        priors = {key: priors[key].to(device).float() for key in ("P_Y", "P_C", "mu_c", "std_c")}
     else:
         foundation = load_cache("runs/v19/cache/v19_foundation.pt")
         priors = {k: foundation["priors"][k].to(device).float() for k in ("P_Y", "P_C", "mu_c", "std_c")}
@@ -682,11 +699,13 @@ def train_ecore_nodino(
             w = torch.randn(basis.shape, device=device, generator=pg_cnx)
             basis.copy_(w / w.norm(dim=0, keepdim=True).clamp_min(1e-8))
     teacher_path = Path(recipe["teacher_pool_path"]) if recipe is not None and recipe["teacher_pool_path"] else V28_OUT / "pools/pool_V22_clean.pt"
-    if recipe is not None and recipe["teacher_pool_path"]:
+    if recipe is not None and recipe["teacher_pool_path"] and recipe["teacher_pool_sha256"]:
         from src.train.core.checkpoint import sha256_file
-        if not recipe["teacher_pool_sha256"] or sha256_file(teacher_path) != recipe["teacher_pool_sha256"]:
+        if sha256_file(teacher_path) != recipe["teacher_pool_sha256"]:
             raise ValueError("teacher pool byte hash does not match declared teacher_pool_sha256")
     pairs = torch.load(teacher_path, map_location="cpu", weights_only=False)
+    if recipe is not None and recipe["teacher_pool_sha256"] is None:
+        recipe["teacher_pool_sha256"] = sha256_file(teacher_path)
     pair_count = len(pairs["src"])
     full_cross_ids = (~pairs["same"].bool()).nonzero().flatten()
     if critic is not None and not disable_moment_matching:
@@ -764,7 +783,10 @@ def train_ecore_nodino(
         if disc is not None:
             if init_check.get("d") is None:
                 raise ValueError("E Muon step0 is missing the shared discriminator tensors")
-            disc.load_state_dict(init_check["d"], strict=True)
+            # Architecture arms may drop a discriminator head; keep only the tensors this
+            # discriminator actually owns so the shared step0 stays reusable.
+            d_state = {k: v for k, v in init_check["d"].items() if k in disc.state_dict()}
+            disc.load_state_dict(d_state, strict=True)
         del init_check
     if r6_zero_copy and r5["compile_mode"] == "model":
         model.forward = torch.compile(model.forward, dynamic=False)
@@ -1421,12 +1443,17 @@ def train_ecore_nodino(
                      "raw_stats": raw_stats.cpu(), "priors": {k: v.cpu() for k, v in priors.items()},
                      "step": target_steps, "params": num_params, "arch": "unet", "nodino": True}, ckpt_p)
     if r5 is not None:
-        q32_750 = load_r5_test750_q32()
-    test_struct = load_training_cache("runs/v18/cache/test750_struct_cache.pt")
+        if adapt_cache is None:
+            q32_750 = load_r5_test750_q32()
+            test_struct = load_training_cache("runs/v18/cache/test750_struct_cache.pt")
+        else:
+            q32_750, test_struct = None, None
+    else:
+        test_struct = load_training_cache("runs/v18/cache/test750_struct_cache.pt")
     levels = (evaluate_ecore_nodino(ema, raw_stats, priors, test_struct, q32_750, tag=arm_name,
                                     levels=tuple(r4_eval_levels) if recipe is not None else (0.40, 0.60, 0.75, 1.00),
                                     device=device, output_root=output_root)
-              if r4_evaluate else {})
+              if r4_evaluate and test_struct is not None else {})
     rep = {
         "updated_utc": utc(),
         "arm": arm_name,
