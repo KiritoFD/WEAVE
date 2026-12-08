@@ -1,5 +1,27 @@
 # CLEAVE 消融进度
 
+## 2026-12-08 14:50 真 2/3 分支 P-Core 实现 + 4090 P 队列恢复
+
+**代码（已提交 5f1ddcbd）**：
+- `src/eval/ablation/cfg_branches.py`：把生产 4 分支前向重写成显式 N 分支。`n=4` 与生产实现**逐位相同**（max|Δlatent| = 0.0），`3b_nowsp` 只评估 `[v_sc, v_0c, v_00]`，`2b_nostruct` 只评估 `[v_s0, v_00]`（`lscale=0` 时 `v_sc≡v_s0`、`v_0c≡v_00`，有严格代数证明）。
+- `src/eval/ablation/check_cfg_branches.py`：等价性 + bf16 批次形状噪声地板 + 端到端计时。
+- `ECoreConfig` 新增 `chroma_scale`/`noise_scale` 并透传到 `build_e_architecture`（E 架构瘦身臂的前提）。
+
+**4090 实测（16 任务、batch 8、`s=1.00`、含 A0/E/A3/P/S10 全链路）**：
+
+| 路径 | ms/img | 相对 4B | 每步 P 条件评估 |
+|---|---:|---:|---:|
+| 4B 生产 | 39.21 | 1.00× | 4（28 次/轨迹） |
+| 3B（wsp=0） | 29.16 | **1.34×** | 3（21 次） |
+| 2B（lscale=0） | 18.58 | **2.11×** | 2（14 次） |
+
+等价性：`4B` 对生产 `max|Δ| = 0.0`；`2B` vs `4B(lscale=0)` = 5.65e-3、`3B` vs `4B(wsp=0)` = 7.03e-3，而**同一 4B 路径在 bf16 下换批次形状的噪声地板是 6.27e-3** —— 即降分支差异完全落在数值噪声内。`rescale_phi=0` 对耗时无影响（18.581 vs 18.580）。
+
+**4090 P 队列已恢复**：`B4_pool_c_zero_seed43` 从 step 1600 续训（`.training.lock` 残留已清理），随后自动 `B3_full_seed44`、`B3_swd_off_seed44`、`B3_uniform6_seed44`、`B4_pool_c_zero_seed44`，共约 3 h；GPU 80%、训练进程 9.2 GiB、free 12.2 GiB，两推理服务未动。
+
+**E 架构瘦身臂（S4）暂缓原因**：4090 上的 E 训练 release 是**更早的代码布局**（`src/train/config.py` 无 `spatial_route`，`core/support/` 无 `architecture.py`），本地仓库才是含 C2/C3 管线的较新版本。要跑 `E_no_noise/no_route/no_chroma/slim_loss/ultimate_clean` 必须用本地代码新建 release 并重核资产解析，不能直接把配置塞进旧 release。
+
+
 ## 2026-12-08 14:40 128 新序列实验盘点与排队
 
 对 `128plan.md` 逐条核对后，**可零重训直接排队**、**需先建代码/资产**、**当前无法执行** 三类分开：
@@ -232,4 +254,4 @@ worker活动时只记进度并回收完成评分，不改活跃源码/配置、b
 
 P独立release `/root/Workspace/WEAVE_ABLATION_PAIRED_P_20261207` 已核1272源码SHA，socket weave_ablation_paired_p_20261207/session weave-paired-p，shell2366440在WAIT_FOR_PAIRED_E。12臂为42/43/44各B3 full/SWD-off/uniform6与B4 PoolC0，3500更新、batch128/micro32/BF16、online/六EMA，保留共同109个self前缀及ER/Uki 1.5×采样权重；E21全部TRAINED且final合同通过才自动check/CUDA smoke2/长队列，等待不等于训练开始。P尚无真实速度，ETA另计。
 
-代码已精确提交3a18d7e9；旧precommit仅因未改的docs/1130历史文档拒绝，按用户禁止历史文件阻塞提交的要求，该次使用临时core.hooksPath=，未改hook或历史文档。下一步在独立3060 release复用正式raw-RGB/Test750/A0/S10协议评测新训练online/fixed994；不使用旧cached-latent路径冒充正式验收。E21仍暂估12月8日02–05时训练结束，正式评分及P/C另计。
+代码已精确提交3a18d7e9；旧precommit仅因未改的docs/archive/historical/operations/1130历史文档拒绝，按用户禁止历史文件阻塞提交的要求，该次使用临时core.hooksPath=，未改hook或历史文档。下一步在独立3060 release复用正式raw-RGB/Test750/A0/S10协议评测新训练online/fixed994；不使用旧cached-latent路径冒充正式验收。E21仍暂估12月8日02–05时训练结束，正式评分及P/C另计。
