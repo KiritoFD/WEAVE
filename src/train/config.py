@@ -14,6 +14,7 @@ class AssetPaths:
     pool_c: str = "runs/v28_unified/pools/pool_C.pt"
     convnext: str = "@asset/eval_cache/torch/hub/checkpoints/convnext_tiny-983f1562.pth"
     vgg16: str = "@asset/eval_cache/torch/hub/checkpoints/vgg16-397923af.pth"
+    source32_cache: str = "runs/v33_semantic_control/cache/v33_q64_hi32_cache.pt"
 
     def resolve(self, root: Path) -> dict[str, Path]:
         import paths
@@ -61,6 +62,10 @@ class PCoreConfig:
     muon_weight_decay_mode: str = "adamw_matched"
     y16_full_batch: bool = False
     disable_y16: bool = False
+    y16_input: bool = True
+    q32_input: bool = True
+    source32_adapter: bool = False
+    source32_input: bool = True
     swd_policy: str = "first6"
     pixel_cap_ratio: float = 0.25
     compute_dtype: str = "bf16"
@@ -81,6 +86,13 @@ class PCoreConfig:
             raise TypeError("P y16_full_batch must be a JSON boolean")
         if not isinstance(self.disable_y16, bool):
             raise TypeError("P disable_y16 must be a JSON boolean")
+        if any(type(value) is not bool for value in
+               (self.y16_input, self.q32_input, self.source32_adapter, self.source32_input)):
+            raise TypeError("P architecture switches must be JSON booleans")
+        if not self.source32_adapter and not self.source32_input:
+            raise ValueError("source32_input=false requires the matched pure32 adapter")
+        if self.r6_zero_copy and (not self.y16_input or not self.q32_input or self.source32_adapter):
+            raise ValueError("C3 architecture arms require the R5 scratch path")
         if type(self.archive_checkpoints) is not bool:
             raise TypeError("P archive_checkpoints must be a JSON boolean")
         if self.optimizer not in {"adamw", "muon_adamw"}:
@@ -123,6 +135,11 @@ class PCoreConfig:
 
 @dataclass(frozen=True)
 class ECoreConfig:
+    architecture: str = "unet"
+    source_gate_mode: str = "release"
+    spatial_route: bool = True
+    chroma_scale: float = 0.35
+    noise_scale: float = 0.12
     updates: int = 2800
     lr: float = 4.5e-4
     discriminator_lr: float = 2e-4
@@ -172,6 +189,16 @@ class ECoreConfig:
 
     def validate(self) -> None:
         _validate_optimization(self)
+        if self.architecture not in {"unet", "flat_matched"}:
+            raise ValueError("C2 architecture must be unet or the matched16 flat")
+        if not 0.0 <= self.chroma_scale <= 1.0 or not 0.0 <= self.noise_scale <= 1.0:
+            raise ValueError("E chroma_scale/noise_scale must be in [0,1]")
+        if self.source_gate_mode not in {"release", "locked", "off"} or type(self.spatial_route) is not bool:
+            raise ValueError("invalid E gate or route contract")
+        if self.architecture == "flat_matched" and (self.source_gate_mode != "release" or not self.spatial_route):
+            raise ValueError("the matched flat arm uses the full external E input contract")
+        if self.r6_zero_copy and (self.architecture != "unet" or self.source_gate_mode != "release" or not self.spatial_route):
+            raise ValueError("C2 architecture arms require the R5 scratch path")
         if self.optimizer not in {"adamw", "muon_adamw"} or self.style_scale < 0:
             raise ValueError("invalid E optimizer or style_scale")
         if self.muon_calibration_path is not None and not isinstance(self.muon_calibration_path, str):
@@ -302,6 +329,10 @@ class TrainingRequest:
             raise ValueError("R5 shared scratch initialization currently requires seed=42")
         if not self.scratch and (self.e.paired_rng or self.p.paired_rng or self.p.pool_c_fraction != .15):
             raise ValueError("paired RNG and Pool C ablations require scratch=true")
+        if not self.scratch and (self.e.architecture != "unet" or self.e.source_gate_mode != "release"
+                                 or not self.e.spatial_route or not self.p.y16_input
+                                 or not self.p.q32_input or self.p.source32_adapter):
+            raise ValueError("C2/C3 architecture arms require scratch=true")
         if any(not isinstance(name, str) or not name or any(c in name for c in '/\\.')
                for name in self.eval_weights):
             raise ValueError("eval_weights must contain path-safe weight names")

@@ -46,6 +46,9 @@ from src.train.core.evaluation.e_core import evaluate_ecore_nodino
 from src.train.profile import R6ProfileWindow
 from src.train.core.support.paired_rng import derive_seed, generator, record_e_rng_trace
 from src.train.core.support.e_checkpoint import resume_payload, save_weights
+from src.train.core.support.architecture import (
+    _latent_loss_ecore_r4, build_e_architecture, e_architecture_metadata,
+)
 
 
 R4_E_DEFAULTS = {
@@ -92,6 +95,8 @@ R4_E_DEFAULTS = {
 }
 
 R5_E_DEFAULTS = {
+    "architecture": "unet", "source_gate_mode": "release", "spatial_route": True,
+    "chroma_scale": 0.35, "noise_scale": 0.12,
     "seed": SEED_V32,
     "paired_rng": False,
     "lr": 4.5e-4, "betas": (0.5, 0.99), "weight_decay": 1.5e-4,
@@ -404,40 +409,6 @@ def _latent_loss_ecore(pred: torch.Tensor, tgt: torch.Tensor, lv: torch.Tensor, 
     return (l1_ps * l1_w).mean() + 0.20 * bands
 
 
-def _latent_loss_ecore_r4(
-    pred: torch.Tensor,
-    tgt: torch.Tensor,
-    lv: torch.Tensor,
-    same_m: torch.Tensor,
-    mid_loss: str,
-    batch: Mapping[str, torch.Tensor] | None = None,
-    haar_target: str = "original",
-) -> torch.Tensor:
-    from src.train.core.objectives import endpoint_haar_loss
-
-    if mid_loss == "original":
-        latent = F.smooth_l1_loss(pred, tgt, beta=0.06, reduction="none").mean(dim=(1, 2, 3))
-        latent = (latent * torch.where(same_m, torch.ones_like(lv),
-                                       relaxed_l1_weight(lv, min_weight=0.14))).mean()
-    else:
-        latent = F.smooth_l1_loss(pred, tgt, beta=0.06, reduction="none").mean(dim=(1, 2, 3))
-        l1_w = torch.where(same_m, torch.ones_like(lv), relaxed_l1_weight(lv, min_weight=0.14))
-        if mid_loss == "huber_relax":
-            from src.train.core.objectives import huber_relax_weight
-            l1_w = l1_w * torch.where(same_m, torch.ones_like(lv), huber_relax_weight(lv))
-        latent = (latent * l1_w).mean()
-    if mid_loss != "original" and mid_loss not in {"style_ramp", "huber_relax", "lcn_relax"}:
-        raise ValueError(f"unsupported R4 E middle loss: {mid_loss}")
-    if haar_target == "original":
-        bands = endpoint_haar_loss(pred, tgt, mode="original")
-    else:
-        if batch is None:
-            raise ValueError("non-original E Haar target requires endpoint batch tensors")
-        bands = endpoint_haar_loss(pred, tgt, batch["endpoint_a"], batch["endpoint_b"],
-                                   batch["endpoint_alpha"], batch["endpoint_active"], mode=haar_target)
-    return latent + 0.20 * bands
-
-
 def train_ecore_nodino(
     arm_name: str = "ECore_NoDINO",
     *,
@@ -738,7 +709,9 @@ def train_ecore_nodino(
             torch.manual_seed(init_seed)
             if str(device).startswith("cuda"):
                 torch.cuda.manual_seed_all(init_seed)
-            model = build_student_model("unet", raw_stats.shape[-1], device=device)
+            model = build_e_architecture(r5["architecture"], raw_stats.shape[-1], device=device,
+                                         source_gate_mode=r5["source_gate_mode"], spatial_route=r5["spatial_route"],
+                                         chroma_scale=r5["chroma_scale"], noise_scale=r5["noise_scale"])
     else:
         model = build_student_model("unet", raw_stats.shape[-1], device=device)
     if start_contract_path is not None:
@@ -882,6 +855,7 @@ def train_ecore_nodino(
             init_sha = None if r6_zero_copy else state_sha256(model.state_dict(), disc.state_dict() if disc is not None else {})
             atomic_torch_save(r5_init_path, {"g": model.state_dict(), "d": disc.state_dict() if disc is not None else None,
                                               "seed": train_seed, "step": 0,
+                                              **e_architecture_metadata(r5),
                                               **({} if r6_zero_copy else {"state_sha256": init_sha,
                                                                           "provenance": dict(r5["provenance"])})})
         r5_candidate_init_sha = init_sha
@@ -1326,7 +1300,7 @@ def train_ecore_nodino(
                 "ema": {key: value.detach().cpu() for key, value in base_ema_state.items()},
                 "raw_stats": raw_stats.detach().cpu(),
                 "priors": {key: value.detach().cpu() for key, value in priors.items()},
-                "step": step, "params": num_params, "arch": "unet", "nodino": True,
+                "step": step, "params": num_params, **e_architecture_metadata(r5), "nodino": True,
                 "weight_type": "fixed_994", **({} if r6_zero_copy else {"init_sha256": init_sha}),
                 "recipe": r5})
         if not r6_zero_copy and (step == 1 or step % 400 == 0 or step == target_steps):
