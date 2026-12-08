@@ -8,7 +8,7 @@ Seedream 4.5, StyleShot, StyleGallery, and StyleID consume a test-time style ref
 
 ## Main-table protocol and gaps
 
-Table I and Fig. 1 use `all750` from `docs/performance/protocol_comparison/comparison.json`. The Qwen row uses `docs/baseline/QwenImage21Turbo/eval/eval.json`, which contains all 750 tasks; the older paper text describing it as Cross600-only was stale. StyleShot has 745 valid outputs and Seedream 4.5 has 720, so their All750 means use those valid subsets. The $+9.40$ pp matched-content result is the stored All750 interpolation in `comparison.json` (`70.6034` versus StyleGallery `61.20` at DINO-C `0.630358`). The All750 identity scores are in `runs/v6/evaluator_v2_all_results.json`.
+Table I, Fig. 1, and the WikiArt mechanism results use All750. The Qwen row uses `docs/baseline/QwenImage21Turbo/eval/eval.json`. StyleShot has 745 valid outputs and Seedream 4.5 has 720. At StyleGallery's All750 content score `0.6304`, CLEAVE reaches `70.55%` Top-1; the paper's Fig. 1 and abstract display the matching `+9.35` pp lead. The All750 identity scores are in `runs/v6/evaluator_v2_all_results.json`.
 
 Table I's CSD Top-1, DINO-S/C and the Fig. 1 points are All750 aggregates. CLIP-S and LPIPS for the V6 baselines come from `runs/v6/evaluator_v2_all_results.json`; StyleGallery, Hist2Style, and Qwen use their own full-task `eval.json`. The three E points use full 4090 `eval.json` files under `runs/v35_final/measured/`: `P9_E_A0_l050` (SHA-256 `b38f954a8a5bce1fa067d2e0c25fae11f8e108dee1f223f1722c567fe63b1450`), `P9_E_A0_l075` (`b9ff104b60316e5ee754f968527772b74b65574e2f59e151a253665f3ea41ada`), and `P9_E_A0_l090` (`b0bf69718c17f28987364b306dae8bd2ca045f4b4ca7203f2517dca208088511`). E-to-P $s=1.50$ uses `P8_CLEAVE_Final_s150` (`9492ac00e8b09c0ce11178c6601382e0cf2d6705960b8cd0c9c80a589b65c8b6`); $s=1.00$ uses the local measured `eval.json`.
 
@@ -19,7 +19,7 @@ The table uses `--` for data that is not verified under its stated definition:
 | AdaIN | Inference time | No warm latency in `comparison.json`. |
 | Target exemplar | All750 DINO-C, CLIP-S, LPIPS | Existing `.2190/.2200` DINO-C constants lack a traceable All750 per-task evaluation. The fixed vertical bound was removed from Fig. 1. |
 
-CLEAVE-One is outside Table I: its `54.83%`/`.5047`/`.5624` point is Cross600, and no matching All750 score was found. Its evidence remains in the open-reference section.
+CLEAVE-One reaches `55.54%` All750 Top-1 at matched DINO-C `0.6304`.
 
 The artist-holdout paragraph uses the independent rebuilt F1 results in `docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/REVIEW_S1.md` and its `evidence/f1_final_report.json`: P at `s=1.00` is `72.13%` Top-1, with `11.33%` under wrong target labels. The older `72.40%` in `docs/system/OVERALL_REPORT.md` belongs to the historical holdout and is not the rebuilt F1 readout.
 
@@ -33,6 +33,6 @@ These three rows come from a ten-image display set selected after inspecting CLE
 
 ## Subtractive audit
 
-The current A3 source code defines A1 as low-frequency luminance matching and A2 as chroma matching. The paper's `67.50/65.83/68.50/67.50%` order is correct; `docs/ablation/128plan.md` had those two labels reversed. A 4090 16-task True-2B latency sample reported `39.21` versus `18.58 ms/img`, but the corresponding full quality acceptance was not present at this revision. The paper makes no True-2B speed claim.
+The current A3 source code defines A1 as low-frequency luminance matching and A2 as chroma matching. The paper uses this order; the four measurements become `72.67/71.47/74.00/72.53%` under All750. `docs/ablation/128plan.md` had the first two Cross600 labels reversed. A 4090 16-task True-2B latency sample reported `39.21` versus `18.58 ms/img`, but the corresponding full quality acceptance was not present at this revision. The paper makes no True-2B speed claim.
 
-The audit figure embeds the existing `docs/ablation/figures/impact_matched_content.png` and `impact_b1_training.png` without modifying their plotted data. Its left panel shows frozen-checkpoint A4 changes at matched Cross600 DINO-C anchors with 150 source-cluster bootstrap intervals; its right panel shows paired dual-seed E training changes relative to the full objective. The paper's E gate and A3 equations were checked against `src/model/e_inputs.py`, `src/model/e_core.py`, and `src/train/core/support/analytic.py`: the gate scales input source luminance and C64, and A3 uses a Gaussian low-pass, not Haar.
+The audit figure is recomputed in `scripts/make_subtractive_figure.py` from 75 complete 750-row evaluation files. Its left panel shows frozen-checkpoint A4 changes at matched All750 DINO-C anchors with 150 source-cluster bootstrap intervals; its right panel shows paired dual-seed E training changes relative to the full objective. Figure statistics, source paths, seed, and intervals are saved in `figures/fig4_subtractive_all750.json`. The paper's E gate and A3 equations were checked against `src/model/e_inputs.py`, `src/model/e_core.py`, and `src/train/core/support/analytic.py`: the gate scales input source luminance and C64, and A3 uses a Gaussian low-pass, not Haar.

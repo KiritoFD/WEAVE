@@ -1,0 +1,201 @@
+{
+  "scope": "All750: 150 source images x 5 target movements; equal task weighting",
+  "purpose": "Recomputed closed-set CLEAVE and open-reference CLEAVE-One comparisons at StyleGallery's All750 DINO-C content value. No paper, figure, or comparison ledger values are modified by this evidence file.",
+  "bootstrap": {
+    "unit": "source image cluster; each source retains its five target tasks",
+    "clusters": 150,
+    "tasks_per_cluster": 5,
+    "draws": 2000,
+    "seed": 20261208,
+    "paired": true,
+    "anchor": "StyleGallery DINO-C is recomputed in each bootstrap draw",
+    "interpolation_formula": "w=(C_anchor-C_left)/(C_right-C_left). For every metric m, m_anchor=(1-w)*m_left+w*m_right using the same w for the entire method vector. Each branch is interpolated only between adjacent measured points; no cross-branch interpolation or extrapolation is used."
+  },
+  "task_join": {
+    "stylegallery_tasks": 750,
+    "stylegallery_sources": 150,
+    "task_ids_identical_for_all_inputs": true,
+    "tasks_per_source_verified": 5,
+    "source_order": "sorted src_stem",
+    "task_order": "sorted task_id within source"
+  },
+  "anchor": {
+    "method": "StyleGallery",
+    "n": 750,
+    "dino_c": 0.6303580323805411,
+    "dino_s": 0.5797372962832451,
+    "target_top1_percent": 61.2,
+    "source": "docs/baseline/StyleGallery/eval_stylegallery.json",
+    "sha256": "7f528084c9d342eb0a12d288e611a450be0ced7109ffb23edbd338c92bb6a83d"
+  },
+  "branches": {
+    "closed_set_cleave": {
+      "interpretation": "P-Core s trajectory; E-to-P operating points are not pooled with CLEAVE-One.",
+      "left_endpoint": {
+        "setting": "P8_CLEAVE_Final_s085",
+        "dino_c": 0.6869994471470515,
+        "dino_s": 0.5477100655635198,
+        "target_top1": 0.6546666666666666,
+        "lpips": 0.5035288140674432,
+        "clip_s": 0.7421490202744802,
+        "source": "runs/v35_final/recovered_4090_20261206/p1_p8_p9_eval.tar.gz::runs/v35_final/measured/P8_CLEAVE_Final_s085/eval.json",
+        "sha256": "9abed6c7123ed1400906228bbe7dcfb96d0071e4366332de38391dd4f6dd2392"
+      },
+      "right_endpoint": {
+        "setting": "P8_CLEAVE_Final_s100",
+        "dino_c": 0.5845411839981873,
+        "dino_s": 0.5779910769661267,
+        "target_top1": 0.7466666666666667,
+        "lpips": 0.5574164186219375,
+        "clip_s": 0.7553104147911072,
+        "source": "runs/v35_final/recovered_4090_20261206/p1_p8_p9_eval.tar.gz::runs/v35_final/measured/P8_CLEAVE_Final_s100/eval.json",
+        "sha256": "f267271522df2f20573d5ecb7da3fdce14b6a5e9ad7bd30ef1a016766367f8d9"
+      },
+      "weight_on_right": 0.5528242723011484,
+      "matched_estimate": {
+        "dino_c": 0.6303580323805411,
+        "dino_s": 0.5644501436567088,
+        "target_top1": 0.7055264997183723,
+        "lpips": 0.5333191898413335,
+        "clip_s": 0.7494249586206028
+      },
+      "matched_estimate_ci95": {
+        "dino_c": [0.6096188529296463, 0.6498574632001423],
+        "dino_s": [0.5502718767535308, 0.5774277403342252],
+        "target_top1": [0.6688538880644516, 0.7383067505438354],
+        "lpips": [0.5182788978670321, 0.5509188392393338],
+        "clip_s": [0.7444721260639464, 0.7542538106697451]
+      },
+      "delta_vs_stylegallery": {
+        "dino_s": -0.015287152626536349,
+        "target_top1": 0.09352649971837235,
+        "lpips": -0.008974691733932949,
+        "clip_s": 0.004752018763755639
+      },
+      "paired_delta_ci95_vs_stylegallery": {
+        "dino_s": [-0.02231676390112662, -0.008163908068628422],
+        "target_top1": [0.06720193113839867, 0.11904768099549969],
+        "lpips": [-0.020006251129660098, 0.002296625465704845],
+        "clip_s": [0.0004721081003186301, 0.00895492764611412]
+      },
+      "valid_draws": 2000
+    },
+    "open_reference_cleave_one": {
+      "interpretation": "V36 P-Core + Reference-A3; same fitted StyleMLP checkpoint and reference-conditioned branch across this trajectory.",
+      "left_endpoint": {
+        "setting": "V36_P+A3_tau0_035",
+        "dino_c": 0.5809611703008414,
+        "dino_s": 0.530229819893837,
+        "target_top1": 0.612,
+        "lpips": 0.6132296584447225,
+        "clip_s": 0.7380442689657212,
+        "source": "runs/v36_art_foundation/measured/v36_main_p2_I2_t35/eval.json",
+        "sha256": "82af3c541b76b85144085363c015255a0f8cf392afdf01de4ee10ccbb0e9939d"
+      },
+      "right_endpoint": {
+        "setting": "V36_P+A3_tau0_050",
+        "dino_c": 0.6519857445160548,
+        "dino_s": 0.5127757242918014,
+        "target_top1": 0.5306666666666666,
+        "lpips": 0.5553961883982023,
+        "clip_s": 0.729822170495987,
+        "source": "runs/v36_art_foundation/measured/v36_main_p2_I2_t50/eval.json",
+        "sha256": "2dc7dfe86fefad9991492ac6434859fc9322526eb9bbc14293ce892e3d4d8159"
+      },
+      "weight_on_right": 0.6954897319063255,
+      "matched_estimate": {
+        "dino_c": 0.6303580323805411,
+        "dino_s": 0.5180906756229099,
+        "target_top1": 0.5554335018049521,
+        "lpips": 0.5730070738668557,
+        "clip_s": 0.7323258839052983
+      },
+      "matched_estimate_ci95": {
+        "dino_c": [0.6096188529296463, 0.6498574632001423],
+        "dino_s": [0.5028386998836322, 0.5327378564323315],
+        "target_top1": [0.5210659571353161, 0.5888748151455113],
+        "lpips": [0.5555060782189576, 0.5920363946220406],
+        "clip_s": [0.7275823496891348, 0.7372847565667507]
+      },
+      "delta_vs_stylegallery": {
+        "dino_s": -0.061646620660335216,
+        "target_top1": -0.05656649819504789,
+        "lpips": 0.030713192291589198,
+        "clip_s": -0.012347055951548835
+      },
+      "paired_delta_ci95_vs_stylegallery": {
+        "dino_s": [-0.07156818158110773, -0.051879716629846834],
+        "target_top1": [-0.09148632399889887, -0.021794650985077876],
+        "lpips": [0.017269381854532143, 0.04384649435446388],
+        "clip_s": [-0.017432274785894066, -0.007111503732178732]
+      },
+      "valid_draws": 2000
+    }
+  },
+  "closed_minus_one_shot_at_stylegallery_content": {
+    "estimate": {
+      "dino_s": 0.04635946803379887,
+      "target_top1": 0.15009299791342023,
+      "lpips": -0.03968788402552215,
+      "clip_s": 0.017099074715304474
+    },
+    "paired_ci95": {
+      "dino_s": [0.038863471130281324, 0.05414131391819769],
+      "target_top1": [0.1165226753756144, 0.18506119668073862],
+      "lpips": [-0.049521351149591275, -0.02928192247510635],
+      "clip_s": [0.01334780920096526, 0.02055865269987685]
+    }
+  },
+  "reported_all750_frontier_crosscheck": {
+    "comparison_json": "docs/performance/protocol_comparison/comparison.json::comparison.all750",
+    "reported": {
+      "dino_c_anchor": 0.6303580323805411,
+      "stylegallery_target_top1": 61.199999999999996,
+      "cleave_top1": 70.60338046620204,
+      "cleave_minus_stylegallery_pp": 9.403380466202044
+    },
+    "raw_reaggregation": {
+      "cleave_target_top1_percent": 70.55264997183723,
+      "cleave_minus_stylegallery_pp": 9.352649971837226
+    },
+    "difference_note": "The comparison ledger uses its stored frontier interpolation (70.6034%); this independent paired source-cluster bootstrap reinterpolates each draw and yields 70.5526%. The 0.0507 pp difference reflects estimator details, not an All750 versus Cross600 scope change."
+  },
+  "scope_checks": {
+    "work_holdout_s085_in_current_paper": {
+      "current_paper_values_were_cross600": true,
+      "source": "runs/v35_final/p8_final_report.json::holdout_s085",
+      "formula": "(600*cross600+150*same150)/750",
+      "all750": {
+        "final_top1": 0.6573333333333333,
+        "final_dino_c": 0.715387071331342,
+        "final_dino_s": 0.5571735506852468,
+        "seed2_top1": 0.6546666666666666,
+        "seed2_dino_c": 0.7140943939089776,
+        "seed2_dino_s": 0.5579380728006363
+      }
+    },
+    "artist_holdout_f1": {
+      "scope": "Fresh rebuilt F1: 750 cross tasks / 150 sources / 38 artists; not historical reproduction.",
+      "source": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/f1_final_report.json",
+      "paper_values_scope_is_all750": true,
+      "supporting_paper_values": {
+        "s085_top1": 0.6306666666666667,
+        "s100_top1": 0.7213333333333334,
+        "s100_wrong_top1": 0.11333333333333333
+      }
+    },
+    "one_shot_wrong_reference_t35": {
+      "all750_status": "not verified",
+      "available_cross600_wrong_reference_top1": 0.041666666666666664,
+      "source": "runs/v36_art_foundation/measured/v36_main_p2_I2_t35_report.json",
+      "note": "The summary explicitly reads wrong_ctrl_top1 from the cross600 field; no full750 wrong-reference eval file was found in the local V36 measured directory."
+    }
+  },
+  "source_sha256": {
+    "StyleGallery": "7f528084c9d342eb0a12d288e611a450be0ced7109ffb23edbd338c92bb6a83d",
+    "V36_t35": "82af3c541b76b85144085363c015255a0f8cf392afdf01de4ee10ccbb0e9939d",
+    "V36_t50": "2dc7dfe86fefad9991492ac6434859fc9322526eb9bbc14293ce892e3d4d8159",
+    "P8_s085_tar_member": "9abed6c7123ed1400906228bbe7dcfb96d0071e4366332de38391dd4f6dd2392",
+    "P8_s100_tar_member": "f267271522df2f20573d5ecb7da3fdce14b6a5e9ad7bd30ef1a016766367f8d9"
+  }
+}

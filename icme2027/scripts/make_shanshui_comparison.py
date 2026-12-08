@@ -8,6 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from PIL import Image
 
+plt.rcParams["pdf.fonttype"] = 42
 
 ROOT = Path(__file__).resolve().parents[1]
 INPUT = ROOT.parent / "runs/shanshui_baselines/preset_selection10"

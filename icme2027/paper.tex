@@ -1,77 +1,62 @@
-\documentclass[conference]{IEEEtran}
-\IEEEoverridecommandlockouts
+% Official IEEE SPS Conference Template v1.1 (2026/11/02).
+\documentclass[10pt,doubleanonymous]{ieeeconf}
 
-\usepackage{cite}
-\usepackage{amsmath,amssymb,amsfonts,amsthm}
-\usepackage{graphicx}
-\usepackage{textcomp}
-\usepackage{xcolor}
+\usepackage{amsthm}
 \usepackage{booktabs}
 \usepackage{multirow}
-\usepackage{array}
-\usepackage[hyphens]{url}
-\usepackage{microtype}
+\usepackage{bm}
+\usepackage{siunitx}
 \usepackage{stfloats}
+\robustify\bfseries
+\usepackage[capitalize,nameinlink]{cleveref}
+\crefname{equation}{}{}
+\Crefname{equation}{Equation}{Equations}
 
 \input{macros}
-
 \newtheorem{proposition}{Proposition}
-
-\setlength{\textfloatsep}{4.0pt plus 1.0pt minus 1.0pt}
-\setlength{\floatsep}{3.5pt plus 0.8pt minus 0.8pt}
-\setlength{\dbltextfloatsep}{4.0pt plus 1.0pt minus 1.0pt}
-\setlength{\dblfloatsep}{3.5pt plus 0.8pt minus 0.8pt}
-\setlength{\abovedisplayskip}{3.0pt plus 0.8pt minus 0.8pt}
-\setlength{\belowdisplayskip}{3.0pt plus 0.8pt minus 0.8pt}
-
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\Prob}{\mathbb{P}}
 \newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
 
-\begin{document}
-\renewcommand{\baselinestretch}{0.96}\selectfont
-\bstctlcite{IEEEexample:BSTcontrol}
-
 \title{\method: Breaking Source-Style Leakage via Stiefel Quotients and Dual-Core Flow for Real-Time Style Transfer}
+\addauthor{Anonymous ICME Submission}{}
+% Match the conference-required anonymous label without altering class layout.
+\makeatletter
+\patchcmd{\ieeeconf@printanonymousauthors}{Anonymous submission}{Anonymous ICME Submission}{}{\errmessage{Anonymous title label not found}}
+\makeatother
 
-\author{\IEEEauthorblockN{Anonymous ICME Submission}
-\IEEEauthorblockA{Paper ID: ****}}
-
+\begin{document}
 \maketitle
+\nolinenumbers
 
 \begin{abstract}
-Style transfer fails when its editor preserves source style instead of source geometry. Controlled WikiArt scaling reveals three leakage channels: conditioning Gram covariance, source-locked flow starts, and natural-texture restoration by full decoders. We present \textbf{\method}, a pre-baked dual-core flow that needs no test-time reference image or DINO features. A Stiefel polar quotient cuts 5-way Gram probing from $91.33\%$ to $20.67\%$ while retaining spatial information. A 1-NFE high-content E-Core and a specialized painterly P-Core are joined by zero-parameter A3 calibration; E drafting adds $+49.0$\,pp Top-1 at fixed P weights and schedule. A $10.66$M pruned decoder adds $+7.33\text{--}12.17$\,pp on identical latents at $3.43\times$ standalone decode speed. A 357-point subtractive audit identifies simpler class-mean conditioning and strength-dependent structural pruning. On All750, \method{} leads StyleGallery by $+9.40$\,pp at matched content and runs in $30.2\text{--}69.8$\,ms on RTX~4090.
+Style transfer fails when its editor preserves source style instead of source geometry. We study three leakage routes: conditioning Gram covariance, source-locked flow starts, and natural-texture restoration by full decoders. We present \textbf{\method}, a pre-baked dual-core flow that needs no test-time reference image or DINO features. A Stiefel polar quotient cuts 5-way Gram probing from $91.33\%$ to $20.67\%$ while retaining spatial information. At fixed P weights and schedule, E drafting adds $+40.27$\,pp All750 Top-1 over a source-chroma start. A $10.66$M pruned decoder improves All750 Top-1 over the $49.49$M SD-VAE by $+6.40/+11.07/+7.73$\,pp at $s=.85/1.00/1.50$ on identical latents. A 357-point audit finds class-mean conditioning stronger than scene-routed prototypes. On All750, \method{} leads StyleGallery by $+9.35$\,pp at matched content and runs in $30.2\text{--}69.8$\,ms on RTX~4090.
 \end{abstract}
-
-\begin{IEEEkeywords}
-selective information filtering, style pre-baking, dual-core transport, Stiefel polar quotient, decoder pruning
-\end{IEEEkeywords}
 
 \begin{figure*}[b]
 \centering
 \includegraphics[width=0.98\textwidth]{figures/fig1_cleave_pareto.pdf}
-\vspace{-2.5mm}
-\caption{\textbf{WikiArt All750 Quality--Speed Frontier ($512\times 512$).} Pre-baked \method{} needs zero test-time reference images. Standalone 1-NFE \textbf{\methodecore{}} ($30.2\,\text{ms}$) and \textbf{E$\to$A3$\to$P} redraw ($69.8\,\text{ms}$) span high-content to extreme stylization across \textbf{(a)} DINO-C vs.\ DINO-S, \textbf{(b)} DINO-C vs.\ CSD Top-1 ($+9.40\text{pp}$ over StyleGallery at matched $C=0.6304$), and \textbf{(c)} warm latency ($\log$ scale).}
+\caption{\textbf{WikiArt All750 Quality--Speed Frontier ($512\times 512$).} Pre-baked \method{} needs zero test-time reference images. Standalone 1-NFE \textbf{\methodecore{}} ($30.2\,\text{ms}$) and \textbf{E$\to$A3$\to$P} redraw ($69.8\,\text{ms}$) span high-content to extreme stylization across \textbf{(a)} DINO-C vs.\ DINO-S, \textbf{(b)} DINO-C vs.\ CSD Top-1 ($+9.35\text{pp}$ over StyleGallery at matched $C=0.6304$), and \textbf{(c)} warm latency ($\log$ scale).}
 \label{fig:page1}
 \end{figure*}
 
 \section{Introduction}
 \label{sec:intro}
 
-Style transfer faces a sharp trade-off among brushstroke authenticity, geometric preservation, and runtime (Fig.~\ref{fig:page1}). Online-reference diffusion editors~\cite{chung2024style,gao2024styleshot,he2026stylegallery,seedream2025} deliver expressive textures yet require uploading a test-time reference image and running heavy cross-attention ($5\text{--}30.4\,\text{s/img}$), whereas fast feed-forward stylizers~\cite{deng2022stytr2,hong2023aespa,park2020cut,liu2024samam,afifi2021histogan} either under-stylize ($<40\%$ CSD Top-1) or disrupt geometry.
+Style transfer faces a sharp trade-off among brushstroke authenticity, geometric preservation, and runtime (\cref{fig:page1}). Online-reference diffusion editors~\cite{chung2024style,gao2024styleshot,he2026stylegallery,seedream2025} deliver expressive textures yet require uploading a test-time reference image and running heavy cross-attention ($5\text{--}30.4\,\text{s/img}$), whereas fast feed-forward stylizers~\cite{deng2022stytr2,hong2023aespa,park2020cut,liu2024samam,afifi2021histogan} reach at most $50.53\%$ All750 CSD Top-1 among paired style-transfer methods (StyTr$^2$) or lose geometry.
 
-Controlled scaling reveals why: expanding a single self-paired latent flow $260\times$ ($0.13\text{M}\to 34.2\text{M}$) lifts unconditional generation ($\tau_0=0$: $20.0\%\to 49.3\%$) yet \emph{degrades} cross-style editing ($\tau_0=0.7$: $10.67\%\to 6.67\%$, $59\%$ locked to source). \textbf{More capacity preserves the wrong information} unless three source-style leakage channels are filtered: conditioning Gram covariances, source-locked starts with conflicting $64^2/32^2$ skips, and natural-texture priors in $49.5\text{M}$ decoders.
+Controlled scaling reveals why: widening a self-paired latent flow from $3.16\text{M}$ to $34.19\text{M}$ raises All750 unconditional generation Top-1 from $36.67\%$ to $49.33\%$, yet cross-style editing remains source-locked (Top-1 $19.87\%$ to $19.47\%$; source prediction $58.4\%$ to $71.2\%$). \textbf{More capacity preserves the wrong information} unless conditioning Gram covariance, source-locked starts with conflicting $64^2/32^2$ skips, and natural-texture priors in $49.5\text{M}$ decoders are addressed.
 
-We instantiate \emph{selective information filtering} with \textbf{offline style pre-baking} in \textbf{\method} (Fig.~\ref{fig:arch}, $\genDecParams$ generator+decoder; $\fullResidentParams$ resident; Zero-DINO inference):
+We instantiate \emph{selective information filtering} with \textbf{offline style pre-baking} in \textbf{\method} (\cref{fig:arch}, $\genDecParams$ generator+decoder; $\fullResidentParams$ resident; Zero-DINO inference):
 \begin{enumerate}
 \item \textbf{Filter~I (Stiefel $Q_{32}^{\mathrm{cnx}}$ \& Pre-Baked Bank):} Truncated ConvNeXt-Tiny Stage-3 ($\cnxParams$) plus Stiefel Polar Projection clamps centered Gram matrices to $I_{32}$ (via 10-step Newton--Schulz), cutting 5-way Gram probing from $91.33\%$ to $20.67\%$ ($20\%$ chance). Pre-baked movement statistics remove test-time references; our audit further shows that a class mean is stronger than scene-level $K=8$ routing on the closed-set benchmark.
-\item \textbf{Filter~II (Dual-Core E$\to$A3$\to$P):} High-content edits ($\lambda\le 0.75$) exit via standalone 1-NFE \methodecore{} ($\ecoreParams$, exact $\lambda=0$ identity, zero P calls). Heavy redrawing passes $z_{\mathrm{E}}$ through zero-parameter analytic \textbf{A3} into a $\pcoreParams$ \methodpcore{} stripping $64^2/32^2$ source skips ($16^2$ SPADE only), breaking source-lock ($+49.0\text{pp}$) and beating a $58.04\text{M}$ shared U-Net by $+20.84\text{pp}$ at $C=0.50$.
-\item \textbf{Filter~III (Compact \methoddec{}):} Pruning $78.5\%$ of decoder parameters ($\decParams$) lifts Top-1 by $+7.33\text{--}12.17\text{pp}$ on identical latents at $3.43\times$ decode speed. The same dual-core design also transfers to Chinese Shan-shui styles (Fig.~\ref{fig:shanshui}).
+\item \textbf{Filter~II (Dual-Core E$\to$A3$\to$P):} High-content edits ($\lambda\le 0.75$) exit via standalone 1-NFE \methodecore{} ($\ecoreParams$, exact $\lambda=0$ identity, zero P calls). Heavy redrawing passes $z_{\mathrm{E}}$ through zero-parameter analytic \textbf{A3} into a $\pcoreParams$ \methodpcore{} stripping $64^2/32^2$ source skips ($16^2$ SPADE only). In the fixed-weight $s=1$ test750 crossing, correct draft and P conditions contribute $+52.27$ and $+12.80$\,pp, respectively.
+\item \textbf{Filter~III (Compact \methoddec{}):} Pruning $78.5\%$ of decoder parameters ($\decParams$) raises All750 Top-1 over the full SD-VAE by $+6.40/+11.07/+7.73$\,pp on identical latents at $3.43\times$ standalone decode speed. The same dual-core design also transfers to Chinese Shan-shui styles (\cref{fig:shanshui}).
 \item \textbf{Subtractive Audit:} A 357-point sweep reveals stronger class-mean pre-baking and effective structural-input pruning at selected strengths, alongside viable single-discriminator and LCN-off training routes.
 \end{enumerate}
 
-\section{Related Work}
+\section{Related work}
 \label{sec:related}
 
 \textbf{Feed-Forward Style Transfer.}
@@ -86,14 +71,13 @@ Reference diffusion stylizers use attention injection (StyleID~\cite{chung2024st
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.97\textwidth]{figures/fig3_prism_architecture.pdf}
-\vspace{-2.5mm}
 \caption{\textbf{CLEAVE Dual-Core Architecture.} Filter~I extracts LCN layout maps ($C_{64}, Y_{16}$), ConvNeXt-S3 Stiefel $Q_{32}^{\mathrm{cnx}}$ ($91.3\%\!\to\!20.7\%$ Gram probe), and a routed $K=8$ 417-D sub-school vector $u_{y_t,k^\star}$. Filter~II splits into two specialized paths: high-content requests exit directly through standalone 1-NFE \textbf{\methodecore{}} ($\ecoreParams$, zero \methodpcore{} calls), while painterly redrawing sends $z_{\mathrm{E}}$ through analytic \textbf{A3} ($L_{\mathrm{low}}+P_C$, 0 params) into \textbf{\methodpcore{}} ($\pcoreParams$, $16\times 16$ bottleneck conditioning only, 6 nominal steps / $7\times 4$ P calls). Filter~III decodes via pruned \textbf{\methoddec{}} ($\decParams$). Total parameters: $\genDecParams$ generator+decoder; $\fullResidentParams$ full resident system.}
 \label{fig:arch}
 \end{figure*}
 
-Given source image $x_s \in [0,1]^{3\times 512\times 512}$ encoded by frozen SD-VAE $\mathcal{E}$ into $z_s = \mathcal{E}(x_s)\in\R^{4\times 64\times 64}$ and target movement $y_t \in \{1,\dots,5\}$, \method{} produces either a standalone contour-faithful edit via \textbf{\methodecore{}} or a stronger painterly synthesis via \textbf{\methodecore{}$\to$A3$\to$\methodpcore{}}, followed by \textbf{\methoddec{}} decoding (Fig.~\ref{fig:arch}).
+Given source image $x_s \in [0,1]^{3\times 512\times 512}$ encoded by frozen SD-VAE $\mathcal{E}$ into $z_s = \mathcal{E}(x_s)\in\R^{4\times 64\times 64}$ and target movement $y_t \in \{1,\dots,5\}$, \method{} produces either a standalone contour-faithful edit via \textbf{\methodecore{}} or a stronger painterly synthesis via \textbf{\methodecore{}$\to$A3$\to$\methodpcore{}}, followed by \textbf{\methoddec{}} decoding (\cref{fig:arch}).
 
-\subsection{Filter I (Conditioning): Stiefel Polar Quotient \& Sub-School Bank}
+\subsection{Filter I (conditioning): Stiefel polar quotient \& sub-school bank}
 \label{sec:quotient}
 
 \textbf{Multi-Scale Luminance Structure ($C_{64}, Y_{16}$).}
@@ -122,7 +106,7 @@ Deployment uses 10-step Newton--Schulz iteration (\texttt{NS10}, $5.12\times 10^
 \textbf{Pre-Baked 417-D Style Bank (Zero Test-Time Reference).}
 Target style descriptors concatenate 27-D Oklab statistics, 6-D two-level $\times$ three-band Haar log-energy ratios, and 384-D RGB ConvNeXt-S3 means ($f_{417}\in\R^{417}$). Offline spherical $k$-means inside each movement's $k$-NN-30 core pre-bakes $K=8$ centroids $\{u_{y_t,k}^{\mathrm{cnx}}\}$ paired with $4\times4$-pooled grayscale scene keys. The subtractive audit compares this route with class means and random/anti routes.
 
-\subsection{Filter II (Trajectory): Source-Lock \& Specialized E$\to$A3$\to$P}
+\subsection{Filter II (trajectory): Source-lock \& specialized E$\to$A3$\to$P}
 \label{sec:transport}
 
 \textbf{Posterior Concentration Under Ambiguity.}
@@ -173,12 +157,12 @@ v_{\mathrm{CFG}} = v_{00} + w_c(v_{0c}-v_{00}) + w_s(v_{sc}-v_{0c}) + w_{sp}(v_{
 \end{equation}
 With the midpoint first step, nominal 6-step DPM-2M executes \textbf{7 four-branch batched forward passes} ($28$ conditional P evals $+1$ E eval $=29$ total flow evals). Switching from standalone E to E$\to$A3$\to$P introduces a modest discrete jump ($\text{RMSE}=0.1935$ at $\lambda/s=0.60$).
 
-\subsection{Filter III (Decoding): Compact Pruned \methoddec{}}
+\subsection{Filter III (decoding): Compact pruned \methoddec{}}
 \label{sec:decoder}
 
 Full SD-VAE synthesis filters ($49.49\text{M}$) pull stylized latents back toward natural-image textures. Taylor channel pruning~\cite{molchanov2019importance} ($78.5\%$ fewer \emph{parameters}, widths $[64,128,192,256]$, L1+LPIPS recovery) yields \textbf{\methoddec{}} ($\decParams$), reducing measured Haar-HH over-restoration by $45\text{--}58\%$ without WikiArt-FT over-smoothing ($-73\%$). All \method{} runs use \methoddec{} as the unified decoder; encoder pruning (\texttt{enc20}) fails $4/6$ quality gates.
 
-\subsection{Open-Reference Prototype (\methodone{})}
+\subsection{Open-reference prototype (\methodone{})}
 \label{sec:oneshot}
 
 For open-reference transfer, \textbf{\methodone{}} pairs a $\oneshotPParams$ P-Core and $\oneshotMlpParams$ \texttt{StyleMLPEncoder} trained on $76{,}319$ paintings across $131$ WikiArt movements, excluding \texttt{Core-5}. Training-free \textbf{Reference-A3} precedes $6\times 3$ CFG calls ($18$ P evals).
@@ -186,19 +170,15 @@ For open-reference transfer, \textbf{\methodone{}} pairs a $\oneshotPParams$ P-C
 \section{Experiments}
 \label{sec:experiments}
 
-\subsection{Benchmark Stratification and Evaluation Protocol}
+\subsection{Benchmark stratification and evaluation protocol}
 \label{sec:protocol}
 
-We evaluate at $512\times 512$ across five movements: \emph{Early Renaissance} (ER), \emph{Impressionism} (Imp), \emph{Minimalism} (Min), \emph{Rococo} (Roc), and \emph{Ukiyo-e} (Uki). The frozen $750$-task benchmark (\texttt{test750}) pairs $150$ sources with all five targets. Table~\ref{tab:main} and Fig.~\ref{fig:page1} report \textbf{All750}; controlled cross-style mechanisms use \textbf{Cross600}. Frozen referees compute \textbf{CSD-ViT-L}~\cite{somepalli2024csd} Top-1, \textbf{DINOv2-small}~\cite{oquab2023dinov2} style and content similarity, \textbf{CLIP-S}~\cite{radford2021clip}, and \textbf{LPIPS}~\cite{zhang2018unreasonable}. StyleShot has $745/750$ valid outputs and Seedream~4.5 has $720/750$; Qwen-Img-2.1T has all $750$.
+We evaluate at $512\times 512$ across five movements: \emph{Early Renaissance} (ER), \emph{Impressionism} (Imp), \emph{Minimalism} (Min), \emph{Rococo} (Roc), and \emph{Ukiyo-e} (Uki). The frozen $750$-task benchmark (\texttt{test750}) pairs $150$ sources with all five targets. All WikiArt results in \Cref{fig:page1,tab:main,fig:subtractive,tab:ablation} use \textbf{All750}. Frozen referees compute \textbf{CSD-ViT-L}~\cite{somepalli2024csd} Top-1, \textbf{DINOv2-small}~\cite{oquab2023dinov2} style and content similarity, \textbf{CLIP-S}~\cite{radford2021clip}, and \textbf{LPIPS}~\cite{zhang2018unreasonable}. StyleShot has $745/750$ valid outputs and Seedream~4.5 has $720/750$; Qwen-Img-2.1T has all $750$.
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{All750 WikiArt comparison at $512\times512$.} CLEAVE parameters include the frozen VAE encoder and ConvNeXt-S3. Best and second-best method results are bold and underlined; ties share a rank.}
-\vspace{-1.2mm}
+\caption{\textbf{All750 WikiArt comparison at $512\times512$.} CLEAVE parameters include the frozen VAE encoder and ConvNeXt-S3. Best and second-best method results are bold and underlined; ties share a rank. StyleShot has 745 valid outputs and Seedream 720.}
 \label{tab:main}
-\renewcommand{\arraystretch}{0.88}
-\small
-\setlength{\tabcolsep}{2.7pt}
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
 \textbf{Method} & \textbf{Params} & \textbf{CSD Top-1}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \textbf{DINO-C}$\uparrow$ & \textbf{CLIP-S}$\uparrow$ & \textbf{LPIPS}$\downarrow$ & \textbf{ms/img}$\downarrow$ \\
@@ -209,6 +189,7 @@ Target exemplar & 0 & 100.00\% & 1.0000 & -- & -- & -- & 0 \\
 AdaIN~\cite{huang2017arbitrary} & 144M & 35.33\% & 0.3484 & 0.2308 & 0.6305 & 0.7607 & -- \\
 CUT~\cite{park2020cut} & \underline{7.0M} & 23.07\% & 0.4185 & \underline{0.8497} & 0.6759 & 0.6119 & 400 \\
 Hist2Style~\cite{afifi2021histogan} & \textbf{1.5M} & 28.67\% & 0.4115 & \textbf{0.9139} & 0.6825 & 0.4126 & 200 \\
+SaMam~\cite{liu2024samam} & 8.8M & 21.20\% & 0.4254 & 0.8307 & 0.6885 & \underline{0.3715} & 1408 \\
 AesPA-Net~\cite{hong2023aespa} & 31M & 43.33\% & 0.4983 & 0.6286 & 0.7126 & 0.6064 & 1840 \\
 StyTr$^2$~\cite{deng2022stytr2} & 48M & 50.53\% & 0.4482 & 0.7215 & 0.6862 & 0.7114 & 3040 \\
 Seedream 4.5~\cite{seedream2025} & API & 48.47\% & 0.4306 & 0.7565 & 0.7044 & 0.5026 & 20000 \\
@@ -226,118 +207,106 @@ E$\to$P ($s=1.50$) & 112.84M & \underline{92.40\%} & \textbf{0.6047} & 0.3822 & 
 \end{tabular}
 \end{table*}
 
-\subsection{Closed-Set Dual-Core Spectrum vs.\ External Baselines}
+\subsection{Closed-set dual-core spectrum vs.\ external baselines}
 \label{sec:main_results}
 
-Table~\ref{tab:main} and Fig.~\ref{fig:page1} show the All750 content--style frontier. Standalone E runs in $30.2$\,ms: $\lambda=.50$ preserves $.8405$ DINO-C at $.3478$ LPIPS; $\lambda=.75$ reaches $55.87\%$ Top-1 and $.7633$ DINO-C, beating StyTr$^2$ and Seedream~4.5 on both; $\lambda=.90$ reaches $64.27\%$ Top-1 and $.7079$ DINO-C, above StyleGallery on both axes with lower LPIPS ($.4504$ vs.\ $.5423$). E$\to$P reaches $74.67\%$ Top-1 at $s=1.00$ and $92.40\%$ at $s=1.50$ in $69.8$\,ms. At StyleGallery's content level ($C=.6304$), CLEAVE interpolates to $70.60\%$ Top-1, a $+9.40$\,pp advantage.
+\Cref{tab:main} and \cref{fig:page1} show the All750 content--style frontier. Standalone E runs in $30.2$\,ms: $\lambda=.50$ preserves $.8405$ DINO-C at $.3478$ LPIPS; $\lambda=.75$ reaches $55.87\%$ Top-1 and $.7633$ DINO-C, beating StyTr$^2$ and Seedream~4.5 on both; $\lambda=.90$ reaches $64.27\%$ Top-1 and $.7079$ DINO-C, above StyleGallery on both axes with lower LPIPS ($.4504$ vs.\ $.5423$). E$\to$P reaches $74.67\%$ Top-1 at $s=1.00$ and $92.40\%$ at $s=1.50$ in $69.8$\,ms. At StyleGallery's content level ($C=.6304$), direct interpolation of the raw P8 task rows gives CLEAVE $70.55\%$ Top-1 and $.5645$ DINO-S: a $+9.35$\,pp Top-1 lead and a $.0153$ DINO-S deficit.
 
-\subsection{Mechanistic Evidence Across the Four Filters}
+\subsection{Mechanistic evidence across the four filters}
 \label{sec:ablation}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.99\textwidth]{figures/fig5_qualitative.pdf}
-\vspace{-2.5mm}
 \caption{\textbf{WikiArt visual comparison.} Source and target-style exemplar accompany matched Rococo$\to$Impressionism and Early Renaissance$\to$Ukiyo-e outputs.}
 \label{fig:qualitative}
 \end{figure*}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.46\textwidth]{../docs/ablation/figures/impact_matched_content.png}\hfill
-\includegraphics[width=0.46\textwidth]{../docs/ablation/figures/impact_b1_training.png}
-\vspace{-2.5mm}
-\caption{\textbf{Subtractive audit.} Left: frozen-checkpoint changes in target accuracy at matched content, with source-cluster bootstrap intervals. Right: dual-seed E-Core training ablations; adversarial removal sharply reduces target accuracy, whereas SWD removal is near neutral.}
+\includegraphics[width=0.98\textwidth]{figures/fig4_subtractive_all750.pdf}
+\caption{\textbf{All750 subtractive audit.} Left: frozen-checkpoint changes in target accuracy at matched content. Right: paired dual-seed E-Core training changes. Each estimate uses 150 source-image clusters and 2,000 paired bootstrap draws.}
 \label{fig:subtractive}
 \end{figure*}
 
-Table~\ref{tab:ablation} organizes four controlled mechanisms; each group uses its own checkpoint and seed baseline. Figure~\ref{fig:qualitative} shows the corresponding visual operating range.
+\Cref{tab:ablation} organizes four controlled mechanisms; each group uses its own checkpoint and seed baseline. \Cref{fig:qualitative} shows the corresponding visual operating range.
 
 \textbf{1) Conditioning Filter ($Q_{32}^{\mathrm{cnx}}$).}
-PCA-32 and diagonal whitening retain $95.00/95.67\%$ 5-way Gram leakage; Stiefel $Q_{32}$ cuts it to $20.67\%$ while retaining $76.33\%$ spatial probing. Across two P training seeds, Stiefel beats whitening by $+4.83/+6.67$\,pp Top-1 at $s=1.00$; zeroing $Q_{32}$ at inference damages content and pure-noise geometry.
+On the separate source-image probe set, Stiefel $Q_{32}$ cuts 5-way Gram leakage from $91.33\%$ to $20.67\%$. On All750, Stiefel beats whitening by $+3.47/+5.60$\,pp Top-1 across the two P training seeds at $s=1.00$.
 
 \textbf{2) Draft Seeding and Analytic A3.}
-At fixed P weights, noise, and $s=1.00$ schedule, E drafts lift Top-1 from $17.17\%$ (source chroma start) to $66.17\%$; A3 reaches $69.00\%$. A $2\times2$ target crossing assigns $+65.33$\,pp to the correct draft target and $+16.00$\,pp to the correct P condition, isolating their complementary roles.
+At fixed P weights, noise, and $s=1.00$ schedule, E drafts lift All750 Top-1 from $31.73\%$ (source chroma start) to $72.00\%$; A3 reaches $74.13\%$. The $2\times2$ target crossing assigns $+52.27$\,pp to the correct draft target and $+12.80$\,pp to the correct P condition, isolating their complementary roles.
 
 \textbf{3) Capacity Scaling, Training Horizon, and Dual-Core Specialization.}
-With Stiefel conditioning and the same 3,500-step schedule, widening P from $22.29$M to $44.54$M raises $s=1.50$ Top-1 from $76.00\%$ to $91.17\%$. A larger $58.04$M shared flow reaches only $55.63\%$ Top-1 at matched $C=.50$, versus $76.47\%$ for specialized E+P.
+With Stiefel conditioning and the same 3,500-step schedule, widening P from $22.29$M to $44.54$M raises All750 $s=1.50$ Top-1 from $78.93\%$ to $93.07\%$. A larger $58.04$M shared flow reaches $61.06\%$ Top-1 at matched $C=.50$, versus $83.85\%$ for specialized E+P.
 
 \textbf{4) Unified-Latent Decoder Comparison (\texttt{P9b}).}
-On identical P8 latents, the $10.66$M \methoddec{} raises Top-1 over the $49.49$M SD-VAE by $+7.33/+12.17/+8.33$\,pp at $s=.85/1.00/1.50$ and decodes $3.43\times$ faster. It also beats the full WikiArt-tuned decoder at $s=1.00$ ($70.17\%$ vs.\ $63.50\%$).
+On identical P8 latents, the $10.66$M \methoddec{} raises All750 Top-1 over the $49.49$M SD-VAE by $+6.40/+11.07/+7.73$\,pp at $s=.85/1.00/1.50$ and decodes $3.43\times$ faster. It also beats the full WikiArt-tuned decoder at $s=1.00$ ($75.07\%$ vs.\ $68.67\%$).
 
-\textbf{5) Subtractive Audit (357 Operating Points; Fig.~\ref{fig:subtractive}).}
-At matched $C=.50/.55/.61$, class-mean $K=1$ beats scene-$K=8$ by $+2.46/+3.20/+2.42$\,pp Top-1; at $s=1.50$ it reaches $97.17\%$ versus $90.83\%$. CNX384 removal costs $33.83$\,pp at $s=1.50$ and Haar6 removal costs $6.17$\,pp. Removing P's structural inputs at $s=1.25$ yields $92.17\%$ Top-1, $.3598$ C, $.6150$ S, and $.6987$ LPIPS, above the $s=1.50$ production point on all four Cross600 axes. For E drafts at $s=1.00$, low-frequency luminance/chroma/full/full-luma A3 reach $67.50/65.83/68.50/67.50\%$ Top-1; the full setting preserves high-frequency luminance. E's source gate remains useful, while SWD-off, VGG-only, and LCN-off training are viable single-factor simplifications in their tested settings.
+\textbf{5) Subtractive Audit (357 Operating Points; \cref{fig:subtractive}).}
+At matched All750 $C=.50/.55/.61$, class-mean $K=1$ beats scene-$K=8$ by $+2.11/+2.42/+2.49$\,pp Top-1; at $s=1.50$ it reaches $97.73\%$ versus $92.00\%$. Removing P's structural inputs at $s=1.25$ yields $92.67\%$ Top-1, $.3980$ C, $.6258$ S, and $.6678$ LPIPS, above the $s=1.50$ production point on all four All750 axes. For E drafts at $s=1.00$, low-frequency luminance/chroma/full/full-luma A3 reach $72.67/71.47/74.00/72.53\%$ Top-1, with A1/A2 defined by low-frequency luminance/chroma matching, respectively.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.98\columnwidth]{figures/fig4_shanshui_comparison.pdf}
-\vspace{-2.5mm}
 \caption{\textbf{Chinese Shan-shui photo transfer.} Matched comparisons for ink wash, light crimson, and blue-green painting. The photo inset shows the reference image for the three external methods.}
 \label{fig:shanshui}
 \end{figure}
 
 \begin{table*}[t]
 \centering
-\caption{Controlled mechanistic ablations across four groups (\texttt{Cross600}, 150-source cluster bootstrap 95\% CIs).}
-\vspace{-1.8mm}
+\caption{All750 controlled WikiArt mechanisms.}
 \label{tab:ablation}
-\renewcommand{\arraystretch}{0.94}
-\footnotesize
-\setlength{\tabcolsep}{3.2pt}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
-\textbf{Group 1 — Conditioning Filter ($Q_{32}$, P3/P4)} & \textbf{Gram Acc.}$\downarrow$ & \textbf{Spatial}$\uparrow$ & \textbf{s100 Top-1} & \textbf{s100 S} & \textbf{s150 Top-1} \\
+\textbf{Group 1 — Conditioning Filter ($Q_{32}$, P3/P4)} & & \multicolumn{1}{c}{\textbf{All750 s100 Top-1}} & \textbf{s100 S} & \textbf{All750 s150 Top-1} \\
 \midrule
-Raw CNX-S3 / PCA-32 (\texttt{Q2}) & 91.3 / 95.0\% & -- / 82.0\% & 63.00\% & 0.5374 & 86.83\% \\
-Whiten-32 (\texttt{Q1} S1 / \texttt{R1} S2) & 95.67\% & 81.33\% & 64.17 / 63.17\% & 0.5417 / 0.5399 & 84.83 / 90.17\% \\
-\textbf{Stiefel $Q_{32}$ (\texttt{Q0} S1 / \texttt{R0} S2)} & \textbf{20.67\%} & 76.33\% & \textbf{69.00 / 69.83\%} & \textbf{0.5570 / 0.5558} & \textbf{91.83 / 91.17\%} \\
+Raw CNX-S3 / PCA-32 (\texttt{Q2}) & & 69.33\% & 0.5595 & 88.93\% \\
+Whiten-32 (\texttt{Q1} S1 / \texttt{R1} S2) & & 70.67 / 69.20\% & 0.5631 / 0.5615 & 87.07 / 91.73\% \\
+\textbf{Stiefel $Q_{32}$ (\texttt{Q0} S1 / \texttt{R0} S2)} & & \textbf{74.13 / 74.80\%} & \textbf{0.5750 / 0.5755} & \textbf{93.07 / 92.40\%} \\
 \midrule
-\textbf{Group 2 — Draft \& A3 (Fixed 44M P, s100)} & \textbf{DINO-C}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \textbf{True Top-1}$\uparrow$ & \textbf{Wrong-Follow}$\downarrow$ & \textbf{Notes} \\
+\textbf{Group 2 — Draft \& A3 (Fixed 44M P, s100)} & \textbf{DINO-C}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \multicolumn{1}{c}{\textbf{All750 Top-1}$\uparrow$} & & \textbf{Notes} \\
 \midrule
-Src Latent ($A_0$) / Src Chroma ($A_1$) & 0.785 / 0.756 & 0.465 / 0.470 & 10.17 / 17.17\% & 3.67 / 4.67\% & Source-locked \\
-E-Core Draft Only ($A_2$) & 0.5522 & 0.5485 & 66.17\% & 3.67\% & $+49.0\text{pp}$ vs $A_1$ \\
-\textbf{E-Core + Analytic A3 ($A_3$)} & 0.5628 & \textbf{0.5570} & \textbf{69.00\%} & 4.67\% & $+.0086\text{ S}$ vs $A_2$ \\
-2$\times$2 Target Draft / Wrong P ($A_4$) & 0.5741 & 0.5395 & 53.00\% & 18.83\% & $-16.0\text{pp}$ vs $A_3$ \\
-2$\times$2 Wrong Draft / Target P ($A_5$) & 0.5813 & 0.5085 & 3.67\% & 55.17\% & $-65.3\text{pp}$ vs $A_3$ \\
+Src Latent ($A_0$) / Src Chroma ($A_1$) & 0.7885 / 0.7634 & 0.5008 / 0.5046 & 25.87 / 31.73\% & & Source-locked \\
+E-Core Draft Only ($A_2$) & 0.5951 & 0.5684 & 72.00\% & & $+40.27\text{pp}$ vs $A_1$ \\
+\textbf{E-Core + Analytic A3 ($A_3$)} & 0.6011 & \textbf{0.5750} & \textbf{74.13\%} & & $+2.13\text{pp}$ vs $A_2$ \\
+2$\times$2 Target Draft / Wrong P ($A_4$) & 0.6101 & 0.5610 & 61.33\% & & $-12.80\text{pp}$ vs $A_3$ \\
+2$\times$2 Wrong Draft / Target P ($A_5$) & 0.6159 & 0.5362 & 21.87\% & & $-52.27\text{pp}$ vs $A_3$ \\
 \midrule
-\textbf{Group 3 — Capacity \& Specialization} & \textbf{Params} & \textbf{C=.50 Top-1} & \textbf{C=.50 S} & \textbf{s150 Top-1} & \textbf{Max Safe C} \\
+\textbf{Group 3 — Capacity \& Specialization} & \textbf{Params} & \multicolumn{1}{c}{\textbf{All750 C=.50 Top-1}} & \textbf{C=.50 S} & \textbf{All750 s150 Top-1} & \textbf{Max Safe C} \\
 \midrule
-Smaller 22.3M P (\texttt{Stage C0}, A0) & 22.29M & 68.19\% & 0.5572 & 76.00\% & 0.705 (s075) \\
-Shared Single Flow (\texttt{Unified58M}, P9e) & 58.04M & 55.63\% & 0.5612 & 74.67\% & 0.542 (self s065) \\
-\textbf{Specialized E+P (\texttt{CLEAVE Final})} & 11.13+44.54M & \textbf{76.47\%} & \textbf{0.5690} & \textbf{91.17\%} & \textbf{0.917 (E l025)} \\
+Smaller 22.3M P (\texttt{Stage C0}, A0) & 22.29M & 75.82\% & 0.5820 & 78.93\% & 0.742 (s075) \\
+Shared Single Flow (\texttt{Unified58M}, P9e) & 58.04M & 61.06\% & 0.5852 & 77.73\% & 0.556 (self s065) \\
+\textbf{Specialized E+P (\texttt{CLEAVE Final})} & 11.13+44.54M & \textbf{83.85\%} & \textbf{0.5925} & \textbf{93.07\%} & \textbf{0.924 (E l025)} \\
 \midrule
-\textbf{Group 4 — Unified-Latent Decoder (P9b)} & \textbf{Params} & \textbf{l090 Top-1} & \textbf{s085 Top-1} & \textbf{s100 Top-1} & \textbf{s150 Top-1} \\
+\textbf{Group 4 — Unified-Latent Decoder (P9b)} & \textbf{Params} & \multicolumn{1}{c}{\textbf{All750 l090}} & \textbf{All750 s085} & \textbf{All750 s100} & \textbf{All750 s150} \\
 \midrule
-Full SD-VAE ($D_0$) / WikiArt-FT ($D_1$) & 49.49M & 48.17 / 50.67\% & 50.50 / 53.67\% & 58.00 / 63.50\% & 82.83 / 80.33\% \\
-\textbf{Pruned \methoddec{} ($D_2$, $3.43\times$ decode)} & \textbf{10.66M} & \textbf{57.33\%} & \textbf{57.83\%} & \textbf{70.17\%} & \textbf{91.17\%} \\
+Full SD-VAE ($D_0$) / WikiArt-FT ($D_1$) & 49.49M & 57.33 / 59.47\% & 59.07 / 62.40\% & 64.00 / 68.67\% & 84.67 / 80.93\% \\
+\textbf{Pruned \methoddec{} ($D_2$, $3.43\times$ decode)} & \textbf{10.66M} & \textbf{65.60\%} & \textbf{65.47\%} & \textbf{75.07\%} & \textbf{92.40\%} \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\section{Cross-Domain Generalization \& Audits}
+\section{Cross-domain generalization and audits}
 \label{sec:audit}
 
 \textbf{Chinese Shan-shui Photo Transfer.}
-We retrain the dual-core design for ink wash, light crimson, and blue-green painting. Figure~\ref{fig:shanshui} compares its photo edits with three reference-conditioned methods on the same source and substyle. CLEAVE receives the substyle label; each baseline receives the inset painting. The examples show how the methods handle cloud-wrapped peaks, a river gorge, and foliage around mountain architecture.
+We retrain the dual-core design for ink wash, light crimson, and blue-green painting. \Cref{fig:shanshui} compares its photo edits with three reference-conditioned methods on the same source and substyle. CLEAVE receives the substyle label; each baseline receives the inset painting. The examples show how the methods handle cloud-wrapped peaks, a river gorge, and foliage around mountain architecture.
 
 \textbf{Unseen Source Artists \& Open-Reference Prototype.}
-On work-disjoint \texttt{Holdout-750}, two training seeds at $s=0.85$ agree closely ($0.6831/0.6819$ C, $58.50\%/58.17\%$ Top-1). On the rebuilt \texttt{Artist-Holdout-750} ($38$ unseen source artists, zero artist overlap with training), closed-set \method{} reaches $63.07\%$ ($s=0.85$) and $72.13\%$ ($s=1.00$, versus $11.33\%$ under wrong target labels), leading StyleGallery by $+10.24\text{pp}$ ($[6.81,13.44]$) at matched content. Open-reference \methodone{} reaches $54.83\%$ Cross600 Top-1 ($\tau_0=0.35$) versus $4.17\%$ under wrong references.
+On work-disjoint \texttt{Holdout-750}, two training seeds at $s=0.85$ reach $65.73/65.47\%$ All750 Top-1 ($0.7154/0.7141$ DINO-C). On the rebuilt \texttt{Artist-Holdout-750} ($38$ unseen source artists, zero artist overlap with training), closed-set \method{} reaches $63.07\%$ ($s=0.85$) and $72.13\%$ ($s=1.00$, versus $11.33\%$ under wrong target labels), leading StyleGallery by $+10.24\text{pp}$ ($[6.81,13.44]$) at matched content. Open-reference \methodone{} reaches $61.20\%$ All750 Top-1 ($\tau_0=0.35$).
 
 \textbf{Offline Distribution Compilation vs. Single References.}
-A movement is a distribution, not a single painting. \method{} compiles class moments and sub-school prototypes from many paintings into an offline bank, eliminating test-time exemplar selection. At the Cross600 $C=.6113$ anchor, closed-set \method{} reaches $62.52\%$ Top-1 and $.5394$ DINO-S, versus $47.89\%$ and $.4914$ for open-reference \methodone{}; the latter can condition on unseen movements.
+A movement is a distribution, not a single painting. \method{} compiles class moments and sub-school prototypes from many paintings into an offline bank, eliminating test-time exemplar selection. At StyleGallery's All750 content anchor $C=.6304$, closed-set \method{} reaches $70.55\%$ Top-1 and $.5645$ DINO-S, versus $55.54\%$ and $.5181$ for open-reference \methodone{}; the latter can condition on unseen movements.
 Writing a target descriptor as $f(x_r)=\mu_{y_t}+\epsilon_r$ makes the cost of a single reference explicit: its palette and motif deviation $\epsilon_r$ enters every edit. Offline class aggregation estimates $\mu_{y_t}$ once and amortizes it across requests. The frozen-weight audit strengthens this reading: the class mean ($K=1$) beats scene-routed $K=8$ at all three matched-content anchors, so finer online-style selection is not required for the strongest target accuracy here. The E-only path preserves geometry in one forward evaluation; P spends its extra evaluations only when the request calls for stronger redrawing.
 
-\section{Efficiency, Deployment Acceptance \& Conclusion}
+\section{Efficiency, deployment acceptance \& conclusion}
 \label{sec:discussion}
 
 \begin{table}[t]
 \centering
 \caption{Warm RGB-to-RGB deployment on RTX~4090 and RTX~3060.}
-\vspace{-1.8mm}
 \label{tab:system}
-\renewcommand{\arraystretch}{0.98}
-\footnotesize
-\setlength{\tabcolsep}{3.0pt}
 \begin{tabular}{@{}lccl@{}}
 \toprule
 \textbf{Hardware / Path} & \textbf{Batch} & \textbf{ms/img} & \textbf{Status} \\
@@ -352,14 +321,12 @@ Writing a target descriptor as $f(x_r)=\mu_{y_t}+\epsilon_r$ makes the cost of a
 \end{tabular}
 \end{table}
 
-\textbf{Hardware Deployment (Table~\ref{tab:system}).}
+\textbf{Hardware Deployment (\Cref{tab:system}).}
 On RTX~4090, E-only and E$\to$P run at $30.2/69.8$\,ms per image (B16). On RTX~3060, optimized PyTorch reaches $81.2/182.0$\,ms (B2/B4), passing six full-benchmark quality gates; accepted TRT FP16 reaches $61.15/160.87$\,ms (B4). The P trajectory costs $39.49$\,ms of the $69.82$\,ms 4090 cycle. Encoder pruning and single-branch CFG fail quality acceptance.
 
 \textbf{Conclusion.}
 \method{} breaks source-style leakage through Stiefel conditioning, specialized E$\to$A3$\to$P transport, and compact decoding. Offline pre-baking moves reference statistics out of the test-time path; the 357-point audit shows where class-mean conditioning and leaner structural control can strengthen the resulting real-time frontier.
 
-\let\oldthebibliography\thebibliography
-\renewcommand{\thebibliography}[1]{\oldthebibliography{#1}\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
 

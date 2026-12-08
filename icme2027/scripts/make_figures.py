@@ -131,6 +131,20 @@ def plot_fig1_all750_pareto() -> None:
         sc = p["scopes"][scope]
         baselines.append({**p, **sc})
 
+    comparison = data["comparison"][scope]
+    for branch, ykey in (("P", "t1"), ("P", "ds")):
+        point = next(p for p in ours_raw if p["branch"] == branch and p["knob"] == "s085")
+        point100 = next(p for p in ours_raw if p["branch"] == branch and p["knob"] == "s100")
+        anchor = comparison["stylegallery"]["dc"]
+        weight = (anchor - point["dc"]) / (point100["dc"] - point["dc"])
+        value = point[ykey] + weight * (point100[ykey] - point[ykey])
+        if ykey == "t1":
+            comparison["ours_at_stylegallery_content_interpolated"][ykey] = value
+            comparison["delta_top1_pp_at_stylegallery_content"] = value - comparison["stylegallery"][ykey]
+        else:
+            comparison["ours_at_stylegallery_content_interpolated"][ykey] = value
+            comparison["delta_s_at_stylegallery_content"] = value - comparison["stylegallery"][ykey]
+
     fig, axes = plt.subplots(1, 3, figsize=(15.4, 4.45), facecolor=BG)
     layout = (
         ("dc", "ds", "DINO-C (Content) ↑", "DINO-S (Style) ↑", "(a) All750 Content vs. Style Similarity"),
@@ -179,6 +193,21 @@ def plot_fig1_all750_pareto() -> None:
                             xytext=(0, 4), textcoords="offset points", ha="center", va="bottom",
                             fontsize=7.1, color=CRIMSON)
 
+            if panel == 0:
+                anchor = comparison["stylegallery"]["dc"]
+                matched_style = comparison["ours_at_stylegallery_content_interpolated"]["ds"]
+                ax.scatter(anchor, matched_style, marker="D", s=45, color=FINAL_GRN,
+                           edgecolors="white", linewidths=.65, zorder=7)
+                ax.annotate("P @ StyleGallery C", (anchor, matched_style), xytext=(8, -13),
+                            textcoords="offset points", fontsize=7.2, color=FINAL_DARK)
+            if panel == 1:
+                anchor = comparison["stylegallery"]["dc"]
+                matched_top1 = comparison["ours_at_stylegallery_content_interpolated"]["t1"]
+                ax.scatter(anchor, matched_top1, marker="D", s=45, color=FINAL_GRN,
+                           edgecolors="white", linewidths=.65, zorder=7)
+                ax.annotate("P @ SG C: 70.55", (anchor, matched_top1), xytext=(-8, -15),
+                            textcoords="offset points", ha="right", fontsize=7.2, color=FINAL_DARK)
+
         for p in avail:
             is_sg = p["name"] == "StyleGallery"
             is_seed = p["name"] == "Seedream 4.5"
@@ -200,11 +229,11 @@ def plot_fig1_all750_pareto() -> None:
                        "StyleID": (5, -12)}.get(lbl, off)
             elif panel == 1:
                 off = {"CUT": (-6, -16), "Hist2Style": (-6, 10), "SaMAM": (-8, 6),
-                       "SD-Turbo": (-5, -12), "StyleGallery": (-5, -14),
-                       "Seedream 4.5†": (-5, -13), "Qwen-Img-2.1T": (6, -4),
+                       "SD-Turbo": (-12, -20), "StyleGallery": (-5, -20),
+                       "Seedream 4.5†": (-14, -12), "Qwen-Img-2.1T": (7, 9),
                        "StyleID": (5, -12), "StyTr2": (-5, 7)}.get(lbl, off)
             else:
-                off = {"StyleGallery": (4, 8), "Qwen-Img-2.1T": (6, 2),
+                off = {"StyleGallery": (-10, -13), "Qwen-Img-2.1T": (8, 8),
                        "Seedream 4.5†": (5, -8), "StyleShot†": (5, -8), "StyTr2": (5, 5),
                        "StyleID": (5, -7), "AesPA-Net": (5, 5), "Hist2Style": (-5, 5),
                        "CUT": (6, -3), "SaMAM": (0, -11)}.get(lbl, (5, 4))
