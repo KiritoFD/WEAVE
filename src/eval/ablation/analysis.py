@@ -15,9 +15,11 @@ def check_eval(path: Path, tasks: list[dict]) -> dict:
     expected = [task["task_id"] for task in tasks]
     if [row["task_id"] for row in rows] != expected:
         raise ValueError(f"measured task order mismatch at {path}")
-    if len(rows) != 750 or measured["n_cross"] != 600 or measured["n_same"] != 150:
-        raise ValueError(f"full test750 row counts mismatch at {path}")
-    return measured.get("summary", {"n_total": 750, "n_cross": 600, "n_same": 150})
+    n_cross = sum(bool(task["is_cross"]) for task in tasks)
+    if len(rows) != len(tasks) or measured["n_cross"] != n_cross or measured["n_same"] != len(tasks) - n_cross:
+        raise ValueError(f"evaluated row counts mismatch at {path}")
+    return measured.get("summary", {"n_total": len(tasks), "n_cross": n_cross,
+                                    "n_same": len(tasks) - n_cross})
 
 
 def factorial_bootstrap(output: Path, level: float, *, n_boot: int = 2000,

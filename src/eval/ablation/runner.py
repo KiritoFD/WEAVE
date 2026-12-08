@@ -290,6 +290,8 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--referee-batch", type=int, default=16)
     parser.add_argument("--compile-mode", default="reduce-overhead")
+    parser.add_argument("--tasks", default="eval_protocol/tasks_750.json")
+    parser.add_argument("--arms", default="")
     parser.add_argument("--smoke", action="store_true")
     args = parser.parse_args()
 
@@ -303,10 +305,17 @@ def main() -> None:
     bundle = Path(args.bundle_dir).resolve()
     bundle_identity = hash_bundle(bundle)
     checkpoint_identity = {path.name: sha256_file(path) for path in bundle.glob("*.pt")}
-    tasks_all = read_json(ROOT / "eval_protocol/tasks_750.json")["tasks"]
+    tasks_all = read_json(ROOT / args.tasks)["tasks"]
     tasks = tasks_all[:8] if args.smoke else tasks_all
     epsilon = _eval_eps_750(len(tasks_all))[:len(tasks)]
     arms = phase_arms(selected)
+    if args.arms:
+        keep = {name.strip() for name in args.arms.split(",") if name.strip()}
+        unknown = keep - {arm["name"] for arm in arms}
+        if unknown:
+            parser.error(f"--arms names are not in the phase-A matrix: {sorted(unknown)}")
+        anchors = {arm["anchor"] for arm in arms if arm["name"] in keep and arm.get("anchor")}
+        arms = [arm for arm in arms if arm["name"] in keep | anchors]
     if args.smoke:
         arms = smoke_arms(selected)
 
@@ -326,6 +335,7 @@ def main() -> None:
         "torch_version": torch.__version__, "cuda_version": torch.version.cuda,
         "batch_size": args.batch_size, "referee_batch": args.referee_batch,
         "families_requested": sorted(selected),
+        "task_file": args.tasks,
         "compile_mode": "" if args.smoke else args.compile_mode,
         "code": {p.relative_to(ROOT).as_posix(): sha256_file(p) for p in source_ids},
         "nominal_steps": 6, "solver_nfe": 7, "dual_cfg_branch_evaluations": 28,

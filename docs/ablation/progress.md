@@ -1,5 +1,22 @@
 # CLEAVE 消融进度
 
+## 2026-12-08 14:20 转入 3060 单卡执行，4090 停算只读
+
+用户指令：停掉现有实验、直接进 128 新序列；本轮目标改为**全部消融在 3060 上完成**，4090 仅允许读文件、**禁止任何 GPU 计算**，两个推理服务保留。
+
+**4090 已停算（已核）**：`SIGTERM` 外部控制器 `paired_p_queue_resume_v4.py` 后再 `SIGINT` 训练 worker，`B4_pool_c_zero_seed43` 停在 1600/3500（保留 `resume.pt`，未记 TRAINED）；所有消融 tmux socket 已 `kill-server`；当前 GPU 仅剩山水 1448 MiB + DiT 2596 MiB 两个推理进程，free≈20 GB。P V4 已训臂保持 7/8：`B3_full_seed42/43`、`B3_swd_off_seed42/43`、`B3_uniform6_seed42/43`、`B4_pool_c_zero_seed42`；`B4_pool_c_zero_seed43` 为部分训练，seed44 四臂未训练。**这些 P 臂尚无任何 Test750 质量评分。**
+
+**3060 串行链（Windows 侧 python 存活）**：`B2_seed43` 生成 6/6 完成、评分进行中（5/30 eval）；`B1_seed44`(8 请求)、`B2_seed44`(6 请求) 各自 tmux/queue 在 `WAIT_FOR_UPSTREAM`，上游 DONE 后自动接续，全程持 `trained_gpu.lock` 并核 GPU UUID 与全机 Python 空闲。
+
+**新增：Artist-Holdout-750 验证队列（128 新序列的核心两项）**。因 `eval_protocol/tasks_750.json` 在 runner 内写死且 holdout 全为跨画派（750 cross / 0 same），本轮新增两处受控改动：
+- `src/eval/ablation/runner.py`：新增 `--tasks` 与 `--arms`（按名筛选并自动补 anchor），contract 记录 `task_file`；
+- `src/eval/ablation/analysis.py`：`check_eval` 的 750/600/150 断言改为按任务表推导，Test750 行为不变。
+
+holdout 协议由 `src/research_assets/build_artist_holdout_tasks.py` 从 F1 `rebuilt_v1/f1_reference_contract.jsonl` 生成：150 个未见画家的源图 × 5 目标画派 = 750 全跨画派任务，源图已复制到 `I:\Latent_Style\WEAVE_HOLDOUT_SOURCES_20261208`（150 张，56 MB），`source_rel_path` 用绝对路径避免污染共享 `data` 软链。新 release `I:\Latent_Style\WEAVE_ABLATION_HOLDOUT_20261208` 由 A release 复制代码并软链 `runs`/`data`，`queue.ps1` 在 `B2_seed44` DONE 后自动启动，臂集合：
+
+`a2_k8_s100/s150`（生产）、`a2_k1_s100/s150`、`a4_no_struct_s100/s125`、`a4_3b_nowsp_s150`、`a4_no_phi_s150`，anchor 自动补 `base_p_s100/s125/s150`，共 11 臂 × 750。目的：确认 `K=1` 与 `lscale=0`（2 分支 CFG）在未见画家上不崩构图，并实测 P-Core 调用次数/耗时。
+
+
 ## 2026-12-08 13:32 本轮回收
 
 3060 小 batch seed43 B1 远端队列在13:21写入DONE；8权重、40工作点、30,000条逐任务评分已CPU回收验收，原始证据包SHA-256为`752cf4fdbe719e882190ec358994cab88945e6f2b2674fa09921762e89ed1978`，本地[verified.json](data/trained/b1_seed43_batch32/verified.json)与[析因统计](data/trained/b1_seed43_batch32/factorial.json)已生成。seed43 B2 在13:28真实生成CNX-only权重，seed44 B1/B2等待上游；3060 GPU UUID匹配。4090 P V4 仍在训练，13:32日志显示`B3_uniform6_seed43`到1200/3500。当前精简结论、逐任务CSV及散点图见[交付文档](impact_summary_20261208.md)；其余B2 seed43、seed44、P/C与Holdout尚未验收，不能计入结论。
