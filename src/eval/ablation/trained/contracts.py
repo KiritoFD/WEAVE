@@ -51,6 +51,7 @@ class Request:
     compile_mode: str
     referee_files: dict[str, str]
     referee_csd_fp16: bool
+    knobs: tuple[float, ...] = (0.60, 0.85, 1.00, 1.25, 1.50)
 
     @classmethod
     def read(cls, path: Path) -> Request:
@@ -62,12 +63,14 @@ class Request:
         if (not request.checkpoints or request.batch_size <= 0 or request.referee_batch <= 0
                 or type(request.referee_csd_fp16) is not bool):
             raise ValueError("empty checkpoints or invalid execution settings")
+        if not request.knobs or any(not 0.0 < float(knob) <= 2.0 for knob in request.knobs):
+            raise ValueError("knobs must be a non-empty subset of (0, 2]")
         names = [item.name for item in request.checkpoints]
         if len(set(names)) != len(names):
             raise ValueError("checkpoint names must be unique, including weight type")
         for item in request.checkpoints:
             if (re.fullmatch(r"[A-Za-z0-9_-]+", item.name) is None
-                    or item.weight_type not in {"online", "fixed_994"}
+                    or re.fullmatch(r"(online|fixed_\d{3})", item.weight_type) is None
                     or type(item.step) is not int or item.step <= 0
                     or type(item.seed) is not int):
                 raise ValueError(f"invalid checkpoint identity: {item.name}")
@@ -112,15 +115,15 @@ def verify_checkpoint(root: Path, component: str, item: Checkpoint) -> dict:
             "state_shapes": {name: list(value.shape) for name, value in saved["ema"].items()}}
 
 
-def checkpoint_arms(component: str, item: Checkpoint) -> list[dict]:
+def checkpoint_arms(component: str, item: Checkpoint, knobs=(0.60, 0.85, 1.00, 1.25, 1.50)) -> list[dict]:
     prefix = f"{item.name}_{item.weight_type}"
     if component == "E":
         arms = [Arm(f"{prefix}_e_l{round(level * 100):03d}", "trained_E", kind="e",
                     knob=level, analytic="A0").to_dict() for level in (.50, .75, .90, 1.00)]
         arms.append(Arm(f"{prefix}_p_s100", "trained_E", knob=1.00).to_dict())
         return arms
-    return [Arm(f"{prefix}_p_s{round(level * 100):03d}", "trained_P", knob=level).to_dict()
-            for level in (.60, .85, 1.00, 1.25, 1.50)]
+    return [Arm(f"{prefix}_p_s{round(float(level) * 100):03d}", "trained_P", knob=float(level)).to_dict()
+            for level in knobs]
 
 
 def prepare_manifest(output: Path, contract: dict) -> dict:

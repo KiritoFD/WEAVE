@@ -155,7 +155,8 @@ def main() -> None:
         raise ValueError("evaluation output must be separate from production bundle and repository root")
     manifest = prepare_manifest(output, contract)
     if args.validate_only:
-        print(f"VALIDATED checkpoints={len(request.checkpoints)} arms={len(request.checkpoints) * 5} {output}")
+        print(f"VALIDATED checkpoints={len(request.checkpoints)} "
+              f"arms={len(request.checkpoints) * (5 if request.component == 'E' else len(request.knobs))} {output}")
         return
     if not args.device.startswith("cuda") or not torch.cuda.is_available():
         raise RuntimeError("trained generation/scoring requires an explicitly selected NVIDIA CUDA device")
@@ -165,7 +166,7 @@ def main() -> None:
         bundle = output / "bundles" / item.name
         identity = prepare_bundle(ROOT, production, bundle, request.component, item,
                                   contract["production_bundle"])
-        arms = checkpoint_arms(request.component, item)
+        arms = checkpoint_arms(request.component, item, request.knobs)
         for arm in arms:
             arm["contract_sha256"] = contract_hash({"run": manifest["contract_sha256"], "arm": arm})
         metadata = {"run_manifest_sha256": sha256_file(output / "run_manifest.json"),
