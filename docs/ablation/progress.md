@@ -1,5 +1,18 @@
 # CLEAVE 消融进度
 
+## 2026-12-08 14:50 双卡并行已挂长队列
+
+| 卡 | tmux / 会话 | 内容 | 状态 |
+|---|---|---|---|
+| 4090 | `weave_p_resume_20261208/p-resume` | P B3/B4 剩余 5 臂：`B4_pool_c_zero_seed43`（1600→3500 续训）+ seed44 四臂 | RUNNING，GPU 81% |
+| 4090 | `weave_slim_e/slim-e` | 门控等待 P 结束后：2 步 smoke → `E_no_noise` / `E_no_route` / `E_no_chroma` / `E_slim_loss` / `E_ultimate_clean`（各 2800 步，共享 `init_full_seed42/E_step0.pt`） | WAIT_FOR_P_TRAINING |
+| 3060 | 既有链 | B2:43（30/30）→ B1:44（8 请求）→ B2:44（6 请求）→ Artist-Holdout 11 臂 | RUNNING |
+
+**新 release**：`/root/Workspace/WEAVE_SLIM_E_20261208`（本地代码 + 软链 `data/datasets/deliver` 与 `runs/{v18,v32_nodino,v28_unified,v6_r2,v33_semantic_control}`），5 份 slim 配置全部通过 `--check`（`config_sha256` 已落盘）。**注意**：该 release 的 E 训练代码来自本地较新布局（含 C2/C3 管线），与产出 B1/B2 的旧 release 不是同一份源码，S4 五臂彼此严格同代码同 step0，但与 B1/B2 的跨组差值需按“不同 trainer revision”标注。
+
+**清理**：P V4 的 `B4_pool_c_zero_seed43/.training.lock` 残留导致续训 `FileExistsError`，已确认无训练进程后删除并成功续训；这是 SIGINT 强停的副作用，不改任何权重。
+
+
 ## 2026-12-08 14:50 真 2/3 分支 P-Core 实现 + 4090 P 队列恢复
 
 **代码（已提交 5f1ddcbd）**：
