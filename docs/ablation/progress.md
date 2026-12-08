@@ -1,6 +1,10 @@
 # CLEAVE 消融进度
 
-## 2026-12-08 11:35 已验收与长队列（最新）
+## 2026-12-08 13:32 本轮回收
+
+3060 小 batch seed43 B1 远端队列在13:21写入DONE；8权重、40工作点、30,000条逐任务评分已CPU回收验收，原始证据包SHA-256为`752cf4fdbe719e882190ec358994cab88945e6f2b2674fa09921762e89ed1978`，本地[verified.json](data/trained/b1_seed43_batch32/verified.json)与[析因统计](data/trained/b1_seed43_batch32/factorial.json)已生成。seed43 B2 在13:28真实生成CNX-only权重，seed44 B1/B2等待上游；3060 GPU UUID匹配。4090 P V4 仍在训练，13:32日志显示`B3_uniform6_seed43`到1200/3500。当前精简结论、逐任务CSV及散点图见[交付文档](impact_summary_20261208.md)；其余B2 seed43、seed44、P/C与Holdout尚未验收，不能计入结论。
+
+## 2026-12-08 11:35 已验收与长队列（历史快照）
 
 本地 SSH 别名 `3060` 已改为 `Administrator@127.0.0.1:42`，主机名与GPU UUID复核通过。小batch seed42 的B1/B2评分已回收CPU验收，分别8/6权重、40/30工作点、30,000/22,500条同序Test750逐任务评分；每臂核750唯一任务、Cross600+Same150、有限指标及源码/请求/权重/metadata哈希。PNG仍在3060，回收端未逐张重读；正式指标与证据包见[小batch E结果表](metrics_small_batch_e_seed42.md)。
 

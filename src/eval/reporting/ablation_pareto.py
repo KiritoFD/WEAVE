@@ -42,17 +42,17 @@ def render(namespace: dict, path: Path) -> None:
               ('Historical E/P (separate contract)', coordinates(references['ours']), '#059669', 'o'),
               (f"Phase A: {len(report['points'])}/177 arms verified", report['points'], '#7c3aed', '*')]
     for family, weight, color, markers in (
-            ('B1', 'online', '#2563eb', ('D', 'o')),
-            ('B1', 'fixed_994', '#dc2626', ('v', 's')),
-            ('B2', 'online', '#0891b2', ('P', '^')),
-            ('B2', 'fixed_994', '#c026d3', ('X', '*'))):
-        for batch, marker in zip((96, 32), markers):
+            ('B1', 'online', '#2563eb', ('D', 'o', 's')),
+            ('B1', 'fixed_994', '#dc2626', ('v', 's', 'D')),
+            ('B2', 'online', '#0891b2', ('P', '^', 'o')),
+            ('B2', 'fixed_994', '#c026d3', ('X', '*', 'v'))):
+        for (batch, seed), marker in zip(((96, 42), (32, 42), (32, 43)), markers):
             points = [p for p in trained if p['checkpoint']['name'].startswith(family + '_')
                       and p['checkpoint']['weight_type'] == weight
+                      and p['checkpoint']['seed'] == seed
                       and p['training_request']['e']['batch_size'] == batch]
             if points:
-                assert all(p['checkpoint']['seed'] == 42 for p in points)
-                groups.append((f'{family} seed42 / batch{batch} / {weight} ({len(points)} pts)', points, color, marker))
+                groups.append((f'{family} seed{seed} / batch{batch} / {weight} ({len(points)} pts)', points, color, marker))
     static, axes = plt.subplots(1, 2, figsize=(13, 5))
     interactive = make_subplots(rows=1, cols=2, subplot_titles=('Content vs style', 'Content vs target accuracy'))
     for label, points, color, marker in groups:
@@ -75,7 +75,7 @@ def render(namespace: dict, path: Path) -> None:
     static.tight_layout(rect=(0, .14, 1, .94))
     interactive.update_layout(template='plotly_white', title=f"3060 accepted ablations: A {len(report['points'])}/177 + trained B1/B2 {len(trained)} points; total {len(report['points']) + len(trained)}", height=600)
     output.mkdir(parents=True, exist_ok=True)
-    caption = 'Measured points only. Dashed lines join non-dominated observations within each group; they are not interpolated outcomes. Historical, phase-A, batch96 and batch32 trained B1/B2 contracts remain separate. Trained results have one training seed (42), online and EMA .994; no independent Holdout or three-seed summary is included. Timing is omitted because generation wall time is not an inference benchmark.'
+    caption = 'Measured points only. Dashed lines join non-dominated observations within each group; they are not interpolated outcomes. Historical, phase-A, batch96 and batch32 trained B1/B2 contracts and training seeds remain separate. Seed42 B1/B2 and seed43 B1 are accepted; seed43 B2, seed44 and P/C remain pending. No independent Holdout or three-seed summary is included. Timing is omitted because generation wall time is not an inference benchmark.'
     for destination in (output, repo / 'docs/ablation/figures'):
         destination.mkdir(parents=True, exist_ok=True)
         stem = 'cleave_pareto_latest' if destination == output else ('ablation_verified' if trained else 'phase_a_verified')

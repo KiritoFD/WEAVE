@@ -196,10 +196,12 @@ def main():
     (destination / 'verified.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
     if args.factorial:
         assert request.component == 'E'
+        seed = request.checkpoints[0].seed
+        assert all(item.seed == seed for item in request.checkpoints)
         comparisons = {}
         for weight in ('online', 'fixed_994'):
             for suffix in ('e_l050', 'e_l075', 'e_l090', 'e_l100', 'p_s100'):
-                cells = [all_rows[f'{arm}_seed42_{weight}_{weight}_{suffix}']
+                cells = [all_rows[f'{arm}_seed{seed}_{weight}_{weight}_{suffix}']
                          for arm in ('B1_full', 'B1_swd_off', 'B1_nogan', 'B1_nogan_swd_off')]
                 comparisons[f'{weight}_{suffix}'] = factorial(cells)
         (destination / 'factorial.json').write_text(json.dumps(comparisons, indent=2), encoding='utf-8')
