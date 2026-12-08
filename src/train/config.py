@@ -140,6 +140,7 @@ class ECoreConfig:
     spatial_route: bool = True
     chroma_scale: float = 0.35
     noise_scale: float = 0.12
+    teacher_pool_path: str | None = None
     updates: int = 2800
     lr: float = 4.5e-4
     discriminator_lr: float = 2e-4
@@ -193,6 +194,8 @@ class ECoreConfig:
             raise ValueError("C2 architecture must be unet or the matched16 flat")
         if not 0.0 <= self.chroma_scale <= 1.0 or not 0.0 <= self.noise_scale <= 1.0:
             raise ValueError("E chroma_scale/noise_scale must be in [0,1]")
+        if self.teacher_pool_path is not None and not isinstance(self.teacher_pool_path, str):
+            raise TypeError("teacher_pool_path must be a string or null")
         if self.source_gate_mode not in {"release", "locked", "off"} or type(self.spatial_route) is not bool:
             raise ValueError("invalid E gate or route contract")
         if self.architecture == "flat_matched" and (self.source_gate_mode != "release" or not self.spatial_route):
