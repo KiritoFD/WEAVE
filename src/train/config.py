@@ -141,6 +141,8 @@ class ECoreConfig:
     chroma_scale: float = 0.35
     noise_scale: float = 0.12
     teacher_pool_path: str | None = None
+    teacher_pool_sha256: str | None = None
+    priors_path: str | None = None
     updates: int = 2800
     lr: float = 4.5e-4
     discriminator_lr: float = 2e-4
@@ -196,6 +198,10 @@ class ECoreConfig:
             raise ValueError("E chroma_scale/noise_scale must be in [0,1]")
         if self.teacher_pool_path is not None and not isinstance(self.teacher_pool_path, str):
             raise TypeError("teacher_pool_path must be a string or null")
+        if self.teacher_pool_sha256 is not None and not isinstance(self.teacher_pool_sha256, str):
+            raise TypeError("teacher_pool_sha256 must be a string or null")
+        if self.priors_path is not None and not isinstance(self.priors_path, str):
+            raise TypeError("priors_path must be a string or null")
         if self.source_gate_mode not in {"release", "locked", "off"} or type(self.spatial_route) is not bool:
             raise ValueError("invalid E gate or route contract")
         if self.architecture == "flat_matched" and (self.source_gate_mode != "release" or not self.spatial_route):

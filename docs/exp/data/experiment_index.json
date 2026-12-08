@@ -1,0 +1,970 @@
+{
+  "schema_version": 1,
+  "title": "CLEAVE / WEAVE representative experiment index",
+  "description": "Twenty representative experiments grouped by seven stable research topics. Summaries preserve source protocol and disposition. Metrics are not comparable across scopes unless evidence describes a paired comparison.",
+  "status_values": [
+    "adopted",
+    "candidate",
+    "rejected",
+    "incomplete"
+  ],
+  "topics": [
+    {
+      "id": "selective_information_removal",
+      "name": "内容保持与源信息选择性消除",
+      "experiments": [
+        {
+          "id": "EARLY_HF_SUBBAND",
+          "question": "空间高频残差是否比聚合子带更适合传递目标画法？",
+          "parent": "Target-HF pooled-delta / subband baseline",
+          "change": "比较原始空间高频注入、按方向聚合子带残差和残差缩放控制。",
+          "recipe": {
+            "training": "阶段报告中的512px历史训练设置",
+            "evaluation": "早期历史评测协议，不能与现行Test750混排"
+          },
+          "metrics": {
+            "spatial_hf": {
+              "dino_s": 0.490074,
+              "dino_c": 0.404308,
+              "lpips": 0.53824
+            },
+            "subband": {
+              "dino_s": 0.488624,
+              "dino_c": 0.798123,
+              "lpips": 0.296553
+            }
+          },
+          "cost": {
+            "parameters": null,
+            "training_time": null,
+            "inference_time": null,
+            "peak_memory": null
+          },
+          "conclusion": "空间注入取得略高的DINO-S，但严重损伤内容。单看风格分数会掩盖结构坍塌，后续没有采用该空间支路。",
+          "status": "rejected",
+          "scope": {
+            "dataset": "早期D5历史协议",
+            "population": "报告中的旧评测集合",
+            "protocol_note": "当前checkout保留考古摘要，未重新评估旧checkpoint"
+          },
+          "evidence": [
+            "docs/archive/historical/early-research/1111/weave/01_early_model_and_v4_v5.md"
+          ]
+        },
+        {
+          "id": "V4_PSEUDOGT",
+          "question": "局部拼贴伪GT能否成为可达且保内容的风格训练终点？",
+          "parent": "原WEAVE与频带迁移控制",
+          "change": "以DINO patch匹配和频带拼贴构造跨作品伪标签，并审计覆盖率与潜空间可达性。",
+          "recipe": {
+            "training": "V4 S1使用A_P5 positive监督",
+            "evaluation": "历史Cross600与Same150分开报告"
+          },
+          "metrics": {
+            "S1_cross600": {
+              "dino_s": 0.37465,
+              "dino_c": 0.86207,
+              "clip_s": 0.66408,
+              "lpips": 0.25148
+            },
+            "A_P5_reachable_style_retention": 0.538,
+            "D_P5_LL_energy_fraction": 0.9334,
+            "P5_actual_patch_coverage": 0.2339965
+          },
+          "cost": {
+            "training_time": null,
+            "peak_memory": null,
+            "paired_records": 26144
+          },
+          "conclusion": "伪GT的标称覆盖不等于实际覆盖，且迁移量混入了大量低频结构。S1未达到原定验收门。",
+          "status": "rejected",
+          "scope": {
+            "dataset": "V4配对记录与历史750评测",
+            "population": "原报告中的cross600 / same150",
+            "protocol_note": "历史裁判和数据口径不与后期Test750合并"
+          },
+          "evidence": [
+            "docs/archive/historical/early-research/1111/weave/01_early_model_and_v4_v5.md"
+          ]
+        },
+        {
+          "id": "V5_LATENT_ORACLE",
+          "question": "逐图latent Oracle和条件Rectified Flow能否解决目标端点可达性？",
+          "parent": "原WEAVE与V5逐图latent优化控制",
+          "change": "改变可优化频带、结构约束和带噪条件Rectified Flow先验。",
+          "recipe": {
+            "training": "Route C双训练seed；Oracle按原报告臂定义",
+            "evaluation": "200任务快筛后以cross600与same150终评"
+          },
+          "metrics": {
+            "route_c_two_seed_mean": {
+              "csd_delta_t": 0.0289,
+              "dino_s": 0.41624,
+              "dino_c": 0.80933,
+              "lpips": 0.22004
+            },
+            "oracle_delta_t_typical_range": [
+              -0.01,
+              0.01
+            ]
+          },
+          "cost": {
+            "training_time": null,
+            "peak_memory": null,
+            "training_seeds": 2
+          },
+          "conclusion": "这些约束和训练目标未通过完整挑战门。结果否定的是该Oracle目标及配方，不能推出latent普遍不可表达风格迁移。",
+          "status": "rejected",
+          "scope": {
+            "dataset": "V5报告协议",
+            "population": "200任务筛查与cross600 / same150",
+            "protocol_note": "不与现行Test750直接排序"
+          },
+          "evidence": [
+            "docs/archive/historical/early-research/1111/weave/01_early_model_and_v4_v5.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conditioning_leakage",
+      "name": "Stiefel Quotient与条件空间信息泄漏",
+      "experiments": [
+        {
+          "id": "V19_Q32_STIEFEL",
+          "question": "内容条件中的二阶Gram通道协方差是否泄漏源画风？",
+          "parent": "灰度ConvNeXt Stage-3及PCA/Whiten条件",
+          "change": "对逐图中心化的条件特征做Stiefel极分解并形成Q32布局条件。",
+          "recipe": {
+            "training": "V32训练集拟合PCA frame，逐图生成Q32；P3 Q0复用C2 seed20261334，Q1/Q2/Q3 seed20261135；P4 R0/R1同seed20262134",
+            "evaluation": "五类Gram分类probe；另测空间布局probe"
+          },
+          "metrics": {
+            "gram_probe_accuracy": {
+              "raw_cnx": 0.9133,
+              "pca32": 0.95,
+              "whiten32": 0.9567,
+              "stiefel_q32": 0.2067
+            },
+            "five_class_chance": 0.2,
+            "spatial_probe_q32": 0.7633,
+            "max_gram_identity_error": 0.00019503
+          },
+          "cost": {
+            "conditioning_parameters": null,
+            "training_time": null,
+            "inference_time": null
+          },
+          "conclusion": "支持抑制所测二阶Gram风格信息，空间布局信号仍可读出。不能声称Q32移除了全部风格或语义信息。",
+          "status": "adopted",
+          "scope": {
+            "dataset": "V32 train_4400特征与留出Gram probe",
+            "population": "条件统计probe，不是最终生成质量评测",
+            "protocol_note": "准确率随机水平为五类20%；P3 Stiefel/Whiten与Pool C比较跨训练seed，P4 Stiefel/Whiten为同seed方向复核；图像CI不覆盖训练seed方差"
+          },
+          "evidence": [
+            "docs/system/final/01_E_CORE.md",
+            "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md",
+            "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+            "exp/v35_final/p3_p4_retrain.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture_and_initialization",
+      "name": "双核分工、E/A3起点、Pool C及解码接口",
+      "experiments": [
+        {
+          "id": "V35_DUAL_CORE_STARTPOINT",
+          "question": "P重绘是否需要目标方向的E草稿，E与P条件是否各自有作用？",
+          "parent": "固定V35 P与噪声/调度，raw-source起点",
+          "change": "配对干预source、chroma、E、E+A3草稿，以及正确/错误P条件。",
+          "recipe": {
+            "evaluation": "Test750；S10；Cross600/Same150分开；固定强度s=.85/1.00"
+          },
+          "metrics": {
+            "s085_target_top1": {
+              "raw_source_correct_p": 0.025,
+              "e_a3_correct_p": 0.55,
+              "e_a3_wrong_p": 0.4833
+            },
+            "s100_target_top1": {
+              "raw_source_correct_p": 0.1017,
+              "e_a3_correct_p": 0.69
+            }
+          },
+          "cost": {
+            "train_parameters": {
+              "ecore": 11131268,
+              "pcore": 44540532
+            },
+            "training_time": null
+          },
+          "conclusion": "该冻结P路径高度依赖已朝目标移动的草稿，且正确P条件相对错条件提高目标识别。结论限定在这组模型与调度。",
+          "status": "adopted",
+          "scope": {
+            "dataset": "V35 test750开发评测",
+            "population": "同一固定P checkpoint的起点/条件替换",
+            "protocol_note": "固定强度不等于固定内容；不推广为所有P-only架构定理"
+          },
+          "evidence": [
+            "runs/v35_final/p9_paper_audit_report.json",
+            "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md",
+            "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/04_3060_S2_10H.md"
+          ]
+        },
+        {
+          "id": "V34_A3_ANALYTIC_START",
+          "question": "不增加可训练参数的解析亮度/色度重构能否改善P-Core草稿起点？",
+          "parent": "E-Core输出草稿，无A3调整",
+          "change": "增加低频亮度与色度统计对齐A3，alpha_y=alpha_c=1。",
+          "recipe": {
+            "training": "无新增训练参数；使用V34训练集统计",
+            "evaluation": "对应V34固定任务设置；按内容C锚匹配"
+          },
+          "metrics": {
+            "matched_content_c": [
+              0.5,
+              0.61,
+              0.7
+            ],
+            "dino_s_delta_by_c": [
+              0.0104,
+              0.0107,
+              0.009
+            ]
+          },
+          "cost": {
+            "trainable_parameters": 0,
+            "training_time": 0
+          },
+          "conclusion": "A3纳入生产起点。对应实验支持在所测内容锚改善DINO-S，但不能与后续V35固定强度点增益相加。",
+          "status": "adopted",
+          "scope": {
+            "dataset": "V34报告中的配对评测任务",
+            "population": "所报告的内容锚点",
+            "protocol_note": "按R3证据账本报告；非所有工作点的普遍增益"
+          },
+          "evidence": [
+            "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+            "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md",
+            "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md"
+          ]
+        },
+        {
+          "id": "V28_V35_POOL_CAPACITY_DURATION",
+          "question": "真实Pool C、网络容量和训练时长如何影响源风格锁定及前沿？",
+          "parent": "V28一致teacher student及V34 22.29M Q32 P",
+          "change": "扩展teacher pool/Pool C端点，改变P容量和训练步数。",
+          "recipe": {
+            "training": "阶段间配置、seed与pool不同，按父臂分组",
+            "evaluation": "V29/V34各自报告的目标分类与风格指标"
+          },
+          "metrics": {
+            "v29_3500_vs_5000_top1": {
+              "P2b_s100": [
+                0.7117,
+                0.6683
+              ],
+              "P3": [
+                0.7267,
+                0.6717
+              ],
+              "P4": [
+                0.755,
+                0.7083
+              ]
+            },
+            "v34_capacity_s150_top1_approx": {
+              "22_29M": 0.76,
+              "44_54M": 0.9117
+            }
+          },
+          "cost": {
+            "parameter_counts": [
+              22290000,
+              44540532
+            ],
+            "training_time": null
+          },
+          "conclusion": "扩容及更长训练都不是普遍单调规律。Pool比例的纯因果效应受seed与训练臂混杂限制。",
+          "status": "adopted",
+          "scope": {
+            "dataset": "V28/V29/V34分阶段评测",
+            "population": "每个父臂内比较",
+            "protocol_note": "不把跨臂百分数当作同一训练曲线"
+          },
+          "evidence": [
+            "docs/archive/historical/operations/1130clean/01_WEAVE_experiment_archaeology.md",
+            "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+            "docs/performance/MASTER_LEDGER.md"
+          ]
+        },
+        {
+          "id": "S10_FIXED_LATENT_DECODER",
+          "question": "结构剪枝Decoder能否降低参数并改善固定latent的目标画派表达？",
+          "parent": "SD-VAE原decoder及WikiArt微调decoder",
+          "change": "对decoder做结构剪枝，随后以RGB L1/LPIPS恢复；固定同一生成latent替换Decoder。",
+          "recipe": {
+            "training": "剪枝加恢复训练；post_quant_conv保留在checkpoint",
+            "evaluation": "V35 P9b同latent、同任务、同schedule；S10/S10B统一接口"
+          },
+          "metrics": {
+            "parameters": {
+              "sdvae_decoder": 49490000,
+              "s10b": 10657943
+            },
+            "s10_minus_sdvae_p085": {
+              "target_top1_delta_pp": 7.33,
+              "dino_c_delta": -0.01477,
+              "dino_s_delta": 0.00786,
+              "lpips_delta": -0.00252
+            },
+            "s10_minus_sdvae_p100_top1_delta_pp": 12.17
+          },
+          "cost": {
+            "parameter_reduction_fraction": 0.785,
+            "standalone_decoder_speedup": 3.43,
+            "timing_scope": "模块计时，不是RGB全链路端到端"
+          },
+          "conclusion": "相同latent的解码结果变化并改善若干目标指标，DINO-C存在代价。没有证明Taylor剪枝或特定频带是唯一因果机制。",
+          "status": "adopted",
+          "scope": {
+            "dataset": "V35固定latent Cross600解码对照",
+            "population": "四个预设工作点和错目标控制",
+            "protocol_note": "解码器对照与生成训练效应分开"
+          },
+          "evidence": [
+            "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+            "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/05_3060_S3_4H.md",
+            "runs/v35_final/p9_paper_audit_report.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "training_objectives",
+      "name": "生成目标与最小充分训练监督",
+      "experiments": [
+        {
+          "id": "V6_R1_R2_ORACLE_DISTILL",
+          "question": "判别方向Oracle及其蒸馏能否提高轻量直接编辑器？",
+          "parent": "Q2a Direct模型",
+          "change": "加入R1目标分类梯度，再比较直接施加、内容限制与学生蒸馏。",
+          "recipe": {
+            "training": "218K级Direct学生及816K R1 Oracle教师",
+            "evaluation": "R1/R2阶段任务口径；部分R2为Val200"
+          },
+          "metrics": {
+            "cross600_top1": {
+              "q2a_direct": 0.06,
+              "q2a_plus_r1_oracle": 0.343,
+              "r2_b3_student": 0.178,
+              "r2_b4_student": 0.208
+            }
+          },
+          "cost": {
+            "teacher_parameters": 816000,
+            "student_parameters": 218000,
+            "training_time": null
+          },
+          "conclusion": "Oracle方向明显提高目标识别但付出内容/LPIPS代价，蒸馏学生未保留教师全部收益。R2旧bootstrap实现折叠重复抽中的cluster，微小差值CI不作显著性证据。",
+          "status": "rejected",
+          "scope": {
+            "dataset": "R1/R2各阶段历史集合",
+            "population": "R1统一评测与R2专用750/Val200",
+            "protocol_note": "不把Val200与Cross600混用；R2 CI实现问题需保留"
+          },
+          "evidence": [
+            "docs/archive/historical/early-research/1111/weave/04_r1_oracle_distill_r2.md"
+          ]
+        },
+        {
+          "id": "V7_V11_DISTRIBUTION_ROUTES",
+          "question": "score、DMD、OT、EDM或SWD分布目标是否能提供可用的目标风格梯度？",
+          "parent": "V6 score/direct与Calib基线",
+          "change": "依次评估Tweedie、RDMD/DMD、Content-OT、双域桥、KDE和SWD等不同路线。",
+          "recipe": {
+            "training": "各子路线训练步数和模型不同",
+            "evaluation": "50/200/600、60双域、Quick200等阶段协议"
+          },
+          "metrics": {
+            "v7_stable_top1_range": [
+              0.008,
+              0.023
+            ],
+            "v8_content_ot_top1": 0.028,
+            "v9_ot_4000_top1": 0.3167,
+            "v9_ot_8000_top1": 0.1,
+            "v10_mixed_batch_top1": {
+              "before": 0.11,
+              "after": 0.13
+            },
+            "v11_learned_swd_gradient_ratio": 0.0249,
+            "v11_fixed_swd_gradient_ratio": 0.802
+          },
+          "cost": {
+            "training_time": null,
+            "peak_memory": null
+          },
+          "conclusion": "路线在不同协议下分别出现崩塌、保守无操作或小幅提升；V10曾有零梯度实现缺陷。修复后的局部对照也不能概括所有分布监督。",
+          "status": "rejected",
+          "scope": {
+            "dataset": "版本对应的小样本与Quick200任务",
+            "population": "各阶段不同",
+            "protocol_note": "不跨协议合并排名；未执行的d3/d4保持incomplete"
+          },
+          "evidence": [
+            "docs/archive/historical/early-research/1111/weave/03_v7_to_v11_distribution_routes.md",
+            "docs/performance/MASTER_LEDGER.md"
+          ]
+        },
+        {
+          "id": "R6_3060_PURE_LATENT",
+          "question": "E-Core是否能仅靠latent Huber/Haar/LCN目标完成可用跨风格编辑？",
+          "parent": "V35 E-Core及固定V35 P诊断",
+          "change": "在3060上做四臂Huber floor × Haar权重因子实验；训练不计算RGB moments、GSS、GAN或SWD。",
+          "recipe": {
+            "updates_per_arm": 2800,
+            "effective_batch": null,
+            "microbatch": 16,
+            "optimizer": "fused AdamW",
+            "precision": "BF16",
+            "weights": "每臂两个EMA轨"
+          },
+          "metrics": {
+            "lambda075_ecore_only_cross_top1_range": [
+              0.2625,
+              0.2883
+            ],
+            "wrong_target_cross_top1_range": [
+              0.025,
+              0.0367
+            ],
+            "fixed_p_after_draft_cross_top1_range": [
+              0.4275,
+              0.4583
+            ],
+            "haar_02_to_04_lambda075": {
+              "top1_delta_pp": 2.0,
+              "top1_ci95_pp": [
+                0.96,
+                3.17
+              ],
+              "dino_c_delta": -0.02279,
+              "lpips_delta": 0.02616
+            }
+          },
+          "cost": {
+            "updates_per_arm": 2800,
+            "peak_allocated_memory_gib": 3.11,
+            "training_seconds_range": [
+              2376.0,
+              2392.8
+            ]
+          },
+          "conclusion": "latent监督可产生目标响应，但内容成本明显；此对照未隔离或否定RGB损失的贡献，也未证明可替代生产E/P。",
+          "status": "rejected",
+          "scope": {
+            "dataset": "R6 Test750",
+            "population": "每个full750为Cross600+Same150",
+            "protocol_note": "两个EMA同一seed，不是seed重复"
+          },
+          "evidence": [
+            "docs/system/optimization/3060_R6_LATENT_RESULTS.md",
+            "docs/performance/r6_latent/factorial_contrasts.json"
+          ]
+        },
+        {
+          "id": "R6_SWDOFF_PCORE",
+          "question": "P-Core能否去掉高t图像空间S10/VGG/ConvNeXt SWD critic？",
+          "parent": "冻结P8 Final SWD-on checkpoint",
+          "change": "从随机初始化训练一个3500-update P-Core scratch No-SWD臂。E-Core RGB损失未改。",
+          "recipe": {
+            "updates": 3500,
+            "microbatch": "64×2",
+            "evaluation": "冻结P8 schedule/S10、5档强度"
+          },
+          "metrics": {
+            "top1_delta_pp_by_strength_s060_to_s150": [
+              0.17,
+              0.67,
+              1.83,
+              0.17,
+              -1.5
+            ],
+            "s150_dino_s_delta": -0.0038,
+            "s150_lpips_delta": -0.0127,
+            "bootstrap": "150源配对，任务抽样CI，不含seed方差"
+          },
+          "cost": {
+            "no_swd_training_minutes": 29.56,
+            "no_swd_peak_allocated_gib": 12.046,
+            "runtime_inference_speed_gain": 0
+          },
+          "conclusion": "跨已测曲线的质量变化较小但有tradeoff。属于No-SWD候选而非同seed因果或全强度非劣认证；SWD不在推理路径。",
+          "status": "candidate",
+          "scope": {
+            "dataset": "Test750",
+            "population": "Cross600+Same150，五个正确强度另有错目标控制",
+            "protocol_note": "一个No-SWD seed对既存SWD-on checkpoint；trainer与micro形状不同"
+          },
+          "evidence": [
+            "docs/performance/swd_ablation/README.md",
+            "docs/performance/swd_ablation/results.json",
+            "docs/performance/swd_ablation/analysis.json"
+          ]
+        },
+        {
+          "id": "R6_1_OBJECTIVE_MATRIX",
+          "question": "R6.1 P的Y16/LR/周期和E的Moments/GSS/GAN损失如何影响全强度质量？",
+          "parent": "R6.1 P111/E111 seed42从随机初始化基线",
+          "change": "完成18臂、56,700 updates，覆盖P LR/Y16/长度与E三项RGB损失、LCN和训练周期。",
+          "recipe": {
+            "seed": 42,
+            "p": {
+              "batch": 256,
+              "micro": 128,
+              "updates_baseline": 3500,
+              "ema": 0.996
+            },
+            "e": {
+              "batch": 96,
+              "micro": 32,
+              "pixel_micro": 4,
+              "updates_baseline": 2800,
+              "ema": 0.994
+            },
+            "precision": "BF16",
+            "optimizer": "fused AdamW",
+            "compile": "model",
+            "cuda_graph": false
+          },
+          "metrics": {
+            "formal_arms": 18,
+            "training_updates_total": 56700,
+            "test750_endpoints": 144,
+            "p2500_vs_p111_s100": {
+              "top1_delta_pp": 6.0,
+              "q_delta": -0.04499
+            },
+            "p5000_vs_p111_s100": {
+              "q": 5.33844,
+              "top1": 0.5333,
+              "lpips": 0.60383,
+              "p111_lpips": 0.59182,
+              "lpips_delta": 0.01201,
+              "direction_note": "LPIPS越低越好；P5000更高，表现更差"
+            },
+            "e001_vs_e111_lambda075": {
+              "q": [
+                6.41424,
+                6.40166
+              ],
+              "top1": [
+                0.3967,
+                0.4333
+              ]
+            },
+            "e111_duration_lambda075": {
+              "steps": [
+                2000,
+                2800,
+                4000
+              ],
+              "q": [
+                6.41708,
+                6.40166,
+                6.39658
+              ],
+              "top1": [
+                0.3817,
+                0.4333,
+                0.4817
+              ]
+            }
+          },
+          "cost": {
+            "p111_train_minutes": 38.99,
+            "p111_stage_wall_minutes": 52.83,
+            "p111_peak_allocated_gib": 12.007,
+            "e111_train_minutes": 18.85,
+            "e111_peak_allocated_gib": 14.421
+          },
+          "conclusion": "各配方移动不同指标和工作点，没有单一臂全面支配。预算矩阵是单seed开发集结果，不给跨seed显著性。",
+          "status": "candidate",
+          "scope": {
+            "dataset": "冻结Test750，S10，Cross600/Same150分开",
+            "population": "18臂，144个端点评测",
+            "protocol_note": "Wrong-target控制不进入Pareto；Q仅为Cross600 C/S复合量"
+          },
+          "evidence": [
+            "configs/training/r6_1_zero_copy.json",
+            "docs/archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md",
+            "docs/performance/data/r6_1_matrix_snapshot.json",
+            "docs/performance/data/r6_1_e_continuation_20261203.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "training_dynamics",
+      "name": "源风格锁定、容量、优化器、EMA与训练阶段",
+      "experiments": [
+        {
+          "id": "V15_V18_SELFPAIRED_FLOW",
+          "question": "自配对Flow Matching的生成能力是否等于跨风格编辑能力？",
+          "parent": "V15小容量FM及V16结构/条件对照",
+          "change": "扩展网络容量、加入patch context及source-target velocity差分，并测试去风格纯噪声自配对。",
+          "recipe": {
+            "training": "自配对FM与编辑评测使用不同噪声起点/强度",
+            "evaluation": "阶段报告中的目标分类协议"
+          },
+          "metrics": {
+            "selfpaired_generation_top1_at_tau0": 0.493,
+            "cross_edit_top1_at_tau07_after_expansion": 0.0667,
+            "v17_p2_s4_top1": 0.1333,
+            "v18_selfpaired_control_top1": 0.1867
+          },
+          "cost": {
+            "capacity_expansion_parameters": {
+              "from": 130000,
+              "to": 34200000
+            },
+            "training_time": null
+          },
+          "conclusion": "增强纯生成或自配对重建不能自动忘记源画风。数值限于指定τ、目标和训练配方。",
+          "status": "rejected",
+          "scope": {
+            "dataset": "V15–V18阶段任务",
+            "population": "各阶段对应集合",
+            "protocol_note": "不是统一test750前沿"
+          },
+          "evidence": [
+            "docs/performance/MASTER_LEDGER.md",
+            "docs/archive/historical/operations/1130clean/01_WEAVE_experiment_archaeology.md"
+          ]
+        },
+        {
+          "id": "R4_R5_RECIPE_SWEEPS",
+          "question": "学习率、Adam一阶矩、loss和EMA变化能否稳定改善生产前沿？",
+          "parent": "V35闭集E/P基线",
+          "change": "R4.1比较多组P/E单因素及续训配方；R5筛查G/P学习率、G β₁、D学习率和EMA端点。",
+          "recipe": {
+            "training": "多个单seed配方与续训轨迹",
+            "evaluation": "test750 Cross600/Same150分列；source-cluster配对CI"
+          },
+          "metrics": {
+            "r4_queue": {
+              "entries": 78,
+              "done": 62,
+              "reused": 9,
+              "failed": 3,
+              "optional_unimplemented": 4
+            },
+            "r4_full750_evaluations": 339,
+            "r4_candidate_combined_top1_s150": {
+              "candidate": 0.87,
+              "baseline": 0.91
+            },
+            "r5_e01_lambda1_top1_delta_pp": {
+              "mean": 4.17,
+              "ci95": [
+                1.5,
+                6.83
+              ]
+            },
+            "r5_e02_lambda075_top1_delta_pp": 4.83,
+            "r5_e02_lambda075_dino_c_delta": -0.0131,
+            "r5_e02_lambda075_lpips_delta": 0.016,
+            "r5_p04_s150_top1_delta_pp": 12.0
+          },
+          "cost": {
+            "full750_eval_files": 339,
+            "training_time": null,
+            "peak_memory": null
+          },
+          "conclusion": "候选改善集中在特定工作点，并伴随其他轴退化。没有新配方在完整质量前沿上取代V35。",
+          "status": "candidate",
+          "scope": {
+            "dataset": "test750开发集",
+            "population": "150源、Cross600/Same150",
+            "protocol_note": "数据曾用于筛选；CI不含训练种子方差"
+          },
+          "evidence": [
+            "docs/performance/protocol_comparison/r4_recipe_tuning_20261130/R4_RECIPE_TUNING_20261130.md",
+            "docs/performance/protocol_comparison/r5_scratch_search_20261201/R5_INTERIM_ANALYSIS.md",
+            "docs/system/optimization/training/R5_TRAINING_COST.md"
+          ]
+        },
+        {
+          "id": "R6_1_EARLY_STOP",
+          "question": "Online内部动力学是否能预测足够的剩余质量并产生净省时的早停？",
+          "parent": "P111 fixed_996单seed密集轨迹与旧oriented-HF gate记录",
+          "change": "对25个已完成训练步数的50个评测点做CPU事后曲线分析，并比较15-task CPU probe的秩序。",
+          "recipe": {
+            "probe_tasks": 15,
+            "probe_target_style": "Early Renaissance",
+            "formal_curve_seed": 42,
+            "online_stop_enabled": false
+          },
+          "metrics": {
+            "dense_checkpoints": 25,
+            "full750_points": 50,
+            "observed_q_peaks": {
+              "s085": 2800,
+              "s100": 3200
+            },
+            "top1_observed_peak_step": 1900,
+            "weight_sha_verified_cpu_probe_steps": [
+              400,
+              800,
+              1200,
+              2000
+            ],
+            "step2800_probe_sha_verified": false
+          },
+          "cost": {
+            "cpu_probe_seconds_per_panel": [
+              1124,
+              1168
+            ],
+            "estimated_700_update_training_savings_seconds": 466,
+            "probe_net_cost_positive": false
+          },
+          "conclusion": "单轨迹事后峰值和协议不匹配的probe不证明在线预测价值。旧gate只在有不同loss/head的架构上回放。自动停止未验证，R6.3是计划。",
+          "status": "incomplete",
+          "scope": {
+            "dataset": "P111单seed的Test750曲线及15-task CPU panel",
+            "population": "同轨迹checkpoint非独立重复",
+            "protocol_note": "后段步数缺失；CPU草稿/引导/时间参数与full750不同"
+          },
+          "evidence": [
+            "docs/archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md",
+            "docs/archive/historical/experiments/r6_1/CLEAVE_R6.1_EARLY_STOP_PLAN_20261203.md",
+            "docs/performance/data/r6_1_p_checkpoint_curve_test750.json",
+            "docs/performance/data/r6_1_early_stop_analysis_20261203.json",
+            "docs/archive/historical/experiments/r6_3/CLEAVE_R6.3_4090_ONLINE_EMA_EARLY_STOP_PLAN.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inference_engineering",
+      "name": "积分器、部署与运行效率",
+      "experiments": [
+        {
+          "id": "R6_SOLVER_STEPS",
+          "question": "固定V35系统是否可减少积分步数并保持质量门？",
+          "parent": "V35六名义步、四分支CFG、S10B推理",
+          "change": "固定checkpoint，比较六步与四步，并对非劣未通过的档位补测五步。",
+          "recipe": {
+            "training": "不训练；固定checkpoint",
+            "evaluation": "Test750配对门，六强度"
+          },
+          "metrics": {
+            "four_step_noninferiority_passed_strengths": 5,
+            "four_step_strengths_tested": 6,
+            "five_step_fallback_s125_passed": true,
+            "conditional_p_evaluations_per_image": {
+              "four_step": 20,
+              "five_step": 24,
+              "six_step": 28
+            }
+          },
+          "cost": {
+            "b4_six_step_p50_ms_per_image_range": [
+              207.22,
+              213.94
+            ],
+            "b4_four_step_p50_ms_per_image_range": [
+              180.89,
+              183.52
+            ],
+            "timing_scope": "3060稳态RGB到RGB，含传输、不含I/O和初始化"
+          },
+          "conclusion": "四步在所测5/6档通过，s=1.25因Same150门未过而以五步补测。正式默认仍六步，三步未测。",
+          "status": "candidate",
+          "scope": {
+            "dataset": "Test750",
+            "population": "一个冻结V35 checkpoint，六个强度",
+            "protocol_note": "任务配对CI不估训练种子变化"
+          },
+          "evidence": [
+            "docs/system/optimization/3060_R6_LATENT_RESULTS.md",
+            "docs/performance/r6_latent/paired_inference_results.json",
+            "docs/performance/r6_latent/five_step_fallback.json",
+            "docs/performance/r6_latent/inference_timing.json"
+          ]
+        },
+        {
+          "id": "3060_DEPLOYMENT_GATES",
+          "question": "部署算子优化、Encoder压缩和CFG蒸馏是否能以速度换取质量？",
+          "parent": "3060同轮Optimized纯PyTorch推理路径",
+          "change": "比较组件融合/优化、A0 TRT、Encoder蒸馏及单分支CFG学生，并逐强度施加非劣门。",
+          "recipe": {
+            "evaluation": "3060稳态RGB到RGB，含H2D/D2H、不含文件I/O",
+            "gate": "Cross/Same指标预设配对95%CI门"
+          },
+          "metrics": {
+            "optimized_ep_speedup_b1_b2_b4": [
+              1.68,
+              1.9,
+              1.77
+            ],
+            "optimized_quality_gates": "16臂×750通过",
+            "a0_trt_fp16_gates": "6/6通过",
+            "fast5_gate": "部分通过，s100 Same150 inconclusive",
+            "cfg_distillation": "2/4强度通过"
+          },
+          "cost": {
+            "b1_ep_reference_ms": [
+              372.73,
+              144.91
+            ],
+            "b1_ep_optimized_ms": [
+              221.36,
+              111.8
+            ],
+            "a0_trt_ep_b4_img_per_second": [
+              6.22,
+              16.35
+            ]
+          },
+          "conclusion": "通过质量门的纯PyTorch和A0 TRT路径可用。压缩Encoder及全谱CFG学生没有通过完整质量验收。",
+          "status": "adopted",
+          "scope": {
+            "dataset": "质量门使用Test750各臂",
+            "population": "3060，稳态batch指定范围",
+            "protocol_note": "Full TRT最终质量结果缺失，不列采用"
+          },
+          "evidence": [
+            "docs/system/OVERALL_REPORT.md",
+            "docs/performance/data/3060_profile_summary.json",
+            "docs/performance/data/3060_distillation_summary.json",
+            "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/05_3060_S3_4H.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generalization",
+      "name": "One-shot、独立画家留出与新域迁移",
+      "experiments": [
+        {
+          "id": "R3_FRESH_ARTIST_HOLDOUT",
+          "question": "闭集与One-shot模型在未见源画家任务上的质量和参考忠实度如何？",
+          "parent": "V36正式P+A3 One-shot及StyleGallery对照",
+          "change": "重建150源、38画家的Artist-Holdout-750合同，统一评估15个模型臂并完成source/artist配对统计。",
+          "recipe": {
+            "evaluation": "750全跨风格任务；bank指标与实例参考指标分开",
+            "resampling": "source-cluster及artist-cluster bootstrap"
+          },
+          "metrics": {
+            "fresh_contract": {
+              "tasks": 750,
+              "sources": 150,
+              "artists": 38,
+              "arms": 15
+            },
+            "p_vs_stylegallery_at_matched_content": {
+              "top1_delta_pp": 10.24,
+              "top1_ci95_pp": [
+                6.81,
+                13.44
+              ],
+              "bank_dino_s_delta": 0.00231,
+              "bank_dino_s_ci95": [
+                -0.00637,
+                0.01054
+              ],
+              "lpips_delta": -0.01783,
+              "lpips_ci95": [
+                -0.0277,
+                -0.00807
+              ]
+            },
+            "one_shot_vs_stylegallery_at_matched_content": {
+              "inst_dino_s_delta": -0.08863,
+              "inst_dino_s_ci95": [
+                -0.09898,
+                -0.07813
+              ],
+              "inst_csd_delta": -0.09662,
+              "inst_csd_ci95": [
+                -0.10723,
+                -0.08546
+              ]
+            }
+          },
+          "cost": {
+            "generation_time": null,
+            "peak_memory": null
+          },
+          "conclusion": "Fresh协议完整且能支持限定的画家留出结论，但不能宣称历史spec被逐字节复现。闭集的目标分类收益不代表One-shot实例风格忠实度领先。",
+          "status": "adopted",
+          "scope": {
+            "dataset": "fresh Artist-Holdout-750，全部Cross",
+            "population": "150源、38 artist clusters、15臂",
+            "protocol_note": "独立于原test750开发集；late-balanced190仅描述性"
+          },
+          "evidence": [
+            "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/f1_final_report.json",
+            "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/REVIEW_S1.md",
+            "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md"
+          ]
+        },
+        {
+          "id": "V36_V37_ONESHOT",
+          "question": "单参考开放域风格迁移是否可替代闭集E/P系统？",
+          "parent": "V36 P-Core + Reference-A3正式One-shot",
+          "change": "使用单图参考条件训练开放域P，并续训Reference E的原方向(E0)与反向代理配对(E1)。",
+          "recipe": {
+            "v36": "训练池131画派，核心五类对生成器训练与统计拟合留出",
+            "v37": "E0/E1从4500续至12902步；固定reference测试"
+          },
+          "metrics": {
+            "v36_tau050_cross600": {
+              "dino_c": 0.6399,
+              "dino_s": 0.4836,
+              "top1": 0.4383
+            },
+            "v37_e1_matched_content_delta_at_c060_to_c075": {
+              "dino_s": [
+                -0.0065,
+                -0.0054
+              ],
+              "top1_delta_pp": [
+                -12.96,
+                -7.66
+              ]
+            },
+            "fresh_f1_one_vs_stylegallery_at_matched_content": {
+              "inst_dino_s_delta": -0.08863,
+              "inst_csd_delta": -0.09662
+            }
+          },
+          "cost": {
+            "v36_parameters": 45217140,
+            "style_mlp_parameters_approx": 936000,
+            "v37_added_updates": 8402,
+            "v37_training_minutes": null
+          },
+          "conclusion": "正式One-shot仍为V36 P+A3；V37两种指定Reference E续训没有升级。参考响应不等于等内容下的实例风格优势。",
+          "status": "rejected",
+          "scope": {
+            "dataset": "V36/V37阶段Test750、Artist/Movement-OOD及fresh F1",
+            "population": "闭集Core-5与单参考开放域协议分开",
+            "protocol_note": "Bank-DINO-S/CSD分类不能替代实例参考指标"
+          },
+          "evidence": [
+            "docs/one-shot/V36_CLEAVE_ONE_REPORT.md",
+            "docs/one-shot/V37_RESULTS.md",
+            "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/f1_final_report.json"
+          ]
+        }
+      ]
+    }
+  ]
+}

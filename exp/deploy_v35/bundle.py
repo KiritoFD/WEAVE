@@ -130,6 +130,9 @@ def load_pcore_from_file(pcore_path: Path, device: str = "cuda", *, dtype: torch
         cond_dim=int(cfg["cond_dim"]),
         use_gamma=True,
         normalize_u=True,
+        y16_input=cfg.get("y16_input", True), q32_input=cfg.get("q32_input", True),
+        source32_adapter=cfg.get("source32_adapter", False),
+        source32_input=cfg.get("source32_input", True),
     )
     model.load_state_dict(sv["ema"], strict=True)
     return model.to(device=device, dtype=dtype).eval().requires_grad_(False), cfg
@@ -141,6 +144,12 @@ def load_ecore_from_file(ecore_path: Path, device: str = "cuda", *, dtype: torch
     raw_stats = ec_sv["raw_stats"].to(device=device, dtype=torch.float32)
     priors_ec = {k: v.to(device=device, dtype=torch.float32) for k, v in ec_sv["priors"].items()}
     ecore = build_student_model(ec_sv.get("arch", "unet"), raw_stats.shape[-1], device=device)
+    if "architecture_contract" in ec_sv:
+        contract = ec_sv["architecture_contract"]
+        ecore.source_gate_mode = contract["source_gate_mode"]
+        ecore.spatial_route = contract["spatial_route"]
+        ecore.chroma_scale = contract["chroma_scale"]
+        ecore.noise_scale = contract["noise_scale"]
     ecore.load_state_dict(ec_sv["ema"], strict=True)
     ecore = ecore.to(device=device, dtype=dtype).eval().requires_grad_(False)
     return ecore, raw_stats, priors_ec

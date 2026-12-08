@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "run_name": "C3_source32_zero_seed44",
+  "cores": [
+    "P"
+  ],
+  "device": "cuda:0",
+  "output_dir": "runs/ablation_architecture_training_20261207",
+  "evaluate": false,
+  "scratch": true,
+  "seed": 44,
+  "shared_init_dir": "runs/ablation_architecture_training_20261207/init_c3_seed44",
+  "p": {
+    "updates": 3500,
+    "lr": 0.0003,
+    "batch_size": 128,
+    "micro": 32,
+    "seed_offset": 0,
+    "checkpoint_interval": 200,
+    "disable_s10_swd": false,
+    "swd_policy": "first6",
+    "pool_c_fraction": 0.15,
+    "paired_rng": true,
+    "ema_weights": [
+      "fixed_990",
+      "fixed_994",
+      "fixed_996",
+      "fixed_998",
+      "fixed_999",
+      "ramp_998"
+    ],
+    "y16_input": true,
+    "q32_input": true,
+    "source32_adapter": true,
+    "source32_input": false
+  },
+  "assets": {
+    "convnext": "@weights/convnext_tiny-983f1562.pth",
+    "vgg16": "@weights/vgg16-397923af.pth",
+    "s10": "deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt",
+    "pool_c": "runs/v28_unified/pools/pool_C.pt",
+    "source32_cache": "runs/v33_semantic_control/cache/v33_q64_hi32_cache.pt"
+  },
+  "shared_init_provenance": {
+    "architecture": "P208_gamma_K8_A0",
+    "seed": "44",
+    "rng_contract": "sha256_stream_step_pool_prefix_v2",
+    "common_assets": "ccf_pool_cache+cnx_stiefel_cache+k8_cnx417_bank"
+  }
+}

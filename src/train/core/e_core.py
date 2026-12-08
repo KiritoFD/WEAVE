@@ -92,13 +92,13 @@ R4_E_DEFAULTS = {
     "teacher_pair_fraction": 1.0,
     "teacher_pair_seed": 20261130,
     "teacher_pool_path": None,
-    "teacher_pool_sha256": None,
-    "priors_path": None,
 }
 
 R5_E_DEFAULTS = {
     "architecture": "unet", "source_gate_mode": "release", "spatial_route": True,
     "chroma_scale": 0.35, "noise_scale": 0.12,
+    "teacher_pool_path": None, "teacher_pool_sha256": None, "priors_path": None,
+    "teacher_pair_fraction": 1.0, "teacher_pair_seed": 20261130,
     "seed": SEED_V32,
     "paired_rng": False,
     "lr": 4.5e-4, "betas": (0.5, 0.99), "weight_decay": 1.5e-4,
@@ -569,8 +569,6 @@ def train_ecore_nodino(
         validate_explicit_resume(r5_resume_from, smoke_steps=smoke_steps)
         r5["updates"] = updates
     recipe = None
-    if r5 is not None:
-        recipe = r5
     if r4_warmstart_ckpt is not None or r4_recipe is not None:
         candidate = dict(R4_E_DEFAULTS)
         candidate.update({
@@ -583,7 +581,8 @@ def train_ecore_nodino(
         if r4_recipe is not None:
             candidate.update(r4_recipe)
         recipe = validate_r4_e_recipe(candidate)
-    if recipe is not None:
+    # An R5/adapt recipe carries the trainer kwargs; only the R4 dict has these keys.
+    if recipe is not None and "style_target" in recipe:
         eff_batch = int(recipe["eff_batch"])
         micro = int(recipe["micro"])
         pixel_micro = int(recipe["pixel_micro"])
@@ -698,23 +697,26 @@ def train_ecore_nodino(
             basis = getattr(critic.swd_ext, name)
             w = torch.randn(basis.shape, device=device, generator=pg_cnx)
             basis.copy_(w / w.norm(dim=0, keepdim=True).clamp_min(1e-8))
-    teacher_path = Path(recipe["teacher_pool_path"]) if recipe is not None and recipe["teacher_pool_path"] else V28_OUT / "pools/pool_V22_clean.pt"
-    if recipe is not None and recipe["teacher_pool_path"] and recipe["teacher_pool_sha256"]:
+    teacher_recipe = r5 if r5 is not None else recipe
+    teacher_path = (Path(teacher_recipe["teacher_pool_path"])
+                    if teacher_recipe is not None and teacher_recipe["teacher_pool_path"]
+                    else V28_OUT / "pools/pool_V22_clean.pt")
+    if teacher_recipe is not None and teacher_recipe["teacher_pool_path"] and teacher_recipe["teacher_pool_sha256"]:
         from src.train.core.checkpoint import sha256_file
-        if sha256_file(teacher_path) != recipe["teacher_pool_sha256"]:
+        if sha256_file(teacher_path) != teacher_recipe["teacher_pool_sha256"]:
             raise ValueError("teacher pool byte hash does not match declared teacher_pool_sha256")
     pairs = torch.load(teacher_path, map_location="cpu", weights_only=False)
-    if recipe is not None and recipe["teacher_pool_sha256"] is None:
-        recipe["teacher_pool_sha256"] = sha256_file(teacher_path)
+    if r5 is not None and r5["teacher_pool_sha256"] is None:
+        r5["teacher_pool_sha256"] = sha256_file(teacher_path)
     pair_count = len(pairs["src"])
     full_cross_ids = (~pairs["same"].bool()).nonzero().flatten()
     if critic is not None and not disable_moment_matching:
         critic.set_moment_scale(pairs["hiS"][full_cross_ids[::125][:48]])
     pair_manifest = {"fraction": 1.0, "seed": None, "sources": len(pairs["src"].unique()),
                      "pairs": len(pairs["src"])}
-    if recipe is not None:
+    if r5 is not None:
         selected_rows, pair_manifest = select_teacher_pair_rows(
-            pairs, tr["sid"], float(recipe["teacher_pair_fraction"]), int(recipe["teacher_pair_seed"]))
+            pairs, tr["sid"], float(r5["teacher_pair_fraction"]), int(r5["teacher_pair_seed"]))
         pairs = {key: (value[selected_rows] if torch.is_tensor(value) and value.ndim > 0 and
                        len(value) == pair_count
                        else value) for key, value in pairs.items()}
@@ -928,7 +930,7 @@ def train_ecore_nodino(
                 if recipe is not None and bool(recipe["tail_swa"]) and smoke_steps == 0 else None)
     raw_gen = torch.Generator().manual_seed(train_seed + int(recipe["raw_seed"])) if recipe is not None else None
     raw_c64_all = raw_q32_all = None
-    if recipe is not None and recipe["input_domain"] != "rec":
+    if recipe is not None and r5 is None and recipe["input_domain"] != "rec":
         raw_cache = torch.load(Path(recipe["raw_condition_cache"]), map_location="cpu", weights_only=False)
         cache_ids = list(raw_cache["ids"])
         if cache_ids != list(tr["ids"]):
@@ -983,7 +985,7 @@ def train_ecore_nodino(
     target_steps = smoke_steps if smoke_steps > 0 else updates
     t0 = time.monotonic()
     raw_pixel_rgb = None
-    if recipe is not None and recipe["raw_pixel_target"]:
+    if recipe is not None and r5 is None and recipe["raw_pixel_target"]:
         pixel_cache = torch.load(Path(recipe["raw_pixel_cache"]), map_location="cpu", weights_only=False)
         if not torch.equal(pixel_cache["pair_src"].long(), pairs["src"].long()):
             raise ValueError("raw pixel target cache source pair IDs/order mismatch")
@@ -1008,7 +1010,7 @@ def train_ecore_nodino(
         target = _compute_targets(source, endpoint_a, None, endpoint_b, levels, codes, "2tier")
         target = torch.where(same[:, None, None, None], source, target)
         c64, q32 = tr["c_64"][source_ids].to(device).float(), q32_tr[source_ids].to(device).float()
-        if recipe["input_domain"] != "rec":
+        if r5 is None and recipe is not None and recipe["input_domain"] != "rec":
             c64, q32, _ = blend_raw_conditions(c64, q32, raw_c64_all[source_ids].to(device).float(),
                                                raw_q32_all[source_ids].to(device).float(),
                                                domain=recipe["input_domain"], generator=raw_sampler)
@@ -1198,7 +1200,7 @@ def train_ecore_nodino(
                 noise = (torch.randn(zs.shape, device=device, dtype=zs.dtype, generator=noise_gen)
                          if paired_rng else torch.randn_like(zs))
                 pred = model(zs, c64b, q32b, tidb, b_l, raw_stats, priors, noise=noise)
-            if recipe is None:
+            if r5 is not None or recipe is None:
                 l_lat = _latent_loss_ecore(pred, tgt, b_l, same_m)
             else:
                 l_lat = _latent_loss_ecore_r4(pred, tgt, b_l, same_m, recipe["mid_loss_type"],
@@ -1218,7 +1220,7 @@ def train_ecore_nodino(
                 sl_p = slice(0, pixel_micro)
                 sw = torch.where(b_l[sl_p] > 0.6, torch.full_like(b_l[sl_p], 1.8), torch.ones_like(b_l[sl_p]))
                 bary_kwargs = {}
-                if r4_style_target == "endpoint_barycenter":
+                if r5 is None and r4_style_target == "endpoint_barycenter":
                     mid = (b_tc[sl_p] == 3) & (~same_m[sl_p]) & (b_l[sl_p] > 0.45) & (b_l[sl_p] < 1.0)
                     alpha = ((b_l[sl_p] - 0.45) / 0.55).clamp(0.0, 1.0) * mid.float()
                     endpoint_a = pairs["hiC"][bi[sl_p]].to(device).float()
@@ -1247,7 +1249,7 @@ def train_ecore_nodino(
                     tot_adv = l_adv.detach()
                 else:
                     l_adv = torch.zeros((), device=device)
-                if r4_pixel_cap_ratio > 0.0:
+                if r5 is None and r4_pixel_cap_ratio > 0.0:
                     (w_slice * l_lat).backward(retain_graph=True)
                     r4_aux_loss = pixel_weight * l_pix + adv_w * l_adv
                 else:

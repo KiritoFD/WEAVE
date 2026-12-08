@@ -1,0 +1,119 @@
+\section{方法}
+\label{sec:method}
+
+给定源图 $x_s\in[0,1]^{3\times512\times512}$ 与闭集目标画派 $y_t$，冻结的 A0 编码器提取四通道潜变量 $z_s=0.18215\,\mathcal{E}_{\mathrm{A0}}(x_s)$。图~\ref{fig:arch} 给出了三级选择性信息过滤的两条执行路径。E-Core 独立处理强调内容保持的请求，双核路径则经 A3 校准草稿后由 P-Core 完成更深的重绘。两条路径均用 S10B 解码。E/P 与解码器共有 66.33M 参数，计入 A0 编码器及截断的 ConvNeXt 后，完整常驻系统为 112.84M 参数。
+
+\begin{figure}[htbp]
+\centering
+\begingroup
+\setlength{\fboxsep}{5pt}
+\setlength{\fboxrule}{.45pt}
+\footnotesize
+\begin{tabular}{@{}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{}}
+\fcolorbox{black!35}{black!3}{\parbox[c][24mm][c]{.167\linewidth}{\centering
+\textbf{条件过滤}\\[2pt]灰度 $C_{64},Y_{16}$\\$Q_{32}^{\mathrm{cnx}}$\\$K=8$ 画派原型}} &
+$\longrightarrow$ &
+\fcolorbox{black!35}{black!3}{\parbox[c][24mm][c]{.408\linewidth}{\centering
+\textbf{轨迹过滤}\\[2pt]高保真编辑 $\quad$ E-Core（1 次前向）\\[2pt]
+强风格重绘 $\quad$ E-Core $\to$ A3 $\to$ P-Core\\
+$11.13\mathrm{M}\quad+\quad 0\quad+\quad 44.54\mathrm{M}$}} &
+$\longrightarrow$ &
+\fcolorbox{black!35}{black!3}{\parbox[c][24mm][c]{.165\linewidth}{\centering
+\textbf{解码过滤}\\[2pt]S10B（10.66M）\\潜变量 $\to$ RGB}}
+\end{tabular}
+\endgroup
+\caption{CLEAVE 双核架构。A0 编码得到源潜变量 $z_s$。条件过滤提供源布局与目标画派条件。E 独立路径在草稿处输出，双核路径对同类草稿执行 A3 与 P-Core，最终由 S10B 解码。}
+\label{fig:arch}
+\end{figure}
+
+\subsection{条件过滤与子画派路由}
+\label{sec:quotient}
+\paragraph{多尺度亮度结构。}
+以 ITU-R BT.601 亮度 $Y(x)=0.299R+0.587G+0.114B$ 为输入，经池化和抗混叠滤波得到 $Y_{64}$。记 $\mathcal A_k$ 为带反射填充的 $k\times k$ 局部平均，$\Delta_kY=Y_{64}-\mathcal A_k(Y_{64})$，则
+\begin{equation}
+\begin{aligned}
+\mathrm{LCN}_k(Y_{64}) &=
+ \tfrac13\,\operatorname{clip}\left(
+ \frac{\Delta_kY}{\sqrt{\max\{\mathcal A_k[(\Delta_kY)^2],10^{-8}\}}+\varepsilon_k},-3,3\right),\\
+C_{64}(x) &= \operatorname{concat}\big[
+ \mathrm{LCN}_5(Y_{64}),\,\mathrm{LCN}_{13}(Y_{64}),\,
+ \mathrm{Sobel}_{95}(Y_{64}),\,\mathrm{Lap}_{\mathrm{RMS}}(Y_{64})\big].
+\end{aligned}
+\label{eq:lcn}
+\end{equation}
+其中 $\varepsilon_5=.03$、$\varepsilon_{13}=.04$。边缘通道以每图 Sobel 模长的第 95 百分位数归一化，拉普拉斯通道以三倍空间 RMS 归一化，最终各通道均落在 $[-1,1]$。$C_{64}\in[-1,1]^{4\times64\times64}$ 送入 E-Core。P-Core 使用 $Y_{64}$ 经 $4\times4$ 池化、再经 $\mathrm{LCN}_3$ 得到的 $16\times16$ 亮度结构，以下简称 $Y_{16}$。
+
+\paragraph{ConvNeXt Stiefel 极分解商。}
+冻结的 ImageNet ConvNeXt-Tiny Stage~3 从 $256\times256$ 三通道复制灰度图提取、归一化空间特征 $P_{\mathrm{cnx}}\in\mathbb R^{384\times256}$。令 $W_{32}^{\mathrm{cnx}}\in\mathbb R^{384\times32}$ 为训练集拟合的主成分基，$N=256$，$H=I_N-\mathbf1\mathbf1^\top/N$，则中心化投影为 $Z=(W_{32}^{\mathrm{cnx}})^\top P_{\mathrm{cnx}}H$。普通 PCA-32 仅在拟合总体上对角化协方差，对角白化也只能缩放通道，因此单图非对角 Gram 项仍能编码画派。两种对照的五分类 Gram 探针准确率分别为 $95.00\%$ 和 $95.67\%$。
+
+\noindent\textbf{命题 1（中心化 Stiefel 极投影）。}
+若 $Z$ 满行秩，记其紧奇异值分解为 $Z=U\Sigma V^\top$，则
+\begin{equation}
+Q_{32}^{\mathrm{cnx}}=\sqrt{N}\,UV^\top,\qquad
+Q_{32}^{\mathrm{cnx}}\mathbf1=0,\qquad
+N^{-1}Q_{32}^{\mathrm{cnx}}(Q_{32}^{\mathrm{cnx}})^\top=I_{32}.
+\label{eq:stiefel}
+\end{equation}
+该矩阵是满足后两式约束的唯一 Frobenius 最近点，恢复空间形状后为 $32\times16\times16$。
+由 $Z\mathbf1=0$ 和 $\Sigma$ 可逆得 $V^\top\mathbf1=0$，故候选满足两项约束。任一可行 $Q$ 的 $\|Q\|_F^2=32N$ 固定，最小化距离等价于最大化 $\operatorname{tr}(ZQ^\top)$。令 $R=U^\top Q/\sqrt N$，其行正交，故 $R$ 与 $V^\top$ 对应行的内积至多为 $1$。因每个奇异值严格为正，上界 $\sqrt{N}\operatorname{tr}(\Sigma)$ 仅在每对对应行相等时达到。
+FP32 SVD 给出参考实现，部署另以 10 步 Newton--Schulz 近似。未投影特征到极分解商的 Gram 探针由 $91.33\%$ 降至 $20.67\%$（随机水平 $20\%$），空间探针仍为 $76.33\%$。二阶约束作用于空间聚合 Gram，空间通道仍保留与构图有关的信息。
+
+\paragraph{417 维子画派原型。}
+风格描述拼接 27 维 Oklab 色彩统计、两级 Haar 的 6 维高频对数能量比，以及 384 维 RGB ConvNeXt Stage~3 空间均值。每个画派从 $k$-NN-30 训练核心集中取 180 张作品，将标准化描述经球面 $k$-means 聚成 $K=8$ 个子画派原型。每簇关联一个由灰度特征池化至 $4\times4$ 得到的场景质心。推理时用源图场景键和目标派质心的最大余弦相似度路由 $u_{y_t,k^\star}^{\mathrm{cnx}}$。闭集测试无需参考图或 DINOv2 前向。历史教师与核心样本筛选使用过 DINO 特征。
+
+\subsection{轨迹过滤与双核异构传输}
+\label{sec:transport}
+\paragraph{高时间起点的后验源锁死。}
+自配对流匹配~\cite{lipman2022flow} 采用 SDEdit 初始化~\cite{meng2021sdedit} 时，起点为 $z_{\tau_0}=(1-\tau_0)\epsilon+\tau_0z_s$，其中 $\epsilon\sim\mathcal N(0,I)$。在此时间参数化下，$\tau_0\to1$ 对应噪声幅度趋零。考虑条件容量有限或跨风格局部重叠导致的有效目标密度 $\widetilde{\mathbb P}_{y_t}=(1-\eta)\mathbb P_{y_t}+\eta\mathbb P_{\rm amb}$。若歧义分布在源点邻域具有连续正密度，相应源派权重为 $\pi_{y_s}>0$，且源点与目标支撑分离 $\Delta_{s\to t}(z_s)=\operatorname{dist}(z_s,\operatorname{supp}\mathbb P_{y_t})^2>0$，则主导高斯似然抑制的条件为
+\begin{equation}
+\frac{\tau_0^2\Delta_{s\to t}(z_s)}{2(1-\tau_0)^2}
+\gg \log\frac{1-\eta}{\eta\pi_{y_s}} .
+\label{eq:source-lock}
+\end{equation}
+具体而言，后验对任一候选 $z$ 的权重正比于
+$\exp[-\|z_{\tau_0}-\tau_0z\|^2/(2(1-\tau_0)^2)]\,d\widetilde{\mathbb P}_{y_t}(z)$。
+对固定有限噪声与具有有限一阶矩的混合分布，$\tau_0\to1$ 时，目标成分的似然随平方间距呈指数衰减，源邻域则仍有局部质量，最优条件均值集中至 $z_s$ 的 $\mathcal O(1-\tau_0)$ 邻域。该结论的适用范围由歧义质量和支撑分离假设给定。实际单核从 0.13M 扩容至 34.2M 时，$\tau_0=0$ 的生成 Top-1 由 $20.0\%$ 升至 $49.3\%$，$\tau_0=.7$ 的跨派编辑却由 $10.67\%$ 降至 $6.67\%$。据此，双核路径先将起点推向目标画派，再交给流模型积分。
+
+\paragraph{E-Core 及恒等边界。}
+11.13M 的 E-Core 采用单步残差编辑。令 $\operatorname{Align}_{C}$ 为使用目标色度矩的解析对齐，$z_0^\perp=z_s+.35\lambda[\operatorname{Align}_{C}(z_s,y_t)-z_s]$。给定 $\lambda\in[0,1]$，定义 $g_s=1-.8\lambda$，将先验、门控源亮度、门控结构与弱噪声拼接为 $u_E=[z_0^\perp,g_sP_Yz_s,g_sC_{64},.12\lambda\epsilon]$，于是
+\begin{equation}
+z_E(\lambda)=z_0^\perp(z_s,y_t;\lambda)
++\lambda\,\Delta_{\theta_E}\bigl(u_E,Q_{32}^{\mathrm{cnx}},y_t;\lambda\bigr).
+\label{eq:e-identity}
+\end{equation}
+式~\eqref{eq:e-identity} 保证 $z_E(0)=z_s$。在线独立 E 路径在 $\lambda=0$ 时直接返回输入 RGB，从而保证像素恒等。常用高保真档 $0<\lambda\le .75$ 只调用一次 E 主干。
+
+E 经 2,800 步 AdamW 更新并采用 EMA $\beta=.994$。跨派监督用 $\lambda=.45$、$1.00$ 的两档教师端点及其连续插值，同派监督占批次 $20\%$，以源潜变量为目标。主项为强度加权的潜空间 Smooth-L1（$\beta=.06$）加 $0.20$ 倍一级 Haar 高频 $L_1$，三方向 LH、HL、HH 权重为 $1,1,.5$。跨派 Smooth-L1 权重从弱编辑的 $1$ 降至强编辑的 $.14$。每步经冻结 S10B 对 4 个跨派样本反传图像损失，包括 Oklab/VGG 矩、VGG 与 ConvNeXt/RGB 多尺度 Patch-SWD，以及灰度空间自相似 GSS 和潜亮度 LCN。图像损失总权重为 $.38$。Projected GAN 使用冻结特征上的六个投影判别头，生成器对抗权重在第 350 至 650 步由零线性升至 $.05$。
+
+\paragraph{A3 正交亮度与色度校准。}
+取单位亮度方向 $\hat w_Y\in\mathbb R^4$，$P_Y=\hat w_Y\hat w_Y^\top$、$P_C=I_4-P_Y$。在 $P_Yz_E=L_{\rm low}+L_{\rm high}$ 中，$L_{\rm low}$ 来自 $19\times19$ 高斯低通（$\sigma=4.5$），$L_{\rm high}$ 原样传递。令 $\mathcal M_{y_t}$ 表示按目标派训练图的空间均值和标准差进行仿射匹配，分别作用于标量低频亮度和秩三色度子空间，则
+\[
+z_{\rm A3}=z_E+\alpha_y[\mathcal M_{y_t}(L_{\rm low})-L_{\rm low}]
++\alpha_c[P_C\mathcal M_{y_t}(P_Cz_E)-P_Cz_E].
+\]
+闭集校准对每派 180 张核心训练图拟合目标矩，与 K8 路由分别计算。最终取 $\alpha_y=\alpha_c=1$，再构造积分初态 $z_{\tau_0}=(1-\tau_0)\epsilon+\tau_0z_{\rm A3}$。A3 只有解析运算，无可训练参数。
+
+\paragraph{P-Core、速度场损失与解耦引导。}
+44.54M 的 P-Core 移除 $64^2$、$32^2$ 层的直接源结构跳接，仅在 $16\times16$ 的 SPADE 瓶颈注入 $(Y_{16},\gamma Q_{32}^{\mathrm{cnx}})$。$\gamma$ 减小时，布局条件逐渐转向 $4\times4$ 池化后的粗骨架。冻结评测所用 C2 权重训练 3,500 步，EMA $\beta=.996$，有效批次 128。每步 109 项为训练真画自配对，其余 19 项约占 $15\%$，来自 Pool C 的反向真实跨作品配对，覆盖早期文艺复兴与浮世绘。令 $z_\tau=(1-\tau)\epsilon+\tau z_1$、$v^\ast=z_1-\epsilon$，基本损失为
+\[
+\mathcal L_P =
+\mathbb E\!\left[\sqrt{\operatorname{mean}_{c,h,w}(v_\theta-v^\ast)^2+.05^2}-.05\right]+.10\,\mathcal L_Y ,
+\]
+其中 $\mathcal L_Y$ 对 $\tau>.25$、$\gamma>.75$ 且结构有效的样本约束预测端点亮度。冻结 C2 训练时还每两步在 $\tau\in[.60,.95]$ 的样本端点上计算稀疏 Patch-SWD，将其梯度范数限制在主损失的 $25\%$。后续关闭 SWD 的候选记录到较低训练成本，质量对照涉及不同种子和训练实现。A3 作用于推理初态。
+
+按照风格和内容是否开启，P-Core 共享主干给出 $v_{00}$、$v_{0c}$、$v_{s0}$、$v_{sc}$。四分支解耦的无分类器引导为
+\begin{equation}
+v_{\mathrm{CFG}}=v_{00}+w_c(v_{0c}-v_{00})+
+w_s(v_{sc}-v_{0c})+w_{sp}(v_{s0}-v_{00}).
+\label{eq:cfg}
+\end{equation}
+其中 $w_c$ 控制结构，$w_s$ 放大给定结构时的风格改变量，$w_{sp}$ 补充仅风格分支。名义 6 步 DPM-2M 含首步中点修正，实际执行 7 次四分支批前向，即 28 次单分支等价 P 评估，加上 E 草稿的 1 次共 29 次条件等价评估。
+
+\subsection{解码过滤与单参考扩展}
+\label{sec:decoder}
+\paragraph{S10B 频谱解码。}
+全容量 49.49M SD-VAE 解码对照在固定风格化潜变量上表现出较高的 Haar-HH 能量，而同宽 WikiArt 全量微调对照的能量约下降 $73\%$。S10B 基于一阶 Taylor 通道重要性~\cite{molchanov2019importance} 从 A0 权重继承通道，重要性标定结合像素重建与三级 Haar 高频残差。保留宽度为 $[64,128,192,256]$，模型参数减少约 $78.5\%$，最终共 10.66M，其中 post-quant 卷积占 20 个参数。后两阶段在 78,661 张已清洗艺术作品池上以 $L_1+0.5\,\mathrm{LPIPS}$（512 像素）恢复训练，初始恢复阶段的旧数据清单包含部分当时划定的非训练作品。解码时将缩放潜变量除以 $0.18215$，再应用一次模型自带的 post-quant 卷积。S10B 的 Haar-HH 能量较原版低 $45\%$--$58\%$。固定潜变量实验给出相应的风格命中、内容保持与速度变化。
+
+\paragraph{CLEAVE-One。}
+单参考扩展使用 45.22M 的 P-Core 与 0.94M 的风格 MLP 编码器，在排除五个评测画派的 131 派共 76,319 张画作上训练。推理以参考图的风格描述和 Reference-A3 产生条件及起点，无需画派 ID。本文的单参考协议采用六步、三分支引导，对应 18 次单分支等价 P 评估。
+

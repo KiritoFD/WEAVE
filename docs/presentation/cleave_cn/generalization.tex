@@ -1,0 +1,74 @@
+\section{泛化与视觉评估}
+\label{sec:generalization}
+
+\subsection{未见源画家与开放参考}
+% Rebuilt F1, not the historical summary: docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/f1_final_report.json.
+Artist-Holdout-750 包含 38 位训练未见源画家的 150 张源图。每张源图配五个目标画派，共 750 项跨画派任务。重建后的独立评测中，CLEAVE 在 $s=.85$ 和 $s=1.00$ 分别达到 63.07\% 与 72.13\% 的目标画派 Top-1，DINO-C 分别为 .7071 与 .5975。$s=1.00$ 时，错误目标条件使正确目标命中率降至 11.33\%。以 StyleGallery 的 DINO-C=.6994 为锚点，双核曲线的 Top-1 高 10.24 个百分点（源图聚类 95\% 区间为 [6.81, 13.44]）。这组评测与按作品留出的 Holdout-750 独立。后者在 $s=.85$ 的两次训练种子评测中分别取得 58.50\% 与 58.17\% 的 Top-1，DINO-C 为 .6831 与 .6819。
+
+CLEAVE-One 在生成与条件网络训练期间排除了五个 WikiArt 目标画派。在 test750 的 Cross600 上，$\tau_0=.35$ 取得 54.83\% 的 Top-1，更换为错误参考后为 4.17\%。在 $\tau_0=.50$ 时，参考图 A3 将 Top-1 由 14.33\% 提至 43.83\%。两档参考交换的目标遵循率为 87.5\% 与 92.0\%。在独立域的同参考比较中，匹配内容后 CLEAVE-One 的实例 DINO-S 仍低于 StyleGallery 约 .089，显示画派遵循与对指定作品画法的拟合仍有差距。
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=.88\linewidth]{../icme2027/figures/fig5_qualitative.pdf}
+\caption{WikiArt 定性比较。上半部分为同一早期文艺复兴源图向浮世绘迁移的强度扫描。下半部分为三组跨画派样例，含在线参考扩散基线。}
+\label{fig:wiki-qualitative}
+\end{figure}
+
+\subsection{自动视觉评估}
+% Frozen aggregate: runs/paper_audit/f2_summary.json; protocol and input audit: 01_EVIDENCE_LEDGER.md, §7.2–7.3.
+使用 Qwen3.8-27B（UD-Q4\_K\_S）对 75 个任务的八种输出进行匿名单图打分，共 600 张，量表为 1--5。表~\ref{tab:vlm}列出五个评分维度。与 StyleGallery 相比，CLEAVE $s=.85$ 的内容保持均值为 4.547 对 4.067，画面洁净度为 3.893 对 3.360，参考画法均值接近（2.413 对 2.440）。避免参考布局泄漏一项接近量表上限，区分度有限。
+
+在另外 240 次计划成对判断中，有效 213 次。$s=.85$ 对 StyleGallery 的有效胜负为 20 比 15，对 Seedream 为 9 比 27。每组只随机布置一次候选位置，参与方法使用的参考图也未保证逐题相同。以上数值用于描述该自动裁判的输出，显著性与人工偏好有待独立评估。
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Qwen3.8-27B 单图盲评均值。每种方法 75 张，五维均为 1--5 分，越高越好。}
+\label{tab:vlm}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+方法 & 内容保持 & 参考画法 & 艺术重绘 & 画面洁净 & 避免布局泄漏 \\
+\midrule
+CLEAVE E $\lambda=.75$ & 4.640 & 2.187 & 2.627 & 4.027 & 5.000 \\
+CLEAVE E$\to$P $s=.85$ & 4.547 & 2.413 & 3.107 & 3.893 & 5.000 \\
+CLEAVE E$\to$P $s=1.00$ & 4.013 & 2.453 & 3.187 & 3.787 & 4.987 \\
+CLEAVE-One $\tau_0=.50$ & 2.920 & 2.467 & 2.640 & 3.227 & 4.893 \\
+Seedream & 4.680 & 1.947 & 2.493 & 4.333 & 5.000 \\
+StyleGallery & 4.067 & 2.440 & 2.773 & 3.360 & 4.960 \\
+StyTr$^2$ & 4.107 & 1.880 & 2.227 & 3.707 & 5.000 \\
+AesPA-Net & 3.987 & 1.747 & 1.933 & 3.893 & 5.000 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{中国传统山水画的跨域迁移}
+% Quantitative table: runs/shanshui_p0_3styles_v3/eval/v1_vs_v3_clean_csd.json.
+沿用三级过滤结构，在自然山水照片与水墨、浅绛、青绿绘画上独立从头训练，P-Core 使用 22.29M 参数和关闭端点 SWD 的流匹配配方。照片与山水画的二分类 Gram 探针由 95.5\% 降至 50.5\%，布局探针为 85.0\%。画作通过感知哈希去除跨划分近重复，由 Qwen3-VL-8B 辅助清理，并对发黄纸面执行保留朱印的去黄处理。正式测试使用 150 张留出照片，每张分别迁移至三种子画派，共 450 项。表~\ref{tab:shanshui}给出数据清理前后的结果。V3 在 $s=1.00$ 时达到 90.22\% 三分类 Top-1，水墨、浅绛、青绿分别为 100.0\%、72.7\%、98.0\%。
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{山水画三分类评测。V1 和 V3 使用同一套 450 项留出任务。}
+\label{tab:shanshui}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+工作点 & V1 CSD Top-1 & V3 CSD Top-1 & V1 DINO-C & V3 DINO-C \\
+\midrule
+E $\lambda=.75$ & 58.89\% & 73.56\% & .5931 & .6058 \\
+E$\to$P $s=.85$ & 71.33\% & 85.11\% & .4973 & .4921 \\
+E$\to$P $s=1.00$ & 76.22\% & 90.22\% & .3924 & .3898 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+% The baseline comparison was run on ten selected service examples; see docs/exp/data/shanshui_showcase10_manifest.json.
+图~\ref{fig:shanshui}基于推理服务的 36 张预置照片，展示其中 10 个配对案例，覆盖峰林云海、峡谷水道和前景枝叶。图版按画派特征的可见程度与主要构图的可辨程度编排。CLEAVE 使用目标画派标签，三种外部基线使用同行参考图。定性案例展示了风格与结构在局部的共同变化，例如长江峡谷的河道走向、雁荡山前景枝叶与黄山独峰的轮廓。外部方法的对照范围为图中 10 组配对，山水定量结论以表~\ref{tab:shanshui}的 450 项测试为依据。
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=.74\linewidth]{figures/shanshui_comparison_1.png}\par\vspace{1.5mm}
+\includegraphics[width=.74\linewidth]{figures/shanshui_comparison_2.png}
+\caption{中国传统山水画的跨域定性对照。每行依次展示原图、参考图、CLEAVE、StyTr$^2$、AesPA-Net 与 StyleGallery。10 组包括水墨 4 组、浅绛 3 组和青绿 3 组。}
+\label{fig:shanshui}
+\end{figure}
+\clearpage

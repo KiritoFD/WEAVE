@@ -6,6 +6,7 @@ from torch import nn
 
 from src.model.blocks import BottleneckAttention, sinusoidal_time_emb
 from exp.v19.fiber_duality import apply_latent_chroma_shift
+from src.model.e_inputs import prepare_e_inputs
 
 
 class RoutedBlock(nn.Module):
@@ -51,3 +52,29 @@ class UnifiedEditor(nn.Module):
         for block in self.blocks:
             x = block(x, cond, route64)
         return z0 + amount * self.out(F.silu(x))
+
+
+class MatchedFlatEditor(UnifiedEditor):
+    """Flat topology with exactly the U-Net's external 16-channel E input contract."""
+
+    def __init__(self, stats_dim, width=192):
+        super().__init__(stats_dim, width)
+        self.to_pixels = nn.Conv2d(16, width, 3, padding=1)
+        self.source_gate_mode = "release"
+        self.spatial_route = True
+        self.chroma_scale = .35
+        self.noise_scale = .12
+
+    def forward(self, source, c64, q32, tid, strength, raw_stats, priors, noise=None):
+        z0, inp = prepare_e_inputs(source, c64, tid, strength, priors, noise,
+                                  source_gate_mode=self.source_gate_mode,
+                                  chroma_scale=self.chroma_scale, noise_scale=self.noise_scale)
+        style = self.stats(raw_stats[tid])
+        cond = self.cond(torch.cat((F.one_hot(tid, 5).float(),
+                                   sinusoidal_time_emb(strength, 32), style), 1))
+        route16 = self.route(q32) * self.route_gate(cond).tanh()[:, :, None, None]
+        route64 = F.interpolate(route16, size=(64, 64), mode="bilinear", align_corners=False)
+        x = self.to_pixels(inp)
+        for block in self.blocks:
+            x = block(x, cond, route64)
+        return z0 + strength[:, None, None, None] * self.out(F.silu(x))

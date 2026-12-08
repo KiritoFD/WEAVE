@@ -3,7 +3,7 @@ $ProgressPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 $release = 'I:\Latent_Style\WEAVE_ABLATION_20261207'
 $output = 'E:\WEAVE_ABLATION\phase_a_full_20261207'
-$manifest = Get-Content -LiteralPath "$output\run_manifest.json" -Raw | ConvertFrom-Json
+$manifest = Get-Content -LiteralPath "$output\run_manifest.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 $code = @($manifest.code.PSObject.Properties | ForEach-Object {
     $path = Join-Path $release $_.Name
     [pscustomobject]@{ path = $_.Name; matches = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLower() -eq $_.Value }
@@ -17,7 +17,7 @@ $related = @($processes | Where-Object {
 } | Select-Object ProcessId, ParentProcessId, Name)
 $arms = @(Get-ChildItem -LiteralPath "$output\png" -Directory | ForEach-Object {
     $metaPath = Join-Path $_.FullName 'meta.json'
-    $meta = Get-Content -LiteralPath $metaPath -Raw | ConvertFrom-Json
+    $meta = Get-Content -LiteralPath $metaPath -Raw -Encoding UTF8 | ConvertFrom-Json
     [pscustomobject]@{
         name = $meta.arm; written = [int](($meta.batches | ForEach-Object { $_.ids.Count } | Measure-Object -Sum).Sum)
         expected = $meta.n_tasks; complete = $meta.complete
@@ -46,11 +46,11 @@ $logPath = "$release\logs\full.log"
 $errorPath = "$release\logs\full.err.log"
 $resumePath = 'E:\WEAVE_ABLATION\maintenance\resume_receipt.json'
 if (Test-Path -LiteralPath $resumePath) {
-    $resume = Get-Content -LiteralPath $resumePath -Raw | ConvertFrom-Json
+    $resume = Get-Content -LiteralPath $resumePath -Raw -Encoding UTF8 | ConvertFrom-Json
     $logPath = $resume.log; $errorPath = $resume.error_log
 }
-$logTail = @(Get-Content -LiteralPath $logPath -Tail 230 | ForEach-Object { $_.ToString() })
-$errorTail = @(Get-Content -LiteralPath $errorPath -Tail 20 | ForEach-Object { $_.ToString() })
+$logTail = @(Get-Content -LiteralPath $logPath -Tail 230 -Encoding UTF8 | ForEach-Object { $_.ToString() })
+$errorTail = @(Get-Content -LiteralPath $errorPath -Tail 20 -Encoding UTF8 | ForEach-Object { $_.ToString() })
 [pscustomobject]@{
     checked_at = (Get-Date -Format o); hostname = $env:COMPUTERNAME
     release = $release; output = $output; contract_sha256 = $manifest.contract_sha256

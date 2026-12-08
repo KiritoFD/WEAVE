@@ -1,0 +1,62 @@
+% Timing and decisions: ICME Table IV; 3060_profile_summary.json;
+% 3060_distillation_summary.json; system/paper-audit/POST_12H_CONCLUSIONS.md.
+\section{效率与硬件部署}
+\label{sec:efficiency}
+
+计时采用模型暖机常驻的 $512\times512$ 主机 RGB 输入到主机 RGB 输出，包含双向主机与 GPU 传输，排除文件读写、模型加载及首次编译。表~\ref{tab:system} 的 ms/图为批次时间除以批量，B1 对应单图请求。RTX 4090 的独立 E 与双核路径分别来自已加载、潜变量未缓存的 V32 和 P8 实测。独立 E 的 B16 潜变量缓存对照为 77.1 图/s。
+
+\begin{table}[htbp]
+\centering
+\caption{RTX 4090 与 RTX 3060 12\,GB 端到端推理。斜杠分隔的读数依次对应同一行所列批量。}
+\label{tab:system}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}Xlrrl@{}}
+\toprule
+硬件与路径 & 批量 & ms/图 & 图/s & 质量与运行状态 \\
+\midrule
+4090 独立 E & B1 / B16 & 41.7 / 30.2 & 24.0 / 33.1 & 已加载，图像输入 \\
+4090 E$\to$A3$\to$P & B1 / B16 & 108.7 / 69.8 & 9.2 / 14.3 & 29 次条件等价评估 \\
+4090 CLEAVE-One（V36 P+A3） & B1 / B8 & 127.5 / 71.2 & 7.84 / 14.05 & 18 次 P 条件评估 \\
+\midrule
+3060 PyTorch Optimized，独立 E & B1 / B2 & 111.80 / 81.21 & 8.94 / 12.31 & 共六档通过$^{\ast}$ \\
+3060 PyTorch Optimized，双核 & B1 / B4 & 221.36 / 181.98 & 4.52 / 5.49 & 共六档通过$^{\ast}$ \\
+3060 Opt-Eager，独立 E / 双核 & B1 & 123.1 / 305.4 & 8.1 / 3.3 & CLI 启动约 5.5\,s \\
+3060 A0 TRT FP16，独立 E / 双核 & B4 & 61.15 / 160.87 & 16.35 / 6.22 & 六档通过 \\
+\midrule
+3060 Fast-5（Euler 起步），双核 & B4 & 153.55 & 6.51 & 三档通过，一档不确定 \\
+3060 enc20 / 单分支 CFG，双核 & B4 & 175.44 / 116.67 & 5.70 / 8.57 & 全谱替换拒绝 \\
+3060 S10 TRT，双核 & B4 & 182.69 & 5.47 & 速度实测，质量待验收 \\
+3060 A0+S10 TRT，双核 & B4 & 169.04 & 5.92 & 速度实测，质量待验收 \\
+3060 Full TRT，双核 & B4 & 143.01 & 6.99 & 速度实测，质量待验收 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\parbox{\linewidth}{\footnotesize $^{\ast}$ 六个工作点覆盖两条路径。标准推理路径加载约 68.3\,M（独立 E）、112.84\,M（双核）或 90.3\,M（CLEAVE-One）参数，含编码器与特征骨干。enc20 的 19.23\,M 与单分支学生的约 44.5\,M 分别为替换编码器和 P-Core 的模块参数量。}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{RTX 4090 双核路径 B16 分阶段耗时。P8 插桩的累计耗时含阶段同步。}
+\label{tab:system-stages}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+ & A0+结构 & CNX/Stiefel & E+A3 & P 轨迹 & S10B & 合计 \\
+\midrule
+ms/图 & 15.79 & 1.00 & 1.05 & 39.49 & 12.49 & 69.82 \\
+占比 & 22.6\% & 1.4\% & 1.5\% & 56.6\% & 17.9\% & 100\% \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+表~\ref{tab:system-stages} 中，P-Core 轨迹占双核周期的 56.6\%，双核峰值已分配显存为 B1 的 0.83\,GiB 与 B16 的 6.52\,GiB。RTX 3060 上，纯 PyTorch \texttt{Optimized} 采用 \texttt{torch.compile}，独立 E 和双核路径首次编译约需 50\,s 和 63\,s。与同轮 Reference 相比，两条路径的稳态加速分别为 $1.86\times$（E，B2）与 $1.77\times$（双核，B4）。
+
+\subsection{预设非劣界限与部署裁决}
+\label{sec:deployment-gates}
+候选输出在完整 test750 上按任务与同轮控制配对，按 150 张源图聚类进行 2,000 次 bootstrap。对候选与控制之差，五项预设判据要求 DINO-C 与 DINO-S 的 95\% 置信区间下界均至少为 $-0.005$，Cross600 与 Same150 Top-1 的下界均至少为 $-2$ 个百分点，LPIPS 的上界至多为 $+0.005$。六个工作点为 E 的 $\lambda=0.50,0.60$ 与双核的 $s=0.60,0.85,1.00,1.50$。纯 PyTorch 优化的六档全部通过，DINO-C 的绝对变化至多 0.0004，Cross600 Top-1 变化为 $[-0.50,+0.83]$ 个百分点。
+
+A0 TRT FP16 保留 PyTorch S10B 解码，六档均通过质量判据。同轮 B4 控制下，独立 E 由 83.30 降至 61.15\,ms/图（$1.362\times$），双核由 184.53 降至 160.87\,ms/图（$1.147\times$），双核加速略低于该轮预设的 15\% 加速线。独立发布配置 \texttt{compile\_ps} 采用固定六步，在 $\lambda=0.75$ 与 $s=0.72$ 各完成 750 项验收，两档均通过五项判据。
+
+Fast-5 的 $s=1.00$ 在 Same150 上下降 1.33 个百分点，95\% 区间为 $[-4.00,+1.33]$ 个百分点，跨越 $-2$ 个百分点的界限，因而该档结论不确定。剪枝编码器 enc20 的六档为一档通过、四档拒绝、一档不确定，弱编辑与中等强度下 DINO-C 下降 0.0064--0.0092。单分支 CFG 蒸馏在四个测试档中通过两档，$s=1.00$ 与 $1.50$ 的 Cross600 Top-1 分别下降 3.17 与 7.83 个百分点。两种压缩候选均未作为全谱替代方案采用。

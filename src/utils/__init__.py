@@ -4,7 +4,8 @@ from .vae import (DEFAULT_BATCH, S10_DECODER, StudentDecoder, decode,
                   s10_scaling_factor)
 from .features import FeatureStack, STYLES, reference_bank
 from .raw_io import (PNGWriter, RawWriter, export_raw_pngs, load_raw_batch,
-                     load_raw_file, load_raw_payload, save_png_batch_fast)
+                     load_raw_file, load_raw_payload, raw_dir_to_png,
+                     save_png_batch_fast)
 from .runtime import (auto_decode_batch, auto_infer_batch, auto_referee_batch,
                       auto_vram_budget_gb, bf16_autocast, read_json,
                       run_isolated_python, sanitize_cuda_env, save_json,
@@ -26,7 +27,7 @@ __all__ = [
     "extract_color_fiber_27d", "extract_whitened_dino_layout",
     "latent_to_structure_64", "load_s10_decoder", "load_tasks_750",
     "load_trt", "load_vae", "load_vgg16_features_offline",
-    "local_contrast_norm", "pick_wrong_cross_tid", "read_json",
+    "local_contrast_norm", "pick_wrong_cross_tid", "raw_dir_to_png", "read_json",
     "load_raw_batch", "load_raw_file", "load_raw_payload",
     "reference_bank", "rgb_to_gray", "rgb_to_oklab", "rgb_to_structure_64",
     "run_isolated_python", "sanitize_cuda_env", "save_json",

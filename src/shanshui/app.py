@@ -70,6 +70,8 @@ def create_app(engine: ShanshuiEngine) -> FastAPI:
                 "has_ecore": engine._try_load_ecore(),
                 "supports_multistyle": getattr(engine, "supports_multistyle", False),
                 "styles": getattr(engine, "styles", ["ink_wash", "light_crimson", "blue_green"]),
+                "preset_cache_count": len(getattr(engine, "_preset_cache", {})),
+                "cpu_threads": getattr(engine, "cpu_threads", None),
                 "tid_slot": engine.tid_slot,
                 "resolution": "512x512",
                 "default_schedule": compute_pcore_params(0.70),
@@ -113,15 +115,20 @@ def create_app(engine: ShanshuiEngine) -> FastAPI:
         preset_map = _current_preset_map()
         if image is not None:
             raw = await image.read()
-            pil_in = Image.open(io.BytesIO(raw))
-        elif preset_id and preset_id in preset_map:
-            pil_in = Image.open(preset_map[preset_id])
-        else:
-            raise HTTPException(status_code=400, detail="Provide either image upload or valid preset_id")
-
-        with pil_in:
+            with Image.open(io.BytesIO(raw)) as pil_in:
+                out_img, meta = engine.stylize(
+                    pil_in,
+                    strength=strength,
+                    mode=mode,
+                    style=style,
+                    ink_gray=ink_gray,
+                    lambda_val=lambda_val,
+                    steps=steps,
+                    seed=seed,
+                )
+        elif preset_id and engine.has_cached_preset(preset_id):
             out_img, meta = engine.stylize(
-                pil_in,
+                None,
                 strength=strength,
                 mode=mode,
                 style=style,
@@ -129,7 +136,23 @@ def create_app(engine: ShanshuiEngine) -> FastAPI:
                 lambda_val=lambda_val,
                 steps=steps,
                 seed=seed,
+                preset_id=preset_id,
             )
+        elif preset_id and preset_id in preset_map:
+            with Image.open(preset_map[preset_id]) as pil_in:
+                out_img, meta = engine.stylize(
+                    pil_in,
+                    strength=strength,
+                    mode=mode,
+                    style=style,
+                    ink_gray=ink_gray,
+                    lambda_val=lambda_val,
+                    steps=steps,
+                    seed=seed,
+                    preset_id=preset_id,
+                )
+        else:
+            raise HTTPException(status_code=400, detail="Provide either image upload or valid preset_id")
         buf = io.BytesIO()
         out_img.save(buf, format="PNG")
         b64 = base64.b64encode(buf.getvalue()).decode("ascii")
@@ -143,11 +166,18 @@ def main() -> None:
     ap.add_argument("--config", default="configs/training/shanshui_p0_3styles_v3.json")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=7865)
+    ap.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"])
+    ap.add_argument("--cpu-threads", type=int, default=None)
+    ap.add_argument("--build-preset-cache", action="store_true", help="Pre-encode preset scenic images and exit")
     args = ap.parse_args()
 
-    engine = ShanshuiEngine(args.config)
+    engine = ShanshuiEngine(args.config, device=args.device, cpu_threads=args.cpu_threads)
+    if args.build_preset_cache:
+        cache_p = engine.build_preset_cache()
+        print(f"[Studio] Built preset cache ({len(engine._preset_cache)} presets) -> {cache_p}", flush=True)
+        return
     app = create_app(engine)
-    print(f"[Studio] Serving Shan-shui Studio at http://{args.host}:{args.port} (config={args.config}, repo={REPO.name})", flush=True)
+    print(f"[Studio] Serving Shan-shui Studio at http://{args.host}:{args.port} (device={engine.device}, cache={len(engine._preset_cache)}, config={args.config})", flush=True)
     uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
 
 

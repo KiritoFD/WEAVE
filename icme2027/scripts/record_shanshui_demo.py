@@ -4,6 +4,7 @@ from argparse import ArgumentParser
 from pathlib import Path
 from subprocess import run
 from tempfile import TemporaryDirectory
+from time import perf_counter
 
 import requests
 from playwright.sync_api import sync_playwright
@@ -45,29 +46,34 @@ def main() -> None:
         image = page.locator("#outPreview").get_attribute("src") or ""
         page.locator(f'.preset-item[data-id="{args.preset}"]').click()
         image = wait_for_new_image(image)
-        page.wait_for_timeout(2200)
+        page.wait_for_timeout(500)
 
         slider = page.locator("#strengthSlider")
         box = slider.bounding_box()
         left = box["x"] + 5
         width = box["width"] - 10
         y = box["y"] + box["height"] / 2
-        for start, end in ((0.70, 0.30), (0.30, 0.55), (0.55, 0.82)):
-            page.mouse.move(left + width * start, y)
+        strengths = [n / 100 for n in range(65, 24, -5)] + [n / 100 for n in range(30, 86, 5)]
+        previous_strength = 0.70
+        for strength in strengths:
+            changed_at = perf_counter()
+            page.mouse.move(left + width * previous_strength, y)
             page.mouse.down()
-            page.mouse.move(left + width * end, y, steps=14)
-            image = wait_for_new_image(image)
+            page.mouse.move(left + width * strength, y, steps=6)
             page.mouse.up()
-            page.wait_for_timeout(2200)
-            print(f"strength {end:.2f}: {page.locator('#statusText').inner_text()}")
+            image = wait_for_new_image(image)
+            elapsed_ms = (perf_counter() - changed_at) * 1000
+            page.wait_for_timeout(max(500, 1000 - elapsed_ms))
+            print(f"strength {strength:.2f}: {page.locator('#wallTimer').inner_text()}")
+            previous_strength = strength
 
         for style in (1, 2):
             page.locator(f'.style-lbl[data-idx="{style}"]').click()
             image = wait_for_new_image(image)
-            page.wait_for_timeout(2200)
-            print(f"style {style}: {page.locator('#statusText').inner_text()}")
+            page.wait_for_timeout(500)
+            print(f"style {style}: {page.locator('#wallTimer').inner_text()}")
 
-        page.wait_for_timeout(1300)
+        page.wait_for_timeout(500)
         video = page.video
         context.close()
         browser.close()

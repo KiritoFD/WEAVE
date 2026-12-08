@@ -130,7 +130,6 @@ def _train_pcore_v34_impl(
     r4_pixel_cap_ratio: float = 0.25,
     r4_swd_rotate_groups: bool = False,
     r4_pool_c_fraction: float = 0.15,
-    r4_cache_pool_c_fraction: float | None = None,
     r4_paired_rng: bool = False,
     r4_seed: int = 42,
     r4_pool_synthetic_q_cache: str | Path | None = None,
@@ -218,8 +217,6 @@ def _train_pcore_v34_impl(
     if r6_zero_copy and (style_mode != "k8" or use_adapter or analytic_mode != "A0"
                          or r4_pool_synthetic_q_fraction != 0 or r4_pool_c_fraction != .15):
         raise ValueError("R6 zero-copy is defined for K8/A0 with the fixed Pool C recipe")
-    if r5_enabled and r4_pool_c_fraction > 0:
-        raise ValueError("V35 P Pool C uses a 5-style endpoint teacher and is not valid for adapted datasets")
     if r5_enabled:
         if (not r5_ema_specs or r5_checkpoint_interval <= 0 or r4_warmstart_ckpt is not None
                 or r4_initial_state_label is not None or r4_enable_burn_in or r4_enable_tail_swa):
@@ -363,9 +360,8 @@ def _train_pcore_v34_impl(
         y16_all = coarse_y16_lcn(tr["y_64"].float()).half()
     all_cls = [(sid_all == style).nonzero(as_tuple=True)[0] for style in range(5)]
 
-    cache_pool_fraction = r4_pool_c_fraction if r4_cache_pool_c_fraction is None else r4_cache_pool_c_fraction
     pool_c, pc_y16, pc_zreal, pc_y16_real, pc_tid, pc_ridx, pc_q16, pc_q32_hi = load_pool_conditions(
-        r4_pool_c_path or POOL_C_PATH, cache_pool_fraction, batch_size=batch_size, z=z_all, y16=y16_all,
+        r4_pool_c_path or POOL_C_PATH, r4_pool_c_fraction, batch_size=batch_size, z=z_all, y16=y16_all,
         q16=q16_all, q32_hi=q32_hi_all, y_mode=r4_y_mode, w_luma=w_luma, b_luma=b_luma,
         coarse_y=coarse_y16_lcn, project_y=project_latent_y16_lcn, device=device if r6_zero_copy else "cpu")
     if r6_zero_copy:
@@ -1324,7 +1320,6 @@ def train_pcore_v35(
     checkpoint_interval: int = 500,
     pool_c_path: Path | None = None,
     pool_c_fraction: float = .15,
-    source_pool_fraction: float | None = None,
     paired_rng: bool = False,
     seed: int = 42,
     disable_s10_swd: bool = True,
@@ -1405,7 +1400,6 @@ def train_pcore_v35(
         seed = int(values["seed"])
     pool_c_fraction = float(values.get("pool_c_fraction", pool_c_fraction))
     values["cache_root"] = str(pool_c_path.parents[3])
-    source_pool_fraction = float(values["pool_c_fraction"])
     return _train_pcore_v34_impl(
         arm_name,
         run_dir,
@@ -1430,8 +1424,7 @@ def train_pcore_v35(
         seed_offset=seed_offset,
         checkpoint_interval=checkpoint_interval,
         r4_pool_c_path=pool_c_path,
-        r4_pool_c_fraction=pool_c_fraction,
-        r4_cache_pool_c_fraction=source_pool_fraction if values.get("cache_root") else pool_c_fraction,
+        r4_pool_c_fraction=float(values["pool_c_fraction"]) if values.get("cache_root") else pool_c_fraction,
         r4_paired_rng=paired_rng,
         r4_seed=seed,
         disable_s10_swd=disable_s10_swd,

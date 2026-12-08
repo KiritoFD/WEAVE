@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "run_name": "adapt_r5_e",
+  "cores": [
+    "E"
+  ],
+  "device": "cuda:0",
+  "output_dir": "runs/adapt_r5",
+  "evaluate": false,
+  "scratch": true,
+  "seed": 20261208,
+  "shared_init_dir": "runs/adapt_r5/init_e",
+  "e": {
+    "updates": 2800,
+    "batch_size": 96,
+    "micro": 16,
+    "pixel_micro": 4,
+    "disable_patch_swd": true,
+    "disable_moment_matching": false,
+    "disable_gss": true,
+    "disable_lcn": false,
+    "include_gan_discriminator": false,
+    "include_vgg_discriminator": true,
+    "include_cnx_discriminator": false,
+    "checkpoint_interval": 200,
+    "ema_weights": [
+      "fixed_990",
+      "fixed_992",
+      "fixed_994",
+      "fixed_996",
+      "fixed_998",
+      "ramp_998"
+    ],
+    "paired_rng": true,
+    "teacher_pool_path": "runs/adapt_r5/teacher_pool.pt",
+    "teacher_pool_sha256": null,
+    "priors_path": "runs/deploy_bundle_v35/a3_priors.pt"
+  },
+  "assets": {
+    "convnext": "@weights/convnext_tiny-983f1562.pth",
+    "vgg16": "@weights/vgg16-397923af.pth",
+    "s10": "deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt"
+  }
+}

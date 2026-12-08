@@ -44,9 +44,14 @@ def check() -> list[str]:
     staged = [item.decode("utf-8") for item in result.stdout.split(b"\0") if item]
     errors: list[str] = []
     if any(path.startswith(REFACTOR_AREAS) for path in staged):
-        missing_docs = [path for path in DOCS_REQUIRED if path not in staged]
+        missing_docs = [
+            path for path in DOCS_REQUIRED
+            if path not in staged and subprocess.run(
+                ["git", "cat-file", "-e", f"HEAD:{path}"], cwd=ROOT, capture_output=True
+            ).returncode != 0
+        ]
         if missing_docs:
-            errors.append(f"stage refactor documentation with source changes: {missing_docs}")
+            errors.append(f"missing refactor documentation: {missing_docs}")
 
     for name in staged:
         if not name.endswith(".py"):

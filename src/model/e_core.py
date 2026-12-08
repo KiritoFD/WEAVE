@@ -7,6 +7,7 @@ import torch.nn.functional as F
 
 from .blocks import BottleneckAttention, PureStyleResBlock, SPADEStyleBlock, SpatialRoutedResBlock, sinusoidal_time_emb
 from exp.v19.fiber_duality import apply_latent_chroma_shift
+from .e_inputs import prepare_e_inputs
 
 
 class UnifiedHybridUNet(nn.Module):
@@ -97,19 +98,10 @@ class UnifiedHybridUNet(nn.Module):
     ) -> torch.Tensor:
         """Forward pass supporting test-time input/condition deltas projected purely through decoder manifold."""
         amount = strength[:, None, None, None]
-        aligned = apply_latent_chroma_shift(source, tid, priors, alpha=1.0)
-        z0 = source + self.chroma_scale * amount * (aligned - source)
-        z0_in = z0 if dz_in is None else (z0 + dz_in)
-        luma = torch.einsum("ij,bjhw->bihw", priors["P_Y"], source)
-
-        # Gated source high-freq direct connection: releases 80% edge lock at lambda=1 while keeping lambda=0 exact
-        gate_src = (1.0 - 0.80 * amount).clamp(0.0, 1.0)
-        if self.source_gate_mode == "locked":
-            gate_src = torch.ones_like(amount)
-        elif self.source_gate_mode == "off":
-            gate_src = torch.zeros_like(amount)
-        eps = torch.zeros_like(source) if noise is None else noise
-        noise_ch = self.noise_scale * amount * eps
+        z0, inp = prepare_e_inputs(source, c64, tid, strength, priors, noise,
+                                  source_gate_mode=self.source_gate_mode,
+                                  chroma_scale=self.chroma_scale, noise_scale=self.noise_scale,
+                                  dz_in=dz_in)
 
         style = self.stats(raw_stats[tid])
         cond = self.cond(torch.cat((F.one_hot(tid, 5).float(), sinusoidal_time_emb(strength, 32), style), 1))
@@ -117,9 +109,6 @@ class UnifiedHybridUNet(nn.Module):
             cond = cond + dcond
 
         q_eff = q32 if dq32 is None else (q32 + dq32)
-        inp = torch.cat((z0_in, luma * gate_src, c64 * gate_src, noise_ch), dim=1).contiguous(
-            memory_format=torch.channels_last
-        )
         delta = self._unet_core(inp, q_eff, cond)
         return z0 + amount * delta
 

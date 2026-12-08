@@ -43,7 +43,10 @@ def load_pcore_from_v34_ckpt(ckpt_path: Path, device: str = "cuda") -> tuple[nn.
     saved = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     cfg = saved["cfg"]
     model = PCoreSLFUNet(base_dim=int(cfg["base_dim"]), u_dim=int(cfg["u_dim"]),
-                         cond_dim=int(cfg["cond_dim"]), use_gamma=True, normalize_u=True).to(device)
+                         cond_dim=int(cfg["cond_dim"]), use_gamma=True, normalize_u=True,
+                         y16_input=cfg.get("y16_input", True), q32_input=cfg.get("q32_input", True),
+                         source32_adapter=cfg.get("source32_adapter", False),
+                         source32_input=cfg.get("source32_input", True)).to(device)
     if cfg.get("use_adapter", False):
         width = int(cfg["base_dim"])
         adapter = SemanticControlAdapter(
@@ -58,18 +61,30 @@ def load_pcore_from_v34_ckpt(ckpt_path: Path, device: str = "cuda") -> tuple[nn.
 
 def build_pcore_v34(*, base_dim: int, u_dim: int, cond_dim: int, use_adapter: bool,
                     d_q16: int = 32, d_q32: int = 32, ctrl_w32: int = 144,
-                    ctrl_w16: int = 256, device: str = "cuda") -> tuple[nn.Module, dict[str, Any]]:
+                    ctrl_w16: int = 256, device: str = "cuda", y16_input: bool = True,
+                    q32_input: bool = True, source32_adapter: bool = False,
+                    source32_input: bool = True) -> tuple[nn.Module, dict[str, Any]]:
+    if use_adapter and (not y16_input or not q32_input or source32_adapter):
+        raise ValueError("C3 input arms cannot use the historical16+32 adapter")
     model = PCoreSLFUNet(base_dim=base_dim, u_dim=u_dim, cond_dim=cond_dim,
-                         use_gamma=True, normalize_u=True).to(device)
+                         use_gamma=True, normalize_u=True, y16_input=y16_input, q32_input=q32_input,
+                         source32_adapter=source32_adapter, source32_input=source32_input).to(device)
     core_params = model.n_params()
-    control_params = 0
+    control_params = (model.source32_adapter.weight.numel() + model.source32_adapter.bias.numel()
+                      if source32_adapter else 0)
+    core_params -= control_params
     if use_adapter:
         adapter = SemanticControlAdapter(d_q16=d_q16, d_q32=d_q32, w32=ctrl_w32, w16=ctrl_w16,
                                          pcore_w32=base_dim * 2, pcore_w16=base_dim * 3,
                                          cond_dim=cond_dim).to(device)
         control_params = adapter.n_params()
         model = PCoreWithSemanticControl(model, adapter).to(device)
-    return model, {"base_dim": base_dim, "u_dim": u_dim, "cond_dim": cond_dim,
+    cfg = {"base_dim": base_dim, "u_dim": u_dim, "cond_dim": cond_dim,
                    "use_adapter": use_adapter, "d_q16": d_q16, "d_q32": d_q32,
                    "ctrl_w32": ctrl_w32, "ctrl_w16": ctrl_w16, "pcore_params": core_params,
                    "ctrl_params": control_params, "total_params": sum(p.numel() for p in model.parameters())}
+    if not y16_input or not q32_input or source32_adapter:
+        cfg.update(y16_input=y16_input, q32_input=q32_input,
+                   source32_adapter=source32_adapter, source32_input=source32_input,
+                   architecture_contract="p_projected_q32_y16_mask_pure32_v1")
+    return model, cfg

@@ -218,6 +218,9 @@ class UnifiedUnleashedUNet(nn.Module):
 
 
 def build_student_model(arch: str, stats_dim: int, device: str = "cuda") -> nn.Module:
+    if arch == "flat_matched":
+        from src.model.prism_editor import MatchedFlatEditor
+        return MatchedFlatEditor(stats_dim).to(device).to(memory_format=torch.channels_last)
     if arch == "flat":
         return UnifiedEditor(stats_dim).to(device).to(memory_format=torch.channels_last)
     if arch == "unet":

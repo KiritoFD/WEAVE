@@ -89,6 +89,18 @@ def load_r5_cnx_training_assets(*, core: str) -> dict:
     return result
 
 
+def load_adapt_cnx_training_assets(cache_dir: Path, *, core: str) -> dict:
+    stiefel_path = cache_dir / "cnx_stiefel_cache.pt"
+    stiefel_file = torch.load(stiefel_path, map_location="cpu", weights_only=False)
+    result = {"stiefel": {"train": stiefel_file["train"]}}
+    if core == "P":
+        bank = torch.load(cache_dir / "k8_cnx417_bank.pt", map_location="cpu", weights_only=False)
+        result["bank"] = {key: bank[key] for key in ("norm_417_all", "sub_raw417", "core_idx_per_style")}
+    else:
+        result["ec_stats"] = torch.load(cache_dir / "ecore_raw_stats_cnx417.pt", map_location="cpu", weights_only=False)
+    return result
+
+
 def load_r5_test750_q32() -> torch.Tensor:
     cache_dir = REPO / "runs/v32_nodino/cache"
     path = cache_dir / "cnx_stiefel_cache.pt"

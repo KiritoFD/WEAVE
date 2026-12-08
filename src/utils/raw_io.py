@@ -96,6 +96,31 @@ class PNGWriter:
         return self.path
 
 
+def raw_dir_to_png(raw_dir: Path | str, png_root: Path | str, *, remove_raw: bool = True) -> Path:
+    """Convert a legacy RawWriter directory to PNGWriter layout, then optionally delete raw batches."""
+    raw_p, png_root = Path(raw_dir), Path(png_root)
+    meta = read_json(raw_p / "meta.json")
+    dst = png_root / raw_p.name
+    png_dir = dst / "images"
+    png_dir.mkdir(parents=True, exist_ok=True)
+    batches = []
+    for entry in meta["batches"]:
+        payload = load_raw_file(raw_p / entry["file"])
+        ids = list(payload["ids"])
+        u8 = payload["rgb_u8"]
+        save_png_batch_fast(u8, ids, png_dir)
+        batches.append({"offset": entry.get("offset", len(batches)), "ids": ids,
+                        "pixel_sha256": _pixel_hashes_hwc(u8)})
+    converted = {**meta, "storage": "png", "png_dir": "images", "batches": batches}
+    save_json(dst / "meta.json", converted)
+    if remove_raw:
+        for entry in meta["batches"]:
+            (raw_p / entry["file"]).unlink(missing_ok=True)
+        (raw_p / "meta.json").unlink(missing_ok=True)
+        raw_p.rmdir()
+    return dst
+
+
 class RawWriter:
     """Atomic batch writer compatible with src.eval.measure across V15-V19."""
 

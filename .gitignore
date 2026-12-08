@@ -43,6 +43,13 @@ runs/*
 !runs/blog_sbflow/
 !runs/v8_speed.json
 data/
+!docs/exp/data/
+docs/exp/data/*
+!docs/exp/data/experiment_index.json
+!docs/exp/data/p9_anchor_equal_content.json
+!docs/exp/data/3060_v35_ablation_snapshot.json
+!docs/exp/data/3060_v35_ablation_full.json
+!docs/exp/data/shanshui_showcase10_manifest.json
 !docs/archive/historical/operations/1130clean/data/
 docs/archive/historical/operations/1130clean/data/*
 !docs/archive/historical/operations/1130clean/data/*.json
@@ -129,6 +136,8 @@ wandb/
 
 # ============ Media (keep repo light) ============
 *.png
+!docs/presentation/figures/shanshui_comparison_1.png
+!docs/presentation/figures/shanshui_comparison_2.png
 *.jpg
 *.jpeg
 *.gif
@@ -189,3 +198,8 @@ docs/archive/
 
 # large latent archive kept locally only (LFS threshold)
 runs/v8/N2C.e/gen_latents.tgz
+tmp/
+/Shanshui/ChipDiff-main/
+/.chart-data-082pbm
+/.chart-data-1Cjjx7
+/.chart-data-5NUxn6

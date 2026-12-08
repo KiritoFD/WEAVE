@@ -26,12 +26,20 @@ class PCoreSLFUNet(nn.Module):
         *,
         use_gamma: bool = False,
         normalize_u: bool = False,
+        y16_input: bool = True,
+        q32_input: bool = True,
+        source32_adapter: bool = False,
+        source32_input: bool = True,
     ):
         super().__init__()
         self.u_dim = u_dim
         self.use_gamma = use_gamma
         self.coarse_noise_power = 2.0
         self.normalize_u = normalize_u
+        self.y16_input = y16_input
+        self.q32_input = q32_input
+        self.source32_input = source32_input
+        self.has_source32_adapter = source32_adapter
         w0, w1, w2 = base_dim, base_dim * 2, base_dim * 3
         dino_ch = 80
 
@@ -72,6 +80,10 @@ class PCoreSLFUNet(nn.Module):
         self.out_conv = nn.Conv2d(w0, 4, 3, padding=1)
         nn.init.zeros_(self.out_conv.weight)
         nn.init.zeros_(self.out_conv.bias)
+        if source32_adapter:
+            self.source32_adapter = nn.Conv2d(32, w1, 1)
+            nn.init.zeros_(self.source32_adapter.weight)
+            nn.init.zeros_(self.source32_adapter.bias)
 
     def n_params(self) -> int:
         return sum(p.numel() for p in self.parameters())
@@ -86,6 +98,8 @@ class PCoreSLFUNet(nn.Module):
             cond_dim=self.cond_mlp[0].out_features,
             use_gamma=True,
             normalize_u=self.normalize_u,
+            y16_input=self.y16_input, q32_input=self.q32_input,
+            source32_adapter=self.has_source32_adapter, source32_input=self.source32_input,
         ).to(next(self.parameters()).device)
         sd = self.state_dict()
         w0 = sd.pop("cond_mlp.0.weight")
@@ -111,6 +125,7 @@ class PCoreSLFUNet(nn.Module):
         drop_content: torch.Tensor | None = None,
         layout_scale: torch.Tensor | None = None,
         gamma: torch.Tensor | None = None,
+        q32_hi: torch.Tensor | None = None,
     ) -> torch.Tensor:
         B = z_tau.shape[0]
         dev = z_tau.device
@@ -142,7 +157,10 @@ class PCoreSLFUNet(nn.Module):
             y_in = y_in * g4
 
         d_feat = self.dino_proj(q_in * cmask4) * lscale4
-        s16 = torch.cat([y_in * lscale4, d_feat], dim=1)
+        if not self.q32_input:
+            d_feat = torch.zeros_like(d_feat)
+        y_feat = y_in * lscale4 if self.y16_input else torch.zeros_like(y_in)
+        s16 = torch.cat([y_feat, d_feat], dim=1)
 
         oh = F.one_hot(style_id.clamp(0, self.N_STYLE - 1), self.N_STYLE).float() * smask2
         uv = (F.normalize(u_style, dim=-1) * 2.0 if self.normalize_u else u_style) * smask2
@@ -168,6 +186,11 @@ class PCoreSLFUNet(nn.Module):
 
         u32 = self.up32(h16.repeat_interleave(2, dim=-2).repeat_interleave(2, dim=-1))
         u32 = self.skip32(torch.cat([u32, h32], dim=1))
+        if self.has_source32_adapter:
+            if q32_hi is None or q32_hi.shape != (B, 32, 32, 32):
+                raise ValueError("source32 adapter requires actual Bx32x32x32 cached structure")
+            source32 = q32_hi if self.source32_input else torch.zeros_like(q32_hi)
+            u32 = u32 + self.source32_adapter(source32 * cmask4) * lscale4
         for blk in self.dec32:
             u32 = blk(u32, cond)
 

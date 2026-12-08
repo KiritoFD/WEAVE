@@ -25,7 +25,7 @@ def _forward_model(model, zt, y16, q16, tid, u_in, tau, *, use_adapter, q32_hi=N
         return model(zt, y16, q16, tid, u_in, tau, q32_hi=q32_hi, drop_style=drop_style,
                      drop_content=drop_content, layout_scale=layout_scale, gamma=gamma)
     return model(zt, y16, q16, tid, u_in, tau, drop_style=drop_style, drop_content=drop_content,
-                 layout_scale=layout_scale, gamma=gamma)
+                 layout_scale=layout_scale, gamma=gamma, q32_hi=q32_hi)
 
 
 

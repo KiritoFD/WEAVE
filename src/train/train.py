@@ -17,7 +17,7 @@ E_EMA_SPECS = tuple({"name": f"fixed_{int(beta * 1000):03d}", "kind": "fixed", "
     {"name": "ramp_998", "kind": "ramp", "beta": .998},)
 
 
-def _recipe(request: TrainingRequest, core: str) -> dict:
+def _recipe(request: TrainingRequest, core: str, root: Path) -> dict:
     config = asdict(request.p if core == "P" else request.e)
     config["seed"] = request.seed
     config["optimizer"] = config.pop("optimizer", "adamw")
@@ -37,14 +37,24 @@ def _recipe(request: TrainingRequest, core: str) -> dict:
         config.pop("updates", None)
         config.pop("checkpoint_interval", None)
         config.pop("seed_offset", None)
+        if config["teacher_pool_path"]:
+            teacher_path = Path(config["teacher_pool_path"])
+            config["teacher_pool_path"] = str((root / teacher_path).resolve()) if not teacher_path.is_absolute() else str(teacher_path)
+            if not config["teacher_pool_sha256"]:
+                config["teacher_pool_sha256"] = hashlib.sha256(
+                    Path(config["teacher_pool_path"]).read_bytes()).hexdigest()
+        if config["priors_path"]:
+            priors_path = Path(config["priors_path"])
+            config["priors_path"] = str((root / priors_path).resolve())
     else:
-        for key in ("disable_y16", "archive_checkpoints", "compute_dtype", "channels_last", "fused_adamw",
+        for key in ("disable_y16", "y16_input", "q32_input", "source32_adapter", "source32_input", "archive_checkpoints", "compute_dtype", "channels_last", "fused_adamw",
                     "compile_mode", "cuda_graph", "r6_zero_copy", "ema_weights"):
             config.pop(key, None)
         config.pop("updates", None)
         config.pop("checkpoint_interval", None)
         config.pop("seed_offset", None)
         config.pop("disable_s10_swd", None)
+        config["pool_c_fraction"] = float(request.p.pool_c_fraction)
     return config
 
 
@@ -67,7 +77,8 @@ def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path
         init_root = run_root
         configured_init_dir = request.shared_init_dir
         init_dir = ((root / configured_init_dir).resolve() if configured_init_dir else init_root / "init")
-        if request.smoke_steps:
+        # Pure32 smoke reads the baseline step0 but writes only its isolated run.
+        if request.smoke_steps and not (core == "P" and request.p.source32_adapter):
             init_dir = run_root / "init_smoke"
         if root.resolve() not in init_dir.parents:
             raise ValueError("shared_init_dir must stay inside the repository")
@@ -87,7 +98,7 @@ def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path
                             if path.is_file() and path.stat().st_size > 0), resume_dir / "resume.pt")
         if core == "P" and request.p.archive_checkpoints and resume_path.is_file():
             raise ValueError("numbered EMA checkpoint runs start fresh; choose a new run name")
-        recipe = _recipe(request, core)
+        recipe = _recipe(request, core, root)
         if core == "P":
             from src.train.core.p_core import train_pcore_v35
             cfg = asdict(request.p)
@@ -109,6 +120,9 @@ def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path
                           r6_cuda_graph=cfg["cuda_graph"], r6_archive_checkpoints=cfg["archive_checkpoints"],
                           provenance=request.provenance,
                           shared_init_provenance=request.shared_init_provenance,
+                          y16_input=cfg["y16_input"], q32_input=cfg["q32_input"],
+                          source32_adapter=cfg["source32_adapter"], source32_input=cfg["source32_input"],
+                          source32_cache_path=assets["source32_cache"] if cfg["source32_adapter"] else None,
                           smoke_steps=request.smoke_steps,
                           device=request.device, r5_muon_calibration=None,
                           r5_muon_control_lr=cfg["muon_control_lr"],

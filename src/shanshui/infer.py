@@ -1,6 +1,9 @@
 """Lightweight batch=1 local Shan-shui inference engine (P-Core, optional E-Core / E->A3->P)."""
 from __future__ import annotations
 
+from collections import OrderedDict
+import hashlib
+import os
 import threading
 import time
 from pathlib import Path
@@ -12,7 +15,7 @@ import torch
 
 from exp.v20.slf_flow import project_latent_y16_lcn
 from exp.v21.stiefel_ref_cache import stiefel_polar_quotient
-from exp.v25.r14_e2e_benchmark import load_a0_encoder
+from exp.v25.r14_e2e_benchmark import A0_ENC_CKPT, _SD_VAE_CFG, load_a0_encoder
 from exp.v32_nodino.cnx_layout import ConvNeXtTinyStage3Extractor, match_cnx_k8_submode
 from exp.v33_semantic_control.models import integrate_v33_trajectory
 from exp.v35_final import build_pcore_startpoint
@@ -68,13 +71,54 @@ def _postprocess_ink_wash_gray(img: Image.Image) -> Image.Image:
     return Image.fromarray(np.stack([u8, u8, u8], axis=-1))
 
 
-class ShanshuiEngine:
-    """Single-image (batch=1, 512x512) Shan-shui inference engine under <1 GB VRAM."""
+def _resolve_device(device: str) -> str:
+    req = str(device or "auto").strip().lower()
+    if req == "cpu":
+        return "cpu"
+    if req in {"cuda", "gpu"}:
+        return "cuda:0" if torch.cuda.is_available() else "cpu"
+    if req.startswith("cuda:"):
+        return req if torch.cuda.is_available() else "cpu"
+    return "cuda:0" if torch.cuda.is_available() else "cpu"
 
-    def __init__(self, config_path: str | Path = "configs/training/shanshui_v35_swd_off.json") -> None:
+
+def _configure_cpu_runtime(cpu_threads: int | None = None) -> int:
+    """Select an optimal intra-op thread count without cross-NUMA thrashing."""
+    env_nt = os.environ.get("SHANSHUI_CPU_THREADS", "").strip()
+    if cpu_threads is not None and int(cpu_threads) > 0:
+        nt = int(cpu_threads)
+    elif env_nt.isdigit() and int(env_nt) > 0:
+        nt = int(env_nt)
+    else:
+        logical = os.cpu_count() or 8
+        nt = min(32, max(4, logical // 2 if logical >= 8 else logical))
+    torch.set_num_threads(nt)
+    return nt
+
+
+def _rgb512_from_pil(img: Image.Image) -> tuple[Image.Image, str]:
+    rgb512 = img.convert("RGB").resize((512, 512), Image.Resampling.BICUBIC)
+    sha = hashlib.sha256(rgb512.tobytes()).hexdigest()
+    return rgb512, sha
+
+
+class ShanshuiEngine:
+    """Single-image (batch=1, 512x512) Shan-shui inference engine (GPU <1GB VRAM or tuned FP32 CPU)."""
+
+    _LRU_CAP = 16
+
+    def __init__(
+        self,
+        config_path: str | Path = "configs/training/shanshui_v35_swd_off.json",
+        *,
+        device: str = "auto",
+        cpu_threads: int | None = None,
+    ) -> None:
         sanitize_cuda_env()
-        self.device = "cuda:0" if torch.cuda.is_available() else "cpu"
-        if self.device.startswith("cuda"):
+        self.device = _resolve_device(device)
+        self.is_cuda = self.device.startswith("cuda")
+        self.cpu_threads = None if self.is_cuda else _configure_cpu_runtime(cpu_threads)
+        if self.is_cuda:
             torch.cuda.set_device(self.device)
             torch.empty(1, device=self.device)
             torch.cuda.reset_peak_memory_stats(self.device)
@@ -128,19 +172,97 @@ class ShanshuiEngine:
         self.a3_priors = {k: v.to(self.device).float() for k, v in assets["a3_priors"].items()}
         self.sh_bank = {k: v.to(self.device) for k, v in assets["shanshui_bank"].items()}
 
-        self.a0 = load_a0_encoder(self.device)
-        self.s10 = load_s10_decoder(self.device)
+        if self.is_cuda:
+            self.a0_dtype = torch.float16
+            self.s10_dtype = torch.float16
+            self.a0 = load_a0_encoder(self.device)
+            self.s10 = load_s10_decoder(self.device, dtype=torch.float16)
+        else:
+            from diffusers import AutoencoderKL
+            self.a0_dtype = torch.float32
+            self.s10_dtype = torch.float32
+            vae = AutoencoderKL.from_config(_SD_VAE_CFG).eval()
+            vae.load_state_dict(torch.load(A0_ENC_CKPT, map_location="cpu", weights_only=False)["state_dict"], strict=False)
+            for p in vae.parameters():
+                p.requires_grad_(False)
+            self.a0 = vae
+            # S10 benefits significantly from channels_last on CPU (1.30s -> 0.94s); A0 stays contiguous (1.79s vs 2.09s).
+            self.s10 = load_s10_decoder("cpu", dtype=torch.float32).to(memory_format=torch.channels_last)
+
         self.cnx = ConvNeXtTinyStage3Extractor(device=self.device).eval()
         self.pcore, _ = load_pcore_v35(pcore_path, device=self.device)
+        if not self.is_cuda:
+            self.pcore = self.pcore.to(memory_format=torch.channels_last)
         self.pcore_name = pcore_path.name
 
-        # Optional E-Core hot-load support once E-Core finishes training
         self.ecore = None
         self.ec_raw_stats = None
         self.ec_priors = None
         self.ecore_path = ecore_path
         self._try_load_ecore()
+
+        self.preset_cache_path = out_dir / "cache" / "preset_cache.pt"
+        self._preset_cache: dict[str, dict[str, Any]] = {}
+        self._preset_by_sha: dict[str, dict[str, Any]] = {}
+        self._lru_cache: OrderedDict[str, dict[str, Any]] = OrderedDict()
+        self._load_preset_cache(self.preset_cache_path)
         self._lock = threading.Lock()
+
+    def _load_preset_cache(self, path: Path) -> None:
+        if not path.is_file():
+            return
+        payload = torch.load(path, map_location="cpu", weights_only=False)
+        by_preset = payload.get("by_preset", {})
+        self._preset_cache = dict(by_preset)
+        self._preset_by_sha = {
+            str(entry["sha256"]): entry for entry in self._preset_cache.values() if "sha256" in entry
+        }
+
+    def has_cached_preset(self, preset_id: str | None) -> bool:
+        return bool(preset_id and preset_id in self._preset_cache)
+
+    def _encode_features(self, rgb512: Image.Image) -> dict[str, Any]:
+        arr = np.asarray(rgb512, dtype=np.float32) / 255.0
+        xb = torch.from_numpy(arr).permute(2, 0, 1).unsqueeze(0).to(self.device)
+        xb_a0 = xb.to(self.a0_dtype) * 2.0 - 1.0
+        zb = (self.a0.encode(xb_a0).latent_dist.mean * 0.18215).float()
+        y16 = project_latent_y16_lcn(zb, self.w_luma, self.b_luma)
+        p16 = self.cnx.extract_gray_layout(xb)
+        q32 = stiefel_polar_quotient(p16, self.w_stiefel)
+        c64 = rgb_to_structure_64(xb).float()
+        if self.supports_multistyle:
+            u_by_style = {
+                sk: match_cnx_k8_submode(p16, torch.tensor([idx], dtype=torch.long, device=self.device), self.sh_bank).cpu()
+                for idx, sk in enumerate(self.styles)
+            }
+        else:
+            u_by_style = {"_default": match_cnx_k8_submode(p16, self.tid_t, self.sh_bank).cpu()}
+        return {
+            "zb": zb.cpu(),
+            "y16": y16.cpu(),
+            "q32": q32.cpu(),
+            "c64": c64.cpu(),
+            "u_by_style": u_by_style,
+        }
+
+    @torch.inference_mode()
+    def build_preset_cache(self, cache_path: Path | None = None) -> Path:
+        """Pre-encode all preset scenic photos (zb, y16, q32, c64, K=8 submodes) into one compact cache."""
+        target = Path(cache_path) if cache_path is not None else self.preset_cache_path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        by_preset: dict[str, dict[str, Any]] = {}
+        for item in self.available_presets():
+            with Image.open(item["path"]) as im:
+                rgb512, sha = _rgb512_from_pil(im)
+            feats = self._encode_features(rgb512)
+            feats["sha256"] = sha
+            by_preset[item["id"]] = feats
+        payload = {"styles": list(self.styles), "by_preset": by_preset}
+        tmp = target.with_suffix(".pt.tmp")
+        torch.save(payload, tmp)
+        os.replace(tmp, target)
+        self._load_preset_cache(target)
+        return target
 
     def _try_load_ecore(self) -> bool:
         if self.ecore is not None:
@@ -180,10 +302,28 @@ class ShanshuiEngine:
             return torch.tensor([tid_val], dtype=torch.long, device=self.device), style_key
         return self.tid_t, style_key
 
-    @torch.no_grad()
+    def _get_features(self, img: Image.Image | None, preset_id: str | None) -> tuple[dict[str, Any], str]:
+        if preset_id and preset_id in self._preset_cache:
+            return self._preset_cache[preset_id], "preset"
+        if img is None:
+            raise ValueError("Either img or a cached preset_id must be provided")
+        rgb512, sha = _rgb512_from_pil(img)
+        if sha in self._preset_by_sha:
+            return self._preset_by_sha[sha], "preset"
+        if sha in self._lru_cache:
+            self._lru_cache.move_to_end(sha)
+            return self._lru_cache[sha], "lru"
+        feats = self._encode_features(rgb512)
+        feats["sha256"] = sha
+        self._lru_cache[sha] = feats
+        if len(self._lru_cache) > self._LRU_CAP:
+            self._lru_cache.popitem(last=False)
+        return feats, "miss"
+
+    @torch.inference_mode()
     def stylize(
         self,
-        img: Image.Image,
+        img: Image.Image | None = None,
         *,
         strength: float = 0.70,
         mode: str = "ep",
@@ -192,6 +332,7 @@ class ShanshuiEngine:
         lambda_val: float | None = None,
         steps: int = 6,
         seed: int = 42,
+        preset_id: str | None = None,
     ) -> tuple[Image.Image, dict[str, Any]]:
         """Run 512x512 batch=1 Shan-shui stylization under lock and return PIL image + parameter metadata."""
         t0 = time.monotonic()
@@ -201,28 +342,25 @@ class ShanshuiEngine:
                 mode = "pcore"
             tid_t, resolved_style = self._resolve_tid(style)
 
-            rgb512 = img.convert("RGB").resize((512, 512), Image.Resampling.BICUBIC)
-            arr = np.asarray(rgb512, dtype=np.float32) / 255.0
-            xb = torch.from_numpy(arr).permute(2, 0, 1).unsqueeze(0).to(self.device)
+            feats, cache_hit = self._get_features(img, preset_id)
+            zb = feats["zb"].to(self.device)
+            y16 = feats["y16"].to(self.device)
+            q32 = feats["q32"].to(self.device)
+            c64 = feats["c64"].to(self.device)
+            u_map = feats["u_by_style"]
+            u_src = u_map[resolved_style] if self.supports_multistyle else u_map.get("_default", next(iter(u_map.values())))
+            u_st = u_src.to(self.device)
 
             gen = torch.Generator(device=self.device).manual_seed(int(seed))
             eps = torch.randn((1, 4, 64, 64), generator=gen, device=self.device, dtype=torch.float32)
-            zb = (self.a0.encode(xb.half() * 2.0 - 1.0).latent_dist.mean * 0.18215).float()
-
-            y16 = project_latent_y16_lcn(zb, self.w_luma, self.b_luma)
-            p16 = self.cnx.extract_gray_layout(xb)
-            q32 = stiefel_polar_quotient(p16, self.w_stiefel)
-            u_st = match_cnx_k8_submode(p16, tid_t, self.sh_bank)
 
             s_clamped = max(0.0, min(1.0, float(strength)))
             if mode == "ecore" and has_e:
-                c64 = rgb_to_structure_64(xb).float()
                 lam_used = round(1.30 * s_clamped, 3) if lambda_val is None else max(0.0, min(1.30, float(lambda_val)))
                 lam_t = torch.full((1,), lam_used, device=self.device)
                 zo = self.ecore(zb, c64, q32, tid_t, lam_t, self.ec_raw_stats, self.ec_priors, noise=eps)
                 meta_sched: dict[str, Any] = {"sv": None, "tau0": None, "ws": None, "wc": None, "lambda": lam_used}
             elif mode == "ep" and has_e:
-                c64 = rgb_to_structure_64(xb).float()
                 if s_clamped <= 0.0:
                     zo = zb
                     meta_sched = {"sv": 0.0, "tau0": 1.0, "ws": 1.0, "wc": 1.0, "lambda": 0.0}
@@ -233,7 +371,8 @@ class ShanshuiEngine:
                     lam_used = sched_lam if lambda_val is None else max(0.0, min(1.30, float(lambda_val)))
                     zd = self.ecore(zb, c64, q32, tid_t, torch.full((1,), lam_used, device=self.device), self.ec_raw_stats, self.ec_priors, noise=eps)
                     zs = build_pcore_startpoint(zd, tid_t, self.a3_priors, alpha_y=1.0, alpha_c=1.0)
-                    zo = integrate_v33_trajectory(self.pcore, zs, eps, y16, q32, tid_t, u_st, steps=int(steps), solver="dpm2m", **kw)
+                    zs_in = zs if self.is_cuda else zs.to(memory_format=torch.channels_last)
+                    zo = integrate_v33_trajectory(self.pcore, zs_in, eps, y16, q32, tid_t, u_st, steps=int(steps), solver="dpm2m", **kw)
                     meta_sched = {"sv": sv, "tau0": kw["tau0"], "ws": kw["ws"], "wc": kw["wc"], "lambda": round(lam_used, 3)}
             else:
                 mode = "pcore"
@@ -242,8 +381,9 @@ class ShanshuiEngine:
                     zo = zb
                 else:
                     zs = build_pcore_startpoint(zb, tid_t, self.a3_priors, alpha_y=1.0, alpha_c=1.0)
+                    zs_in = zs if self.is_cuda else zs.to(memory_format=torch.channels_last)
                     run_kw = {k: v for k, v in sched.items() if k != "sv"}
-                    zo = integrate_v33_trajectory(self.pcore, zs, eps, y16, q32, tid_t, u_st, steps=int(steps), solver="dpm2m", **run_kw)
+                    zo = integrate_v33_trajectory(self.pcore, zs_in, eps, y16, q32, tid_t, u_st, steps=int(steps), solver="dpm2m", **run_kw)
                 meta_sched = {
                     "sv": sched["sv"],
                     "tau0": sched["tau0"],
@@ -252,7 +392,8 @@ class ShanshuiEngine:
                     "lambda": None,
                 }
 
-            out01 = decode_s10(self.s10, zo, batch=1, output_cpu=True).clamp(0.0, 1.0)[0]
+            zo_dec = zo if self.is_cuda else zo.contiguous(memory_format=torch.channels_last)
+            out01 = decode_s10(self.s10, zo_dec, batch=1, dtype=self.s10_dtype, output_cpu=True).clamp(0.0, 1.0)[0]
             out_u8 = (out01.permute(1, 2, 0).numpy() * 255.0).round().astype(np.uint8)
             out_img = Image.fromarray(out_u8)
             if ink_gray and resolved_style == "ink_wash" and s_clamped > 0.0:
@@ -262,7 +403,7 @@ class ShanshuiEngine:
                 ink_post = "none"
 
         elapsed_ms = round((time.monotonic() - t0) * 1000.0, 1)
-        vram_gb = round(torch.cuda.max_memory_allocated(self.device) / (1024 ** 3), 3) if self.device.startswith("cuda") else 0.0
+        vram_gb = round(torch.cuda.max_memory_allocated(self.device) / (1024 ** 3), 3) if self.is_cuda else 0.0
         return out_img, {
             "mode": mode,
             "style": resolved_style,
@@ -270,6 +411,8 @@ class ShanshuiEngine:
             "ink_postprocess": ink_post,
             "multistyle_active": self.supports_multistyle,
             "has_ecore": self.ecore is not None,
+            "cache_hit": cache_hit,
+            "device": self.device,
             "strength": round(float(strength), 3),
             "steps": int(steps),
             "seed": int(seed),

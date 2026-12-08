@@ -62,7 +62,9 @@ def assets(repo=REPO, weights=WEIGHTS):
     for relative in CODE_FILES:
         path = repo / relative
         content = subprocess.check_output(["git", "show", f"{COMMIT}:{relative}"], cwd=repo)
-        _require(path.is_file() and path.read_bytes() == content, f"Official StyTr2 source changed: {path}")
+        checked_out = path.read_bytes()
+        _require(checked_out.replace(b"\r\n", b"\n") == content.replace(b"\r\n", b"\n"),
+                 f"Official StyTr2 source changed: {path}")
         code[relative] = sha(path)
     checkpoints = {}
     for filename, drive_id in DRIVE_IDS.items():

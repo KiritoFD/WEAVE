@@ -87,7 +87,8 @@ def validate_assets(request: TrainingRequest, root: Path) -> dict:
     fixed_required = {"ccf_pool", "cnx_stiefel"}
     passed_required = set()
     if "E" in request.cores:
-        fixed_required.add("e_pool")
+        if not request.e.teacher_pool_path:
+            fixed_required.add("e_pool")
         if request.scratch and request.evaluate:
             fixed_required.add("test750_struct")
         # The E pixel bridge and discriminator always use these frozen features;
@@ -96,7 +97,9 @@ def validate_assets(request: TrainingRequest, root: Path) -> dict:
         if request.evaluate:
             passed_required.add("s10")
     if "P" in request.cores:
-        if round(request.p.batch_size * request.p.pool_c_fraction):
+        if request.p.source32_adapter:
+            passed_required.add("source32_cache")
+        if round(request.p.batch_size * request.p.pool_c_fraction) and not request.p.source32_adapter:
             passed_required.add("pool_c")
         fixed_required.add("cnx_bank")
         if not request.p.disable_s10_swd:
@@ -105,13 +108,17 @@ def validate_assets(request: TrainingRequest, root: Path) -> dict:
             fixed_required.add("test750_struct")
             passed_required.add("eval_ecore_checkpoint")
             passed_required.add("s10")
+    custom_e_pool = ((Path(request.e.teacher_pool_path) if Path(request.e.teacher_pool_path).is_absolute()
+                      else root / request.e.teacher_pool_path) if request.e.teacher_pool_path else
+                     root / "runs/v28_unified/pools/pool_V22_clean.pt")
     fixed = {
         "ccf_pool": "runs/v18/cache/ccf_pool_cache.pt", "cnx_stiefel": "runs/v32_nodino/cache/cnx_stiefel_cache.pt",
         "cnx_bank": "runs/v32_nodino/cache/k8_cnx417_bank.pt",
         "test750_struct": "runs/v18/cache/test750_struct_cache.pt",
-        "e_pool": "runs/v28_unified/pools/pool_V22_clean.pt",
+        "e_pool": custom_e_pool,
     }
-    resolved = {key: root / relative for key, relative in fixed.items() if key in fixed_required}
+    resolved = {key: (path if isinstance(path, Path) and path.is_absolute() else root / path)
+                for key, path in fixed.items() if key in fixed_required}
     resolved.update({key: assets[key] for key in passed_required})
     missing = [str(resolved[key]) for key in sorted(resolved) if not resolved[key].is_file()]
     if missing:

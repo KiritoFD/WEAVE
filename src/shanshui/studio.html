@@ -327,6 +327,14 @@
   .scale-mark:hover { color: var(--text); }
   .scale-mark.active { color: var(--accent); font-weight: 600; }
   .scale-mark.rec { color: var(--accent2); }
+  .live-hint {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    margin-top: 7px; font-size: 11px; letter-spacing: .3px; color: var(--muted);
+  }
+  .live-hint .dot {
+    width: 6px; height: 6px; border-radius: 999px; background: var(--accent);
+    animation: liveBreath 1.6s ease-in-out infinite;
+  }
 
   .param-readout {
     margin-top: 9px; font-size: 11.5px; color: var(--muted); line-height: 1.5; text-align: center;
@@ -446,12 +454,12 @@
     background: var(--canvas-bg); border: 1px solid var(--hairline);
     display: flex; align-items: center; justify-content: center; overflow: hidden;
   }
-  .img-box.loading::after {
-    content: "正在渲染水墨笔触…"; position: absolute; inset: 0;
-    background: rgba(246, 242, 232, 0.78); color: #201b16; font-size: 13px; letter-spacing: 0.6px;
-    display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px);
-  }
   .empty-hint { color: var(--muted); font-size: 13px; text-align: center; padding: 20px; line-height: 1.85; }
+  .img-box.is-live::after {
+    content: ""; position: absolute; inset: 0; border-radius: 8px; pointer-events: none;
+    box-shadow: inset 0 0 0 1.5px var(--accent); animation: liveBreath 1.1s ease-in-out infinite;
+  }
+  @keyframes liveBreath { 0%, 100% { opacity: .16; } 50% { opacity: .72; } }
 
   .compare-wrap {
     display: none; position: relative; max-width: 560px; margin: 0 auto; aspect-ratio: 1 / 1;
@@ -480,6 +488,7 @@
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
     gap: 10px; font-size: 12px; color: var(--muted);
   }
+  .wall-timer { color: var(--accent2); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -613,6 +622,7 @@
               <button type="button" class="scale-mark rec active" data-s="0.70" onclick="setStrength(0.70)">0.70 均衡</button>
               <button type="button" class="scale-mark" data-s="0.90" onclick="setStrength(0.90)">0.90 浓墨</button>
             </div>
+            <div class="live-hint"><span class="dot"></span>拖动强度条即自动重绘，无需点按按钮</div>
           </div>
           <div class="param-readout mono" id="paramReadout">正在计算对应参数...</div>
         </div>
@@ -717,6 +727,7 @@
 
       <div class="status-bar mono">
         <span id="statusText">就绪：点击上方名山样例后，点击「挥毫成画 · 512×512」。</span>
+        <span id="wallTimer" class="wall-timer">请求墙钟 —</span>
       </div>
     </main>
   </div>
@@ -743,6 +754,19 @@ let uiReady = false;
 let changeId = 0;
 let rendering = false;
 let renderTimer = null;
+let livePending = false;
+let lastRenderStart = 0;
+let lastRenderKey = '';
+const LIVE_GAP_MS = 30;
+
+function renderKey() {
+  return [
+    currentStrength.toFixed(3), currentMode, String(currentStyleIdx),
+    document.getElementById('inkGrayToggle').checked ? '1' : '0',
+    document.getElementById('stepsInput').value, document.getElementById('seedInput').value,
+    uploadedFile ? `${uploadedFile.name}:${uploadedFile.size}` : (selectedPreset || ''),
+  ].join('|');
+}
 
 function scheduleStylize(delay = 180) {
   if (!uiReady || (!uploadedFile && !selectedPreset)) return;
@@ -752,6 +776,17 @@ function scheduleStylize(delay = 180) {
     renderTimer = null;
     runStylize(false);
   }, delay);
+}
+
+function liveStylize() {
+  if (!uiReady || (!uploadedFile && !selectedPreset)) return;
+  livePending = true;
+  if (rendering) return;
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(() => {
+    renderTimer = null;
+    runStylize(false);
+  }, Math.max(0, LIVE_GAP_MS - (performance.now() - lastRenderStart)));
 }
 
 function setStyleIndex(idx, auto = true) {
@@ -770,8 +805,6 @@ function setStyleIndex(idx, auto = true) {
   });
   document.getElementById('styleTitleDesc').textContent = info.title;
   document.getElementById('styleSubDesc').textContent = info.desc;
-  document.getElementById('outBadge').textContent = `${info.zh} · 512×512`;
-  document.getElementById('cmpOutLabel').textContent = `${info.zh}山水`;
   const igRow = document.getElementById('inkGrayRow');
   const igHint = document.getElementById('inkGrayHint');
   if (igRow && igHint) {
@@ -854,7 +887,7 @@ function updateKnobUI(s) {
   }
 }
 
-function setStrength(v) { updateKnobUI(v); scheduleStylize(); }
+function setStrength(v) { updateKnobUI(v); liveStylize(); }
 
 function setMode(mode) {
   if ((mode === 'ep' || mode === 'ecore') && !hasEcore) return;
@@ -889,20 +922,20 @@ function randomizeSeed() {
   svg.addEventListener('pointermove', (e) => {
     if (!dragging) return;
     updateKnobUI(startS + (startY - e.clientY) / 160);
-    scheduleStylize(250);
+    liveStylize();
   });
-  svg.addEventListener('pointerup', () => { if (dragging) scheduleStylize(); dragging = false; });
+  svg.addEventListener('pointerup', () => { if (dragging) liveStylize(); dragging = false; });
   svg.addEventListener('pointercancel', () => { dragging = false; });
   svg.addEventListener('wheel', (e) => {
     e.preventDefault();
     updateKnobUI(currentStrength + (e.deltaY < 0 ? 0.03 : -0.03));
-    scheduleStylize(250);
+    liveStylize();
   }, { passive: false });
   document.getElementById('strengthSlider').addEventListener('input', (e) => {
     updateKnobUI(parseFloat(e.target.value));
-    scheduleStylize(250);
+    liveStylize();
   });
-  document.getElementById('strengthSlider').addEventListener('change', () => scheduleStylize());
+  document.getElementById('strengthSlider').addEventListener('change', () => liveStylize());
 })();
 
 function presetCategory(p) {
@@ -978,16 +1011,6 @@ function setViewMode(mode) {
   wrap.addEventListener('pointerup', () => { sliding = false; });
 })();
 
-function clearOutput() {
-  const outImg = document.getElementById('outPreview');
-  outImg.removeAttribute('src');
-  outImg.style.display = 'none';
-  document.getElementById('outEmpty').style.display = 'block';
-  document.getElementById('outInfo').textContent = '尚未推理';
-  document.getElementById('downloadBtn').style.display = 'none';
-  if (currentViewMode === 'compare') setViewMode('side');
-}
-
 function acceptCustomFile(f) {
   if (!f || !f.type.startsWith('image/')) return;
   uploadedFile = f;
@@ -998,7 +1021,6 @@ function acceptCustomFile(f) {
   const objUrl = URL.createObjectURL(f);
   document.getElementById('srcPreview').src = objUrl;
   document.getElementById('cmpSrc').src = objUrl;
-  clearOutput();
   document.getElementById('statusText').textContent = '已载入本地照片，正在生成山水画。';
   scheduleStylize();
 }
@@ -1028,7 +1050,6 @@ function selectPreset(id, title, mtime = '') {
   const url = `/api/preset/${encodeURIComponent(id)}?v=${encodeURIComponent(mtime || Date.now())}`;
   document.getElementById('srcPreview').src = url;
   document.getElementById('cmpSrc').src = url;
-  clearOutput();
   document.getElementById('statusText').textContent = `已选入「${title}」，正在生成山水画。`;
   scheduleStylize();
 }
@@ -1054,9 +1075,12 @@ async function runStylize(manual = true) {
     renderTimer = null;
   }
   if (rendering) return;
+  livePending = false;
+  lastRenderStart = performance.now();
   const btn = document.getElementById('runBtn');
   const st = document.getElementById('statusText');
-  const box = document.getElementById('outBox');
+  const wallTimer = document.getElementById('wallTimer');
+  const outBox = document.getElementById('outBox');
   if (!uploadedFile && !selectedPreset) {
     st.textContent = '请先选择一张样例图或上传本地照片。';
     return;
@@ -1064,11 +1088,18 @@ async function runStylize(manual = true) {
   const requestId = changeId;
   const strength = currentStrength;
   const presetId = selectedPreset;
+  const key = renderKey();
+  if (!manual && key === lastRenderKey) return;
   rendering = true;
   const styleInfo = STYLE_META[currentStyleIdx];
-  btn.disabled = true;
-  box.classList.add('loading');
-  st.textContent = `正在以「${styleInfo.zh}」画风执行 512×512 山水迁移推理...`;
+  if (manual) btn.disabled = true;
+  outBox.classList.add('is-live');
+  st.textContent = `正在更新「${styleInfo.zh}」· s = ${strength.toFixed(2)}，上一张保持显示...`;
+  const startedAt = performance.now();
+  wallTimer.textContent = '请求墙钟 0.00 s';
+  const ticker = setInterval(() => {
+    wallTimer.textContent = `请求墙钟 ${((performance.now() - startedAt) / 1000).toFixed(2)} s`;
+  }, 50);
   try {
     const fd = new FormData();
     fd.append('strength', strength.toFixed(3));
@@ -1087,11 +1118,17 @@ async function runStylize(manual = true) {
     if (!resp.ok) throw new Error(data.detail || '推理失败');
     if (requestId !== changeId) return;
     const dataUrl = 'data:image/png;base64,' + data.image_b64;
+    const nextImage = new Image();
+    nextImage.src = dataUrl;
+    await nextImage.decode();
+    if (requestId !== changeId) return;
     const outImg = document.getElementById('outPreview');
     outImg.src = dataUrl;
     outImg.style.display = 'block';
     document.getElementById('cmpOut').src = dataUrl;
     document.getElementById('outEmpty').style.display = 'none';
+    document.getElementById('outBadge').textContent = `${styleInfo.zh} · 512×512`;
+    document.getElementById('cmpOutLabel').textContent = `${styleInfo.zh}山水`;
     const dl = document.getElementById('downloadBtn');
     dl.href = dataUrl;
     dl.download = `shanshui_${styleInfo.id}_${presetId || 'custom'}_s${strength.toFixed(2)}.png`;
@@ -1103,16 +1140,20 @@ async function runStylize(manual = true) {
       : `${styleInfo.zh} · τ₀=${m.tau0} · sᵥ=${m.sv} · ${m.latency_ms}ms`);
     const styleNote = m.multistyle_active ? `style=${m.style}` : `style=${m.style}(单核预览)`;
     const postNote = m.ink_postprocess === 'gray_stretch' ? ' | Ink Gray' : '';
-    st.textContent = `完成 | mode=${m.mode} | ${styleNote}${postNote} | 512×512 | ${m.latency_ms} ms | 峰值显存 ${m.peak_vram_gb} GB`;
+    const wallMs = performance.now() - startedAt;
+    wallTimer.textContent = `请求墙钟 ${(wallMs / 1000).toFixed(2)} s · 推理 ${m.latency_ms} ms`;
+    st.textContent = `完成 | mode=${m.mode} | ${styleNote}${postNote} | 512×512 | 峰值显存 ${m.peak_vram_gb} GB`;
+    lastRenderKey = key;
   } catch (err) {
+    livePending = false;
     if (requestId === changeId) st.textContent = '出错: ' + err.message;
   } finally {
+    clearInterval(ticker);
     rendering = false;
-    if (requestId !== changeId && !renderTimer) runStylize(false);
-    if (requestId === changeId) {
-      box.classList.remove('loading');
-      btn.disabled = false;
-    }
+    outBox.classList.remove('is-live');
+    if (livePending) liveStylize();
+    else if (requestId !== changeId && !renderTimer) runStylize(false);
+    btn.disabled = false;
   }
 }
 

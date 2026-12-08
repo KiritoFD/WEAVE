@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "run_name": "C2_full_seed44",
+  "cores": [
+    "E"
+  ],
+  "device": "cuda:0",
+  "output_dir": "runs/ablation_architecture_training_20261207",
+  "evaluate": false,
+  "scratch": true,
+  "seed": 44,
+  "shared_init_dir": "runs/ablation_architecture_training_20261207/init_c2_unet_seed44",
+  "e": {
+    "updates": 2800,
+    "batch_size": 96,
+    "micro": 32,
+    "pixel_micro": 4,
+    "disable_patch_swd": false,
+    "disable_moment_matching": false,
+    "disable_gss": false,
+    "disable_lcn": false,
+    "include_gan_discriminator": true,
+    "include_vgg_discriminator": true,
+    "include_cnx_discriminator": true,
+    "checkpoint_interval": 200,
+    "ema_weights": [
+      "fixed_990",
+      "fixed_992",
+      "fixed_994",
+      "fixed_996",
+      "fixed_998",
+      "ramp_998"
+    ],
+    "paired_rng": true,
+    "architecture": "unet",
+    "source_gate_mode": "release",
+    "spatial_route": true
+  },
+  "assets": {
+    "convnext": "@weights/convnext_tiny-983f1562.pth",
+    "vgg16": "@weights/vgg16-397923af.pth",
+    "s10": "deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt"
+  }
+}

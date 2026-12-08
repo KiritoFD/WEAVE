@@ -74,7 +74,9 @@ def main() -> None:
         execution = 'STOPPED_NEEDS_INSPECTION'
         if remote['workers']:
             execution = 'RUNNING'
-        elif remote['queue_status'].startswith('DONE') and complete == 177 and summary_count == 6:
+        elif complete == 177 and summary_count == 6 and len(remote['eval_files']) == 177 and (
+                remote['queue_status'].startswith('DONE')
+                or 'PHASE A CONTROLLER DONE' in remote['log_tail']):
             execution = 'QUEUE_DONE_NEEDS_ACCEPTANCE'
         elif remote['tmux_exit'] == 0:
             execution = 'TMUX_ALIVE_NEEDS_INSPECTION'

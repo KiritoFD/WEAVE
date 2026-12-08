@@ -1,0 +1,66 @@
+\documentclass[UTF8,zihao=-4,a4paper,fontset=fandol]{ctexart}
+\usepackage[left=18mm,right=18mm,top=20mm,bottom=21mm,footskip=10mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx,booktabs,tabularx,array,float,xcolor,cite,url,placeins}
+\usepackage[font=small,labelfont=bf,labelsep=quad]{caption}
+\usepackage[hidelinks,unicode]{hyperref}
+
+\hypersetup{pdftitle={CLEAVE：基于选择性信息过滤与双核 E/P 传输的高效实时画风迁移}}
+\ctexset{section={format=\Large\bfseries,beforeskip=1.3ex,afterskip=.65ex},
+  subsection={format=\large\bfseries,beforeskip=1.1ex,afterskip=.45ex}}
+\setlength{\parskip}{.25ex}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{11pt plus 2pt minus 2pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\emergencystretch=1.5em
+\raggedbottom
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries CLEAVE：基于选择性信息过滤与\\[1mm]双核 E/P 传输的高效实时画风迁移\par}
+\vspace{2mm}
+{\small 匿名稿}
+\end{center}
+\begin{abstract}
+潜空间画风迁移同时受条件特征的源画风泄漏、高噪声起点的轨迹源锁定和解码器的自然纹理偏置制约。本文提出 CLEAVE，将目标画派先验离线固化，并在条件、轨迹与解码三个位置实施选择性信息过滤。首先，基于灰度 ConvNeXt 特征的 Stiefel 极分解商约束空间中心化二阶 Gram 矩阵。在五画派探针上，Gram 分类准确率由 91.33\% 降至 20.67\%，接近 20\% 的随机水平，空间布局探针准确率为 76.33\%。其次，11.13M 参数的 E-Core 以单次网络评估完成高保真编辑。强重绘使用 E-Core 草稿，经无学习参数的 A3 校准后交由 44.54M 参数的 P-Core。在固定 P-Core 的起点消融中，E 草稿相对色度匹配的源起点使目标画派 Top-1 提升 49.00 个百分点。最后，10.66M 参数的 S10B 解码器对相同潜变量带来 7.33--12.17 个百分点的目标分类增益，独立解码吞吐提高至原版的 3.43 倍。闭集系统在推理时仅需源图和目标画派标签，生成与解码合计 66.33M 参数。WikiArt Cross600 上，平衡至强重绘档取得 57.83\%--91.17\% 的 CSD Top-1，在 DINO-C 为 0.6113 时较 StyleGallery 高 10.02 个百分点。RTX 4090 的常驻批量吞吐分别为 33.1 张/秒和 14.3 张/秒。以相同框架独立训练的中国山水模型在 450 项留出任务上达到 90.22\% 的三分类 Top-1。
+
+\smallskip
+\noindent\textbf{关键词}\quad 画风迁移，选择性信息过滤，流匹配，Stiefel 极分解，解码器剪枝
+\end{abstract}
+
+% Keep the reference numbering consistent with the English ICME manuscript.
+\nocite{chung2024style,gao2024styleshot,he2026stylegallery,seedream2025,deng2022stytr2,hong2023aespa,park2020cut,liu2024samam,afifi2021histogan,gatys2016image,simonyan2014vgg,huang2017arbitrary,li2017universal,kwon2024aesfa,liu2024samst,lipman2022flow,liu2022rectified,chadebec2025lbm,kim2024latentsb,meng2021sdedit,sadat2024litevae,lin2023favae,molchanov2019importance,somepalli2024csd,oquab2023dinov2,radford2021clip,zhang2018unreasonable}
+
+\section{引言}
+从相同源图出发，强画风重绘需要改变局部纹理、用色与区域组织，同时维持场景的主要几何关系。在线参考扩散方法擅长利用实例画法，但每次推理需处理参考图并执行多轮反演或生成\cite{chung2024style,gao2024styleshot,he2026stylegallery,seedream2025}。前馈方法显著缩短推理时间，目标画派识别与源内容保持之间仍有明显取舍\cite{deng2022stytr2,hong2023aespa,park2020cut,liu2024samam,afifi2021histogan}。图~\ref{fig:frontier}报告了三者在统一基准下的关系。
+
+单纯扩容揭示了这一困难的轨迹成因。在单核自配对流中，将参数量由 0.13M 增至 34.2M，在纯噪声生成端将 Top-1 从 20.0\% 提至 49.3\%，在 $\tau_0=0.7$ 的编辑端却从 10.67\% 降至 6.67\%，且约 59\% 的结果仍被识别为源画派。结合条件探针与固定潜变量的解码对照，我们将系统误差定位到三个环节：空间特征的二阶统计携带源画派信号，自配对轨迹及高分辨率跳跃连接强化源图锚定，全容量解码器将一部分风格化响应还原为高频自然纹理。
+
+CLEAVE 分别处理这三类误差。条件过滤用 Stiefel 极分解商保留归一化空间结构，并以每画派八个离线子原型吸收目标风格的类内变化。轨迹过滤用 E-Core 建立目标方向，以解析 A3 调整亮度和色度统计，再由 P-Core 在粗尺度结构控制下执行重绘。解码过滤用剪枝与恢复训练构建 S10B，改变从潜变量到图像的频率响应。第~\ref{sec:experiments}节通过固定起点协议、匹配内容比较及固定潜变量解码验证各环节的作用。
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{../icme2027/figures/fig1_cleave_pareto.pdf}
+\caption{WikiArt Cross600 的质量与速度前沿。左图和中图分别以 DINO-C 为内容轴，比较 CSD Top-1 和 DINO-S。右图按原图协议给出热启动延迟和内容、风格联合得分。常驻测速与比较分母见表~\ref{tab:main}和第~\ref{sec:efficiency}节。}
+\label{fig:frontier}
+\end{figure}
+
+\section{相关工作}
+\textbf{前馈画风迁移。} 神经画风迁移将深层特征的 Gram 统计用于纹理匹配\cite{gatys2016image,simonyan2014vgg}。AdaIN 和 WCT 在推理阶段变换特征统计\cite{huang2017arbitrary,li2017universal}。StyTr$^2$ 与 AesPA-Net 通过空间注意和特征适配提高迁移能力\cite{deng2022stytr2,hong2023aespa,kwon2024aesfa}。对比翻译、颜色直方图及状态空间模型进一步覆盖无配对映射和轻量部署\cite{park2020cut,afifi2021histogan,liu2024samam,liu2024samst}。
+
+\textbf{扩散画风迁移与潜空间传输。} StyleID、StyleShot 和 StyleGallery 使用扩散模型的注意力注入、参考编码或语义区域匹配\cite{chung2024style,gao2024styleshot,he2026stylegallery}。流匹配、整流流和潜空间桥缩短积分路径\cite{lipman2022flow,liu2022rectified,chadebec2025lbm,kim2024latentsb}。从含源图信号的中间噪声状态起步可保留结构\cite{meng2021sdedit}，其高 $\tau_0$ 区间在自配对训练下容易落入源邻域。本文在积分前引入具备目标方向的草稿，并限制重绘阶段的高分辨率源条件。
+
+\textbf{紧凑解码。} 潜空间自编码器压缩研究主要优化自然图像重建和部署开销\cite{sadat2024litevae,lin2023favae,molchanov2019importance}。本文将生成潜变量固定后替换解码器，直接测量不同容量下的频带响应与目标画派命中。
+
+\input{cleave_cn/method}
+\input{cleave_cn/experiments}
+\input{cleave_cn/generalization}
+\input{cleave_cn/efficiency}
+
+\section{结论}
+CLEAVE 在条件侧限制二阶源风格信号，在轨迹侧将单步草稿与高强度重绘分工，在解码侧通过紧凑网络调整纹理响应。三类受控实验分别支持结构约束、目标方向初始化与固定潜变量解码的贡献。闭集方法的优势集中在离线预置画派条件下的质量与速度前沿。开放参考评测仍显示同参考实例相似度和内容保持存在改进空间。山水重训结果表明该架构能够迁移至新的画派集合，图像层面的外部比较仍以所展示的配对样例为范围。
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}
