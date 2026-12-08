@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate ICME 2027 figures:
-  1. fig1_cleave_pareto.{pdf,png,svg}: Cross600 Pareto comparison (E-Core active range lambda >= 0.40)
+  1. fig1_cleave_pareto.{pdf,png,svg}: All750 Pareto comparison (E-Core active range lambda >= 0.40)
   2. fig2_mechanistic_evidence.{pdf,png,svg}: Four-group controlled mechanistic ablations
 """
 from __future__ import annotations
@@ -114,10 +114,10 @@ def _place_labels(figure, axes):
                                           "shrinkB": 5}, zorder=4)
 
 
-def plot_fig1_cross600_pareto() -> None:
-    """Cross600 Pareto triptych excluding trivial near-identity E l=0.25."""
+def plot_fig1_all750_pareto() -> None:
+    """All750 Pareto triptych excluding trivial near-identity E l=0.25."""
     data = json.loads(COMP_JSON.read_text(encoding="utf-8"))
-    scope = "cross600"
+    scope = "all750"
     ours_raw = []
     for p in data["ours"]:
         # Exclude trivial near-identity lambda=0.25 so curves stay cleanly focused on active stylization
@@ -133,8 +133,8 @@ def plot_fig1_cross600_pareto() -> None:
 
     fig, axes = plt.subplots(1, 3, figsize=(15.4, 4.45), facecolor=BG)
     layout = (
-        ("dc", "ds", "DINO-C (Content) ↑", "DINO-S (Style) ↑", "(a) Cross600 Content vs. Style Similarity"),
-        ("dc", "t1", "DINO-C (Content) ↑", "CSD Top-1 (%) ↑", "(b) Cross600 Content vs. Style Specificity"),
+        ("dc", "ds", "DINO-C (Content) ↑", "DINO-S (Style) ↑", "(a) All750 Content vs. Style Similarity"),
+        ("dc", "t1", "DINO-C (Content) ↑", "CSD Top-1 (%) ↑", "(b) All750 Content vs. Style Specificity"),
         ("ips", "slog", "Throughput (img/s, log) ↑", "Balanced Log-Composite ↑", "(c) Speed vs. Balanced Quality"),
     )
     core_colors = {"P": FINAL_GRN, "E": TEAL}
@@ -170,18 +170,14 @@ def plot_fig1_cross600_pareto() -> None:
 
         if panel < 2:
             if panel == 0:
-                ax.axhline(0.3633, color=CRIMSON, lw=1.05, ls=(0, (5, 3)), alpha=0.78, zorder=2)
-                ax.annotate("Identity floor 0.363", xy=(0.98, 0.3633), xycoords=("axes fraction", "data"),
+                ax.axhline(0.4116, color=CRIMSON, lw=1.05, ls=(0, (5, 3)), alpha=0.78, zorder=2)
+                ax.annotate("Identity floor 0.412", xy=(0.98, 0.4116), xycoords=("axes fraction", "data"),
                             xytext=(-2, 4), textcoords="offset points", ha="right", fontsize=7.1, color=CRIMSON)
             else:
-                ax.axhline(0.5, color=CRIMSON, lw=1.05, ls=(0, (5, 3)), alpha=0.78, zorder=2)
-                ax.annotate("Identity floor 0.50%", xy=(0.45, 0.5), xycoords=("data", "data"),
+                ax.axhline(20.0, color=CRIMSON, lw=1.05, ls=(0, (5, 3)), alpha=0.78, zorder=2)
+                ax.annotate("Identity floor 20.0%", xy=(0.45, 20.0), xycoords=("data", "data"),
                             xytext=(0, 4), textcoords="offset points", ha="center", va="bottom",
                             fontsize=7.1, color=CRIMSON)
-            ax.axvline(0.2190, color=CRIMSON, lw=1.05, ls=(0, (5, 3)), alpha=0.78, zorder=2)
-            ax.annotate("Target-copy .219", xy=(0.2190, 0.84), xycoords=("data", "axes fraction"),
-                        xytext=(4, -2), textcoords="offset points", rotation=90, va="top",
-                        fontsize=7.0, color=CRIMSON)
 
         for p in avail:
             is_sg = p["name"] == "StyleGallery"
@@ -192,7 +188,7 @@ def plot_fig1_cross600_pareto() -> None:
                        marker="*" if is_sg else "D" if (is_seed or is_qwen) else "s",
                        facecolors=col, edgecolors=col, linewidths=0.7, zorder=5)
             lbl = "AesPA-Net" if p["name"] == "AesPA" else p["name"]
-            if p["n"] != 600:
+            if p["n"] != 750:
                 lbl += "†"
             if lbl == "Qwen-Image-2.1-Turbo":
                 lbl = "Qwen-Img-2.1T"
@@ -217,7 +213,7 @@ def plot_fig1_cross600_pareto() -> None:
                         ha=ha, fontsize=7.7, color=col, fontweight="bold" if is_sg else "normal")
 
         if panel == 2:
-            idt_slog = float(np.log(1.0) + 0.5 * (np.log(0.3633) + np.log(0.005)))
+            idt_slog = float(np.log(1.0) + 0.5 * (np.log(0.4116) + np.log(0.20)))
             ax.axhline(idt_slog, color=CRIMSON, lw=1.05, ls=(0, (5, 3)), alpha=0.75, zorder=2)
             ax.annotate(f"Identity {idt_slog:.2f}", xy=(0.74, idt_slog), xycoords=("axes fraction", "data"),
                         xytext=(-2, 3), textcoords="offset points", ha="right", va="bottom",
@@ -264,8 +260,8 @@ def plot_fig1_cross600_pareto() -> None:
             ax.set_xlim(*_auto_bounds(all_x, log=True, pad_lo=0.07, pad_hi=0.10))
             ax.set_ylim(*_auto_bounds(all_y, log=False, pad_lo=0.08, pad_hi=0.16))
         else:
-            all_x = [p[xkey] for p in avail] + [p[xkey] for p in ours_raw] + [0.2190]
-            all_y = [p[ykey] for p in avail] + [p[ykey] for p in ours_raw] + ([0.3633] if panel == 0 else [0.5])
+            all_x = [p[xkey] for p in avail] + [p[xkey] for p in ours_raw]
+            all_y = [p[ykey] for p in avail] + [p[ykey] for p in ours_raw] + ([0.4116] if panel == 0 else [20.0])
             ax.set_xlim(*_auto_bounds(all_x, log=False, pad_lo=0.05, pad_hi=0.06))
             ax.set_ylim(*_auto_bounds(all_y, log=False, pad_lo=0.07, pad_hi=0.16))
         if off_scale:
@@ -285,7 +281,7 @@ def plot_fig1_cross600_pareto() -> None:
     axes[0].legend(handles=handles, ncol=1, loc="lower left", bbox_to_anchor=(0.14, 0.04),
                    frameon=True, facecolor="white", framealpha=0.92, edgecolor="#e2e8f0",
                    fontsize=7.2, handlelength=1.7)
-    axes[1].text(0.025, 0.02, "† StyleShot 596/600 · Seedream 576/600 (pre-baked vs. open-ref)",
+    axes[1].text(0.025, 0.02, "† StyleShot 745/750 · Seedream 720/750",
                  transform=axes[1].transAxes, fontsize=6.9, color="#475569")
     axes[2].text(0.025, 0.02, "Warm RTX 4090 (ours) vs. reported baseline speeds",
                  transform=axes[2].transAxes, fontsize=6.9, color="#475569")
@@ -394,5 +390,5 @@ def plot_fig2_mechanistic_evidence() -> None:
 
 
 if __name__ == "__main__":
-    plot_fig1_cross600_pareto()
+    plot_fig1_all750_pareto()
     plot_fig2_mechanistic_evidence()
