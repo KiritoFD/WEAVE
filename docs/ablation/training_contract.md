@@ -1,5 +1,9 @@
 # B/C训练合同与恢复记录
 
+> **11:35 最新合同**：`ssh 3060`→`Administrator@127.0.0.1:42`已实测。batch32 seed42 B1/B2 的40/30个工作点、30000/22500逐任务评分已回收CPU验收；seed43 B1真实生成，B2等待，seed44 B1/B2完成CPU预检并依次等待。四个新release源码1259、裁判24文件SHA及各checkpoint请求锁定；同卡GPU独占、上游DONE与失败门保持。4090 P V4首臂已3500/TRAINED，外部控制器修复JSON/dataclass合同复核后复用该臂并继续SWD-off；训练源码/配置未改，V4双图分块SWD不得混作旧pooled-six同合同对照。详细证据见[进度](progress.md)和[小batch E指标](metrics_small_batch_e_seed42.md)。
+
+> **11:17 连接更新**：本机 `ssh 3060` 已配置为 `Administrator@127.0.0.1:42` 并实测登录预期主机。小batch seed42 B1/B2 远端队列 DONE，分别40/30份 `eval.json`、30000/22500张PNG；逐任务验收与回收仍需执行。下方 11:12 的连接失败为历史观察。
+
 > **11:12 P 队列更新**：E21 的后续 P 初次 V2 索引错误、V3 六图 S10 反向 OOM，失败记录保留。独立 V4 release `/root/Workspace/WEAVE_ABLATION_SMALL_BATCH_P_V4_20261208` 通过 check 和两步 smoke，10:50:09 开始 12 臂串行训练；`B3_full_seed42` 于 11:11 到 2800/3500，尚无 P 臂完成验收。V4 固定 batch64/micro16、3500更新和每卡至少4GiB空闲；SWD 的六张选图改为最多两张分块、每块按选图数加权反传。由于排序/投影损失在合并样本前后不线性，该统计不等于 pooled-six；所有 V4 臂使用同一实现，旧 pooled-six 实验不得与 V4 作严格同合同差值。推理服务与活动 release 保留。3060 连接失败，当前状态未核验。
 
 > **02:50执行更新**：旧batch96seed42 B1/B2共70点评分已回收验收；新batch32 seed42 14权重70点评测已在3060独立release和tmux串行运行，新增外部独占GPU lease，不改冻结模型/裁判/精度。路径、CPU导出绑定、worker及ETA见[当前进度](progress.md)，科学合同新旧分列。

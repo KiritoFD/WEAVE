@@ -1,10 +1,11 @@
-"""Plot accepted phase-A points beside public and historical quality references."""
+"""Plot accepted ablation points beside public and historical quality references."""
 from __future__ import annotations
 
 import hashlib
 import html
 import json
 from pathlib import Path
+import sys
 
 
 def render(namespace: dict, path: Path) -> None:
@@ -16,11 +17,21 @@ def render(namespace: dict, path: Path) -> None:
 
     report = json.loads(path.read_text(encoding='utf-8'))
     repo, output = namespace['REPO'], namespace['FIG_DIR']
+    trained = []
+    for position, argument in enumerate(sys.argv):
+        if argument != '--trained-results':
+            continue
+        trained_report = json.loads(Path(sys.argv[position + 1]).read_text(encoding='utf-8'))
+        assert trained_report['status'] == 'verified'
+        assert len(trained_report['points']) == trained_report['verified_arms']
+        trained.extend(trained_report['points'])
     tasks = json.loads((repo / 'eval_protocol/tasks_750.json').read_text(encoding='utf-8'))['tasks']
-    for point in report['points']:
+    for point in report['points'] + trained:
         source = repo / point['eval_source']
         assert hashlib.sha256(source.read_bytes()).hexdigest() == point['eval_sha256'], source
         check_eval(source, tasks)
+        if point in trained:
+            assert hashlib.sha256(source.with_name('meta.json').read_bytes()).hexdigest() == point['meta_sha256']
     references = json.loads((repo / 'docs/presentation/figures/pareto_points.json').read_text(encoding='utf-8'))['cross600']
     def coordinates(rows):
         return [{'label': p['name'], 'dc': p['dino_c'], 'ds': p['dino_s'], 't1': p['target_top1_percent']} for p in rows]
@@ -30,6 +41,18 @@ def render(namespace: dict, path: Path) -> None:
               ('Commercial / other references', other, '#d97706', '^'),
               ('Historical E/P (separate contract)', coordinates(references['ours']), '#059669', 'o'),
               (f"Phase A: {len(report['points'])}/177 arms verified", report['points'], '#7c3aed', '*')]
+    for family, weight, color, markers in (
+            ('B1', 'online', '#2563eb', ('D', 'o')),
+            ('B1', 'fixed_994', '#dc2626', ('v', 's')),
+            ('B2', 'online', '#0891b2', ('P', '^')),
+            ('B2', 'fixed_994', '#c026d3', ('X', '*'))):
+        for batch, marker in zip((96, 32), markers):
+            points = [p for p in trained if p['checkpoint']['name'].startswith(family + '_')
+                      and p['checkpoint']['weight_type'] == weight
+                      and p['training_request']['e']['batch_size'] == batch]
+            if points:
+                assert all(p['checkpoint']['seed'] == 42 for p in points)
+                groups.append((f'{family} seed42 / batch{batch} / {weight} ({len(points)} pts)', points, color, marker))
     static, axes = plt.subplots(1, 2, figsize=(13, 5))
     interactive = make_subplots(rows=1, cols=2, subplot_titles=('Content vs style', 'Content vs target accuracy'))
     for label, points, color, marker in groups:
@@ -47,18 +70,18 @@ def render(namespace: dict, path: Path) -> None:
             axis.grid(alpha=.25)
             interactive.update_xaxes(title_text='DINO-C ↑', row=1, col=column)
             interactive.update_yaxes(title_text=ylabel, row=1, col=column)
-    axes[0].legend(fontsize=8)
-    static.suptitle('RTX 3060 phase A / full Test750; Cross600 coordinates; Same150 validated separately')
-    static.tight_layout()
-    interactive.update_layout(template='plotly_white', title='3060 phase A: verified full750 arms, partial matrix', height=550)
+    static.legend(*axes[0].get_legend_handles_labels(), loc='lower center', ncol=4, fontsize=7)
+    static.suptitle('RTX 3060 full Test750 ablations; Cross600 coordinates; Same150 validated separately')
+    static.tight_layout(rect=(0, .14, 1, .94))
+    interactive.update_layout(template='plotly_white', title=f"3060 accepted ablations: A {len(report['points'])}/177 + trained B1/B2 {len(trained)} points; total {len(report['points']) + len(trained)}", height=600)
     output.mkdir(parents=True, exist_ok=True)
-    caption = 'Measured points only. Dashed lines join non-dominated observations within each group; they are not interpolated outcomes. No independent Holdout or training-seed uncertainty was measured in this phase. Timing is omitted because generation wall time is not an inference benchmark.'
+    caption = 'Measured points only. Dashed lines join non-dominated observations within each group; they are not interpolated outcomes. Historical, phase-A, batch96 and batch32 trained B1/B2 contracts remain separate. Trained results have one training seed (42), online and EMA .994; no independent Holdout or three-seed summary is included. Timing is omitted because generation wall time is not an inference benchmark.'
     for destination in (output, repo / 'docs/ablation/figures'):
         destination.mkdir(parents=True, exist_ok=True)
-        stem = 'cleave_pareto_latest' if destination == output else 'phase_a_verified'
+        stem = 'cleave_pareto_latest' if destination == output else ('ablation_verified' if trained else 'phase_a_verified')
         static.savefig(destination / f'{stem}.svg')
         static.savefig(destination / f'{stem}.png', dpi=160)
         document = interactive.to_html(include_plotlyjs=True, full_html=True)
         (destination / f'{stem}.html').write_text(document.replace('</body>', '<p>' + html.escape(caption) + '</p></body>'), encoding='utf-8')
     plt.close(static)
-    print(f"Wrote phase-A SVG/PNG/interactive HTML: {len(report['points'])} verified arms")
+    print(f"Wrote SVG/PNG/interactive HTML: A {len(report['points'])} arms, trained B1/B2 {len(trained)} points")

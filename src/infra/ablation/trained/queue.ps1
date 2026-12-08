@@ -14,6 +14,8 @@ while ($WaitForRelease) {
     'WAIT_FOR_UPSTREAM ' + (Get-Date -Format o) | Set-Content -LiteralPath "$release\logs\queue.status" -Encoding UTF8
     Start-Sleep -Seconds 30
 }
+$gpuLease = [IO.File]::Open('E:\WEAVE_ABLATION\maintenance\trained_gpu.lock',
+    [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
 $workers = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'python.exe' })
 if ($workers.Count) { throw 'A Python worker exists; do not duplicate GPU work' }
 $uuid = & nvidia-smi --query-gpu=uuid --format=csv,noheader
@@ -46,4 +48,5 @@ foreach ($mode in @('generate','score')) {
         }
     }
 }
+$gpuLease.Dispose()
 'TRAINED_E_TEST750_DONE ' + (Get-Date -Format o) | Set-Content -LiteralPath "$release\logs\queue.status" -Encoding UTF8
