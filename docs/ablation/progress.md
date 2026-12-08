@@ -1,5 +1,36 @@
 # CLEAVE 消融进度
 
+## 2026-12-08 14:40 128 新序列实验盘点与排队
+
+对 `128plan.md` 逐条核对后，**可零重训直接排队**、**需先建代码/资产**、**当前无法执行** 三类分开：
+
+| 128 计划项 | 需要的实验 | 状态 |
+|---|---|---|
+| `K=1` 类均值 vs `K=8` 场景路由 | Artist-Holdout-750 上 `a2_k1_s100/s150` vs `a2_k8_s100/s150` | **已排队**（holdout release，等 B2:44 DONE） |
+| `lscale=0`（2 分支语义）不崩构图 | Holdout `a4_no_struct_s100/s125` + `base_p_s100/s125` | **已排队** |
+| 去掉 `rescale_phi` / 3B 分支 | Holdout `a4_no_phi_s150`、`a4_3b_nowsp_s150` | **已排队** |
+| 删 E `Patch-SWD`、`CNX 判别器`、`LCN loss` | B2 seed43/44 的 vgg_only / cnx_only / lcn_off 训练后 Test750 | **运行中**（B2:43 评分 10/30，B2:44 排队） |
+| 删原型 `Oklab 27D` | `a2_no_oklab_*`（A177 已测）+ Holdout 可选 | 推理侧已有；训练侧不需要重训 |
+| 删 E `0.12λε` 噪声通道 | 训练臂 `noise_scale=0`（2800 步）+ 其 Test750 | **需先加配置字段**，见下 |
+| 删 `SpatialRoutedResBlock` / `0.35λ` 色度预热 | `spatial_route=false`（配置已存在）+ `chroma_scale=0`（需加字段） | 同上 |
+| **P 前向 28→14 次（“2× 提速”）** | 需实现真正的 2 分支 P 轨迹 | **当前不能直接测**：见下方“关键发现” |
+
+**关键发现（必须先纠正 128 计划的一处误读）**：现有消融的 `cfg_mode` 只改速度场组合，`integrate_ablation` 仍然每步跑 4 个条件副本（`chunk(4,0)`），因此 `a4_no_struct` / `a4_2b_joint` 的**质量读数成立，但“调用从 28 砍到 14、提速 2×”尚未实现**。要验证该提速必须新增 2 条件 `prepare_traj` + 2 路 `combine` 的推理路径，并重测质量与耗时；这属于新代码，不是“10 分钟验证”。
+
+**E 训练臂的前置条件**：`src/train/config.py::ECoreConfig` 目前只暴露 `architecture / source_gate_mode / spatial_route`，没有 `chroma_scale`、`noise_scale`；`build_e_architecture()` 也不接受这两个参数。要跑 `no_noise` / `no_chroma` 必须：加 2 个字段并透传到模型构造 → CPU `--check` → 2 步 CUDA smoke → 4 条 2800 步训练臂 → 各自 Test750 评测。
+
+**资产核对（3060）**：`ccf_pool_cache`(1.4G)、`cnx_stiefel_cache`(1.1G)、`pool_V22_clean`(469M)、`vgg16`、`s10 decoder`、`test750_struct` 均在；**缺** `convnext_tiny-983f1562.pth`（4090 有，110MB 可传）与 `pool_C.pt`（P Pool C 15% 需要）。Shan-shui 三画派 bank/checkpoint 不在 3060，K1 跨域复验需先从 4090 复制。
+
+**整体 ETA（3060 单卡串行，按当前实测速率）**：
+1. B2:43 → B1:44 → B2:44 评测：约 12-14 分钟/请求，剩余 20 请求 ≈ **4.5 h**，约 18:50 结束；
+2. Holdout 11 臂 × 750：约 2.6 h → 约 **21:30**；
+3. 2 分支 P 路径实现 + 质量/耗时对照：代码 1-2 h，实验 0.5 h → **次日上午**；
+4. E 简化训练臂（noise / chroma / route / 组合极简）4 × 2800 步：按 3060 约 1.2-1.8 h/臂 → **6-7 h**，加各自 Test750（≈40 min/臂）→ **约 11 h**；
+5. Shan-shui K1 vs K8：资产复制 + 450 任务 × 2 臂 ≈ **1.5 h**。
+
+**P seed44 训练**：4090 上 batch64/micro16 峰值 11.79 GiB，3060 12 GB 需降 micro；且缺 `pool_C.pt`。属于新微批合同（V5），不与 V4 混算，排在 1-5 之后。
+
+
 ## 2026-12-08 14:20 转入 3060 单卡执行，4090 停算只读
 
 用户指令：停掉现有实验、直接进 128 新序列；本轮目标改为**全部消融在 3060 上完成**，4090 仅允许读文件、**禁止任何 GPU 计算**，两个推理服务保留。
