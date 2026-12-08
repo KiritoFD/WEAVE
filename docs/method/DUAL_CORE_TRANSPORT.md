@@ -16,4 +16,4 @@ E-only 路径执行一次 E-Core，跳过 P。重绘路径执行 E、零参数 A
 
 在 \(\lambda=.60\) 附近，E+A3 输出与 P 路径输出的 latent RMSE 为 .1935，而 P 内相邻测点约 .033–.088。E 路径与重绘路径的转换因此具有离散跳变，不能宣称全强度无缝连续。容量控制显示 P 从 22.29M 增至 44.54M 可提高该配方的强风格区目标识别，但 58.04M 共享单流对照并未匹配 E 的训练目标，所以证据支持“当前已测专门化方案”，而不是所有共享架构都不可能达到。
 
-当前路径、参数、强度定义与调用统计见[系统与复现合同](../performance-final/03_SYSTEM_AND_REPRODUCTION.md)。起点消融、共享模型限制和 R3 析因见[证据台账](../CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)与[R3 论文改写审查](../CLEAVE_PAPER_REVIEW_R3/02_PAPER_REWRITE.md)。
+当前路径、参数、强度定义与调用统计见[系统与复现合同](../system/final/03_SYSTEM_AND_REPRODUCTION.md)。起点消融、共享模型限制和 R3 析因见[证据台账](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)与[R3 论文改写审查](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/02_PAPER_REWRITE.md)。

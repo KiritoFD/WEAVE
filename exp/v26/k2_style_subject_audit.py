@@ -14,7 +14,7 @@ K2-C CSD 题材偏置: CLIP zero-shot 为 750 源图打题材标签 (person/land
      关联 → 题材 × 目标画派 Top-1 表 (C2nt t45 与 O3 t45, 如存在).
 
 产出: runs/v26/gpu4090/k2_style_subject_audit.json
-     + docs/v26/4090/K2_STYLE_LOSS_AND_SUBJECT_AUDIT.md
+     + docs/archive/historical/versions/v26/4090/K2_STYLE_LOSS_AND_SUBJECT_AUDIT.md
 
 用法 (4090):  python -m exp.v26.k2_style_subject_audit --pool ../pseudo_gt_24h/orig_mean_fp16
 """
@@ -37,7 +37,7 @@ from exp.v26.dynamic_style_swd import DynamicSWD, swd_distance_matrix
 from exp.v25.mechanism_c import cosine_distance_loss, make_train_feature_fn
 from src.utils import decode_s10, load_s10_decoder
 
-REPORT_MD = ROOT / "docs/v26/4090/K2_STYLE_LOSS_AND_SUBJECT_AUDIT.md"
+REPORT_MD = ROOT / "docs/archive/historical/versions/v26/4090/K2_STYLE_LOSS_AND_SUBJECT_AUDIT.md"
 N_PER_STYLE = 40
 N_GRAD = 32
 SUBJECT_PROMPTS = {

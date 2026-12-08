@@ -182,7 +182,7 @@ def run():
         take = lambda rows: [r for r in rows if r["task_id"] in selected]
         result["splits"][split] = equal_content(
             {name: take(rows) for name, rows in arms.items()}, take(baseline), chosen, order=ARMS)
-    write(ROOT / "docs/CLEAVE_PAPER_REVIEW_R3/evidence/b2_equal_content_instance.json", result)
+    write(ROOT / "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/b2_equal_content_instance.json", result)
     print({split: {"n": q["n"], "valid_draws": q["valid_draws"], "point": q["point"]}
            for split, q in result["splits"].items()}, flush=True)
     return result

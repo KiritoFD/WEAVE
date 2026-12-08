@@ -119,7 +119,7 @@ Reference E 最后 delta 没有 tanh/硬裁剪，虽然 λ与输入门控有边�
 | 步数/积分器 | 优先复用已验证的6步/部署加速档 | 闭集首步 midpoint，6步为7次批量调用；One-shot Euler首步+AB2为6次，不能混算 NFE |
 | gamma/layout | 作为结构保持控制，需固定其他项 | 不和新增训练条件一起盲扫 |
 
-闭集 P6 已比较 ws×.8/1.2、wc×.8/1.2、dtau±.05、4/6/8步；当前锁定 ws×1、wc×1.2、dtau−.05、6名义步、A3(1,1)。校准中8步的 S 增益仅约 .0007、Top-1还下降 .50pp，不值得默认增加步数。不要重跑同一大网格，见 [P6 原始报告](../../../archive/historical/v35/data/p6_hyper_report.json)。
+闭集 P6 已比较 ws×.8/1.2、wc×.8/1.2、dtau±.05、4/6/8步；当前锁定 ws×1、wc×1.2、dtau−.05、6名义步、A3(1,1)。校准中8步的 S 增益仅约 .0007、Top-1还下降 .50pp，不值得默认增加步数。不要重跑同一大网格，见 [P6 原始报告](../../../archive/README.md)。
 
 One-shot 已做 I0/I1/I2 与 wj=2.8/3.2/3.8 的 Seen-Dev 校准。后续若确有配方变化，只围绕冻结点做局部比较，不能拿 test750 反复选最优超参数。[One-shot 推理与校准](../../../../exp/v36_art_foundation/eval_v36.py)
 
@@ -220,6 +220,6 @@ Style MLP 单列为932,608参数，不包含在 One-shot P 的45,217,140中。2D
 - **[M2]** 作者仓库：[KellerJordan/Muon — muon.py](https://github.com/KellerJordan/Muon/blob/master/muon.py)。卷积展平、矩阵缩放、辅助AdamW和decay实现。`master`会变化，真正实验时须锁定commit。
 - **[M3]** [PyTorch 2.11 `torch.optim.Muon`](https://docs.pytorch.org/docs/2.11/generated/torch.optim.Muon.html)。2D参数限制、momentum/ns_steps与LR缩放选项；不假定其他版本行为一致。
 - **[M4]** [Scaling Muon for Diffusion Transformers](https://arxiv.org/abs/2608.20818v3)。扩散Transformer方向的一手研究，用于说明存在生成模型证据；不把其结果直接套用卷积CLEAVE。
-- 闭集：[E-Core](../../../e-core/README.md)、[P-Core](../../../p-core/README.md)、[P5时长](../../../archive/historical/v35/data/p5_duration_report.json)、[P6推理超参数](../../../archive/historical/v35/data/p6_hyper_report.json)。
+- 闭集：[E-Core](../../../e-core/README.md)、[P-Core](../../../p-core/README.md)、[P5时长](../../../archive/README.md)、[P6推理超参数](../../../archive/README.md)。
 - 开放域：[V36总报告](../../../one-shot/V36_CLEAVE_ONE_REPORT.md)、[V37审计](../../../one-shot/V37_PLAN_AND_AUDIT.md)、[V37结果](../../../one-shot/V37_RESULTS.md)、[Reference E结构](../../../../exp/v36_art_foundation/ecore_model.py)、[P/Style结构](../../../../exp/v36_art_foundation/models.py)。
 - 部署：[纯PyTorch优化](../OPTIMIZATION.md)、[蒸馏验收结果](../DISTILLATION_RESULTS.md)。训练优化器结论不改写既有部署质量门控。

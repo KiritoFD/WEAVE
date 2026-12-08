@@ -62,7 +62,7 @@ DINO-C衡量内容特征相似度，DINO-S为相对画派库的风格特征读�
 | E→A3→P，s=1.00 | .5502 | .5597 | 69.67% | .5960 |
 | E→A3→P，s=1.50 | .3435 | .5919 | 91.17% | .7233 |
 
-在 StyleGallery 的内容锚 `DINO-C=.6113`，CLEAVE 插值得到 Top-1 62.52%（+10.02 个百分点），DINO-S 为 .5394（−.0210）。前者衡量目标画派分类，后者反映风格相似度。 [主结果来源](../performance-final/04_EVIDENCE_AND_TUNING.md)
+在 StyleGallery 的内容锚 `DINO-C=.6113`，CLEAVE 插值得到 Top-1 62.52%（+10.02 个百分点），DINO-S 为 .5394（−.0210）。前者衡量目标画派分类，后者反映风格相似度。 [主结果来源](../system/final/04_EVIDENCE_AND_TUNING.md)
 
 本表CLEAVE行属于历史P8/P9主结果协议。下节的25臂采用独立冻结部署管线，其s=1.00为68.50%、DINO-C=.5555；本表为69.67%、.5502。两套结果分别保留，不能互换绝对数值，也没有用这1.17个百分点证明复现误差。后续新消融以release、checkpoint、任务及裁判哈希对齐自己的共同基线。
 
@@ -99,7 +99,7 @@ DINO-C衡量内容特征相似度，DINO-S为相对画派库的风格特征读�
 | S10B | 固定 latent，原解码器 → S10B，s=1.00 | +12.17 pp |
 | E 损失 | λ=.75，八臂析因的 GAN / Moments / GSS 主效应 | +13.71 / +11.71 / −8.71 pp |
 
-E 损失对照使用一个训练 seed，并关闭 Patch-SWD。 [消融明细](../exp/CLEAVE_ABLATION_AUDIT_AND_PLAN.md) · [训练损失原表](../CLEAVE_R6.1_RESULTS_20261203.md)
+E 损失对照使用一个训练 seed，并关闭 Patch-SWD。 [消融明细](../exp/CLEAVE_ABLATION_AUDIT_AND_PLAN.md) · [训练损失原表](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md)
 
 上述容量、Stiefel、decoder与E损失来自不同训练/权重或固定latent实验；最后一行为历史4090单seed析因，不能与3060的起点+54 pp排成统一贡献榜。E正式checkpoint为2800更新、EMA beta=.994，P最终checkpoint为3500更新；恢复同预算训练需新的共同step0和完整随机状态，不能仅凭已交付EMA复现训练轨迹。
 
@@ -160,9 +160,9 @@ s=1的错P/错草稿效应95% CI分别[−19.67,−14.00]/[−67.67,−59.33]pp�
 
 ## 5. 泛化评测
 
-在含 38 位未见源画家的 Artist-Holdout-750 上，s=.85 和 1.00 的 Cross600 Top-1 为 63.07% 和 72.40%。CLEAVE-One 在训练留出的 WikiArt 五画派上以单张参考图取得 54.83% Top-1，对应错参考为 4.17%。同参考、等内容的实例风格相似度仍低于 StyleGallery。 [独立审计](../CLEAVE_PAPER_REVIEW_R3/EXPERIMENT_MATRIX_STATUS.md)
+在含 38 位未见源画家的 Artist-Holdout-750 上，s=.85 和 1.00 的 Cross600 Top-1 为 63.07% 和 72.40%。CLEAVE-One 在训练留出的 WikiArt 五画派上以单张参考图取得 54.83% Top-1，对应错参考为 4.17%。同参考、等内容的实例风格相似度仍低于 StyleGallery。 [独立审计](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/EXPERIMENT_MATRIX_STATUS.md)
 
-![ICME 同一源图的强度扫描与三组跨画派样例](../icme2027/figures/fig5_qualitative.png)
+![ICME 同一源图的强度扫描与三组跨画派样例](../../icme2027/figures/fig5_qualitative.png)
 
 图 4　上排为同一古典画作的强度扫描，下部为三组跨画派迁移及参考扩散基线。
 
@@ -196,4 +196,4 @@ s=1的错P/错草稿效应95% CI分别[−19.67,−14.00]/[−67.67,−59.33]pp�
 
 [6] Meng C, He Y, Song Y, et al. SDEdit: Guided Image Synthesis and Editing with Stochastic Differential Equations. ICLR, 2022.
 
-文献条目对应仓库[BibTeX](../icme2027/refs.bib)；详细系统、训练与数学资料见[英文论文工程](../icme2027/README.md)及各方法页。
+文献条目对应仓库[BibTeX](../../icme2027/refs.bib)；详细系统、训练与数学资料见[英文论文工程](../../icme2027/README.md)及各方法页。

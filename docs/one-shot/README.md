@@ -31,4 +31,4 @@ Swap 提升参考跟随 +8.33pp，却损失 .0764 C。O3 tau=.35 SG-25 C=.1878�
 - **2026-11-27 V36 CLEAVE-One 专项实测已归档**：全量 WikiArt（`76,319` Seen-Train）Zero-DINO 训练、P3 Seen-Dev 校准、`I0/I1/I2` 起点消融与 Core-5 完整 `test750` / 4090 冷启动吞吐评测见 [V36 专项技术报告](V36_CLEAVE_ONE_REPORT.md)（含 [PDF 版](V36_CLEAVE_ONE_REPORT.pdf)）。
 - **21:47 Reference E-Core 更新**：4,500 步训练及 16 臂各 750 条评测完成；E 独立 Top-1 13.00%，E+P 最高已测 52.67%，尚未证明等内容前沿改善或训练充分。实际源图曝光仅训练集规模的 0.826 倍，后续长训是待执行计划；完整结果和训练诊断见[报告第 8 节](V36_CLEAVE_ONE_REPORT.md#8-reference-e-core-完整结果与训练充分性2147-实测)。
 
-原始证据：[V35 CLEAVE-One](../archive/historical/v35/CLEAVE_ONE_RESULTS.md)；闭集条件的研究结论见 [Conditioning](../conditioning/README.md)。
+原始证据：[V35 CLEAVE-One](../archive/README.md)；闭集条件的研究结论见 [Conditioning](../conditioning/README.md)。

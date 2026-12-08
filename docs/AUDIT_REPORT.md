@@ -4,7 +4,7 @@
 
 ## 审计对象与证据范围
 
-本次从根 README、文档索引、ICME LaTeX/图表、E/P/S10B 训练配方长文、R3 论文审计与 F1 final、历史考古材料、R4.1/R5/R6/R6.1 结果、机器可读评测数据、活动训练和推理源码、模型配置与 Git 提交历史抽样核验。E-Core、P-Core 与统一系统配方依据 `docs/performance-final/01_E_CORE.md`、`02_P_CORE.md`、`03_SYSTEM_AND_REPRODUCTION.md`、`04_EVIDENCE_AND_TUNING.md` 及其链接的当前权重、训练入口和本地 manifest。研究机制和论文边界以 R3 证据总账及 claim rewrite 为主，R6.1 以报告、JSON ledger、配置和绘图数据源为主。
+本次从根 README、文档索引、ICME LaTeX/图表、E/P/S10B 训练配方长文、R3 论文审计与 F1 final、历史考古材料、R4.1/R5/R6/R6.1 结果、机器可读评测数据、活动训练和推理源码、模型配置与 Git 提交历史抽样核验。E-Core、P-Core 与统一系统配方依据 `docs/system/final/01_E_CORE.md`、`02_P_CORE.md`、`03_SYSTEM_AND_REPRODUCTION.md`、`04_EVIDENCE_AND_TUNING.md` 及其链接的当前权重、训练入口和本地 manifest。研究机制和论文边界以 R3 证据总账及 claim rewrite 为主，R6.1 以报告、JSON ledger、配置和绘图数据源为主。
 
 本轮没有启动训练或批量推理，没有更改任何训练、推理或评价实现，也没有更换正式权重。E/P V35 JSON 的 `--check` 只读检查均返回 `READY`；配置分别确认 Production E `disable_patch_swd=false`、Production P `disable_s10_swd=false`。R6.1 的结论按单 seed、闭集 Test750、EMA 类型和未完成密集评测范围标注。
 
@@ -39,7 +39,7 @@ V35 冻结权重矩阵已核验 **25/25**，每臂同序 750 项。固定 s=1.00
 - [实验台账](exp/EXPERIMENT_LEDGER.md)覆盖历史考古、R3 与 R6 代表问题，[负结果页](exp/negative-results/NEGATIVE_RESULTS.md)说明被否定的具体设置和不应扩张的结论。
 - [最佳配方](exp/BEST_RECIPES.md)是当前配方摘要入口；详细权威训练、数据与资产合同仍由 Final 四份交接文档维护。
 
-旧 `docs/Arch/README.md` 为大小写冲突造成的工作区误覆盖曾短暂写入新架构摘要。源文件不受 Git 跟踪，已通过 Codex 会话记录恢复原文，并移入独立 `docs/architecture/` 的新数据流和接口文件避免冲突。回收的被覆盖版本副本留在任务工作区的 `tmp/current_arch_readme_recovery.md`，恢复源文本副本在 `tmp/original_readme_recovery.md`。恢复后原文件与记录副本的字节比较一致，均为 16,888 bytes，SHA256 为 `12d72ea35169bf9cabe38493b2107fa1e139683bb00ca7f4f2d84ba3788d3b4e`。这次意外覆盖不会伪装成未发生。
+旧 `docs/archive/historical/early-research/Arch/README.md` 为大小写冲突造成的工作区误覆盖曾短暂写入新架构摘要。源文件不受 Git 跟踪，已通过 Codex 会话记录恢复原文，并移入独立 `docs/architecture/` 的新数据流和接口文件避免冲突。回收的被覆盖版本副本留在任务工作区的 `tmp/current_arch_readme_recovery.md`，恢复源文本副本在 `tmp/original_readme_recovery.md`。恢复后原文件与记录副本的字节比较一致，均为 16,888 bytes，SHA256 为 `12d72ea35169bf9cabe38493b2107fa1e139683bb00ca7f4f2d84ba3788d3b4e`。这次意外覆盖不会伪装成未发生。
 
 ## 最佳配方入口
 
@@ -67,7 +67,7 @@ One-shot 正式基线为 V36 P+A3，V37 E0/E1 没有取代。R6.1 P2500/E001/E40
 | 实验/资产审计 | R3、R4.1、R5、R6/R6.1、F1 与部署材料分别保留协议范围；当前资产清单记录本地现状与缺失项 | `docs/archive/historical/` 不在当前 checkout；历史 checkpoint、逐任务行、运行 manifest 缺失处只保留考古摘要，不声称逐任务重算。F1 fresh 合同是新重建评估，不是旧合同字节级复现 |
 | 训练预检 | E/P V35 JSON 的 `python train.py --config ... --check` 均返回 `READY` | 仅验证 schema、trainer 合同及所需资产路径；没有启动训练或 GPU 评价，不能称为复训/训练验收 |
 
-新封面图是研究概念插画，不是 CLEAVE 输出案例。演示定性样例的逐图出处应以实际 source task、checkpoint、decoder 和任务域清单核验；旧文档曾链接的 `docs/icme2027/fig_final_picks_v2/README.md` 当前不存在，不能把该路径当作已核实的 gallery manifest。
+新封面图是研究概念插画，不是 CLEAVE 输出案例。演示定性样例的逐图出处应以实际 source task、checkpoint、decoder 和任务域清单核验；旧文档曾链接的 `icme2027/fig_final_picks_v2/README.md` 当前不存在，不能把该路径当作已核实的 gallery manifest。
 
 本轮还修正了 P3/P4 的 seed 表述：P3 Q0 复用 C2（20261334），Q1/Q2/Q3 重训（20261135），所以 Stiefel/白化及 15%/0% Pool C 比较均有训练 seed 混杂；P4 R0/R1 共用 20262134，提供同 seed 的归一化方向复核。图像 source-cluster CI 不包含训练 seed 方差，不能把 P3/P4 合称为两个严格同 seed 因果复现。
 

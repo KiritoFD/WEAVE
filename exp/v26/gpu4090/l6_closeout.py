@@ -1,7 +1,7 @@
 r"""V26-L L6: 收束 — 汇总全部 json/评测 → 四份交付文档 + 预算核算.
 
 docs/1120/08_v26_long_plan.md §L6 (不新增机制):
-  docs/v26/V26_LONG_36H_RESULTS.md / V26_LONG_ABLATIONS.md /
+  docs/archive/historical/versions/v26/V26_LONG_36H_RESULTS.md / V26_LONG_ABLATIONS.md /
   V26_LONG_NEGATIVE_RESULTS.md / V26_FINAL_MODEL_RECIPE.md
   + 最佳模型归类 (GLOBAL_REF_ONLY / GLOBAL_REF_PLUS_SWD / LOCAL_REF)
   + 4090 真实利用时间与逐实验成本 (queue_long_status.json)
@@ -16,7 +16,7 @@ from pathlib import Path
 from exp.v26 import OUT, ROOT, read_json, save_json, utc
 
 STATUS = OUT / "gpu4090" / "queue_long_status.json"
-DELIV = ROOT / "docs/v26"
+DELIV = ROOT / "docs/archive/historical/versions/v26"
 STYLES = ("Early_Renaissance", "Impressionism", "Minimalism", "Rococo", "Ukiyo_e")
 
 
@@ -119,7 +119,7 @@ def run_l6(pool: str = "", device: str = "cuda") -> str:
                  f"F2={sg_f2.get('swap_dist', '—')} / δs={sg_f2.get('delta_dino_s', '—')} "
                  + (f"(C2nt 基线: swap={sg_c2.get('swap_dist')}, δs=+{c2_ds}) — "
                     "参考响应外推到训练五画派之外." if c2_ds else
-                    "(C2nt 基线 json 未入 runs/v26/gpu3060 — 见 docs/v26/4090/data)."))
+                    "(C2nt 基线 json 未入 runs/v26/gpu3060 — 见 docs/archive/historical/versions/v26/4090/data)."))
     if acc:
         rt = acc.get("route_matrix", {})
         ci = acc.get("cluster_bootstrap_ci", {})

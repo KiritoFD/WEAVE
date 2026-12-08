@@ -21,7 +21,7 @@
 4. ``TransferConfig.from_descriptor`` —— 精确重建 V25 历史臂评测配置（B 曲线 τ-shift
    臂、Hybrid γ 臂、MechA A0/A1 臂），canonical descriptor 见
    ``HISTORICAL_ARM_DESCRIPTORS``。
-5. strength → 旋钮映射 —— **只消费** docs/v25/audits/a04_strength_curves.json
+5. strength → 旋钮映射 —— **只消费** docs/archive/historical/versions/v25/audits/a04_strength_curves.json
    （A04 交付物，只读；本模块不重算曲线、不存第二份映射数值），含 UNMEASURED
    clamp 策略（s<0 → clamp 至最弱实测端点；s>1 → clamp 至最强实测端点）；
    文件缺失时 ``RuntimeWarning`` + 退化为恒等映射（knob = clamp(strength, 0, 1)）。
@@ -86,7 +86,7 @@ __all__ = [
 P1_CKPT_RELPATH = "runs/v19/students/s2_prism1_v2.pt"        # PRISM-1 (V19_S2, 1.5M 单步)
 V20_CKPT_RELPATH = "runs/v20/slf_flow/slf_core_v2.pt"        # V20 D6 SLFUNet (22M 分段视界流)
 O3_CKPT_RELPATH = "runs/v24/oneshot_val/O3_rgb_cnx_gated.pt"  # O3 One-Shot Minimal（参考条件）
-A04_AUDIT_RELPATH = "docs/v25/audits/a04_strength_curves.json"  # A04 交付（只读消费）
+A04_AUDIT_RELPATH = "docs/archive/historical/versions/v25/audits/a04_strength_curves.json"  # A04 交付（只读消费）
 
 # --------------------------------------------------------------------------- #
 # 冻结 solver / 教师定义（frozen 副本；权威在 exp 侧，tests 钉住逐字段一致）

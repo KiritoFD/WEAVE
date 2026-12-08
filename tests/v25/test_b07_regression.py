@@ -2,7 +2,7 @@
 
 现有 9 个测试文件 (test_stats / test_mechanism / test_mechanism_c / test_a02_lineage /
 test_a03_teacher / test_registry / test_result_writer / test_prism_v25 / test_r12) 已覆盖
-B07 清单 11 项中的大部分 (覆盖矩阵见 docs/v25/audits/b07_coverage_report.md)。本文件只补
+B07 清单 11 项中的大部分 (覆盖矩阵见 docs/archive/historical/versions/v25/audits/b07_coverage_report.md)。本文件只补
 盘点出的真缺口:
 
   1. 输出 schema: eval_latent_v25 返回 dict 的键集合与类型 (合成 summary + fake OUT, 纯 CPU

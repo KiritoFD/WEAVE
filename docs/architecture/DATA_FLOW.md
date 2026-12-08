@@ -26,4 +26,4 @@ P 每个阶段在 `z_t: B×4×64×64` 上预测速度，条件包括时间、目
 
 闭集 `test750` 有 600 个 Cross 与 150 个 Same 任务。报告应分别给 Cross600 和 Same150，并明确是否另报 All750。对照候选需绑定相同 source、target、noise、权重、任务序列及解码器。One-shot、独立 Holdout、山水任务和闭集测试使用不同协议，不合并成一个排行榜。
 
-主要依据是 [Final 系统复现合同](../performance-final/03_SYSTEM_AND_REPRODUCTION.md)、[3060 部署验收](../system/optimization/3060_DEPLOYMENT_RESULT.md)与[评价协议索引](../exp/EVALUATION_PROTOCOL.md)。
+主要依据是 [Final 系统复现合同](../system/final/03_SYSTEM_AND_REPRODUCTION.md)、[3060 部署验收](../system/optimization/3060_DEPLOYMENT_RESULT.md)与[评价协议索引](../exp/EVALUATION_PROTOCOL.md)。

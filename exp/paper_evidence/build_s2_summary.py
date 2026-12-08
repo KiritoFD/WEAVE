@@ -5,7 +5,7 @@ from .common import ROOT, sha, write
 from .matched_content import ARMS, METRICS, load_comparison
 from .scoring import _cluster_ci
 
-OUT = ROOT / 'docs/CLEAVE_PAPER_REVIEW_R3/evidence/s2_matched_one_instance.json'
+OUT = ROOT / 'docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/s2_matched_one_instance.json'
 
 
 def run():

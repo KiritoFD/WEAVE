@@ -11,7 +11,7 @@ import numpy as np
 from .common import ROOT, read, sha, write
 
 BASE = ROOT/'runs/paper_evidence_r3'
-DOC = ROOT/'docs/CLEAVE_PAPER_REVIEW_R3'
+DOC = ROOT/'docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3'
 TASKS_PATH = ROOT/'eval_protocol/tasks_750.json'
 EXPECTED_CELLS = {'22_raw','22_ea3','44_raw','44_ea3'}
 DEPLOY_CHECKS = {'dino_c','dino_s','csd_top1','same150','lpips'}

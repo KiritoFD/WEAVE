@@ -22,7 +22,7 @@ Q=\sqrt{N}\,UV^\top,\qquad QQ^\top/N=I_d.
 
 模型层结果由 P3 和 P4 两组比较支持，但训练 seed 的控制程度不同。P3 的 Q0 Stiefel+15% Pool C 复用旧 C2（seed 20261334），Q1 白化+15% Pool C 和 Q2/Q3 新训臂使用 seed 20261135。因此 P3 的 Q0/Q1 Stiefel 对白化比较，以及 Q0/Q3 的 15% 对 0% Pool C 比较，均存在训练 seed 混杂。P3 在 s=1.00 的 DINO-S / Top-1 差 +0.0153 / +4.83pp，其图像级配对区间不能排除训练随机性。P4 的 R0/R1 Stiefel/白化臂则共同使用 seed 20262134；同强度 DINO-S +0.0159、Top-1 +6.67pp，图像级配对区间高于零，提供同 seed 的方向复核。不能把这两组写成两个严格配对训练 seed 的因果复现。高内容匹配到 C=0.70 后，白化和 Stiefel 的 DINO-S 约 0.5013 与 0.5010，优势缩小。Q32 置零或打乱会降低部分工作点的内容指标，表明条件仍承担布局作用。固定强度和匹配内容比较不同，不能将风格增益单独解读成全前沿支配。
 
-证据位置为 [论文审计证据台账](../CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)、[Stiefel 与 Pool C 报告索引](../performance-final/02_P_CORE.md)、[论文机制结果](../icme2027/paper.tex)。
+证据位置为 [论文审计证据台账](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)、[Stiefel 与 Pool C 报告索引](../system/final/02_P_CORE.md)、[论文机制结果](../../icme2027/paper.tex)。
 
 ## 当前采用与尚未解决的问题
 

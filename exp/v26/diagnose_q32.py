@@ -21,7 +21,7 @@ docs/1120/06_4090_diagnostic_queue.md §K0 + 01_diagnostics_and_srcfg.md §P0-C.
     空间自相关 (相邻 token 特征余弦)
   - Minimalism vs 其他画派的谱差异 (高背景占比困难路线)
 
-产出: runs/v26/gpu4090/k0_q32_audit.json + docs/v26/4090/K0_Q32_FEATURE_AUDIT.md
+产出: runs/v26/gpu4090/k0_q32_audit.json + docs/archive/historical/versions/v26/4090/K0_Q32_FEATURE_AUDIT.md
 二维权衡图数据: (style_leak, structure_retention) per 变体.
 
 用法 (4090):  python -m exp.v26.diagnose_q32 --pool ../pseudo_gt_24h/orig_mean_fp16
@@ -40,7 +40,7 @@ from exp.v19.fiber_duality import build_or_load_v19_foundation
 from exp.v21.stiefel_ref_cache import stiefel_polar_quotient
 from exp.v18.structure import _train_linear_mlp_probe
 
-REPORT_MD = ROOT / "docs/v26/4090/K0_Q32_FEATURE_AUDIT.md"
+REPORT_MD = ROOT / "docs/archive/historical/versions/v26/4090/K0_Q32_FEATURE_AUDIT.md"
 NOISE_STD = 0.05
 SOFT_ETA_QUANTILE = 0.5  # 训练集奇异值中位数 (禁 test750 调优)
 

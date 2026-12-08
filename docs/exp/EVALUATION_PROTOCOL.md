@@ -42,7 +42,7 @@
 
 ## 4. R6.1 研究候选的范围
 
-R6.1 的配置在 [`configs/training/r6_1_zero_copy.json`](../../configs/training/r6_1_zero_copy.json)，摘要和数值见[`R6.1结果`](../CLEAVE_R6.1_RESULTS_20261203.md)及逐任务来源 JSON。矩阵用 seed 42、闭集 `test750`、S10 解码；P baseline 为 3500 updates、effective batch 256 / microbatch 128、EMA 0.996；E baseline 为 2800 updates、effective batch 96 / microbatch 32、EMA 0.994。完整 matrix 并非每个输出 checkpoint 都以同等数量完成 full750。报告明确列出缺失曲线点评估、protocol mismatch 和 single-seed 证据限制。
+R6.1 的配置在 [`configs/training/r6_1_zero_copy.json`](../../configs/training/r6_1_zero_copy.json)，摘要和数值见[`R6.1结果`](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md)及逐任务来源 JSON。矩阵用 seed 42、闭集 `test750`、S10 解码；P baseline 为 3500 updates、effective batch 256 / microbatch 128、EMA 0.996；E baseline 为 2800 updates、effective batch 96 / microbatch 32、EMA 0.994。完整 matrix 并非每个输出 checkpoint 都以同等数量完成 full750。报告明确列出缺失曲线点评估、protocol mismatch 和 single-seed 证据限制。
 
 因此，R6.1 是训练损失、microbatch、EMA 和长度方向的**候选研究证据**，不是通过当前部署门的替代生产权重。R6.3 Online/EMA early-stop 文档是待测实验计划。回顾式已观测子集 minimax 最优步数不能写成 online early stop。
 

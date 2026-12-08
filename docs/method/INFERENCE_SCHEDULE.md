@@ -4,7 +4,7 @@
 
 闭集接口有不同含义的控制量。E-Core 的 \(\lambda\) 控制单步 latent 编辑幅度；P-Core 的强度旋钮 \(s\) 映射到 E 草稿强度、初始噪声比例、CFG 和 layout scale；\(\tau_0\) 是 Flow 起始时间。它们不能互换，尤其不能把较大的 \(\lambda\) 解释为较大的 P 起始时间。
 
-论文采纳的 V35 参考配方在 s=.85 运行 E-only 草稿参数 \(\lambda=.75\)、P 的 \(\tau_0=.74\)。s=1.00 时草稿 \(\lambda=.90\)、\(\tau_0=.585\)。强度表中 CFG 风格、内容和纯风格系数及 \(\gamma\) 也会变化，所以相邻点的效果不是单变量强度响应。完整已校准表和连续性限制见[系统与复现合同](../performance-final/03_SYSTEM_AND_REPRODUCTION.md)。
+论文采纳的 V35 参考配方在 s=.85 运行 E-only 草稿参数 \(\lambda=.75\)、P 的 \(\tau_0=.74\)。s=1.00 时草稿 \(\lambda=.90\)、\(\tau_0=.585\)。强度表中 CFG 风格、内容和纯风格系数及 \(\gamma\) 也会变化，所以相邻点的效果不是单变量强度响应。完整已校准表和连续性限制见[系统与复现合同](../system/final/03_SYSTEM_AND_REPRODUCTION.md)。
 
 ## 条件组合与实际模型调用
 
@@ -22,4 +22,4 @@ R6.1 的 Test750 报告记载六步 DPM-2M，但明确说这批评测没有重�
 
 重绘路径先计算 \(z_E\)，再应用 A3 低频亮度和色度统计匹配，最后构造带噪 P 起点。\(\tau_0=0\) 时 P 从纯噪声开始，起点不依赖 E/A3；这只说明该初始化不变式，不表示常规强度的 E/A3 可跳过。A3 也不参与 E-only 的返回图。
 
-当前 E-only 与 E→A3→P 是两条经各自质量—成本取舍选定的推理路径。实测 E+A3 与 P 同强度附近的 latent 输出有离散差异，不应通过跨核插值捏造一个未运行工作点。强度扫描中只在两臂实际括住共同内容范围时才做局部 matched-C 内插，并须标注插值。相关架构和证据见[双核传输](DUAL_CORE_TRANSPORT.md)、[总体证据](../CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)与[匹配内容规则](../performance/pareto.md)。
+当前 E-only 与 E→A3→P 是两条经各自质量—成本取舍选定的推理路径。实测 E+A3 与 P 同强度附近的 latent 输出有离散差异，不应通过跨核插值捏造一个未运行工作点。强度扫描中只在两臂实际括住共同内容范围时才做局部 matched-C 内插，并须标注插值。相关架构和证据见[双核传输](DUAL_CORE_TRANSPORT.md)、[总体证据](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)与[匹配内容规则](../performance/pareto.md)。

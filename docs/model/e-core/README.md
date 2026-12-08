@@ -6,7 +6,7 @@ E-Core 直接预测源 latent 到目标强度结果的单步残差。外层结�
 
 ## 结构与参数
 
-生产 checkpoint 对应 `UnifiedHybridUNet`，64→32→16→32→64 U-Net，约 11.13M 可训练参数。灰度 ConvNeXt Stiefel Q32 在瓶颈注入，C64 结构特征进入 E 的空间路由。实现及训练损失细节以 [Final E-Core 说明](../../performance-final/01_E_CORE.md)为权威。
+生产 checkpoint 对应 `UnifiedHybridUNet`，64→32→16→32→64 U-Net，约 11.13M 可训练参数。灰度 ConvNeXt Stiefel Q32 在瓶颈注入，C64 结构特征进入 E 的空间路由。实现及训练损失细节以 [Final E-Core 说明](../../system/final/01_E_CORE.md)为权威。
 
 ## 监督边界
 
@@ -20,4 +20,4 @@ V32 teacher 的历史训练血缘包含 V22 路径。当前 student active forwa
 - **Best observed**：R6.1 的 EMA/损失臂是在 seed42、闭集开发协议上的候选，不自动替换生产 E。不同目标偏好不同：E101 的 Top-1 较高但 Q 低于 E111；E001 的 Q 较高而 Top-1 较低。
 - **Recommended next**：保留 V35 E 作为正式工作点。先用独立数据/seed 与完整质量门审查 R6.1 的候选，再确定是否值得更换训练监督。
 
-复现条件与训练资产见[最佳配方](../../exp/BEST_RECIPES.md)及[系统资产说明](../../performance-final/03_SYSTEM_AND_REPRODUCTION.md)。
+复现条件与训练资产见[最佳配方](../../exp/BEST_RECIPES.md)及[系统资产说明](../../system/final/03_SYSTEM_AND_REPRODUCTION.md)。

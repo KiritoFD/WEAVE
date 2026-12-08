@@ -9,9 +9,9 @@
 - runs/v25/r3_oneshot_minimal.json      O3 tau_curve（τ0 + wj）与 V24 复用臂读数
 
 输出（本任务文件所有权）:
-- docs/v25/audits/a04_strength_curves.json   每臂读数 / 分段斜率 / 单调性 / 饱和区 / strength 映射 / Pareto
-- docs/v25/audits/a04_strength_pareto.svg/.png  双面板: (DINO-C, DINO-S) 与 (DINO-C, Top-1) 局部前沿
-- docs/v25/audits/a04_strength_report.md     分析报告
+- docs/archive/historical/versions/v25/audits/a04_strength_curves.json   每臂读数 / 分段斜率 / 单调性 / 饱和区 / strength 映射 / Pareto
+- docs/archive/historical/versions/v25/audits/a04_strength_pareto.svg/.png  双面板: (DINO-C, DINO-S) 与 (DINO-C, Top-1) 局部前沿
+- docs/archive/historical/versions/v25/audits/a04_strength_report.md     分析报告
 
 运行:
     OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 CUDA_VISIBLE_DEVICES= \
@@ -954,8 +954,8 @@ def main() -> int:
         },
         "families": analyses,
         "pareto": pareto,
-        "figure_files": ["docs/v25/audits/a04_strength_pareto.svg", "docs/v25/audits/a04_strength_pareto.png"],
-        "report_file": "docs/v25/audits/a04_strength_report.md",
+        "figure_files": ["docs/archive/historical/versions/v25/audits/a04_strength_pareto.svg", "docs/archive/historical/versions/v25/audits/a04_strength_pareto.png"],
+        "report_file": "docs/archive/historical/versions/v25/audits/a04_strength_report.md",
         "descriptive_only_policy": "实测点之间的任何插值读数一律标 descriptive_only=true；strength 映射 s∈[0,1] 为实测臂端点间插值；s<0/s>1 为 UNMEASURED（clamp）。",
     }
 

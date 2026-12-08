@@ -30,7 +30,7 @@ s100 Haar HH：D0=.0125、D1=.0037、D2=.0070。S10B 处于原版和过度平滑
 | SD0-C0/C1 响应蒸馏 | holdout LPIPS .08588/.08504 优于 old S10 .09340；下游 Top-1 36.83/36.00% 低于 old S10 37.67% |
 | 官方 SD0 Encoder 兼容 | 不需校准、重训；S10B 与旧 S10 state_dict 及 PQC 一致 |
 
-历史固定 latent Q2a 对照 +3.17pp，DINO-C/S 略降约.01；P9b 更新证据不删除旧口径。来源：[VAE 总览](../archive/historical/vae/00_OVERVIEW.md) · [训练全过程](../archive/historical/vae/01_S10_TRAINING_FULL.md) · [S10B 身份](../archive/historical/vae/10_S10B_FINAL.md)。
+历史固定 latent Q2a 对照 +3.17pp，DINO-C/S 略降约.01；P9b 更新证据不删除旧口径。来源：[VAE 总览](../archive/README.md) · [训练全过程](../archive/README.md) · [S10B 身份](../archive/README.md)。
 
 ## 4. 使用契约与部署
 
@@ -41,4 +41,4 @@ repo scaled latent = posterior mean ×.18215；通过 src.utils.decode_s10 自�
 - P2 4090 纯解码 D0 74.84→S10 21.82ms/img（3.43×）；P8 全链路 B16 S10段12.49ms/img，计时口径不同。
 - 3060 旧 C0 同拓扑 TRT B8 27.08ms/img，PyTorch C0 68.80ms/img（约2.54×）；不能直接当最终 S10B 实测。重新导出最终权重，固定真实 latent parity，再接入完整 E/P 计时。
 
-原始证据：[P2](../archive/historical/v35/data/p2_decoder_report.json) · [P9b](../archive/historical/v35/data/p9_paper_audit_report.json) · [3060历史 Profile/TRT](../archive/historical/vae/08_STAGED_PROFILE_AND_TRT.md) · [完整优化计划](../system/3060_PROFILE_OPTIMIZATION.md)。
+原始证据：[P2](../archive/README.md) · [P9b](../archive/README.md) · [3060历史 Profile/TRT](../archive/README.md) · [完整优化计划](../system/3060_PROFILE_OPTIMIZATION.md)。

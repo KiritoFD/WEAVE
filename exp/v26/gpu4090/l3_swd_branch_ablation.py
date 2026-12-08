@@ -196,7 +196,7 @@ def run_l3(pool: str, device: str = "cuda") -> str:
 
 def _write_l3_report(results: dict) -> None:
     from pathlib import Path
-    p = ROOT / "docs/v26/4090/L3_SWD_BRANCH_ABLATION.md"
+    p = ROOT / "docs/archive/historical/versions/v26/4090/L3_SWD_BRANCH_ABLATION.md"
     p.parent.mkdir(parents=True, exist_ok=True)
     L = ["# L3 — 动态 SWD × 全局/局部参考分支消融 (V26-L)", "",
          f"> 生成时间: {utc()} ｜ init: {results.get('init_note')} ｜ 梯度尺度校准: {results.get('grad_scale')}",

@@ -86,9 +86,9 @@ P9e 等规模对照：Unified58M（58.04M 单 Flow）vs E+P（55.67M）；C=.50 
 - **3060 第一阶段训练定型（已停止）**：[执行计划与状态](optimization/training/STAGE1_PLAN.md) 记录用户要求停止、worker 退出和任务注销。S0 审计已完成，S1 首个锚点只保留了生成结果，正式 E/P 训练未开始；不自动恢复，也不再写成等待 Qwen/F7 后启动。
 - **4090 R4.1 训练优化探索（已归档）**：[执行设计与历史快照](optimization/training/R4_1_IMPLEMENTATION.md) · [完整结果](../performance/protocol_comparison/r4_recipe_tuning_20261130/R4_RECIPE_TUNING_20261130.md)。最终状态`COMPLETE_WITH_GAPS`；11月29日RUNNING/PENDING状态只作历史快照，完整矩阵有未实现/失败臂，不表示当前远端仍在跑或已经全面超过原版。
 - **现役 Final 训练配方与资产生产链**：[E/P 配方和上游资产](TRAINING_RECIPE.md)，区分训练监督、离线教师/缓存和部署推理，并注明可复现边界。
-- **JSON 驱动的 V35 训练入口**：[入口与配置说明](../1130/README.md)，命令统一为 `python train.py --config <json>`；历史阶段脚本仍用于对应归档实验复现。
+- **JSON 驱动的 V35 训练入口**：[入口与配置说明](../archive/historical/operations/1130/README.md)，命令统一为 `python train.py --config <json>`；历史阶段脚本仍用于对应归档实验复现。
 - **4090 R5 训练速度审计**：[SWD-off 范围、单臂实测时间和热路径瓶颈](optimization/training/R5_TRAINING_COST.md)。
 - **当前 A/B/C 消融**：[计划](../ablation/plan.md) · [进度](../ablation/progress.md) · [结论](../ablation/conclusions.md) · [训练合同与恢复记录](../ablation/training_contract.md)。历史大 batch 与新小 batch 结果分列，训练完成不等于质量验收。
 - **仓库代码与文档维护**：[工程导航](../engineering/README.md)与[维护与探查计划](maintenance/PLAN.md)记录工程事项；消融运行与验收由上述专用文档维护。本地整理不覆盖运行中远端源码、配置或 manifest。
 
-本 checkout 的系统与资产入口：[整体实验报告](OVERALL_REPORT.md) · [Final 专家交接](../performance-final/README.md) · [资产与复现条件](../reproduction/ASSET_MANIFEST.md)。原始 `V35_FINAL_REPORT.md`、`EXPERT_OPTIMIZATION_DOSSIER.md`、`data/p8_final_report.json` 和 `data/p9_paper_audit_report.json` 不在本 checkout 的 `docs/archive/historical/v35/` 中；其历史位置可从[归档前 Git 快照](https://github.com/KiritoFD/WEAVE/tree/0e314629099b18d7f4a91ec4ca69507549eb279f/docs/v35)查阅，本次未核验远端快照内容。
+本 checkout 的系统与资产入口：[整体实验报告](OVERALL_REPORT.md) · [Final 专家交接](final/README.md) · [资产与复现条件](../reproduction/ASSET_MANIFEST.md)。原始 `V35_FINAL_REPORT.md`、`EXPERT_OPTIMIZATION_DOSSIER.md`、`data/p8_final_report.json` 和 `data/p9_paper_audit_report.json` 不在本 checkout 的 `docs/archive/historical/v35/` 中；其历史位置可从[归档前 Git 快照](https://github.com/KiritoFD/WEAVE/tree/0e314629099b18d7f4a91ec4ca69507549eb279f/docs/v35)查阅，本次未核验远端快照内容。

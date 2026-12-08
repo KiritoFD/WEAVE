@@ -179,7 +179,7 @@ def select_workpoints():
 
     matched_path = ROOT / "runs/paper_evidence_r3/s2/matched_one/matched_one_metrics.json"
     matched = read(matched_path)
-    matched_sg_path = ROOT / "docs/CLEAVE_PAPER_REVIEW_R3/evidence/s2_matched_one_instance.json"
+    matched_sg_path = ROOT / "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/s2_matched_one_instance.json"
     matched_sg = read(matched_sg_path)["sg_rescored"]["cross600"]["dino_c"]["mean"]
     vi_items = [{"arm": name, "dino_c": value["metrics"]["dino_c"]["cross600"]["mean"],
                  "tie_order": -int(name.rsplit("_", 1)[1]), "score_path": str(matched_path),

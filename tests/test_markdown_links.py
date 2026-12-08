@@ -10,6 +10,8 @@ SKIP_PREFIXES = (
     "docs/archive/",
     "archives/",
     "_tmp/",
+    "tmp/",
+    "_ref/",
     "aaai2027_v4/",
     "deliver/",
     "tools/",

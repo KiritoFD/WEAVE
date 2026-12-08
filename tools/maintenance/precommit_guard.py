@@ -10,9 +10,9 @@ ROOT = Path(__file__).resolve().parents[2]
 LIMIT = 1500
 REFACTOR_AREAS = ("src/model/", "src/train/", "train.py", "exp/r4_recipe_tuning/")
 DOCS_REQUIRED = (
-    "docs/1130/README.md",
-    "docs/1130/ARCHITECTURE.md",
-    "docs/1130/MIGRATION.md",
+    "docs/archive/historical/operations/1130/README.md",
+    "docs/archive/historical/operations/1130/ARCHITECTURE.md",
+    "docs/archive/historical/operations/1130/MIGRATION.md",
 )
 DIRECTORIES = (
     "src/model",

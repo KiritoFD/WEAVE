@@ -1,6 +1,6 @@
 # CLEAVE 模型组件
 
-本目录按现役模型职责维护入口。参数、结构、latent 合约与训练 lineage 以各组件页及 `docs/performance-final/` 权威交接为准。不要把历史候选、One-shot 或 R6.1 单 seed 臂混作闭集生产模型。
+本目录按现役模型职责维护入口。参数、结构、latent 合约与训练 lineage 以各组件页及 `docs/system/final/` 权威交接为准。不要把历史候选、One-shot 或 R6.1 单 seed 臂混作闭集生产模型。
 
 | 组件 | 当前闭集身份 | 组件说明 |
 |---|---|---|
@@ -10,7 +10,7 @@
 | Conditioning | ConvNeXt Q32 与闭集 K8/417-D | [条件表征与路由](conditioning/README.md) |
 | Decoder | S10B 10,657,943 参数，含 PQC | [缩放 latent 解码合同](decoder/README.md) |
 
-系统级接口见[架构和张量流](../architecture/README.md)。单一正式/最佳候选配方见[最佳训练配方](../exp/BEST_RECIPES.md)。它链接到 [E 配方与 lineage](../performance-final/01_E_CORE.md)、[P 配方](../performance-final/02_P_CORE.md) 及 [完整系统/复现说明](../performance-final/03_SYSTEM_AND_REPRODUCTION.md)。
+系统级接口见[架构和张量流](../architecture/README.md)。单一正式/最佳候选配方见[最佳训练配方](../exp/BEST_RECIPES.md)。它链接到 [E 配方与 lineage](../system/final/01_E_CORE.md)、[P 配方](../system/final/02_P_CORE.md) 及 [完整系统/复现说明](../system/final/03_SYSTEM_AND_REPRODUCTION.md)。
 
 ## 明确边界
 

@@ -9,7 +9,7 @@
 
 输出:
   docs/performance/figures/ours_pareto.{png,svg}
-  docs/icme2027/figures/fig1_prism_pareto.{pdf,png,svg}
+  icme2027/figures/fig1_prism_pareto.{pdf,png,svg}
 """
 from __future__ import annotations
 
@@ -102,7 +102,7 @@ def load_data():
                 "ms": float(r["ms_per_img"]) if r.get("ms_per_img") else None,
             })
     by_arm = {r["arm"]: r for r in rows}
-    step2b_p = ROOT / "docs/v26/4090/data/icme_step2b_3060.json"
+    step2b_p = ROOT / "docs/archive/historical/versions/v26/4090/data/icme_step2b_3060.json"
     if step2b_p.exists():
         d2b = json.load(open(step2b_p, encoding="utf-8"))
         for k, v in d2b.get("arms", {}).items():
@@ -128,7 +128,7 @@ def load_3060_speeds() -> dict[str, float]:
         ]
         if d2_speeds:
             spd["prism_flow_d2"] = max(d2_speeds)
-    step2b_p = ROOT / "docs/v26/4090/data/icme_step2b_3060.json"
+    step2b_p = ROOT / "docs/archive/historical/versions/v26/4090/data/icme_step2b_3060.json"
     if step2b_p.exists():
         b16 = json.load(open(step2b_p, encoding="utf-8")).get("bench_3060", {}).get("b16", {})
         if b16.get("e2e_s6_csj_with_t4anc_ms"):
@@ -340,7 +340,7 @@ def main():
     fig.savefig(svg_p)
     lines = svg_p.read_text(encoding="utf-8").splitlines()
     svg_p.write_text("\n".join(line.rstrip() for line in lines) + "\n", encoding="utf-8")
-    icme_fig_dir = ROOT / "docs/icme2027/figures"
+    icme_fig_dir = ROOT / "icme2027/figures"
     if args.paper_figures and icme_fig_dir.exists():
         for ext in ("pdf", "png", "svg"):
             fig.savefig(icme_fig_dir / f"fig1_prism_pareto.{ext}", dpi=240 if ext == "png" else None)

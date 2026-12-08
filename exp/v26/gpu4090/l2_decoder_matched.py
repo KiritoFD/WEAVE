@@ -273,7 +273,7 @@ def run_l2(pool: str, device: str = "cuda") -> str:
 
 
 def _write_report(results: dict) -> None:
-    p = ROOT / "docs/v26/4090/L2_DECODER_MATCHED.md"
+    p = ROOT / "docs/archive/historical/versions/v26/4090/L2_DECODER_MATCHED.md"
     p.parent.mkdir(parents=True, exist_ok=True)
     L = ["# L2 — Full Decoder 同域匹配微调归因 (V26-L)", "",
          f"> 生成时间: {results['updated_utc']} ｜ FT 步数: {results['steps']} (D1/D2 同配)",

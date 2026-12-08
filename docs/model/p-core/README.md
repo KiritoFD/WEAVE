@@ -4,7 +4,7 @@
 
 P-Core 在条件流形上从噪声向真实目标 latent 积分。它避免把源图高分辨率跳连复制到重绘输出，只在 16×16 瓶颈接收 Stiefel Q32 与 Y16。P 的目标是强风格重绘，不承担 E 的低强度 identity 行为。
 
-生产结构 `PCoreSLFUNet` 有 44,540,532 个参数，宽度为 208/416/624，8-head 瓶颈自注意力，417-D 全局风格和 5-way target 条件经 FiLM/SPADE 路由。训练、loss 和 Pool C 采样精确定义以[Final P-Core 说明](../../performance-final/02_P_CORE.md)为权威。
+生产结构 `PCoreSLFUNet` 有 44,540,532 个参数，宽度为 208/416/624，8-head 瓶颈自注意力，417-D 全局风格和 5-way target 条件经 FiLM/SPADE 路由。训练、loss 和 Pool C 采样精确定义以[Final P-Core 说明](../../system/final/02_P_CORE.md)为权威。
 
 ## 训练和推理边界
 

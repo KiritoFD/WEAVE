@@ -4,7 +4,7 @@
 
 ## 0. 结论先行
 
-**最大已测系统收益来自 P-Core 的目标风格起点，E 草稿是其中主要来源。** 在 P1 的 `s=1.00`，固定 44M P、噪声和调度，Cross600 Top-1 从原图的 10.17% 升至 E 草稿的 66.17%（+56.00 pp），再加 A3 到 69.00%（+2.83 pp）。原图仅校准色度得到 17.17%。E 相对该对照为 +49.00 pp，95% CI [+45.50,+52.33]。固定正确 P 条件，正确草稿相对错目标草稿为 +65.33 pp。固定正确草稿，正确 P 条件相对错条件为 +16.00 pp。ICME 表原来互换了 A4/A5 的行名，现已按源码纠正。 [P1 源码](../../exp/v35_final/p0_p2_evals.py#L174) · [P1 与 P9 结果](../performance-final/04_EVIDENCE_AND_TUNING.md)
+**最大已测系统收益来自 P-Core 的目标风格起点，E 草稿是其中主要来源。** 在 P1 的 `s=1.00`，固定 44M P、噪声和调度，Cross600 Top-1 从原图的 10.17% 升至 E 草稿的 66.17%（+56.00 pp），再加 A3 到 69.00%（+2.83 pp）。原图仅校准色度得到 17.17%。E 相对该对照为 +49.00 pp，95% CI [+45.50,+52.33]。固定正确 P 条件，正确草稿相对错目标草稿为 +65.33 pp。固定正确草稿，正确 P 条件相对错条件为 +16.00 pp。ICME 表原来互换了 A4/A5 的行名，现已按源码纠正。 [P1 源码](../../exp/v35_final/p0_p2_evals.py#L174) · [P1 与 P9 结果](../system/final/04_EVIDENCE_AND_TUNING.md)
 
 **RTX 3060 的历史冻结权重对照复核了相同结论。** 在独立冻结部署V35管线的 `s=1.00`，原图换 E 草稿增加 **54.00 pp**。两侧都启用完整 A3 时，E 草稿仍增加 **27.83 pp** [24.50, 31.33]。在原图上加 A3 增加 28.83 pp，在E草稿上加A3增加2.67 pp；2026-12-06的150-source/2000次复算区间为[.50,4.84]，旧汇总采用[.33,5.00]，两次统计分别保留。两个因素的 Top-1 交互点估计为 −26.17 pp，旧汇总保存的是各臂相对完整路径的配对区间。 [3060 原始汇总](data/3060_v35_ablation_full.json)
 
@@ -13,7 +13,7 @@
 | s=.85 | 4.83% → 57.83% | +53.00 pp [+48.67,+57.33] | −.2020 / +.0874 | +1.17 pp |
 | s=1.00 | 11.17% → 69.67% | +58.50 pp [+54.83,+62.00] | −.1920 / +.0809 | +2.67 pp |
 
-B3 共八臂，每臂 750 项，区间基于 150 个源图簇的配对重采样。扩容在 `s=.85` 的 Top-1 区间跨零。固定起点的其他结果仍有价值，例如强重绘 `s=1.50` 的容量收益来自另一组对照。 [B3 实测表](../CLEAVE_PAPER_REVIEW_R3/evidence/b3_measurements.md) · [B3 析因数据](../CLEAVE_PAPER_REVIEW_R3/evidence/b3_effects_existing.json)
+B3 共八臂，每臂 750 项，区间基于 150 个源图簇的配对重采样。扩容在 `s=.85` 的 Top-1 区间跨零。固定起点的其他结果仍有价值，例如强重绘 `s=1.50` 的容量收益来自另一组对照。 [B3 实测表](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/b3_measurements.md) · [B3 析因数据](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/b3_effects_existing.json)
 
 | P8/P9c，等 DINO-C | 原图 | 原图+完整 A3 | E+A3 | E 在保留 A3 时的增益 [95% CI] | 完整起点比原图 [95% CI] |
 |---:|---:|---:|---:|---:|---:|
@@ -21,9 +21,9 @@ B3 共八臂，每臂 750 项，区间基于 150 个源图簇的配对重采样�
 | .61 | 27.06% | 51.35% | 62.68% | +11.33 pp [8.73, 13.88] | +35.62 pp [32.20, 38.76] |
 | .70 | 16.17% | 36.70% | 53.57% | +16.86 pp [13.61, 19.78] | +37.39 pp [33.53, 40.87] |
 
-从 4090 回收历史评分后，用 22 份同序 Test750 文件的全精度读数插值。对 150 个源图簇做 2,000 次配对重采样，每次重算各曲线的 DINO-C 与 Top-1，并核验所有重采样曲线均覆盖三个内容锚点。区间仅覆盖源图抽样。无 E 时，完整 A3 提供 +20.53～+24.57 pp，说明 A3 的边际收益依赖起点。固定 latent 的 S10B 在 `s=1.00` 提升 +12.17 pp，共同训练 seed 上 Stiefel 相对白化提升 +6.67 pp。 [等内容统计与逐文件 SHA-256](data/p9_anchor_equal_content.json) · [复算脚本](../../src/research_assets/audit_p9_anchor.py) · [历史评分包](../../runs/v35_final/recovered_4090_20261206/p1_p8_p9_eval.tar.gz) · [P4/P9b 归档](../performance-final/04_EVIDENCE_AND_TUNING.md)
+从 4090 回收历史评分后，用 22 份同序 Test750 文件的全精度读数插值。对 150 个源图簇做 2,000 次配对重采样，每次重算各曲线的 DINO-C 与 Top-1，并核验所有重采样曲线均覆盖三个内容锚点。区间仅覆盖源图抽样。无 E 时，完整 A3 提供 +20.53～+24.57 pp，说明 A3 的边际收益依赖起点。固定 latent 的 S10B 在 `s=1.00` 提升 +12.17 pp，共同训练 seed 上 Stiefel 相对白化提升 +6.67 pp。 [等内容统计与逐文件 SHA-256](data/p9_anchor_equal_content.json) · [复算脚本](../../src/research_assets/audit_p9_anchor.py) · [历史评分包](../../runs/v35_final/recovered_4090_20261206/p1_p8_p9_eval.tar.gz) · [P4/P9b 归档](../system/final/04_EVIDENCE_AND_TUNING.md)
 
-**训练损失中，R6.1 单 seed 的 GAN 主效应最大。** RTX 4090、seed 42、Patch-SWD 关闭的 E000–E111 八臂覆盖全部 Moments/GSS/GAN 组合（E101 续训至同预算）。在 `λ=.75`、EMA `.994`、2,800 更新时，跨其他损失组合平均，Top-1 主效应为 GAN +13.71 pp、Moments +11.71 pp、GSS −8.71 pp，综合分 Q 分别变化 +.43964、+.31936、+.01718。正式 V35 E 仍启用 Patch-SWD。 [R6.1 八臂明细](../CLEAVE_R6.1_RESULTS_20261203.md)
+**训练损失中，R6.1 单 seed 的 GAN 主效应最大。** RTX 4090、seed 42、Patch-SWD 关闭的 E000–E111 八臂覆盖全部 Moments/GSS/GAN 组合（E101 续训至同预算）。在 `λ=.75`、EMA `.994`、2,800 更新时，跨其他损失组合平均，Top-1 主效应为 GAN +13.71 pp、Moments +11.71 pp、GSS −8.71 pp，综合分 Q 分别变化 +.43964、+.31936、+.01718。正式 V35 E 仍启用 Patch-SWD。 [R6.1 八臂明细](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md)
 
 ## 1. 现有证据能确认哪些改动
 
@@ -44,7 +44,7 @@ B3 共八臂，每臂 750 项，区间基于 150 个源图簇的配对重采样�
 | **训练长度 / LR / optimizer** | R6.1 18 臂、144 端点：P2500 提高 s100 Top-1 但降低 Q；P5000 多项更差；E 更长训练提高 Top-1 但不一致提高 Q。 | **确认“越久越好”不成立**，指标峰值随强度变化。 | 单 seed 密集轨迹不能产生在线早停规则或跨 seed 最优步数。 |
 | **3060 compile / TRT** | compile_ps 在 E λ=.75、P s=.72 两路 750 任务通过五门；A0 TRT 六档通过；Full TRT 未完成全量质量采用。 | **确认已测编译/TRT 候选的工程收益**。 | 不能把两个点的通过外推到所有强度；Full TRT 不能仅凭测速升级。 |
 
-主要证据入口：[V35 最终审计](../performance-final/04_EVIDENCE_AND_TUNING.md)、[E-Core 证据](../performance-final/01_E_CORE.md)、[P-Core 证据](../performance-final/02_P_CORE.md)、[R6.1](../CLEAVE_R6.1_RESULTS_20261203.md)、[R6 latent](../system/optimization/3060_R6_LATENT_RESULTS.md)、[3060 部署](../system/optimization/3060_DEPLOYMENT_RESULT.md)、[蒸馏结果](../system/optimization/DISTILLATION_RESULTS.md)、[R3 状态](../CLEAVE_PAPER_REVIEW_R3/EXPERIMENT_MATRIX_STATUS.md)。
+主要证据入口：[V35 最终审计](../system/final/04_EVIDENCE_AND_TUNING.md)、[E-Core 证据](../system/final/01_E_CORE.md)、[P-Core 证据](../system/final/02_P_CORE.md)、[R6.1](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md)、[R6 latent](../system/optimization/3060_R6_LATENT_RESULTS.md)、[3060 部署](../system/optimization/3060_DEPLOYMENT_RESULT.md)、[蒸馏结果](../system/optimization/DISTILLATION_RESULTS.md)、[R3 状态](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/EXPERIMENT_MATRIX_STATUS.md)。
 
 ## 2. 当前 25 臂冻结权重消融能回答什么
 

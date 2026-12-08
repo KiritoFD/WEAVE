@@ -20,7 +20,7 @@ K1-C 速度场几何: 训练集 64 组 (内容, 跨风格参考) 对, 在 tau �
      v_pos / v_src / v_diff 的范数、夹角、亮度/色度能量占比 — 判断 SR-CFG
      差分方向是否有实质风格驱动分量 (非严格正交, 仅几何诊断).
 
-产出: runs/v26/gpu4090/k1_refattn_causal.json + docs/v26/4090/K1_REFATTN_CAUSAL_AUDIT.md
+产出: runs/v26/gpu4090/k1_refattn_causal.json + docs/archive/historical/versions/v26/4090/K1_REFATTN_CAUSAL_AUDIT.md
 
 用法 (4090):  python -m exp.v26.diagnose_refattn --pool ../pseudo_gt_24h/orig_mean_fp16
 """
@@ -47,7 +47,7 @@ from exp.v23.p2_attn_cross import _sg5_ref_d16
 from exp.v26.sr_cfg import chroma_projector, integrate_sr, sr_velocity, load_sr_env
 from src.utils import decode_s10, load_s10_decoder
 
-REPORT_MD = ROOT / "docs/v26/4090/K1_REFATTN_CAUSAL_AUDIT.md"
+REPORT_MD = ROOT / "docs/archive/historical/versions/v26/4090/K1_REFATTN_CAUSAL_AUDIT.md"
 N_TELEMETRY_TASKS = 150
 N_INTERVENTION_TASKS = 150
 INTERVENTIONS = ("R0_original", "R1_gate0", "R2_gate1", "R3_vzero", "R4_vshuffle",

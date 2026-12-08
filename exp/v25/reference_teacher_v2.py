@@ -15,7 +15,7 @@ agent2.md §二 G2-2):
    - 阈值起点: mid_cos 带 (0.80, 0.92) 来自 02_mechanism_plan §C.2 预期带
      (T-medium 0.86–0.90 / T-expressive 0.80–0.86; 上限 0.92 用于滤除 ≥0.965 的保守臂);
      style_gain_min=0.10 为代码分析自定起点 —— **待 A03 校准**
-     (docs/v25/audits/a03_teacher_quality.md 尚未产出; R2 三档诊断将给出实测分布).
+     (docs/archive/historical/versions/v25/audits/a03_teacher_quality.md 尚未产出; R2 三档诊断将给出实测分布).
 3. 参考特征缓存 v2: ReferenceFeatureCache 按参考图 latent 内容 sha256 键控 (文件存
    --cache-dir, 默认 runs/v25/cache/ref_feats/), 同一参考重复编码直接命中 —— C3 需要同一批
    (idx_c, idx_r) 在三档权重下各优化一次, 参考侧 (SWD tokens + Oklab 27D) 只算一次.
@@ -106,7 +106,7 @@ CACHE_FMT = 2                 # 缓存条目格式: v2 = fp32 精确存储 + s/r
 STYLE_GAIN_PROVENANCE = (
     "mid_cos 带 (0.80,0.92) 出自 docs/19_pull_together/02_mechanism_plan.md §C.2; "
     "style_gain_min=0.10 为代码分析自定起点 <待 A03 校准> "
-    "(docs/v25/audits/a03_teacher_quality.md 未产出, R2 三档诊断后由 A03 标定)"
+    "(docs/archive/historical/versions/v25/audits/a03_teacher_quality.md 未产出, R2 三档诊断后由 A03 标定)"
 )
 
 

@@ -14,8 +14,8 @@ Strictly enforces all 5 review requirements:
    Cold-Start RGB->RGB Throughput (img/s, log scale) vs. Disentangled Style Accuracy (CSD Top-1).
 
 Outputs:
-  docs/v32/figures/v32_nodino_pareto.{pdf,svg,png}
-  docs/icme2027/figures/fig1_prism_pareto.{pdf,svg,png}
+  docs/archive/historical/versions/v32/figures/v32_nodino_pareto.{pdf,svg,png}
+  icme2027/figures/fig1_prism_pareto.{pdf,svg,png}
 """
 from __future__ import annotations
 
@@ -30,8 +30,8 @@ from src.eval.pareto import frontier_indices
 from src.utils.runtime import REPO as ROOT, read_json
 
 LEDGER_JSON = ROOT / "runs/v32_nodino/v32_final_ledger.json"
-OUT_V32 = ROOT / "docs/v32/figures"
-OUT_ICME = ROOT / "docs/icme2027/figures"
+OUT_V32 = ROOT / "docs/archive/historical/versions/v32/figures"
+OUT_ICME = ROOT / "icme2027/figures"
 
 TEAL = "#0d9488"
 TEAL_DARK = "#115e59"

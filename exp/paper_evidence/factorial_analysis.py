@@ -16,7 +16,7 @@ from .scoring import BOOT, SEED, _cluster_ci
 LEVELS = {'s085': .85, 's100': 1.0}
 SPLITS = {'Cross600': 600, 'Same150': 150, 'All750': 750}
 SOURCE_FOLLOW_FIELDS = ('src_top1', 'source_top1', 'src_follow', 'pred_eq_src')
-DEFAULT_OUT = ROOT / 'docs/CLEAVE_PAPER_REVIEW_R3/evidence/b3_effects_existing.json'
+DEFAULT_OUT = ROOT / 'docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/b3_effects_existing.json'
 CONTRASTS = {
     'capacity_main_44_minus_22': {'22_raw': -.5, '22_ea3': -.5, '44_raw': .5, '44_ea3': .5},
     'startpoint_main_ea3_minus_raw': {'22_raw': -.5, '22_ea3': .5, '44_raw': -.5, '44_ea3': .5},

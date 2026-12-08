@@ -12,8 +12,8 @@ from .matched_content import equal_content
 from .scoring import BOOT, SEED, _paired
 
 BASE = ROOT / 'runs/paper_evidence_r3/s1/baseline_rescore'
-DEST = ROOT / 'docs/CLEAVE_PAPER_REVIEW_R3/evidence/baseline_comparisons.json'
-EQUAL_DEST = ROOT / 'docs/CLEAVE_PAPER_REVIEW_R3/evidence/baseline_equal_content.json'
+DEST = ROOT / 'docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/baseline_comparisons.json'
+EQUAL_DEST = ROOT / 'docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/baseline_equal_content.json'
 METRICS = ('dino_c','dino_s','target_top1','lpips')
 
 

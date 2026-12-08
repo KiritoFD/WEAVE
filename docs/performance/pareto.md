@@ -11,7 +11,7 @@
 | 历史 WEAVE | 原 WEAVE、旧 PRISM 或其他本项目工作点。论文发表状态不改变归属。 | 用独立标记标作内部历史参照。内部前沿如需展示，单独计算和标注。 |
 | 其他参照 | 商业产品、诊断任务、来源未核实或口径不一致的数值。 | 如需展示，用独立参照标记。缺指标或不同比口径的点留在表中。 |
 
-当前名单在 [方法来源判定](../../src/eval/pareto.py) 中维护。公开文献提供方法出处，图上坐标来自本仓库 [指标台账](metrics.csv) 的同协议复评。新增方法前记录论文和复评数据来源。已有条目可核对项目 [文献库](../icme2027/refs.bib) 以及 [StyleGallery 论文](https://openaccess.thecvf.com/content/CVPR2026/html/He_StyleGallery_Training-free_and_Semantic-aware_Personalized_Style_Transfer_from_Arbitrary_Image_CVPR_2026_paper.html)、[SaMam 论文](https://openaccess.thecvf.com/content/CVPR2025/html/Liu_SaMam_Style-aware_State_Space_Model_for_Arbitrary_Image_Style_Transfer_CVPR_2025_paper.html) 和 [SaMST 论文](https://arxiv.org/abs/2503.20368)。
+当前名单在 [方法来源判定](../../src/eval/pareto.py) 中维护。公开文献提供方法出处，图上坐标来自本仓库 [指标台账](metrics.csv) 的同协议复评。新增方法前记录论文和复评数据来源。已有条目可核对项目 [文献库](../../icme2027/refs.bib) 以及 [StyleGallery 论文](https://openaccess.thecvf.com/content/CVPR2026/html/He_StyleGallery_Training-free_and_Semantic-aware_Personalized_Style_Transfer_from_Arbitrary_Image_CVPR_2026_paper.html)、[SaMam 论文](https://openaccess.thecvf.com/content/CVPR2025/html/Liu_SaMam_Style-aware_State_Space_Model_for_Arbitrary_Image_Style_Transfer_CVPR_2025_paper.html) 和 [SaMST 论文](https://arxiv.org/abs/2503.20368)。
 
 ## 计算和绘制
 
@@ -32,7 +32,7 @@ python docs/performance/plot_cleave_pareto.py --simplification-results
 
 ## 复现入口
 
-当前 PRISM-1-Unified 与外部文献的对照图来自以下命令。历史轨迹同图保留为内部参照。[图与结果](../archive/historical/exp1123/single_q32/unified/README.md)
+当前 PRISM-1-Unified 与外部文献的对照图来自以下命令。历史轨迹同图保留为内部参照。[图与结果](../archive/README.md)
 
 ```bash
 python -m exp.v27_single.plot_flow_pnp docs/exp1123/single_q32/flow_pnp/results.json --prism docs/exp1123/single_q32/unified/results_s4000.json --editor-label PRISM-1-Unified

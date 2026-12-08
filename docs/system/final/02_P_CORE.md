@@ -15,7 +15,7 @@
 | 原始运行记录 | `train_min=44.34 min`, `peak_vram_gb=7.248`（C2 `arm_report.json` 原始字段） |
 | 论文侧典型推理配置 | 6 名义积分步；完整 P8 调度数值见 [03 系统章](03_SYSTEM_AND_REPRODUCTION.md) |
 
-训练与加载入口：[`stage_c_capacity.py`](../../exp/v34_frontier/stage_c_capacity.py)、[`train_common.py`](../../exp/v34_frontier/train_common.py)、[`pcore_model.py`](../../exp/v29_biglittle/pcore_model.py)、[`models.py`](../../exp/v33_semantic_control/models.py)、[`common.py`](../../exp/v35_final/common.py)。阶段原始汇总为 [`stage_c_report.json`](../archive/historical/v34/data/stage_c_report.json)；权重 `arm_report.json` 的机器本地报告当前位于 `runs/v34_frontier/stage_c/C2_44m_q32/`，历史归档中的 C2 规格亦保存在 [`V34_FRONTIER_REPORT.md`](../archive/historical/v34/V34_FRONTIER_REPORT.md)。
+训练与加载入口：[`stage_c_capacity.py`](../../../exp/v34_frontier/stage_c_capacity.py)、[`train_common.py`](../../../exp/v34_frontier/train_common.py)、[`pcore_model.py`](../../../exp/v29_biglittle/pcore_model.py)、[`models.py`](../../../exp/v33_semantic_control/models.py)、[`common.py`](../../../exp/v35_final/common.py)。阶段原始汇总为 [`stage_c_report.json`](../../archive/README.md)；权重 `arm_report.json` 的机器本地报告当前位于 `runs/v34_frontier/stage_c/C2_44m_q32/`，历史归档中的 C2 规格亦保存在 [`V34_FRONTIER_REPORT.md`](../../archive/README.md)。
 
 ### 1.1 参数核对：旧的 22M 主干与当前 44M
 
@@ -33,7 +33,7 @@
 | 全局 `cond_mlp` | input `64+5+417+2+16=504`；两层 Linear，384 hidden | `Linear(504,384)→SiLU→Linear(384,384)→SiLU`，包括 dropout flags |
 | 输出 | `(B,4,64,64)` | 速度场；末层卷积权重和 bias 零初始化 |
 
-网络细节由 [`PCoreSLFUNet`](../../exp/v29_biglittle/pcore_model.py) 定义；每个PureStyle残差块含两次`GroupNorm(16)→FiLM(cond)→SiLU→3×3 Conv`并加残差。Q32经`Conv2d(32,160,1)→GroupNorm(16)→SiLU→Conv2d(160,80,1)`形成80通道布局图，与1通道y16合为81通道，仅送入16×16的两组SPADE块；SPADE由`GroupNorm→3×3 Conv(struct,64)→SiLU→3×3 Conv(64,2w)`空间调制、3×3主干卷积、第二次归一化/AdaFiLM/3×3卷积构成。瓶颈为LayerNorm + 8头多头自注意力。残差FiLM块、SPADE和瓶颈注意力位于[`slf_flow.py`](../../exp/v20/slf_flow.py)与[`ccf_model.py`](../../exp/v18/ccf_model.py)。`dino_proj`是沿用的成员变量名称，其输入是当前ConvNeXt-derived Q32，并非DINO patch。主网络没有被当前交付改成Q64+、32×32 SemanticControlAdapter或test-reference Value支路。
+网络细节由 [`PCoreSLFUNet`](../../../exp/v29_biglittle/pcore_model.py) 定义；每个PureStyle残差块含两次`GroupNorm(16)→FiLM(cond)→SiLU→3×3 Conv`并加残差。Q32经`Conv2d(32,160,1)→GroupNorm(16)→SiLU→Conv2d(160,80,1)`形成80通道布局图，与1通道y16合为81通道，仅送入16×16的两组SPADE块；SPADE由`GroupNorm→3×3 Conv(struct,64)→SiLU→3×3 Conv(64,2w)`空间调制、3×3主干卷积、第二次归一化/AdaFiLM/3×3卷积构成。瓶颈为LayerNorm + 8头多头自注意力。残差FiLM块、SPADE和瓶颈注意力位于[`slf_flow.py`](../../../exp/v20/slf_flow.py)与[`ccf_model.py`](../../../exp/v18/ccf_model.py)。`dino_proj`是沿用的成员变量名称，其输入是当前ConvNeXt-derived Q32，并非DINO patch。主网络没有被当前交付改成Q64+、32×32 SemanticControlAdapter或test-reference Value支路。
 
 ## 2. C2 的训练数据与精确采样
 
@@ -53,7 +53,7 @@
 | Pool C 真画目标配对 | **19** | `pool_C.z_real[pick]` | `q16_all[pool_C.real_idx]`，是真画目标自身 Q32 | **`pool_C.y_64`**，即反向教师生成的结构/源端亮度条件 | 目标真画自身标准化 417-D 与目标派 K8 子原型仍按 75/25 随机选 |
 | 合计 | **128** | — | — | — | — |
 
-同配方的`P3_Q3_stiefel_nopc`会把19个Pool-C交叉配对换成Pool-C `real_idx`对应的同画自配对，作为0%消融；它不等同于C2。Pool C总池由[T3 reverse builder](../../exp/v28_unified/t3_reverse.py)构建为Early Renaissance与Ukiyo-e各600个筛选后真实目标（合计1,200），`pool_C.pt`由训练脚本加载。真实目标选择先在各派880个候选中按几何分数`gray_sim_err+0.08*lcn_err`保留600。主训练每次对这1,200项有放回抽19项，因此每更新精确19/128=14.84375%。3500更新名义共448,000次训练目标出现，其中自配对381,500次、Pool C 66,500次；这是有放回训练曝光，不是448,000张独立真图。
+同配方的`P3_Q3_stiefel_nopc`会把19个Pool-C交叉配对换成Pool-C `real_idx`对应的同画自配对，作为0%消融；它不等同于C2。Pool C总池由[T3 reverse builder](../../../exp/v28_unified/t3_reverse.py)构建为Early Renaissance与Ukiyo-e各600个筛选后真实目标（合计1,200），`pool_C.pt`由训练脚本加载。真实目标选择先在各派880个候选中按几何分数`gray_sim_err+0.08*lcn_err`保留600。主训练每次对这1,200项有放回抽19项，因此每更新精确19/128=14.84375%。3500更新名义共448,000次训练目标出现，其中自配对381,500次、Pool C 66,500次；这是有放回训练曝光，不是448,000张独立真图。
 
 ### 2.3 目标和条件增强
 
@@ -82,7 +82,7 @@ PCore 预测速度 `v_theta(z_tau, tau, condition)`。主损失是逐样本空�
  L_{\rm PH}=\operatorname{mean}_b\left[\sqrt{\operatorname{mean}_{c,h,w}(v_\theta-v^*)^2+0.05^2}-0.05\right].
 \]
 
-实现位置 [`_pseudo_huber_velocity`](../../exp/v29_biglittle/phase1_train.py)；注意这是对 latent velocity 的鲁棒误差，不是 endpoint MSE，也不是图像感知损失。它允许大误差影响受限，避免单纯 L2 被残差尾部主导。
+实现位置 [`_pseudo_huber_velocity`](../../../exp/v29_biglittle/phase1_train.py)；注意这是对 latent velocity 的鲁棒误差，不是 endpoint MSE，也不是图像感知损失。它允许大误差影响受限，避免单纯 L2 被残差尾部主导。
 
 另有从预测速度还原 endpoint 的弱亮度结构项。代码先
 
@@ -113,7 +113,7 @@ L_{pix}=0.25L_{mom}+0.25L_{VGG\text{-}SWD}+0.32L_{CNX\text{-}SWD}+0.12L_{Haar}.
 
 `L_mom`是归一化VGG/Oklab descriptor的Smooth-L1 (`beta=.20`)。Oklab 27-D统计取当前512px RGB并乘3；VGG输入另缩至256px，计算relu1_2/relu2_2/relu3_3/relu4_3通道均值和标准差，再加relu2/3/4的48-rank投影Gram（各Gram上三角signed-sqrt）。mom scale预先用每派core样本前10个latent（最多50）计算descriptor标准差并逐维clamp至`.03`。
 
-`L_VGG-SWD`使用relu1_2/2_2/3_3的16×16 pooled tokens，每层各64维随机投影，projection由对应维度的随机高斯矩阵QR正交化得来；每个偶数step使用`seed=SEED_V34+9000+step`，相同seed/update下可复现。各投影排序tokens后取平均绝对差，最后三尺度取平均。`L_CNX-SWD`的RGB 3×3 patch stride4后再每4个token抽1个（1024 tokens）；stage1的64×64 tokens同样每4抽1（1024），stage2 32×32=1024，stage3 16×16=256；各尺度用64个固定随机单位投影并比较一维边缘分布。`L_Haar`为两层Haar的六个LH/HL/HH对数能量特征，分别以第二层LL方差归一后取L1。CNX投影seed=`SEED_V29+303`。定义见[`UnnormalizedVGGFeatureExtractor`](../../exp/v19/fiber_duality.py)、[`MultiScalePatchSWDExtractor`](../../exp/v20/submode_patchswd.py)和[`haar_signature`](../../exp/v27_single/train_prism1plus.py)。
+`L_VGG-SWD`使用relu1_2/2_2/3_3的16×16 pooled tokens，每层各64维随机投影，projection由对应维度的随机高斯矩阵QR正交化得来；每个偶数step使用`seed=SEED_V34+9000+step`，相同seed/update下可复现。各投影排序tokens后取平均绝对差，最后三尺度取平均。`L_CNX-SWD`的RGB 3×3 patch stride4后再每4个token抽1个（1024 tokens）；stage1的64×64 tokens同样每4抽1（1024），stage2 32×32=1024，stage3 16×16=256；各尺度用64个固定随机单位投影并比较一维边缘分布。`L_Haar`为两层Haar的六个LH/HL/HH对数能量特征，分别以第二层LL方差归一后取L1。CNX投影seed=`SEED_V29+303`。定义见[`UnnormalizedVGGFeatureExtractor`](../../../exp/v19/fiber_duality.py)、[`MultiScalePatchSWDExtractor`](../../../exp/v20/submode_patchswd.py)和[`haar_signature`](../../../exp/v27_single/train_prism1plus.py)。
 
 为防止稀疏图像损失压过全量 FM，代码分别计算主损失梯度范数 `||g_main||` 和高 t SWD 梯度范数 `||g_pix||`，令
 
@@ -122,7 +122,7 @@ L_{pix}=0.25L_{mom}+0.25L_{VGG\text{-}SWD}+0.32L_{CNX\text{-}SWD}+0.12L_{Haar}.
  g_{total}=g_{main}+s\,g_{pix}.
 \]
 
-然后全模型梯度裁剪到 norm 1.0，再做一次 AdamW 更新。故 SWD 在此不是固定系数混入每步均值的普通主损失：它隔步出现、最多 6 张、梯度范数目标不超过主项的25%；当pix梯度很小时最多放大2倍，不能因此把该loss看成固定权重。高 t 梯度按 microbatch 顺序累加；梯度比较每个样本均等权重。参考 [`run_pcore_train_step`](../../exp/v34_frontier/train_common.py)、[`_HighTEndpointSWDCritic`](../../exp/v29_biglittle/phase1_train.py)、[`PixelBridgeV28`](../../exp/v28_unified/student_models.py)。
+然后全模型梯度裁剪到 norm 1.0，再做一次 AdamW 更新。故 SWD 在此不是固定系数混入每步均值的普通主损失：它隔步出现、最多 6 张、梯度范数目标不超过主项的25%；当pix梯度很小时最多放大2倍，不能因此把该loss看成固定权重。高 t 梯度按 microbatch 顺序累加；梯度比较每个样本均等权重。参考 [`run_pcore_train_step`](../../../exp/v34_frontier/train_common.py)、[`_HighTEndpointSWDCritic`](../../../exp/v29_biglittle/phase1_train.py)、[`PixelBridgeV28`](../../../exp/v28_unified/student_models.py)。
 
 ### 3.2 指定不进入最终 C2 的目标
 
@@ -154,7 +154,7 @@ L_{pix}=0.25L_{mom}+0.25L_{VGG\text{-}SWD}+0.32L_{CNX\text{-}SWD}+0.12L_{Haar}.
 
 C2 最终权重包只有 `ema,cfg,step,train_min,peak_vram_gb,nodino`，没有 online model、optimizer 或 scheduler 状态。分阶段过程中的临时 `*_resume.pt` 才含 model/EMA/optimizer。P5 把 C2 EMA 作为重新初始化的续训起点，先用 AdamW 100 更新预热（记录 lr `1e-5→6e-5`，余弦至 `1.5e-5`），因此 4500/5500/7000 对照**不是**原始 3500 训练轨迹不中断地延长。P5 证据能说明这次 EMA 重热身续训质量退化，不能推出完整 optimizer state 下继续训练必然更差。
 
-运行时产物本地核验：[`C2 arm_report.json`](../../runs/v34_frontier/stage_c/C2_44m_q32/arm_report.json)；需要训练恢复能力时应从启动起保存 optimizer、scheduler、online、EMA、RNG（Python/NumPy/CPU/CUDA）、数据采样状态及源码版本/哈希，不能只保存最终 EMA。
+运行时产物本地核验：[`C2 arm_report.json`](../../../runs/v34_frontier/stage_c/C2_44m_q32/arm_report.json)；需要训练恢复能力时应从启动起保存 optimizer、scheduler、online、EMA、RNG（Python/NumPy/CPU/CUDA）、数据采样状态及源码版本/哈希，不能只保存最终 EMA。
 
 ## 5. 训练资产和 conditioning 的算法定义
 
@@ -162,13 +162,13 @@ C2 最终权重包只有 `ema,cfg,step,train_min,peak_vram_gb,nodino`，没有 o
 
 内容资产来自冻结 ImageNet ConvNeXt-Tiny Stage-3 (`features[:6]`, 384通道，256→16×16)，灰度图复制成 3 通道送入。Stage-3 特征逐样本在 16×16 空间按通道中心化/方差标准化，再作 channel-direction 球面归一并空间去均值。只用 train_4400 采样的 token 计算中心化 SVD，取前 32 维右奇异向量作为固定 W。每张图先 `F=WᵀX`，空间去均值，然后计算 `F=UΣVᵀ` 并取 `Q=16 U Vᵀ`；所以每样本 `QQᵀ/256=I_32`，单位二阶 Gram 被完全固定，减少聚合二阶通道 Gram 对画派的直接携带。
 
-上述唯一极分解/商解释需要投影后矩阵F满行秩；秩亏时应按实现的SVD数值行为单独处理，不把理论命题的唯一性无条件推广。它**不**删除全部空间语义：linear/MLP spatial probe仍可从Q32识别画派。因此论文主张应限于“二阶Gram通道相关性被约束/商掉”，不能说Q32彻底无风格空间信息或成为纯内容特征。实现[`stiefel_polar_quotient`](../../exp/v21/stiefel_ref_cache.py)、[`cnx_layout.py`](../../exp/v32_nodino/cnx_layout.py)。
+上述唯一极分解/商解释需要投影后矩阵F满行秩；秩亏时应按实现的SVD数值行为单独处理，不把理论命题的唯一性无条件推广。它**不**删除全部空间语义：linear/MLP spatial probe仍可从Q32识别画派。因此论文主张应限于“二阶Gram通道相关性被约束/商掉”，不能说Q32彻底无风格空间信息或成为纯内容特征。实现[`stiefel_polar_quotient`](../../../exp/v21/stiefel_ref_cache.py)、[`cnx_layout.py`](../../../exp/v32_nodino/cnx_layout.py)。
 
 ### 5.2 K8 417-D 全局风格向量与训练/推理两种路由
 
-原始417-D描述是`Oklab(27)+Haar(6)+RGB-CNX stage3 mean(384)`，只用训练集估计`raw_mean`/`raw_std`（std floor=.01）后标准化。每派180张core样本将417-D向量L2归一化后做球面KMeans（35 iterations，seed=`SEED_V32+sid`），每簇保存标准化向量的均值作为8个原型，**保存的均值未再次L2归一化**；场景质心则L2归一化。每第五更新自配对109项从该派全量集抽，其他四更新全部从core抽，并非每个batch混80/20。每张训练目标以75%几率用该图自身风格向量，否则随机从目标派8个原型抽一个。P-Core内部将`u_style`按L2归一并乘2后进condition MLP。推理时根据source coarse scene与目标派8个`sub_scene`余弦相似度选择原型；匹配由[`match_cnx_k8_submode`](../../exp/v32_nodino/cnx_layout.py)实现，Haar两级六band与银行构建的完整参数见[03 §2](03_SYSTEM_AND_REPRODUCTION.md)。
+原始417-D描述是`Oklab(27)+Haar(6)+RGB-CNX stage3 mean(384)`，只用训练集估计`raw_mean`/`raw_std`（std floor=.01）后标准化。每派180张core样本将417-D向量L2归一化后做球面KMeans（35 iterations，seed=`SEED_V32+sid`），每簇保存标准化向量的均值作为8个原型，**保存的均值未再次L2归一化**；场景质心则L2归一化。每第五更新自配对109项从该派全量集抽，其他四更新全部从core抽，并非每个batch混80/20。每张训练目标以75%几率用该图自身风格向量，否则随机从目标派8个原型抽一个。P-Core内部将`u_style`按L2归一并乘2后进condition MLP。推理时根据source coarse scene与目标派8个`sub_scene`余弦相似度选择原型；匹配由[`match_cnx_k8_submode`](../../../exp/v32_nodino/cnx_layout.py)实现，Haar两级六band与银行构建的完整参数见[03 §2](03_SYSTEM_AND_REPRODUCTION.md)。
 
-没有采纳 V34 里实验过的 continuous per-instance kNN conditioning：B1 inst417 / B2 inst1101 增加样本级变化，但 matched-C 前沿都低于离散 K8；原因与结果见 [`stage_b_report.json`](../archive/historical/v34/data/stage_b_report.json)。
+没有采纳 V34 里实验过的 continuous per-instance kNN conditioning：B1 inst417 / B2 inst1101 增加样本级变化，但 matched-C 前沿都低于离散 K8；原因与结果见 [`stage_b_report.json`](../../archive/README.md)。
 
 ## 6. 训练采纳理由（为何是 C2）
 
@@ -181,7 +181,7 @@ C2 是 V34 Stage C 四臂同训练目标、数据量与 3500 更新的 capacity�
 | **C2** | **44.54M + Q32** | **44.54M** | **+.0010** | Top-1 平均 +2.86pp；s150 达 91.17%，tau0=0 也达 73.67% |
 | C3 | 44.54M + 7.17M S2 adapter | 51.71M | **−.0111** | Top-1 平均 −0.59pp；s085 的 DINO-S/Top-1 显著回退 |
 
-C2 对 C0 在 `s085` 的配对 600 Cross 任务差异是 `ΔC=+.0059`、`ΔDINO-S=−.0031`、`ΔTop-1=+1.33pp`（Top-1 CI 含0）。所以早期固定工作点的风格相似度没有全面提升。其主要容量证据是固定 C 曲线：`C=.50` 的 Top-1 `+5.11pp`，`.61` `+2.92pp`，且扩大生成器后强风格端明显更有判别性；C1/C3 说明把较细的 32×32 语义 Adapter 联训进来反而压低匹配-C 前沿。Stage-C 的训练臂机器结果与统计在 [`stage_c_report.json`](../archive/historical/v34/data/stage_c_report.json)。
+C2 对 C0 在 `s085` 的配对 600 Cross 任务差异是 `ΔC=+.0059`、`ΔDINO-S=−.0031`、`ΔTop-1=+1.33pp`（Top-1 CI 含0）。所以早期固定工作点的风格相似度没有全面提升。其主要容量证据是固定 C 曲线：`C=.50` 的 Top-1 `+5.11pp`，`.61` `+2.92pp`，且扩大生成器后强风格端明显更有判别性；C1/C3 说明把较细的 32×32 语义 Adapter 联训进来反而压低匹配-C 前沿。Stage-C 的训练臂机器结果与统计在 [`stage_c_report.json`](../../archive/README.md)。
 
 后续 P3/P4 对 Stiefel 和 Pool C 的专门析因加固了选择，见下一节；最终 44M 采用 Stiefel Q32+15% Pool C。不是所有结论都能彼此拼接成一个无泄露 holdout：最终使用 test750 校准或决策的地方需在四章证据协议里区分。
 
@@ -196,7 +196,7 @@ V35 P3/P4 使用共享 `train_44m_ablation` 再训练 C2 规格作为消融框�
 | 为什么用 Pool C 的真实最终 latent 而不使用预测伪终点？ | 本配方实际 `z1=pool_C.z_real`，而 pool builder保存了真实 `z_real`、反向合成 `z_syn`、正向教师 `z_fwd` 和同派错配 `z_shuf` 供因果控制。最终 C2 指定 `z_real`。 | P-Core 以训练域真实目标作为终点，避免学生把教师合成伪影写入目标分布；这是方案结构，非在 C2 同时优化各池字段得出的独立效果量。 |
 | 为什么仍用 k8 而不用 continuous instance？ | Stage B：相较离散 K8，inst417 matched-C mean ΔS=−.0129；inst1101=−.0128；s085 Top-1 分别低约2.50pp / 0.17pp，B1 CI 显著低；B2整体 matched-C 也未胜出。 | 连续向量对视觉变化更丰富，但当前网络/训练下丰富度没有转化为更好的可判别前沿。 |
 
-P3/P4 的结果数据见 [`p3_stiefel_poolc_report.json`](../archive/historical/v35/data/p3_stiefel_poolc_report.json)、[`p4_seed2_report.json`](../archive/historical/v35/data/p4_seed2_report.json)。P3的Q1/Q2/Q3消融seed=20261135，P3 Q0复用C2 seed=20261334；故0% vs 15%不是匹配seed比较。P4两臂共同第二seed为`seed_offset=999`即20262134，更干净地确认Stiefel相对白化的方向。P3/P4重训耗时约41.5min、峰值约18.95GB，是后续44M消融的实录；不得替代C2原权重manifest的44.34min / 7.248GB。
+P3/P4 的结果数据见 [`p3_stiefel_poolc_report.json`](../../archive/README.md)、[`p4_seed2_report.json`](../../archive/README.md)。P3的Q1/Q2/Q3消融seed=20261135，P3 Q0复用C2 seed=20261334；故0% vs 15%不是匹配seed比较。P4两臂共同第二seed为`seed_offset=999`即20262134，更干净地确认Stiefel相对白化的方向。P3/P4重训耗时约41.5min、峰值约18.95GB，是后续44M消融的实录；不得替代C2原权重manifest的44.34min / 7.248GB。
 
 ## 8. A3：冻结后的解析重绘起点，不是 P-Core 学到的模块
 
@@ -207,7 +207,7 @@ P-Core 工作在条件 flow 的起点来自 E-Core 草稿 `z_E`。A3 无参数�
 3. `z_c=P_C z_E` 按每通道、每幅图的 latent 空间均值和标准差，匹配该目标派训练池均值、平均单图空间标准差，再投回 `P_C`。
 4. 输出 `z_A3=z_E+alpha_y ΔL_low+alpha_c ΔP_C`；锁定 `alpha_y=alpha_c=1.0`。source high-frequency `P_Y` 不被 A3 改变。
 
-A0/A1/A2/A3 因果扫描匹配-C 平均 `ΔDINO-S vs V32` 分别 `+.0054/+ .0059/+.0144/+.0154`，故锁定全量 A3；A2 单用色度会使部分 Minimalism 色度过强，组合 A3 则平衡亮度与色度。固定 C2 在 s085/s100 上加 A3 后 DINO-S +.0089/+.0086，Top-1 +3.33/+2.83pp（配对CI在 V35 P1 报告中）。A3 影响 P 的初始 latent，不作为一个要训练或求梯度的网络，也不套到 E-only 原生输出。实现 [`stage_a_startpoint.py`](../../exp/v34_frontier/stage_a_startpoint.py) 和 [`build_pcore_startpoint`](../../exp/v35_final/__init__.py)。
+A0/A1/A2/A3 因果扫描匹配-C 平均 `ΔDINO-S vs V32` 分别 `+.0054/+ .0059/+.0144/+.0154`，故锁定全量 A3；A2 单用色度会使部分 Minimalism 色度过强，组合 A3 则平衡亮度与色度。固定 C2 在 s085/s100 上加 A3 后 DINO-S +.0089/+.0086，Top-1 +3.33/+2.83pp（配对CI在 V35 P1 报告中）。A3 影响 P 的初始 latent，不作为一个要训练或求梯度的网络，也不套到 E-only 原生输出。实现 [`stage_a_startpoint.py`](../../../exp/v34_frontier/stage_a_startpoint.py) 和 [`build_pcore_startpoint`](../../../exp/v35_final/__init__.py)。
 
 **主张边界：**A3 参数扫描最初参考了 `test750`，而 P6 在 `train_calib_300` 再校准 `ws/wc/dtau/steps` 未触碰 test。后者不能反向消除 A3 对测试集的前期选择。交接报告将其定义为“论文所用协议内的 test750 选型”，不称为全程零触碰 holdout。
 
@@ -230,13 +230,13 @@ v=v_{00}+w_c(v_{0c}-v_{00})+w_{s,j}(v_{sc}-v_{0c})+w_{sp,j}(v_{s0}-v_{00}).
 
 阶段进度 `g=clip((p−.35)/.35,0,1)`，其中 `p∈[0,1]` 是 solver 进度；`w_s,j=w_s−.6g`，`w_sp,j=w_sp(.4+.6g)`，保证风格方向和纯风格对比随时间变化。若 `rescale_phi>0`，以完整条件 `v_sc` 的样本空间 std 和组合速度 std 做线性 rescale。P6 锁定是通过 [03 章](03_SYSTEM_AND_REPRODUCTION.md) 的 schedule 表给出实际各工作点系数；不要用 V29 phase1 的 `PHASE1_PROBES` 常量或 `default_knob_schedule` 旧 knot 表替代 V35 锁定表。
 
-起点为 `z_tau0=(1−tau0)epsilon+tau0 z_A3`；当 `tau0=0`，E/A3 起点完全不影响 P 的初始状态（代码已验证该不变量）；当 `tau0=1`，就是草稿点。积分器 6 名义步的首步为 midpoint，随后二阶多步 DPM-2M，故实际 **7 次** `_vel`；每次包含四分支，即 28 次单条件等价 P 前向，此外 E draft 另计1次。不要把“6名义步”写成“6次 P forward”。实现 [`integrate_v33_trajectory`](../../exp/v33_semantic_control/models.py)。
+起点为 `z_tau0=(1−tau0)epsilon+tau0 z_A3`；当 `tau0=0`，E/A3 起点完全不影响 P 的初始状态（代码已验证该不变量）；当 `tau0=1`，就是草稿点。积分器 6 名义步的首步为 midpoint，随后二阶多步 DPM-2M，故实际 **7 次** `_vel`；每次包含四分支，即 28 次单条件等价 P 前向，此外 E draft 另计1次。不要把“6名义步”写成“6次 P forward”。实现 [`integrate_v33_trajectory`](../../../exp/v33_semantic_control/models.py)。
 
 ## 10. 明确判负/未纳入最终 P-Core 的路线
 
 ### 10.1 训练中混入 E/A3 bridge：D_merged 负例
 
-V34 `D_merged_winner` 保留 A3 与 44M，但把 35% 非 content-drop 样本改成从随机 source latent 产生 E/A3 draft `z_start`，采样 `tau0∈[.60,.80]` 的桥接路径，并将 target velocity 替换成 `(z1-z_start)/(1-tau0)`。这不是 C2。因 `1−tau0∈[.20,.40]`，差值残差被约 2.5–5 倍放大，Pseudo-Huber 约从 `.82` 升到 `1.25`，生成质量判别力下降；Stage D D_merged 在 s085/s100 Cross600 Top-1 45.0/59.17%，而同体系 C2+A3 当时为约53.0/68.17%，DINO-S、Same150 也损失。结论：保留常规干净 Noise-to-Data FM 训练；A3 在冻结网络推理使用。细节见 [`V34_FRONTIER_REPORT.md`](../archive/historical/v34/V34_FRONTIER_REPORT.md) §Stage D。
+V34 `D_merged_winner` 保留 A3 与 44M，但把 35% 非 content-drop 样本改成从随机 source latent 产生 E/A3 draft `z_start`，采样 `tau0∈[.60,.80]` 的桥接路径，并将 target velocity 替换成 `(z1-z_start)/(1-tau0)`。这不是 C2。因 `1−tau0∈[.20,.40]`，差值残差被约 2.5–5 倍放大，Pseudo-Huber 约从 `.82` 升到 `1.25`，生成质量判别力下降；Stage D D_merged 在 s085/s100 Cross600 Top-1 45.0/59.17%，而同体系 C2+A3 当时为约53.0/68.17%，DINO-S、Same150 也损失。结论：保留常规干净 Noise-to-Data FM 训练；A3 在冻结网络推理使用。细节见 [`V34_FRONTIER_REPORT.md`](../../archive/README.md) §Stage D。
 
 ### 10.2 V33 细粒度结构 Adapter / Q64+
 
@@ -258,7 +258,7 @@ Stage C 的 C1（22M+6.98M adapter）与 C3（44M+7.17M adapter）均降低匹�
 | P3 — 重新评估时长/EMA | 在已带完整resume的新轨迹中，先保存3000/3500/4000/4500在线与EMA；独立train-only校准有趋势再延长，关键候选第二seed复验 | P5重热身到7000退化不能证明所有更长连续训练都无效 | 指定重热身对照**已实测**；新轨迹**未实测** |
 | P2 — endpoint SWD 开关/频率 | 在其他项完全固定下比较隔步SWD、每4步、每步及关闭；分别测不同高t窗口 `[.60,.95]` 与 `[.75,.95]`，保留现行梯度范数封顶；两 seed 验证 | C2/P3 recipe整体已有SWD，未见该loss自身的factorial消融；它可能改善局部纹理，也会改变优化方差和训练开销 | **SWD机制用于当前配方**；本组开关/频率扫描**未找到实测** |
 | P2 — Pool-C target契约 | 分开改变一个因素：z_real↔z_fwd；条件 y16 合成源↔目标真实；在有标签限制下保留 q32 真实目标和同一 real_idx。预注册目标/条件契约，不做全组合巨矩阵 | 现实现是 `z_real + real-target Q32/u + synthetic y16`; 上游池同时保存 real/fwd/shuf，可以开展成对干预 | **当前契约已实现**；上述替换的 P-Core 配对对照**未确认执行** |
-| P3 — 推理/积分性能 | 优先复用P6的4/6/8步和部署Fast-5，不重复全扫；若需隔离Euler首步，固定名义步数与其他调度只改startup，hook记真实调用数 | P6四步score−.00053、八步+.00027；**六步+wc×1.2+dtau−.05的组合**+.00416，不是六步单因素收益。Fast-5（Euler首步+五步）已有完整test750：三档通过，s1 Same150严格门不确定 | P6与Fast-5组合**已测**；固定总步数只改首步的独立贡献**未隔离**，高阶调度未测；[部署证据](../system/optimization/RESULTS.md) |
+| P3 — 推理/积分性能 | 优先复用P6的4/6/8步和部署Fast-5，不重复全扫；若需隔离Euler首步，固定名义步数与其他调度只改startup，hook记真实调用数 | P6四步score−.00053、八步+.00027；**六步+wc×1.2+dtau−.05的组合**+.00416，不是六步单因素收益。Fast-5（Euler首步+五步）已有完整test750：三档通过，s1 Same150严格门不确定 | P6与Fast-5组合**已测**；固定总步数只改首步的独立贡献**未隔离**，高阶调度未测；[部署证据](../optimization/RESULTS.md) |
 | P3 — 强度工作点/逐派门控 | 为实际产品用途在训练集缓存和无触碰holdout上预注册内容保留阈值；按目前失败画派优先最小改动的 per-style schedule或均衡 sampler；若修改测试目标，需要同时比较5派而非只看总体 Top-1 | s085弱派显著失衡，s150端可恢复；任何只抬平均Top-1的改动可能扩大风格/内容牺牲 | 当前统一强度轨迹及分类结果**已测**；逐派自适应 **未测** |
 | P4 — 容量/条件布局 | 除非新监督机制先有 train-only支持，否则不优先扩到 base_dim240，也不把 Q64/32 high恢复到主干；如果重新测试，应同训练步/样本噪声/监督、2 seed及预先注册的资源预算 | 58.04M Unified共享单干对照在 s1.0/1.25/1.5的Top-1分别低 CLEAVE双核+12.17/+18/+16.50pp；Q64 S2 也低于 Q32+C2 | **限定的等参数共享对照和 adapter factorial 已测**；“所有共享架构普遍失败”未证明 |
 
@@ -274,19 +274,19 @@ SWD取样效果明确后，才考虑10/15/20% Pool C局部先导或一个loss扰
 
 | 主题 | 文件 |
 |---|---|
-| V34 Stage C 四臂矩阵与调用 | [`stage_c_capacity.py`](../../exp/v34_frontier/stage_c_capacity.py) |
-| C2 最终训练、采样、增强、optimizer、EMA、损失梯度平衡、resume | [`train_common.py`](../../exp/v34_frontier/train_common.py) |
-| P-Core 拓扑与四条件前向 | [`pcore_model.py`](../../exp/v29_biglittle/pcore_model.py) |
-| 历史训练默认值、Pseudo-Huber、亮度 dropout、endpoint SWD critic、22M阶段初始代码 | [`phase1_train.py`](../../exp/v29_biglittle/phase1_train.py) |
-| ConvNeXt Stage-3 与 K8 资产构建 | [`build_cnx_assets.py`](../../exp/v32_nodino/build_cnx_assets.py) · [`cnx_layout.py`](../../exp/v32_nodino/cnx_layout.py) |
-| Stiefel 极分解 | [`stiefel_ref_cache.py`](../../exp/v21/stiefel_ref_cache.py) |
-| Pool C构建 | [`t3_reverse.py`](../../exp/v28_unified/t3_reverse.py) |
-| A3 train-only先验、解析起点 | [`stage_a_startpoint.py`](../../exp/v34_frontier/stage_a_startpoint.py) · [`common.py`](../../exp/v35_final/common.py) |
-| 四分支 CFG / DPM-2M midpoint首步 | [`models.py`](../../exp/v33_semantic_control/models.py) |
-| 训练时长、推理调参、审计锁定 | [`p5_p8_finalize.py`](../../exp/v35_final/p5_p8_finalize.py) |
-| V34 capacity×adapter实测 | [`stage_c_report.json`](../archive/historical/v34/data/stage_c_report.json) |
-| V35 Stiefel/Pool C/seed2实测 | [`p3_stiefel_poolc_report.json`](../archive/historical/v35/data/p3_stiefel_poolc_report.json) · [`p4_seed2_report.json`](../archive/historical/v35/data/p4_seed2_report.json) |
-| P5 时长/EMA证据 | [`p5_duration_report.json`](../archive/historical/v35/data/p5_duration_report.json) |
-| P6推理超参和不变量 | [`p6_hyper_report.json`](../archive/historical/v35/data/p6_hyper_report.json) |
+| V34 Stage C 四臂矩阵与调用 | [`stage_c_capacity.py`](../../../exp/v34_frontier/stage_c_capacity.py) |
+| C2 最终训练、采样、增强、optimizer、EMA、损失梯度平衡、resume | [`train_common.py`](../../../exp/v34_frontier/train_common.py) |
+| P-Core 拓扑与四条件前向 | [`pcore_model.py`](../../../exp/v29_biglittle/pcore_model.py) |
+| 历史训练默认值、Pseudo-Huber、亮度 dropout、endpoint SWD critic、22M阶段初始代码 | [`phase1_train.py`](../../../exp/v29_biglittle/phase1_train.py) |
+| ConvNeXt Stage-3 与 K8 资产构建 | [`build_cnx_assets.py`](../../../exp/v32_nodino/build_cnx_assets.py) · [`cnx_layout.py`](../../../exp/v32_nodino/cnx_layout.py) |
+| Stiefel 极分解 | [`stiefel_ref_cache.py`](../../../exp/v21/stiefel_ref_cache.py) |
+| Pool C构建 | [`t3_reverse.py`](../../../exp/v28_unified/t3_reverse.py) |
+| A3 train-only先验、解析起点 | [`stage_a_startpoint.py`](../../../exp/v34_frontier/stage_a_startpoint.py) · [`common.py`](../../../exp/v35_final/common.py) |
+| 四分支 CFG / DPM-2M midpoint首步 | [`models.py`](../../../exp/v33_semantic_control/models.py) |
+| 训练时长、推理调参、审计锁定 | [`p5_p8_finalize.py`](../../../exp/v35_final/p5_p8_finalize.py) |
+| V34 capacity×adapter实测 | [`stage_c_report.json`](../../archive/README.md) |
+| V35 Stiefel/Pool C/seed2实测 | [`p3_stiefel_poolc_report.json`](../../archive/README.md) · [`p4_seed2_report.json`](../../archive/README.md) |
+| P5 时长/EMA证据 | [`p5_duration_report.json`](../../archive/README.md) |
+| P6推理超参和不变量 | [`p6_hyper_report.json`](../../archive/README.md) |
 
 所有训练当前在五类闭集训练集和对应缓存的契约内；对资产血缘、留出划分、paper中哪些数来自哪些跑次和外推限制，统一见[03系统章](03_SYSTEM_AND_REPRODUCTION.md)与[04证据章](04_EVIDENCE_AND_TUNING.md)。

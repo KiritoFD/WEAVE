@@ -8,4 +8,4 @@ P-Core 的主要 flow matching 终点来自目标侧真实训练 latent。Pool C
 
 同 Stiefel 框架下的 0%/15% Pool C 对照在 s=1.25 的目标 Top-1 为 78.17%/80.83%，差 2.67 个百分点，图像级配对区间为 [+0.50,+4.83]；s=1.50 为 88.83%/91.83%。同画派 s=1.50 的 Top-1 为 94%/98%。收益集中在较强风格档，不能概括为所有内容工作点都提升。
 
-P3 的 15% 臂 Q0 复用 C2、训练 seed 20261334；0% self-match 臂 Q3 使用 seed 20261135。配对区间反映图像级任务差异，不含训练 seed 变异。因此把 15% 写为被采用的配方经验选择是成立的，写成已经完成的严格 15% 纯因果识别则证据不足。P4 的 Stiefel/白化方向比较是另一项同 seed 复核：R0/R1 共用 seed 20262134；它支持归一化方案的方向一致性，不消除 P3 Pool C 比较中的 seed 混杂。没有找到 10%、20% 邻近比例的完整验证。Pool C 的定义、字段来源和 P-Core 配方见[实验配方](../performance-final/02_P_CORE.md)及[证据台账](../performance-final/04_EVIDENCE_AND_TUNING.md)，训练臂身份可由[原始 P3/P4 实现](../../exp/v35_final/p3_p4_retrain.py)核查。
+P3 的 15% 臂 Q0 复用 C2、训练 seed 20261334；0% self-match 臂 Q3 使用 seed 20261135。配对区间反映图像级任务差异，不含训练 seed 变异。因此把 15% 写为被采用的配方经验选择是成立的，写成已经完成的严格 15% 纯因果识别则证据不足。P4 的 Stiefel/白化方向比较是另一项同 seed 复核：R0/R1 共用 seed 20262134；它支持归一化方案的方向一致性，不消除 P3 Pool C 比较中的 seed 混杂。没有找到 10%、20% 邻近比例的完整验证。Pool C 的定义、字段来源和 P-Core 配方见[实验配方](../system/final/02_P_CORE.md)及[证据台账](../system/final/04_EVIDENCE_AND_TUNING.md)，训练臂身份可由[原始 P3/P4 实现](../../exp/v35_final/p3_p4_retrain.py)核查。

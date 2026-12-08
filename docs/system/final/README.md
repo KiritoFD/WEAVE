@@ -1,6 +1,6 @@
 # CLEAVE Final：论文采纳模型的训练配方与专家交接报告
 
-**核查日期：2026-11-29。对象：论文 `docs/icme2027/paper.tex` 当前采纳的闭集 CLEAVE Final。**
+**核查日期：2026-11-29。对象：论文 `icme2027/paper.tex` 当前采纳的闭集 CLEAVE Final。**
 
 本报告围绕 E-Core、P-Core 及其必需的 Conditioning、A3、S10B，汇总实际代码、训练超参数、历史决策证据、复现限制和下一轮调参建议。开放参考 CLEAVE-One 仅作为独立研究边界说明，不冒充当前闭集模型。新训练、性能复测和权重更新均不属于本次交接工作。
 
@@ -72,12 +72,12 @@
 
 ## 5. 原始入口
 
-- [论文源文件](../icme2027/paper.tex)
-- [当前系统说明](../system/README.md)
-- [E-Core](../e-core/README.md) / [P-Core](../p-core/README.md) / [Conditioning](../conditioning/README.md) / [Decoder](../decoder/README.md)
-- [V35 评测与锁定入口](../../exp/v35_final/)
-- [V34 P-Core 训练入口](../../exp/v34_frontier/train_common.py)
-- [V32 E-Core 训练入口](../../exp/v32_nodino/train_ecore_nodino.py)
+- [论文源文件](../../../icme2027/paper.tex)
+- [当前系统说明](../README.md)
+- [E-Core](../../e-core/README.md) / [P-Core](../../p-core/README.md) / [Conditioning](../../conditioning/README.md) / [Decoder](../../decoder/README.md)
+- [V35 评测与锁定入口](../../../exp/v35_final)
+- [V34 P-Core 训练入口](../../../exp/v34_frontier/train_common.py)
+- [V32 E-Core 训练入口](../../../exp/v32_nodino/train_ecore_nodino.py)
 
 > 对应章节分别标出代码核查和实际运行记录；建议超参数不应被读作已获实测收益。该报告刻意保留尚未解决的来源血缘、外部效度与训练恢复问题，供专家据此制定后续研究方案。
 

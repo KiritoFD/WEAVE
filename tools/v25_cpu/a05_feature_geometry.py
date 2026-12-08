@@ -17,7 +17,7 @@ correlation / distance geometry on CPU (numpy/scipy/sklearn):
 5. RGB ConvNeXt v16 pooled features (BLOCKED locally: weights absent) --
    consumed from an exported npz (--cnx-npz); --export-cnx implements it.
 
-Populations (all local, see docs/v25/audits/a05_feature_geometry.md):
+Populations (all local, see docs/archive/historical/versions/v25/audits/a05_feature_geometry.md):
   P1_eval150 : the 150 unique test750 source images; primary variant decodes
                the cached z_src latents through S10 (production eval path),
                secondary variant reads the original JPEGs (proxy gap measured
@@ -64,7 +64,7 @@ SEED = 20261120
 STYLES = ["Early_Renaissance", "Impressionism", "Minimalism", "Rococo", "Ukiyo_e"]
 DINO_NAME = "facebook/dinov2-small"
 N_PER_STYLE = 120          # P2 sample size per style
-OUT_JSON = ROOT / "docs/v25/audits/a05_feature_geometry.json"
+OUT_JSON = ROOT / "docs/archive/historical/versions/v25/audits/a05_feature_geometry.json"
 
 # Block layout of the 795D fiber: [Oklab27 | DINO patch-token mean 384 | std 384]
 OKLAB_DIM, DINO_MEAN_SL, DINO_STD_SL = 27, slice(27, 27 + 384), slice(27 + 384, 27 + 768)

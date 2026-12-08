@@ -19,4 +19,4 @@ v^*(z_t,t,c)=\mathbb E[z_1-\epsilon\mid z_t,t,c]
 
 早期单个自配对 flow 扩容时，纯噪起点的生成识别率提升，而 \(\tau_0=.7\) 的跨画派编辑识别率下降，且较多预测回源类别。这说明增大容量能提升该训练的自生成，却没有解决被测高源权重编辑路径。后续 P1 固定 P 权重、噪声和调度，干预初态为源 latent、色度匹配、E 草稿或 E+A3 草稿；目标 Top-1 从 10.17%/17.17% 升至 66.17%/69.00%。错草稿/错条件格进一步表明两种条件在该模型中的效应不同。
 
-这些干预说明已测路径对目标草稿敏感，不证明解析上的 posterior-lock 不等式是实验拟合机制，也不证明所有 P-only 或其他训练监督都失败。R3 的容量×起点交互随强度和指标变化，不能用来陈述普遍交互定律。严格的 P1 数值和方法见[不对称双核方法](../method/DUAL_CORE_TRANSPORT.md)、[论文审计证据](../CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)。
+这些干预说明已测路径对目标草稿敏感，不证明解析上的 posterior-lock 不等式是实验拟合机制，也不证明所有 P-only 或其他训练监督都失败。R3 的容量×起点交互随强度和指标变化，不能用来陈述普遍交互定律。严格的 P1 数值和方法见[不对称双核方法](../method/DUAL_CORE_TRANSPORT.md)、[论文审计证据](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)。

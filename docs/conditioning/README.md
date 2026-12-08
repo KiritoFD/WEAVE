@@ -56,4 +56,4 @@ Gram 接近20%随机，不代表空间风格泄漏为零。生产正交误差 V3
 
 W_stiefel_cnx（384×32）来自 runs/v32_nodino/cache/cnx_stiefel_cache.pt；K8 来自 k8_cnx417_bank.pt；Y16 投影来自 runs/v18/cache/ccf_pool_cache.pt。当前 loader 仍需大缓存，部署包提取须先通过同输入 parity；训练缓存与 PCA 拟合数据要冷存。见 [cleanup](../../cleanup.md) 与 [System profile](../system/3060_PROFILE_OPTIMIZATION.md)。
 
-原始证据：[V21 Stiefel](../archive/historical/next1118/05_V21_STIEFEL_ONESHOT_THEORY.md) · [V22](../archive/historical/v22/V22_P1_RESULTS.md) · [V32](../archive/historical/v32/NODINO_REPORT.md) · [V33](../archive/historical/v33/V33_SEMANTIC_CONTROL_REPORT.md) · [V34](../archive/historical/v34/V34_FRONTIER_REPORT.md) · [P3](../archive/historical/v35/data/p3_stiefel_poolc_report.json) · [P4](../archive/historical/v35/data/p4_seed2_report.json)。V32 特征提取/缓存源码当前 main 未齐全，实际运行环境必须归档。
+原始证据：[V21 Stiefel](../archive/README.md) · [V22](../archive/README.md) · [V32](../archive/README.md) · [V33](../archive/README.md) · [V34](../archive/README.md) · [P3](../archive/README.md) · [P4](../archive/README.md)。V32 特征提取/缓存源码当前 main 未齐全，实际运行环境必须归档。

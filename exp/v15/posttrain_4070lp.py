@@ -1,6 +1,6 @@
 """V15 post-training on 4070 Laptop (drop-in for missing ZIP script).
 
-Modes (docs/v15/WEAVE_V15_POSTTRAIN_4070LP.md §1):
+Modes (docs/archive/historical/versions/v15/WEAVE_V15_POSTTRAIN_4070LP.md §1):
   balance : balanced 5-style flow-matching continuation from --source
   band    : balance + Haar-band weighted velocity error (--w-h2/--w-h1)
   guided  : critic-guided cross-style edit finetune (R1 frozen)

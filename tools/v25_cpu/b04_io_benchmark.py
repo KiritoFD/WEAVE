@@ -16,8 +16,8 @@
 运行（从仓库根目录）：
   python -m tools.v25_cpu.b04_io_benchmark --quick      # 样本减半，<60s
   python -m tools.v25_cpu.b04_io_benchmark              # 完整模式
-  python -m tools.v25_cpu.b04_io_benchmark --out-json docs/v25/audits/b04_io_results.json \
-      --out-md docs/v25/audits/b04_io_report.md
+  python -m tools.v25_cpu.b04_io_benchmark --out-json docs/archive/historical/versions/v25/audits/b04_io_results.json \
+      --out-md docs/archive/historical/versions/v25/audits/b04_io_report.md
 
 约束遵守（agent2.md §十一 CPU 资源隔离）：
   - import 任何数值库之前设置 CUDA_VISIBLE_DEVICES="" / OMP_NUM_THREADS=2 /
@@ -29,8 +29,8 @@
   - 每项 warm+cold 至少 3 次取中位数（--quick 减半为 2+2）。
 
 输出：
-  docs/v25/audits/b04_io_results.json   机器可读全量数值
-  docs/v25/audits/b04_io_report.md      人读报告（含非 GPU 开销归因估算与 B03 对接数值）
+  docs/archive/historical/versions/v25/audits/b04_io_results.json   机器可读全量数值
+  docs/archive/historical/versions/v25/audits/b04_io_report.md      人读报告（含非 GPU 开销归因估算与 B03 对接数值）
 """
 from __future__ import annotations
 
@@ -1090,9 +1090,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--quick", action="store_true", help="样本减半，目标 <60s")
     ap.add_argument("--out-json",
-                    default=str(REPO / "docs/v25/audits/b04_io_results.json"))
+                    default=str(REPO / "docs/archive/historical/versions/v25/audits/b04_io_results.json"))
     ap.add_argument("--out-md",
-                    default=str(REPO / "docs/v25/audits/b04_io_report.md"))
+                    default=str(REPO / "docs/archive/historical/versions/v25/audits/b04_io_report.md"))
     ap.add_argument("--keep-tmp", action="store_true")
     ap.add_argument("--arm-wall-s", type=float, default=50.0,
                     help="单臂评测墙钟基线（用于占比估算）")

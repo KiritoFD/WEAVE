@@ -43,19 +43,19 @@ runs/*
 !runs/blog_sbflow/
 !runs/v8_speed.json
 data/
-!docs/1130clean/data/
-docs/1130clean/data/*
-!docs/1130clean/data/*.json
-!docs/1130clean/data/*.csv
-!docs/1130clean/data/sparse16_raw_deletion.json
-!docs/1130clean/data/reclaim_audit_20261130.json
-!docs/1130clean/data/old_raw_cleanup_plan_20261130.json
-!docs/1130clean/data/old_raw_cleanup_execution_20261130.json
-!docs/v26/4090/data/
+!docs/archive/historical/operations/1130clean/data/
+docs/archive/historical/operations/1130clean/data/*
+!docs/archive/historical/operations/1130clean/data/*.json
+!docs/archive/historical/operations/1130clean/data/*.csv
+!docs/archive/historical/operations/1130clean/data/sparse16_raw_deletion.json
+!docs/archive/historical/operations/1130clean/data/reclaim_audit_20261130.json
+!docs/archive/historical/operations/1130clean/data/old_raw_cleanup_plan_20261130.json
+!docs/archive/historical/operations/1130clean/data/old_raw_cleanup_execution_20261130.json
+!docs/archive/historical/versions/v26/4090/data/
 !docs/exp1123/data/
 !docs/v33/data/
 !docs/v34/data/
-!docs/v35/data/
+!docs/archive/historical/versions/v35/data/
 !docs/performance/data/
 datasets/
 results/
@@ -155,8 +155,8 @@ wandb/
 *.bbl
 *.synctex.gz
 *.bkp
-docs/icme2027/*.log
-docs/icme2027/*.out
+icme2027/*.log
+icme2027/*.out
 aaai2027_v4/_minted-*/
 
 # ============ Temp / scratch ============
@@ -182,7 +182,7 @@ tests/test_v35_cleave_one.py
 tests/test_v36_art_foundation.py
 
 # large binary backups (B4+R1 ckpt + eval images, ~1GB)
-docs/best/
+archives/docs_best_20261208/
 
 # historical doc archives (not part of active work)
 docs/archive/

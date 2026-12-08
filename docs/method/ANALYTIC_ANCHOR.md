@@ -18,4 +18,4 @@ z_{A3}=z_E+\alpha_y\Delta L_{low}+\alpha_c\Delta P_C,
 
 固定 44M P 的 P1 对照中，相比 E 草稿直接进入 P，增加 A3 在 s=.85、1.00 的 DINO-S 分别提高约 .0089、.0086，目标 Top-1 分别提高 3.33、2.83 个百分点。该对照支持当前解析起点设计在已测工作点有效，同时改变了颜色/内容起点。目标先验来自闭集 Core-5，test750 又参与过早期 A3/推理工作点筛选，因此这些结果不能称为无触碰泛化验证。
 
-E+A3 到 P 的跨核输出仍有明显 latent 跳变，故 A3 没有让 E/P 两条路径连续。更高的强度指标常伴随内容指标下降，A3 也不使质量改进“免费”。其具体统计定义、工作点和数据血缘见[系统与复现合同](../performance-final/03_SYSTEM_AND_REPRODUCTION.md)及[证据台账](../CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)。
+E+A3 到 P 的跨核输出仍有明显 latent 跳变，故 A3 没有让 E/P 两条路径连续。更高的强度指标常伴随内容指标下降，A3 也不使质量改进“免费”。其具体统计定义、工作点和数据血缘见[系统与复现合同](../system/final/03_SYSTEM_AND_REPRODUCTION.md)及[证据台账](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)。

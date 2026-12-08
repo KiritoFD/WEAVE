@@ -62,7 +62,7 @@ LOWER = {'lpips', 'artfid', 'kid', 'ms_per_img'}   # negated for rho only
 LABEL = dict(M)
 COLS = [c for c, _ in M]
 
-# 4 visual families, same palette language as docs/v15 plots.
+# 4 visual families, same palette language as docs/archive/historical/versions/v15 plots.
 CATS = [
     ('External',        BLUE),
     ('Historical WEAVE', '#8497AB'),

@@ -2,14 +2,14 @@
 
 > **R6.3状态更正（2026-12-08）**：计划文件含2026-12-04 22:19历史执行增补；该记录所链接的结果报告与raw尚未在当前checkout独立核验，以下“计划”表示未完成本次独立验收，不表示完全没有历史运行记录。当前消融状态见[消融进度](../ablation/progress.md)。
 
-本文是配方摘要入口。生产配方字段的完整考据见 [E-Core 训练记录](../performance-final/01_E_CORE.md)、[P-Core 训练记录](../performance-final/02_P_CORE.md) 和 [系统、推理与复现合同](../performance-final/03_SYSTEM_AND_REPRODUCTION.md)。训练工作区、资产清单与远端运行不能仅凭本文推定可复现。
+本文是配方摘要入口。生产配方字段的完整考据见 [E-Core 训练记录](../system/final/01_E_CORE.md)、[P-Core 训练记录](../system/final/02_P_CORE.md) 和 [系统、推理与复现合同](../system/final/03_SYSTEM_AND_REPRODUCTION.md)。训练工作区、资产清单与远端运行不能仅凭本文推定可复现。
 
 ## 版本身份
 
 | 版本 | E-Core | P-Core | 判定依据 |
 |---|---|---|---|
 | Production | V35 Final `ECore_NoDINO_final.pt`，11,131,268 参数，2,800 更新，EMA β=.994 | V35 C2 `C2_44m_q32_final.pt`，44,540,532 参数，3,500 更新，EMA β=.996 | 当前论文采用的闭集权重；R3 审计与固定 Test750 结果未授权 R6 替换。完整加载资产和缺失缓存见系统合同 §8。 |
-| Best observed | seed42 R6.1 中 `E001` 在 λ=.75 的指定 EMA 下 Q=6.41424，Top-1=39.67%；`E101` 的 Top-1=45.83%，Q 低于 E111 | seed42 R6.1 的 P 变体按目标选指标；`P_y16_micro` 在 s=1.00 的 Q=5.54827，`P2500` 的 Top-1=62.67% | 这些不是新的全谱生产模型排名。单 seed、closed-set Test750 点估计，训练臂及指标工作点不同。参见 [R6.1 结果](../CLEAVE_R6.1_RESULTS_20261203.md)。 |
+| Best observed | seed42 R6.1 中 `E001` 在 λ=.75 的指定 EMA 下 Q=6.41424，Top-1=39.67%；`E101` 的 Top-1=45.83%，Q 低于 E111 | seed42 R6.1 的 P 变体按目标选指标；`P_y16_micro` 在 s=1.00 的 Q=5.54827，`P2500` 的 Top-1=62.67% | 这些不是新的全谱生产模型排名。单 seed、closed-set Test750 点估计，训练臂及指标工作点不同。参见 [R6.1 结果](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md)。 |
 | Recommended next | 以 R6.1 E111 为候选监督消融对照，暂不以 GAN-only 单项 Q 胜出替代 Production E。若继续开展独立 seed 研究，先重现 Moments+GSS+GAN 主臂及一个预注册最小损失对照。 | 固定 2,800 与 3,500 更新周期作配方验证，训练独立 seed，保持现役模型、强度和源级保留集同时报告。若目标是纯 latent 成本对照，P111 和 SWD-off 仅作候选，不进入部署。 | 这是基于现有证据的研究建议，未运行，也不产生 stop policy。R6.1 的子集 2,800-step oracle 不能作为在线早停。 |
 
 ## E-Core Production 配方
@@ -60,7 +60,7 @@ P5000 在 s=1.00 的 Q=5.33844、Top-1=53.33%，均低于 P111 的5.50739、56.6
 
 R6.1 P111 dense 轨迹只完成 25/35 checkpoints、50/76 个计划增量评测，step2200 中断，末段缺测。s=.85 的已测 Q 峰在2800步，s=1峰在3200步，Top-1峰在1900步。2800步是查看已测后缀后选出的 subtrajectory minimax oracle，不是部署停止器。CPU探针噪声起点、草稿和CFG配置不同，也无法取代同协议前瞻验证。
 
-R6.3 明确是待执行计划，不能写作 online/EMA 重组实测。闭集 V35 为 production，R6.1 R6.3 为 candidate/planned。完整指标、运行来源与失败路线见[实验台账](EXPERIMENT_LEDGER.md)、[R6.1 逐项结果](../CLEAVE_R6.1_RESULTS_20261203.md)、[早停计划](../CLEAVE_R6.1_EARLY_STOP_PLAN_20261203.md)、[负结果](negative-results/NEGATIVE_RESULTS.md)。
+R6.3 明确是待执行计划，不能写作 online/EMA 重组实测。闭集 V35 为 production，R6.1 R6.3 为 candidate/planned。完整指标、运行来源与失败路线见[实验台账](EXPERIMENT_LEDGER.md)、[R6.1 逐项结果](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md)、[早停计划](../archive/historical/experiments/r6_1/CLEAVE_R6.1_EARLY_STOP_PLAN_20261203.md)、[负结果](negative-results/NEGATIVE_RESULTS.md)。
 
 ## 统一验收建议
 

@@ -220,7 +220,7 @@ def run_l4(pool: str, device: str = "cuda") -> str:
 
 def _write_report(results: dict) -> None:
     from pathlib import Path
-    p = ROOT / "docs/v26/4090/L4_ROLLOUT_BOUND.md"
+    p = ROOT / "docs/archive/historical/versions/v26/4090/L4_ROLLOUT_BOUND.md"
     p.parent.mkdir(parents=True, exist_ok=True)
     L = ["# L4 — 完整可微 Rollout 上界 (V26-L)", "",
          f"> 生成时间: {results['updated_utc']} ｜ init: {results['init_note']} ｜ 600 upd × 3 臂",

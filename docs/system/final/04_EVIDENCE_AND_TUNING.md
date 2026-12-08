@@ -13,12 +13,12 @@
 5. **锁定 3500-step P EMA 和已校准的推理点。** 3500→7000 的指定续训中，s=1.00 Top-1 从 69.00% 降至 64.00%，尽管训练 Pseudo-Huber 继续下降；不过原始 checkpoint 没保存 optimizer，续训重新热身 AdamW，所以这否定的是该次恢复方案，不能证明 3500 是所有优化轨迹中的理论最优。
 6. **保留 S10B，但把它当作输出响应的实证选择。** 相同 latent 替换 Decoder 后，多工作点 CSD Top-1 上升、解码参数减少 78.5%、Standalone 解码快 3.43×；部分工作点 DINO-C 下降。不能概括成它改善所有指标，也不能把 Texture Retraction 写成已定位具体通道的因果定理。
 
-当前闭集采用状态及组件职责见[系统总览](../system/README.md)、[E-Core](../e-core/README.md)、[P-Core](../p-core/README.md)、[Conditioning](../conditioning/README.md)和[Decoder](../decoder/README.md)。当前模型、通用推理契约和代码入口见[第 01 章](01_E_CORE.md)、[第 02 章](02_P_CORE.md)与[第 03 章](03_SYSTEM_AND_REPRODUCTION.md)。
+当前闭集采用状态及组件职责见[系统总览](../README.md)、[E-Core](../../e-core/README.md)、[P-Core](../../p-core/README.md)、[Conditioning](../../conditioning/README.md)和[Decoder](../../decoder/README.md)。当前模型、通用推理契约和代码入口见[第 01 章](01_E_CORE.md)、[第 02 章](02_P_CORE.md)与[第 03 章](03_SYSTEM_AND_REPRODUCTION.md)。
 
 ## 2. 证据与数字采用规则
 
 - 冻结基准为 `test750 = 150 源图 × 5 目标`，其中 Cross600 是跨画派主读数，Same150 需独立报告且不绕过模型；All750 是同一批 750 输出的聚合 `0.8×Cross600 + 0.2×Same150`，不是额外生成的跨派能力。
-- 下表 `C/S/Top-1` 分别指 DINO-C / DINO-S / CSD 五类目标 Top-1。Top-1、Margin、LPIPS 等方向和实际样本分母见[总体报告协议](../system/OVERALL_REPORT.md)及[基准对照协议](../performance/protocol_comparison/README.md)。DINO-S 是相对类库的 Max 特征相似度，不等同于单参考忠实度或人评笔触质量。
+- 下表 `C/S/Top-1` 分别指 DINO-C / DINO-S / CSD 五类目标 Top-1。Top-1、Margin、LPIPS 等方向和实际样本分母见[总体报告协议](../OVERALL_REPORT.md)及[基准对照协议](../../performance/protocol_comparison/README.md)。DINO-S 是相对类库的 Max 特征相似度，不等同于单参考忠实度或人评笔触质量。
 - 对 150 张源图作簇级配对 bootstrap 的 CI 只列在产生该 CI 的成对对照上。不同模型或不同旋钮的均值差若没有合法配对 CI，就只报点估计。P0–P9 多轮在 test750 上作了模型/旋钮筛选，因此 test750 不是从未接触的盲测集。
 - 运行报告与指标 JSON 优先于旧 Markdown 的 prose；如两者口径冲突，本章保留原始证据并标记差异，不为让表格一致而重写历史数据。
 
@@ -28,19 +28,19 @@
 
 | 阶段与问题 | 实测证据 | 对最终设计的影响与边界 |
 |---|---|---|
-| V10：潜变量条件密度方向能否带来任务收益？ | 恢复代理方向余弦 KDE=.302，对照 R1=.054；但完整任务的 E4 Top-1=.3400，仍低于 LD4=.3517，LPIPS .4907 对 .4872。 | Score 代理方向不等价于任务质量，没有沿用该统计 Score 主干。详见 [V10](../archive/historical/v10/V10_RESULTS.md)。 |
-| V10.1：内容近邻检索可否当成局部风格目标？ | 恢复方向余弦按 q 的 Top-1/Top-8/软匹配分别 −.2535/−.3023/−.5244；按 v 匹配也约为 −.04，KDE 为 +.3022。 | “检索一个供体作为目标”没有得到正确的更新方向；不把逐图匹配目标塞进当前 P。只否定这些检索目标形式。详见 [V10.1](../archive/historical/v10_1/V10_1_RESULTS.md)。 |
-| V10.2：正向纹理恢复有多少是画派特异？ | 混合画派 KDE 获得目标 KDE 代理对齐的 95%（估计特异分量约 5%）；去 v 权重均值臂的混合对照特异性仅 0.9%。 | latent 统计恢复代理主要读出通用纹理恢复；未继续在低维统计 Score 上堆特征。详见 [V10.2](../archive/historical/v10_2/V10_2_RESULTS.md)。 |
-| V11b–V13：wavelet 局部频带能否表达组织化笔触？ | V11b 目标/错条件的高频速度误差分离约 2%，任务 Top-1 最佳 .3550（对 LD4 .3517，未形成稳定综合前沿）；V13 DWT token painting accuracy=.425、margin=−.0028。 | 这些局部系数不足以支撑稳健的画派方向；不保留独立 latent-DWT 生成分支。V11b 本身不是所有 RGB 高频方法的判决。详见 [V11b](../archive/historical/v11b/) 和 [V13](../archive/historical/v13/)。 |
-| V12：内容 Query 闸门是否卡住风格方向？ | 五臂 Top-1 比 LD4 低约 1–2pp；风格方向与 Query 梯度余弦约 .09–.15，闸门成本远小于预算、没有 binding。 | 不继续加内容投影/闸门作为现役前沿的主要突破点。详见 [V12](../archive/historical/v12/V12_GCL_RESULTS.md)。 |
-| V14：感受野更大的表示是否带来画派信息？ | 224px DINO patch painting accuracy=.793、margin=.258；DWT 64px patch accuracy=.544。 | 证据指向长程空间布局有比局部频率更强的判别信息，启发后续布局表征；这不是最后采用 DINO 生成条件的授权。详见 [V14](../archive/historical/v14/V14_RESULTS.md)。 |
-| V15–V17：单自配对 Flow 扩容或残差训练能否解决高噪声源锁？ | width 96→384、0.13M→34.2M 后，纯噪端 Top-1 到 49.3%，但 τ0=.7 编辑 Top-1 从 10.67% 降到 6.67%，源类预测约 59%；V17 的 patch context + `u_tgt−u_src` 最佳仅 13.33%。 | 自配对生成容量不是跨风格编辑；高 τ 起点仍保有源画风。后续分离草稿目标映射与生成重绘，不把无条件扩容作为单独解法。详见 [V15](../archive/historical/v15/)、[V16](../archive/historical/v16/RESULTS.md)、[V17](../archive/historical/v17/V17_RESULTS_EVAL.md)。 |
-| V18：去风格纯噪自配对能否绕过源锁？ | 最好的自配对纯噪 Flow Top-1=18.67%，Ukiyo-e=.8%；改进但仍有二维源边缘/笔触先验。 | 证明移除源色彩不等于获得可靠目标风格映射；转向教师一致的跨风格监督。详见 [V18](../archive/historical/v18/V18_RESULTS.md)。 |
-| V19–V21：正交分解、单步摊销与多模态粗布局 | V19 PRISM-1 1.50M、1-NFE：C=.7440/S=.4431/Top-1=44.33%，错目标=.83%；V20 Coarse-16 D1：C=.5005/S=.5789/Top-1=64.00%。V21 单参考高S=.6006，但C=.3970，明显低于StyleGallery的C=.6113。 | 为亮度/色度解耦、单步编辑与Coarse-16重绘提供前身证据；不能把高S低C点写成任意参考双维全面胜出。详见 [V19](../archive/historical/next1118/V19_RESULTS.md)、[V20](../archive/historical/next1118/V20_RESULTS.md)、[V21](../archive/historical/next1118/V21_RESULTS.md)。 |
-| V22：离散多原型、四分支 CFG 与优化峰 | 固定权重 K1/K4/K8 Top-1=46.0/60.8/61.5%；随机目标训练实例61.0%。关闭纯风格分支下降约6.3pp；旧全自适应门控55.8%，固定g=.5达61.5%。T4S曲线600/1500/3600 updates为70.33/73.67/65.67%；EMA β=.996/.997/.999为73.67/72.17/70.83%。 | 支持多原型而非类均值、条件分支必须被训练、训练loss不等于选点质量。它们是旧主干结论，不能把V22最优LR/固定layout结论直接替代当前C2的随机layout配方。详见 [V22](../archive/historical/v22/V22_P1_RESULTS.md)。 |
-| V28：单步学生能否学习统一的强目标编辑映射？ | 多专家逐图挑选教师离线 70.7% 但学生 40.17%；Pool B 单图优化学生 14.67%；单一一致旧教师学生 51.33%；V22 Peak1500+P1 单教师的连续 2-tier clean 配方 58.67%。后续 Adv1NFE Projected-GAN 联合微调使 l100 到 66.83%，较其 V28 基线 +8.17pp（95% CI [+5.50,+10.83]），但不是对 GAN 单因素消融。 | 统一监督映射比拼接异构逐图冠军更容易蒸馏；平滑覆盖连续强度，保留结构/频带约束。现任 E 来自后续 Zero-DINO 重训，不等于直接复制 V28 超参。详见 [V28](../archive/historical/v28/PROGRESS.md)。 |
-| V32：移除活动的 DINO 条件/裁判后，E/P 能否仍工作？ | ConvNeXt Stage-3 12.35M + Stiefel Q32 Gram 探针由 91.33% 降到 20.67%；22.29M P s100 Top-1=75.17%、s150=80.17%。E 从随机初始化训 2800 步，l100 Top-1=67.17%。 | 证实当前表示与生成网络在活动路径中可不用 DINO 裁判/特征器；P 的 22M 容量仍限制强度端，随后扩至 44.54M。**标签谱系需单独披露：V32 E 复用的 Pool V22 clean targets 由 V22 Peak1500+P1 教师生成，而该祖先教师使用 DINO Q16 条件。因而“当前学生训练/推理目标和裁判不调用 DINO”不等于“端到端监督祖先从未用 DINO”。** 详见 [V32](../archive/historical/v32/NODINO_REPORT.md)、[V22](../archive/historical/v22/V22_P1_RESULTS.md)、[E 训练代码](../../exp/v32_nodino/train_ecore_nodino.py)、[Pool builder](../../exp/v28_unified/phase3_4_5.py)。 |
-| V33/V34：加更密空间语义/连续风格实例是否改善 P？ | 同容量 C1−C0 的 C=.61 DINO-S −.0137；C3−C2 −.0159；实例 417-D/1101-D 响应性提升 4.0×/4.8×，但匹配内容前沿低约 .0128 DINO-S。扩容 C0→C2（22.29M→44.54M）s150 Top-1 76.00%→91.17%。V34 跨图 bridge 回归把残差除以 `(1−τ0)` 后 Pseudo-Huber 约 .82→1.25，Top-1 低 13–17pp。 | 保留粗尺度 Q32、离散 K8 路由及 44M 主干；用 E+A3 改起点，不重开同一高分辨率 Adapter、连续混合条件或放大桥接残差。扩容因果只适用于该配方。详见 [V34](../archive/historical/v34/V34_FRONTIER_REPORT.md)。 |
+| V10：潜变量条件密度方向能否带来任务收益？ | 恢复代理方向余弦 KDE=.302，对照 R1=.054；但完整任务的 E4 Top-1=.3400，仍低于 LD4=.3517，LPIPS .4907 对 .4872。 | Score 代理方向不等价于任务质量，没有沿用该统计 Score 主干。详见 [V10](../../archive/README.md)。 |
+| V10.1：内容近邻检索可否当成局部风格目标？ | 恢复方向余弦按 q 的 Top-1/Top-8/软匹配分别 −.2535/−.3023/−.5244；按 v 匹配也约为 −.04，KDE 为 +.3022。 | “检索一个供体作为目标”没有得到正确的更新方向；不把逐图匹配目标塞进当前 P。只否定这些检索目标形式。详见 [V10.1](../../archive/README.md)。 |
+| V10.2：正向纹理恢复有多少是画派特异？ | 混合画派 KDE 获得目标 KDE 代理对齐的 95%（估计特异分量约 5%）；去 v 权重均值臂的混合对照特异性仅 0.9%。 | latent 统计恢复代理主要读出通用纹理恢复；未继续在低维统计 Score 上堆特征。详见 [V10.2](../../archive/README.md)。 |
+| V11b–V13：wavelet 局部频带能否表达组织化笔触？ | V11b 目标/错条件的高频速度误差分离约 2%，任务 Top-1 最佳 .3550（对 LD4 .3517，未形成稳定综合前沿）；V13 DWT token painting accuracy=.425、margin=−.0028。 | 这些局部系数不足以支撑稳健的画派方向；不保留独立 latent-DWT 生成分支。V11b 本身不是所有 RGB 高频方法的判决。详见 [V11b](../../archive/README.md) 和 [V13](../../archive/README.md)。 |
+| V12：内容 Query 闸门是否卡住风格方向？ | 五臂 Top-1 比 LD4 低约 1–2pp；风格方向与 Query 梯度余弦约 .09–.15，闸门成本远小于预算、没有 binding。 | 不继续加内容投影/闸门作为现役前沿的主要突破点。详见 [V12](../../archive/README.md)。 |
+| V14：感受野更大的表示是否带来画派信息？ | 224px DINO patch painting accuracy=.793、margin=.258；DWT 64px patch accuracy=.544。 | 证据指向长程空间布局有比局部频率更强的判别信息，启发后续布局表征；这不是最后采用 DINO 生成条件的授权。详见 [V14](../../archive/README.md)。 |
+| V15–V17：单自配对 Flow 扩容或残差训练能否解决高噪声源锁？ | width 96→384、0.13M→34.2M 后，纯噪端 Top-1 到 49.3%，但 τ0=.7 编辑 Top-1 从 10.67% 降到 6.67%，源类预测约 59%；V17 的 patch context + `u_tgt−u_src` 最佳仅 13.33%。 | 自配对生成容量不是跨风格编辑；高 τ 起点仍保有源画风。后续分离草稿目标映射与生成重绘，不把无条件扩容作为单独解法。详见 [V15](../../archive/README.md)、[V16](../../archive/README.md)、[V17](../../archive/README.md)。 |
+| V18：去风格纯噪自配对能否绕过源锁？ | 最好的自配对纯噪 Flow Top-1=18.67%，Ukiyo-e=.8%；改进但仍有二维源边缘/笔触先验。 | 证明移除源色彩不等于获得可靠目标风格映射；转向教师一致的跨风格监督。详见 [V18](../../archive/README.md)。 |
+| V19–V21：正交分解、单步摊销与多模态粗布局 | V19 PRISM-1 1.50M、1-NFE：C=.7440/S=.4431/Top-1=44.33%，错目标=.83%；V20 Coarse-16 D1：C=.5005/S=.5789/Top-1=64.00%。V21 单参考高S=.6006，但C=.3970，明显低于StyleGallery的C=.6113。 | 为亮度/色度解耦、单步编辑与Coarse-16重绘提供前身证据；不能把高S低C点写成任意参考双维全面胜出。详见 [V19](../../archive/README.md)、[V20](../../archive/README.md)、[V21](../../archive/README.md)。 |
+| V22：离散多原型、四分支 CFG 与优化峰 | 固定权重 K1/K4/K8 Top-1=46.0/60.8/61.5%；随机目标训练实例61.0%。关闭纯风格分支下降约6.3pp；旧全自适应门控55.8%，固定g=.5达61.5%。T4S曲线600/1500/3600 updates为70.33/73.67/65.67%；EMA β=.996/.997/.999为73.67/72.17/70.83%。 | 支持多原型而非类均值、条件分支必须被训练、训练loss不等于选点质量。它们是旧主干结论，不能把V22最优LR/固定layout结论直接替代当前C2的随机layout配方。详见 [V22](../../archive/README.md)。 |
+| V28：单步学生能否学习统一的强目标编辑映射？ | 多专家逐图挑选教师离线 70.7% 但学生 40.17%；Pool B 单图优化学生 14.67%；单一一致旧教师学生 51.33%；V22 Peak1500+P1 单教师的连续 2-tier clean 配方 58.67%。后续 Adv1NFE Projected-GAN 联合微调使 l100 到 66.83%，较其 V28 基线 +8.17pp（95% CI [+5.50,+10.83]），但不是对 GAN 单因素消融。 | 统一监督映射比拼接异构逐图冠军更容易蒸馏；平滑覆盖连续强度，保留结构/频带约束。现任 E 来自后续 Zero-DINO 重训，不等于直接复制 V28 超参。详见 [V28](../../archive/README.md)。 |
+| V32：移除活动的 DINO 条件/裁判后，E/P 能否仍工作？ | ConvNeXt Stage-3 12.35M + Stiefel Q32 Gram 探针由 91.33% 降到 20.67%；22.29M P s100 Top-1=75.17%、s150=80.17%。E 从随机初始化训 2800 步，l100 Top-1=67.17%。 | 证实当前表示与生成网络在活动路径中可不用 DINO 裁判/特征器；P 的 22M 容量仍限制强度端，随后扩至 44.54M。**标签谱系需单独披露：V32 E 复用的 Pool V22 clean targets 由 V22 Peak1500+P1 教师生成，而该祖先教师使用 DINO Q16 条件。因而“当前学生训练/推理目标和裁判不调用 DINO”不等于“端到端监督祖先从未用 DINO”。** 详见 [V32](../../archive/README.md)、[V22](../../archive/README.md)、[E 训练代码](../../../exp/v32_nodino/train_ecore_nodino.py)、[Pool builder](../../../exp/v28_unified/phase3_4_5.py)。 |
+| V33/V34：加更密空间语义/连续风格实例是否改善 P？ | 同容量 C1−C0 的 C=.61 DINO-S −.0137；C3−C2 −.0159；实例 417-D/1101-D 响应性提升 4.0×/4.8×，但匹配内容前沿低约 .0128 DINO-S。扩容 C0→C2（22.29M→44.54M）s150 Top-1 76.00%→91.17%。V34 跨图 bridge 回归把残差除以 `(1−τ0)` 后 Pseudo-Huber 约 .82→1.25，Top-1 低 13–17pp。 | 保留粗尺度 Q32、离散 K8 路由及 44M 主干；用 E+A3 改起点，不重开同一高分辨率 Adapter、连续混合条件或放大桥接残差。扩容因果只适用于该配方。详见 [V34](../../archive/README.md)。 |
 
 ### 3.1 论文“Zero-DINO”用语的监督谱系说明
 
@@ -48,24 +48,24 @@ P-Core 的训练面向真实潜变量的 Flow Matching；它没有以 DINO 作�
 
 ## 4. P0–P9 最终锁定审计台账
 
-每阶段原始产物以 JSON 为证据；本表用来解释决策和限制。P0–P8 结果的主要原始来源是 [V35 Final 报告](../archive/historical/v35/V35_FINAL_REPORT.md)，完整逐值优先看所列 JSON。
+每阶段原始产物以 JSON 为证据；本表用来解释决策和限制。P0–P8 结果的主要原始来源是 [V35 Final 报告](../../archive/README.md)，完整逐值优先看所列 JSON。
 
 | 阶段 | 对照/证据 | 决策结论 | 允许的因果解释与限制 | 原始证据 |
 |---|---|---|---|---|
-| P0 Freeze / A3 前置校准 | EMA step=3500 的 C2 checkpoint 为 44,540,532 参数；保存有 EMA，但无 optimizer 与 online 权重；A3 系数台账、错目标条件、work overlap。 | 冻结权重身份，解析起点取 `alpha_y=1, alpha_c=1`。 | P0 也确认 checkpoint 不能恢复原 AdamW 动量；P5 续训必须作为 optimizer 重启实验解释。 | [freeze audit](../archive/historical/v35/data/p0_freeze_audit.json) · [A3 scan](../archive/historical/v35/data/p0_a3_report.json) |
-| P1 固定 P 的 E 草稿因果对照 | s=.85：源/色度/E/E+A3 的目标 Top-1 2.50/4.50/51.67/55.00%；s=1.00：10.17/17.17/66.17/69.00%。E 对色度匹配：s=.85 +47.17pp，95% CI [+42.33,+51.83]；s=1.00 +49.00pp，CI [+45.50,+52.33]。A3 对 E：s=1 的 Top-1 +2.83pp [+.67,+5.00]、DINO-S +.0086 [.0066,.0104]。 | E 是 P 前不可替代的目标流形草稿；A3 进一步改善强度/色度起点。 | 换草稿也改变内容工作点；固定旋钮结果不是 matched-C 的全部增益。E 与 P 两个正确目标条件在 2×2 中各贡献独立效应，不能把简单效应相加成整体提升。 | [P1](../archive/historical/v35/data/p1_ecore_report.json) |
-| P2 相同 latent 三解码器 | P2原实验D0/D1/D2：E s100 Top-1=46.00/51.17/55.83%，P s085=49.17/51.50/54.83%，P s150=82.00/79.50/92.00%；D2对D0纯Decoder计时21.82 vs74.84ms/img（3.43×）。P9b另用统一P8 latent复测。 | 采用 Taylor 剪枝后的 S10 权重，独立包为 S10B。 | P2/P9b为不同的固定latent组，不能混用绝对读数。DINO-C在若干工作点下降；LPIPS/HH支持输出响应解释，不是具体通道因果。 | [P2](../archive/historical/v35/data/p2_decoder_report.json) · [P9b](../archive/historical/v35/data/p9_paper_audit_report.json) |
-| P3 Stiefel / Pool C 消融 | 同44M、3500 updates，但Q0复用C2 seed=20261334，Q1/Q2/Q3 seed=20261135。Gram probe：Raw91.33%、PCA-32 95.00%、Whiten-32 95.67%、Stiefel20.67%。P3 s=1 Whiten→Stiefel Top-1 64.17→69.00%，S .5417→.5570，Top-1 Δ+4.83pp [2.83,6.83]、S Δ+.0153 [.0114,.0191]。 | 保留当前Stiefel/15%PC配方，并依赖P4的共同seed复核归一化方向。 | P3不是严格共同seed因果：图像bootstrap CI不包含训练seed混杂；Gram probe只检二阶。C=.70 matched-C Whiten .5013 与 Stiefel .5010接近。Q0/Q3的Pool C结论尤其需匹配seed补强。 | [P3](../archive/historical/v35/data/p3_stiefel_poolc_report.json) |
-| P4 第二种子复现 | R0/R1共同`seed_offset=999`，即seed=20262134。s=1 Top-1 69.83% vs63.17%，Δ+6.67pp [4.50,8.83]；S .5558 vs.5399，Δ+.0159 [.0124,.0198]。R0相对Q0：Top-1 +.83pp [−1.17,2.83]、S −.0012 [−.0037,.0013]。 | P4同seed更干净地确认Stiefel相对白化方向；跨seed的R0/Q0均值接近支持重复性。 | R0/Q0 CI跨0是正常的重复性观察，不构成论文错误。两种子仍不足以精确估计种子方差；不把P3混杂写成已完全消除。 | [P4](../archive/historical/v35/data/p4_seed2_report.json) |
-| P5 训练时长 | 3500 EMA s=1 Top-1 69.00%；4500 EMA 67.83%；5500 EMA 66.50%；7000 EMA 64.00%。匹配 C=.50/.61 的平均 ΔS vs V32 从 +.0136（3500）降至 +.0084（7000 EMA）。 | 生产锁在 step=3500 EMA。 | 原始 44M checkpoint 没 optimizer；以 100 步 AdamW warmup 的重启续训降低质量。能支持停止该恢复轨迹，不能证明自然连续优化器状态下 3500 全局最优。 | [P5](../archive/historical/v35/data/p5_duration_report.json) |
-| P6 推理超参/A3 校准 | 独立 `train_calib_300` 扫描 `ws×{.8,1,1.2}`、`wc×{.8,1,1.2}`、`dtau0=±.05`、4/6/8 steps 与组合。组合 `ws=1,wc=1.2,dtau0=−.05,steps=6` 得校准分 +.00416、局部 Top-1 +1.61pp、DINO-S +.0029。A3 `(1,1)` 的 mean ΔS vs V32 +.0154；A3 在 τ0=0 不变式误差 0。 | 锁定该推理工作点与 A3。 | 校准只有 300 train-side tasks；不能声称从未参考 test750 的 A3/3500-step选择。8 steps 较 6 steps 的校准分收益约 +.00027，Top-1 低 .50pp，不值得默认增加步数。 | [P0 A3](../archive/historical/v35/data/p0_a3_report.json) · [P6](../archive/historical/v35/data/p6_hyper_report.json) |
-| P7 E/P 系统必要性 | E l100 Top-1 66.83%，但 Ukiyo-e 15.83%；源 latent + P-only 色度起点最高 33.50%；全 E→A3→P s150 91.17%，Ukiyo-e 79.17%。 | 采用 E 草稿定位与 P 重绘两条专门化路径。 | 单个 P-only 对照不代表所有 P 架构/起点均失败；E/P 的原因是职责和已验证路径，不是任意网络结构定理。 | [P7](../archive/historical/v35/data/p7_biglittle_report.json) |
-| P8 冻结主结果 | s=.75/1/1.5 Cross600 Top-1 55.67/69.67/91.17%；Same150 97.33/94.67/97.33%。s=.85 正确标签 57.83%，错标签 1.50%。 | 正式锁定 ECore_NoDINO、C2_44m_q32 EMA、A3、S10B 和 P6 schedule。 | s=.85 与 V32 同强度并非等内容：C 从 .6010 到 .6514，Top-1 实际较低；matched-C 才适合描述前沿改进。 | [P8](../archive/historical/v35/data/p8_final_report.json) |
-| P9a 高内容补点与交接 | P s=.60–.72 真实补测；在 C=.50/.61/.70/.75 的 bracketed matched-C DINO-S=.5690/.5398/.5053/.4801，相对 V32 ΔS=+.0092/.0160/.0245/.0130，四点均值 +.0157。E→P s=.60 邻接 E+A3 l=.60 latent RMSE=.1935；P 内邻近点约 .033–.088。 | 将高内容 E 曲线和 P 曲线分开显示，并公开离散交接。 | 区间均有实测夹逼，不外推；P9 连续性仅 latent RMSE 诊断，不是视觉流畅性完整验证。 | [P9](../archive/historical/v35/data/p9_paper_audit_report.json) |
-| P9b 统一 latent 的 Decoder 方向性 | S10B vs原版D0在s=.85/1.00/1.50 Top-1分别+7.33/+12.17/+8.33pp；s=1 +12.17pp，95% CI[9.33,15.17]。 | 用统一P8 latent复核S10B贡献。 | 固定latent decoder swap；s1.50 DINO-S差CI跨0，不能概括所有风格指标显著改善；对D1保留各项trade-off。 | [P9b](../archive/historical/v35/data/p9_paper_audit_report.json) |
-| P9c 无 E 的 P-only 检验 | 即使 P-only 完整 A3，s=.85 Top-1 20.33%，s=1 39.50%；C 较高且 source-lock 较强。 | 支持 E 草稿在闭集强度路径中有系统贡献。 | 特定 P checkpoint、条件和起点实验，不排斥未来其他初始化或更强 P-only 训练。 | [P9c](../archive/historical/v35/data/p9_paper_audit_report.json) |
-| P9d Artist/work 审计 | Holdout-750 无画作重叠；但 train_4400 的372位画家中已含146/150源图画家和143/150参考图画家。 | 称为 work-disjoint，而非 artist-OOD。 | 此前“只重叠5位画家”解析错误已更正；不应用该 Holdout 宣称 unseen-artist generalization。 | [P9d](../archive/historical/v35/data/p9_paper_audit_report.json) |
-| P9e 等容量共享主干 | Unified58M=58.04M 大于 E+P Flow 总和55.67M；自草稿 s=.75 C=.4968/Top-1 56.00%，s=1.5 Top-1 74.67% vs E+P 91.17%；同 C=.50 Top-1 55.63% vs 76.47%。 | 支持在**当前任务、数据、监督、执行方案**下采用 E/P 专门化。 | 共享模型没有复刻 E 的 1-NFE 独立监督目标，所以不是对所有共享多任务网络的普遍否定；同源训练臂并非严格独立 seed 因果。 | [P9e](../archive/historical/v35/data/p9_paper_audit_report.json) |
+| P0 Freeze / A3 前置校准 | EMA step=3500 的 C2 checkpoint 为 44,540,532 参数；保存有 EMA，但无 optimizer 与 online 权重；A3 系数台账、错目标条件、work overlap。 | 冻结权重身份，解析起点取 `alpha_y=1, alpha_c=1`。 | P0 也确认 checkpoint 不能恢复原 AdamW 动量；P5 续训必须作为 optimizer 重启实验解释。 | [freeze audit](../../archive/README.md) · [A3 scan](../../archive/README.md) |
+| P1 固定 P 的 E 草稿因果对照 | s=.85：源/色度/E/E+A3 的目标 Top-1 2.50/4.50/51.67/55.00%；s=1.00：10.17/17.17/66.17/69.00%。E 对色度匹配：s=.85 +47.17pp，95% CI [+42.33,+51.83]；s=1.00 +49.00pp，CI [+45.50,+52.33]。A3 对 E：s=1 的 Top-1 +2.83pp [+.67,+5.00]、DINO-S +.0086 [.0066,.0104]。 | E 是 P 前不可替代的目标流形草稿；A3 进一步改善强度/色度起点。 | 换草稿也改变内容工作点；固定旋钮结果不是 matched-C 的全部增益。E 与 P 两个正确目标条件在 2×2 中各贡献独立效应，不能把简单效应相加成整体提升。 | [P1](../../archive/README.md) |
+| P2 相同 latent 三解码器 | P2原实验D0/D1/D2：E s100 Top-1=46.00/51.17/55.83%，P s085=49.17/51.50/54.83%，P s150=82.00/79.50/92.00%；D2对D0纯Decoder计时21.82 vs74.84ms/img（3.43×）。P9b另用统一P8 latent复测。 | 采用 Taylor 剪枝后的 S10 权重，独立包为 S10B。 | P2/P9b为不同的固定latent组，不能混用绝对读数。DINO-C在若干工作点下降；LPIPS/HH支持输出响应解释，不是具体通道因果。 | [P2](../../archive/README.md) · [P9b](../../archive/README.md) |
+| P3 Stiefel / Pool C 消融 | 同44M、3500 updates，但Q0复用C2 seed=20261334，Q1/Q2/Q3 seed=20261135。Gram probe：Raw91.33%、PCA-32 95.00%、Whiten-32 95.67%、Stiefel20.67%。P3 s=1 Whiten→Stiefel Top-1 64.17→69.00%，S .5417→.5570，Top-1 Δ+4.83pp [2.83,6.83]、S Δ+.0153 [.0114,.0191]。 | 保留当前Stiefel/15%PC配方，并依赖P4的共同seed复核归一化方向。 | P3不是严格共同seed因果：图像bootstrap CI不包含训练seed混杂；Gram probe只检二阶。C=.70 matched-C Whiten .5013 与 Stiefel .5010接近。Q0/Q3的Pool C结论尤其需匹配seed补强。 | [P3](../../archive/README.md) |
+| P4 第二种子复现 | R0/R1共同`seed_offset=999`，即seed=20262134。s=1 Top-1 69.83% vs63.17%，Δ+6.67pp [4.50,8.83]；S .5558 vs.5399，Δ+.0159 [.0124,.0198]。R0相对Q0：Top-1 +.83pp [−1.17,2.83]、S −.0012 [−.0037,.0013]。 | P4同seed更干净地确认Stiefel相对白化方向；跨seed的R0/Q0均值接近支持重复性。 | R0/Q0 CI跨0是正常的重复性观察，不构成论文错误。两种子仍不足以精确估计种子方差；不把P3混杂写成已完全消除。 | [P4](../../archive/README.md) |
+| P5 训练时长 | 3500 EMA s=1 Top-1 69.00%；4500 EMA 67.83%；5500 EMA 66.50%；7000 EMA 64.00%。匹配 C=.50/.61 的平均 ΔS vs V32 从 +.0136（3500）降至 +.0084（7000 EMA）。 | 生产锁在 step=3500 EMA。 | 原始 44M checkpoint 没 optimizer；以 100 步 AdamW warmup 的重启续训降低质量。能支持停止该恢复轨迹，不能证明自然连续优化器状态下 3500 全局最优。 | [P5](../../archive/README.md) |
+| P6 推理超参/A3 校准 | 独立 `train_calib_300` 扫描 `ws×{.8,1,1.2}`、`wc×{.8,1,1.2}`、`dtau0=±.05`、4/6/8 steps 与组合。组合 `ws=1,wc=1.2,dtau0=−.05,steps=6` 得校准分 +.00416、局部 Top-1 +1.61pp、DINO-S +.0029。A3 `(1,1)` 的 mean ΔS vs V32 +.0154；A3 在 τ0=0 不变式误差 0。 | 锁定该推理工作点与 A3。 | 校准只有 300 train-side tasks；不能声称从未参考 test750 的 A3/3500-step选择。8 steps 较 6 steps 的校准分收益约 +.00027，Top-1 低 .50pp，不值得默认增加步数。 | [P0 A3](../../archive/README.md) · [P6](../../archive/README.md) |
+| P7 E/P 系统必要性 | E l100 Top-1 66.83%，但 Ukiyo-e 15.83%；源 latent + P-only 色度起点最高 33.50%；全 E→A3→P s150 91.17%，Ukiyo-e 79.17%。 | 采用 E 草稿定位与 P 重绘两条专门化路径。 | 单个 P-only 对照不代表所有 P 架构/起点均失败；E/P 的原因是职责和已验证路径，不是任意网络结构定理。 | [P7](../../archive/README.md) |
+| P8 冻结主结果 | s=.75/1/1.5 Cross600 Top-1 55.67/69.67/91.17%；Same150 97.33/94.67/97.33%。s=.85 正确标签 57.83%，错标签 1.50%。 | 正式锁定 ECore_NoDINO、C2_44m_q32 EMA、A3、S10B 和 P6 schedule。 | s=.85 与 V32 同强度并非等内容：C 从 .6010 到 .6514，Top-1 实际较低；matched-C 才适合描述前沿改进。 | [P8](../../archive/README.md) |
+| P9a 高内容补点与交接 | P s=.60–.72 真实补测；在 C=.50/.61/.70/.75 的 bracketed matched-C DINO-S=.5690/.5398/.5053/.4801，相对 V32 ΔS=+.0092/.0160/.0245/.0130，四点均值 +.0157。E→P s=.60 邻接 E+A3 l=.60 latent RMSE=.1935；P 内邻近点约 .033–.088。 | 将高内容 E 曲线和 P 曲线分开显示，并公开离散交接。 | 区间均有实测夹逼，不外推；P9 连续性仅 latent RMSE 诊断，不是视觉流畅性完整验证。 | [P9](../../archive/README.md) |
+| P9b 统一 latent 的 Decoder 方向性 | S10B vs原版D0在s=.85/1.00/1.50 Top-1分别+7.33/+12.17/+8.33pp；s=1 +12.17pp，95% CI[9.33,15.17]。 | 用统一P8 latent复核S10B贡献。 | 固定latent decoder swap；s1.50 DINO-S差CI跨0，不能概括所有风格指标显著改善；对D1保留各项trade-off。 | [P9b](../../archive/README.md) |
+| P9c 无 E 的 P-only 检验 | 即使 P-only 完整 A3，s=.85 Top-1 20.33%，s=1 39.50%；C 较高且 source-lock 较强。 | 支持 E 草稿在闭集强度路径中有系统贡献。 | 特定 P checkpoint、条件和起点实验，不排斥未来其他初始化或更强 P-only 训练。 | [P9c](../../archive/README.md) |
+| P9d Artist/work 审计 | Holdout-750 无画作重叠；但 train_4400 的372位画家中已含146/150源图画家和143/150参考图画家。 | 称为 work-disjoint，而非 artist-OOD。 | 此前“只重叠5位画家”解析错误已更正；不应用该 Holdout 宣称 unseen-artist generalization。 | [P9d](../../archive/README.md) |
+| P9e 等容量共享主干 | Unified58M=58.04M 大于 E+P Flow 总和55.67M；自草稿 s=.75 C=.4968/Top-1 56.00%，s=1.5 Top-1 74.67% vs E+P 91.17%；同 C=.50 Top-1 55.63% vs 76.47%。 | 支持在**当前任务、数据、监督、执行方案**下采用 E/P 专门化。 | 共享模型没有复刻 E 的 1-NFE 独立监督目标，所以不是对所有共享多任务网络的普遍否定；同源训练臂并非严格独立 seed 因果。 | [P9e](../../archive/README.md) |
 
 ### 4.1 P5/P6 与 P0 的恢复/校准口径
 
@@ -115,7 +115,7 @@ P0校准的A3小网格如下；`mean ΔS`是相对旧V32的既有三个C锚均�
 
 ## 5. 论文采纳模型的全部19个主工作点与代表外部对照
 
-以下列全E九档、P十档的Cross600 / Same150 / All750主指标，All750使用相同输出计算；另列τ0=0独立诊断。来源为[协议比较目录](../performance/protocol_comparison/README.md)的既有19点CSV/JSON，不重新生成输出。DINO-S/DINO-C保留四位小数，Top-1为百分比。
+以下列全E九档、P十档的Cross600 / Same150 / All750主指标，All750使用相同输出计算；另列τ0=0独立诊断。来源为[协议比较目录](../../performance/protocol_comparison/README.md)的既有19点CSV/JSON，不重新生成输出。DINO-S/DINO-C保留四位小数，Top-1为百分比。
 
 ### 5.1 E-only 高内容出口
 
@@ -184,13 +184,13 @@ All750 的最相关直接对照（同一输出 All750 可用任务数）：
 | Seedream 4.5 | 720 | .7565 / .4306 / 48.47% | 缺 30 个任务，显示有效样本均值。 |
 | Qwen-Image-2.1-Turbo | 750 | .7314 / .4948 / 53.60% | 2026-11-28补全Same150；计时仍是旧Cross600在线TE窗口。 |
 
-**Qwen新原始产物优先于旧状态快照。** 当前[Qwen基线说明](../baseline/QwenImage21Turbo/README.md)与[完整eval.json](../baseline/QwenImage21Turbo/eval/eval.json)已于2026-11-28 22:05落盘：750个唯一task_id与冻结`tasks_750`集合完全一致，600 Cross+150 Same；Same150 C=.8508/S=.6100/Top-1=99.33%，All750 C=.7314/S=.4948/Top-1=53.60%。旧[总体报告](../system/OVERALL_REPORT.md)与[论文文字](../icme2027/paper.tex)仍称Qwen Cross600 only，属于待同步状态。本章采用已核验的750质量coverage；Same150补生成用离线TE缓存，不能把它的速度同旧Cross600在线TE的16.07s/img合成一个“750统一在线速度”。
+**Qwen新原始产物优先于旧状态快照。** 当前[Qwen基线说明](../../baseline/QwenImage21Turbo/README.md)与[完整eval.json](../../baseline/QwenImage21Turbo/eval/eval.json)已于2026-11-28 22:05落盘：750个唯一task_id与冻结`tasks_750`集合完全一致，600 Cross+150 Same；Same150 C=.8508/S=.6100/Top-1=99.33%，All750 C=.7314/S=.4948/Top-1=53.60%。旧[总体报告](../OVERALL_REPORT.md)与[论文文字](../../../icme2027/paper.tex)仍称Qwen Cross600 only，属于待同步状态。本章采用已核验的750质量coverage；Same150补生成用离线TE缓存，不能把它的速度同旧Cross600在线TE的16.07s/img合成一个“750统一在线速度”。
 
 ### 5.4 Work Holdout 与严格源画家 Holdout
 
 - **P9d Holdout-750 是 work-disjoint。** 零训练/测试画作重叠，s=.85 两 seed 为 DINO-C .6831/.6819、DINO-S .5324/.5333、Cross600 Top-1 58.50%/58.17%、Same150 94.67%。但 146/150 源图及143/150参考画家在 train_4400 出现；不是 artist-OOD。
 - **F1 Artist-Holdout-750 是不同测试集。** 150个源图来自38位源画家，和训练画家零重叠。闭集 s=.85 C/S/Top-1=.7069/.5563/63.07%，s=1 为 .5971/.5941/72.40%；s=1 相对错目标 Top-1 +61.20pp，95% CI [+56.80,+65.47]。这些是同一 F1 split 的效应，不能跨 split 与 test750 直接算“提升”。
-- **指标边界：**近期独立审计发现 F1/F6 的 LPIPS reference uint8 归一化错误；修正重算前，不把其 LPIPS 或相关 CI 作为模型内容结论。DINO/CSD/CLIP 经独立 PIL 路径，不被该 LPIPS 输入问题直接否定。详见 [F1/F6 审计](../system/paper-audit/POST_12H_CONCLUSIONS.md)。
+- **指标边界：**近期独立审计发现 F1/F6 的 LPIPS reference uint8 归一化错误；修正重算前，不把其 LPIPS 或相关 CI 作为模型内容结论。DINO/CSD/CLIP 经独立 PIL 路径，不被该 LPIPS 输入问题直接否定。详见 [F1/F6 审计](../paper-audit/POST_12H_CONCLUSIONS.md)。
 - Holdout 和 Artist-Holdout 均未提供在该 split 上对外部方法完整同任务复评，因此不能说 CLEAVE 已通过外部 artist-OOD 优势比较。
 
 ## 6. 探索覆盖与停止状态
@@ -209,11 +209,11 @@ All750 的最相关直接对照（同一输出 All750 可用任务数）：
 | P loss 与条件扰动 | 有一个已用配方，没有完整单因素 loss 搜索 | PHuber δ=.05；Y16结构项 .10；每隔一步高 t 小批次 SWD 梯度控制；Q噪声 .06、Y dropout .40、style/content dropout .15/.30、gamma/layout扰动。 | 可先按 loss 梯度实际尺度、源类/目标类切片、ER/Uki细分提出一个因素；不要同时调 dropout、时间采样和结构项。 |
 | E optimizer/loss 超参 | 有有效 final 配方，无完整网格 | V32 从头训2800步；E损失中包括 latent SmoothL1、Haar、S10/VGG/CNX像素桥和Projected GAN；当前 E-only 有效内容—风格曲线。 | 若改训练，目标是改善特定 E-only 局部曲线时，需配套错误标签和 Same150门控；不要用P或One-shot的LR直接套入。 |
 | E teacher/label lineage | 存在需审查的祖先条件依赖 | V32 E 活动学生前向 zero-DINO，但其教师 Pool V22 targets 是用 DINO Q16 的 V22 teacher 生成。 | 专家可建议重新产生 ConvNeXt-only teacher targets 的小先导并比较标签分布/质量；这是新血缘实验，不应静默宣称当前旧目标血缘纯零DINO。 |
-| Encoder 剪枝、CFG distillation、Fast-5 | 已有部署/质量门裁决 | enc20 为1通过/4拒绝/1不确定；单分支CFG为2/4通过但 s1 / s1.5 Top-1−3.17/−7.83pp；Fast-5某 Same150 CI仍不确定。 | 以[部署审计](../system/optimization/DISTILLATION_RESULTS.md)当前状态为准；不要把更快配置算作 final 质量。 |
+| Encoder 剪枝、CFG distillation、Fast-5 | 已有部署/质量门裁决 | enc20 为1通过/4拒绝/1不确定；单分支CFG为2/4通过但 s1 / s1.5 Top-1−3.17/−7.83pp；Fast-5某 Same150 CI仍不确定。 | 以[部署审计](../optimization/DISTILLATION_RESULTS.md)当前状态为准；不要把更快配置算作 final 质量。 |
 | One-shot Reference E | 指定 V37 E0/E1 配方没过门；不是闭集 E 的同一训练问题 | E1 在相邻等内容点 DINO-S −.0054至−.0065、Top-1 −7.66至−12.96pp；E0 只到 C=.469–.565，不能外推预注册 C=.60–.75。 | 若专家另提 One-shot 计划，先修监督条件契约和梯度分配；闭集 P/E evidence 不外推为开放域结论。 |
 | 未测的训练设置 | 未探索 | AdamW β/WD、学习率宽网格、Pool C多比例、随机种子方差分布、完全新鲜ConvNeXt教师监督血缘、P质量导向更长自然训练、学习式E/P交接平滑器、全面作者画家隔离外部对照等。 | 每项先明确科学问题和独立校准集；一次只开一个变更，给全量 GPU 预算设上限。 |
 
-当前优化器建议文档已逐项列出现配方、未来候选和不可混用的 One-shot 参数：[超参数与 Muon 专项](../system/optimization/training/HYPERPARAMETERS_AND_MUON.md)。本章在闭集 P 上补充 pool 比例与优化器恢复的采用门槛。
+当前优化器建议文档已逐项列出现配方、未来候选和不可混用的 One-shot 参数：[超参数与 Muon 专项](../optimization/training/HYPERPARAMETERS_AND_MUON.md)。本章在闭集 P 上补充 pool 比例与优化器恢复的采用门槛。
 
 ## 7. 最终调参建议：按优先级、局部候选、预算和采用标准
 
@@ -225,7 +225,7 @@ All750 的最相关直接对照（同一输出 All750 可用任务数）：
 
 ### P1 — 第一优先候选：稀疏高t SWD的样本次序
 
-这是当前源码审计发现的低成本根因候选，**尚无改动或实测收益**。[`run_pcore_train_step`](../../exp/v34_frontier/train_common.py)在每偶数step取`hi_idx=((tau>=.60)&(tau<=.95)&(~dc)).nonzero()`后直接选`hi_idx[:6]`；上游[`train_pcore_control`](../../exp/v35_final/common.py)和V34 trainer把五派self样本依类顺序拼接，再将约15% Pool C放batch末尾。即使时间与dropout随机，排序后的最前6个合格样本也不均匀覆盖全部batch。它倾向优先选择batch头部ER，Pool C难进入SWD像素项。**这不是说ER训练一定最充分或最差的原因已经证明；它只确定监督取样路径有偏，是否影响最终质量仍未知。** 主PHuber和可用Y16结构项仍覆盖全batch，不把像素项抽样偏置写成某类完全没训练。
+这是当前源码审计发现的低成本根因候选，**尚无改动或实测收益**。[`run_pcore_train_step`](../../../exp/v34_frontier/train_common.py)在每偶数step取`hi_idx=((tau>=.60)&(tau<=.95)&(~dc)).nonzero()`后直接选`hi_idx[:6]`；上游[`train_pcore_control`](../../../exp/v35_final/common.py)和V34 trainer把五派self样本依类顺序拼接，再将约15% Pool C放batch末尾。即使时间与dropout随机，排序后的最前6个合格样本也不均匀覆盖全部batch。它倾向优先选择batch头部ER，Pool C难进入SWD像素项。**这不是说ER训练一定最充分或最差的原因已经证明；它只确定监督取样路径有偏，是否影响最终质量仍未知。** 主PHuber和可用Y16结构项仍覆盖全batch，不把像素项抽样偏置写成某类完全没训练。
 
 建议最小矩阵先做两个臂：原`first6`控制与从同一`hi_idx`均匀无放回抽取的`random6`。只有必要时加第三臂`stratified6`：优先保证可用目标画派覆盖，再按self/Pool C分层，缺类时回退为均匀补齐；抽样seed单独记录且不改变主数据RNG。固定高t窗口[.60,.95]、隔步频率、最多6样本、SWD投影、梯度目标范数.25和上限2，以及所有FM/数据/精度/有效batch。先输出每100步按派×pool的被选计数作CPU级/日志审计，不启动独立重评。
 
@@ -283,10 +283,10 @@ P7/P9c 在当前固定权重中，P-only 加全 A3 的 s=1 Top-1=39.50%，CLEAVE
 
 ## 9. 文档与论文审阅待办（本次只记录，不修改论文）
 
-1. `paper.tex` 的 P1 消融表中 A4/A5 描述与数值标签互换。P1 原始 JSON 定义：`A4_td_wp` = **Target Draft + Wrong P**，s=1 Top-1=53.00%；`A5_wd_tp` = **Wrong Draft + Target P**，s=1 Top-1=3.67%。当前论文表格行名相反；论文正文的“正确 P 翻 draft +65.33pp / 正确 draft 翻 P +16.00pp”与原始数值语义一致。**建议将其列作排版/标签勘误，待维护论文时修正；本次未改 `paper.tex`。**
-2. 旧 V35 markdown 仍出现 `25 NFE`、把已加载 B16 速度写成“冷启”等遗留术语。最终实际结构应表述为名义 6 步积分器、midpoint 首步的 7×四分支调用 + 1 次 E = 29 次条件等价流评估；warm resident vs process-cold 需分开。全文以[当前 F0 审计](../system/paper-audit/F0_PROTOCOL_AUDIT.md)、[部署报告](../system/optimization/RESULTS.md)和当前 JSON 为准。
+1. 2026-12-06 已纠正 `paper.tex` 中互换的 P1 消融行名。`A4_td_wp` 是正确草稿、错误 P 条件，s=1 Top-1 为 53.00%。`A5_wd_tp` 是错误草稿、正确 P 条件，Top-1 为 3.67%。固定正确 P、切换草稿的效应为 +65.33 pp。固定正确草稿、切换 P 条件的效应为 +16.00 pp。 [P1 定义](../../../exp/v35_final/p0_p2_evals.py#L174) · [修订论文源文件](../../../icme2027/paper.tex)
+2. 旧 V35 markdown 仍出现 `25 NFE`、把已加载 B16 速度写成“冷启”等遗留术语。最终实际结构应表述为名义 6 步积分器、midpoint 首步的 7×四分支调用 + 1 次 E = 29 次条件等价流评估；warm resident vs process-cold 需分开。全文以[当前 F0 审计](../paper-audit/F0_PROTOCOL_AUDIT.md)、[部署报告](../optimization/RESULTS.md)和当前 JSON 为准。
 3. P3/P4的真实训练seed必须披露：P3 Q0复用C2（`SEED_V34+200=20261334`），Q1/Q2/Q3新训为`SEED_V35=20261135`；P4 R0/R1共同`SEED_V35+999=20262134`，同seed的Stiefel/Whiten对照更干净。不要把P3与P4全写成共同seed因果消融；P3图像bootstrap CI不覆盖训练seed混杂。R0/Q0跨seed直接差CI跨0与正常重复性相容，**不是论文错误**。
-4. 当前[Qwen完整750原始产物](../baseline/QwenImage21Turbo/eval/eval.json)晚于论文/总体报告的“Cross600 only”文字；质量coverage应同步，保留旧在线TE计时与补Same150离线TE缓存的区别。本次只记录，不改论文。
+4. 当前[Qwen完整750原始产物](../../baseline/QwenImage21Turbo/eval/eval.json)晚于论文/总体报告的“Cross600 only”文字；质量coverage应同步，保留旧在线TE计时与补Same150离线TE缓存的区别。本次只记录，不改论文。
 5. Stiefel段落的奇异值floor `δ=1e-6` 未在当前FP32 SVD实现执行；417-D段落“3-level Haar6D”实际为两级×三高频band。近秩亏唯一性与空间去均值的理论边界应明确；方法精确定义见[03 §2](03_SYSTEM_AND_REPRODUCTION.md)。
 
 本章的数值密度和链接面向专家复核；原始阶段报告与 JSON 保持不覆盖。若新增数据改变决策，应更新相应组件当前页、系统报告和 Pareto 结果，而不是把未验证建议改写成 Final 配方。

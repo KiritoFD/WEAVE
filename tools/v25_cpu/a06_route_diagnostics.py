@@ -70,8 +70,8 @@ O3_SUMMARY_JSON = ROOT / "runs/v25/r3_oneshot_minimal.json"
 A01_REF_ARM = ("P02_d6h_full", "v25")
 
 N_PER_ROUTE = 30  # 600 cross = 20 routes x 30 tasks
-OUT_JSON = ROOT / "docs/v25/audits/a06_route_diagnostics.json"
-OUT_PNG = ROOT / "docs/v25/audits/a06_route_heatmap.png"
+OUT_JSON = ROOT / "docs/archive/historical/versions/v25/audits/a06_route_diagnostics.json"
+OUT_PNG = ROOT / "docs/archive/historical/versions/v25/audits/a06_route_heatmap.png"
 
 ROUTES = list(itertools.permutations(range(5), 2))  # 20 off-diagonal pairs
 
@@ -222,7 +222,7 @@ def cross_arm_findings(per_arm: dict[str, dict]) -> dict:
 def cross_validation(per_arm: dict[str, dict]) -> dict:
     out: dict = {}
     # --- A05 F4: Ukiyo-e most isolated centroid yet PRISM-1 worst target.
-    # Reported per-target Top-1 (runs/v19 measured V19_S2_prism1_v2, docs/v25/
+    # Reported per-target Top-1 (runs/v19 measured V19_S2_prism1_v2, docs/archive/historical/versions/v25/
     # audits/a05_feature_geometry.md section 5): ER .142 / Imp .600 / Min .792 /
     # Roc .583 / Uki .100.
     reported_f4 = {"ER": 0.142, "Imp": 0.600, "Min": 0.792, "Roc": 0.583, "Uki": 0.100}

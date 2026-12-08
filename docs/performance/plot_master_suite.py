@@ -21,7 +21,7 @@ import numpy as np
 PERF_DIR = Path(__file__).resolve().parent
 REPO = PERF_DIR.parents[1]
 FIG_OUT = PERF_DIR / "figures"
-ICME_FIG = REPO / "docs/icme2027/figures"
+ICME_FIG = REPO / "icme2027/figures"
 
 INK = "#182A42"
 MUTED = "#62758B"

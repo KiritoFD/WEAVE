@@ -16,7 +16,7 @@ import torch.nn.functional as F
 
 ROOT = Path(__file__).resolve().parents[2]
 FEATURES = ROOT / "runs/v25/measured/C2nt_sw6_lc0.8_t45/features.pt"
-OUT_JSON = ROOT / "docs/v26/4090/data/k2c_local_join.json"
+OUT_JSON = ROOT / "docs/archive/historical/versions/v26/4090/data/k2c_local_join.json"
 STYLES = ("Early_Renaissance", "Impressionism", "Minimalism", "Rococo", "Ukiyo_e")
 SUBJECT_PROMPTS = {
     "person": "a painting featuring one or more people, portraits, figures",

@@ -12,4 +12,4 @@ Q=-\log\bigl(\exp(-10C)+\exp(-15S)\bigr),
 
 这一形式的数学梯度只解释指定聚合分数对其两输入的敏感度，不给出 C/S 与真实感之间的因果。Cross600 与 Same150 具有不同任务构成，All750 是按任务数加权的补充均值；它会改变数值权重。不同参考合同、不同有效任务数、生成协议不同的数据也不可拼入同一 Pareto 点。任何工作点比较应报告任务范围、解码器、推理强度、是否真实实测或插值、训练 seed 与源级置信区间。
 
-R6.1 的指标公式、端点与损失消融在[R6.1 结果](../CLEAVE_R6.1_RESULTS_20261203.md)，CLEAVE 固定点/匹配内容比较边界在[研究证据总账](../CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)。
+R6.1 的指标公式、端点与损失消融在[R6.1 结果](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md)，CLEAVE 固定点/匹配内容比较边界在[研究证据总账](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)。

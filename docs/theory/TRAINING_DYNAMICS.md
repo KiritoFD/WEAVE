@@ -14,4 +14,4 @@ EMA 是一组由过去 online 更新平滑得到的参数，并不等于当前 o
 
 需要分别验证训练状态量是否变化、该量在控制已知 step/LR 后能否预测未来质量，以及按信号停止在独立轨迹上是否节省净成本并维持质量。R6.1 的内部量只有稀疏记录。CPU 小探针与正式 GPU 评测的草稿、噪声起点及 CFG 参数不同，不是同协议预测检验。历史 oriented-HF rule 的日志重放来自结构不同的共享干线 LL/HF 模型，它不构成当前 CLEAVE P 的部署早停器，更没有证明在线停止时省下的更新数。
 
-有因果和外部效度的停止器需要多个训练 seed、独立源级保留集、预注册返回权重/质量容差、仅用训练前缀构造信号，并把探针耗时计入净节省。参考 [R6.1 早停计划与证据](../CLEAVE_R6.1_EARLY_STOP_PLAN_20261203.md)、[机读动力学分析](../performance/data/r6_1_early_stop_analysis_20261203.json)和[训练动力学结果](../CLEAVE_R6.1_RESULTS_20261203.md)。
+有因果和外部效度的停止器需要多个训练 seed、独立源级保留集、预注册返回权重/质量容差、仅用训练前缀构造信号，并把探针耗时计入净节省。参考 [R6.1 早停计划与证据](../archive/historical/experiments/r6_1/CLEAVE_R6.1_EARLY_STOP_PLAN_20261203.md)、[机读动力学分析](../performance/data/r6_1_early_stop_analysis_20261203.json)和[训练动力学结果](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md)。

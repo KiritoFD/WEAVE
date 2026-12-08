@@ -2,9 +2,9 @@
 
 > 2026-12-01 文档整理：本文保留2026-11-29对V35冻结配方和资产的核验快照，不表示后续训练队列或远端资产的实时状态。训练入口与R5配置的后续调用约定以各自文档和实际运行manifest为准。标记“本地工作副本”的源码尚待独立代码提交整合，不作为新克隆可直接运行的链接。
 
-更新：2026-11-29。本文讲当前冻结的闭集 E/P 双核如何训练、依赖什么数据，以及这些数据是怎样从上游资产逐步变出来的。主依据是训练入口、最终 checkpoint 的内嵌配置/shape，以及 [Final 系统与复现说明](../performance-final/03_SYSTEM_AND_REPRODUCTION.md)、[E-Core 证据](../performance-final/01_E_CORE.md) 和 [P-Core 证据](../performance-final/02_P_CORE.md)。R4 是另外进行的训练配方探索，不是 Final。
+更新：2026-11-29。本文讲当前冻结的闭集 E/P 双核如何训练、依赖什么数据，以及这些数据是怎样从上游资产逐步变出来的。主依据是训练入口、最终 checkpoint 的内嵌配置/shape，以及 [Final 系统与复现说明](final/03_SYSTEM_AND_REPRODUCTION.md)、[E-Core 证据](final/01_E_CORE.md) 和 [P-Core 证据](final/02_P_CORE.md)。R4 是另外进行的训练配方探索，不是 Final。
 
-仓库现行 JSON 训练调用方式见[统一入口说明](../1130/README.md)：`python train.py --config <json>`。P scratch 训练从随机 step 0 开始；C2 是已经训练好的对照权重。此文记录的模型配方与入口配置分别描述算法和调用方式。
+仓库现行 JSON 训练调用方式见[统一入口说明](../archive/historical/operations/1130/README.md)：`python train.py --config <json>`。P scratch 训练从随机 step 0 开始；C2 是已经训练好的对照权重。此文记录的模型配方与入口配置分别描述算法和调用方式。
 
 ## 先看结论：为什么看起来复杂，重训最少要做什么
 
@@ -53,7 +53,7 @@ V22 教师构建时使用 DINO、V19 fiber、既有 V22/更早的 V20/V21/V27 �
 
 A0 是艺术数据微调的 AutoencoderKL encoder 端资产，metadata 指向 `WEAVE_VAE/runs_vae/A0/final_diffusers_vae`；本地导出 `runs/a0/a0_encoder_only.pt` 形状/配置可确认 scaling factor 为 .18215。对 512×512 RGB，输入先归一化到 [-1,1]，encoder 与 quant_conv 输出 posterior mean，乘 .18215 后保存为 `z [4,64,64]`。E/P 冻结 A0，不在各自训练中更新它。训练 pool 的初始 latent 经历史缓存输入，实际缓存来源需按当时的资产 manifest 溯源，不能假定每条历史 latent 都是由现存 encoder 文件重新生成。
 
-S10 是 A0 配对剪枝 decoder 的训练产物：结构化通道剪枝后，以真实 WikiArt 重建图像做 L1 与 .5×LPIPS@512 恢复，冻结 encoder，训练 decoder 与 PQC；干净训练池记录为 78,661 张。详见[历史 S10 全链](../archive/historical/vae/01_S10_TRAINING_FULL.md)。本次源代码中可查到 S10 训练入口与历史数据协议，但不据残留脚本提供未经核验的一键复训命令。系统消费的是 `decode_s10(z_scaled)`：内部除以 .18215，并通过 checkpoint PQC 恰好一次。S10 用来产生 V18/V32/CNX/RGB critic 特征、离线教师选择和最终输出，不是 A0 的联合训练目标。
+S10 是 A0 配对剪枝 decoder 的训练产物：结构化通道剪枝后，以真实 WikiArt 重建图像做 L1 与 .5×LPIPS@512 恢复，冻结 encoder，训练 decoder 与 PQC；干净训练池记录为 78,661 张。详见[历史 S10 全链](../archive/README.md)。本次源代码中可查到 S10 训练入口与历史数据协议，但不据残留脚本提供未经核验的一键复训命令。系统消费的是 `decode_s10(z_scaled)`：内部除以 .18215，并通过 checkpoint PQC 恰好一次。S10 用来产生 V18/V32/CNX/RGB critic 特征、离线教师选择和最终输出，不是 A0 的联合训练目标。
 
 V18 [`style_bank.py`](../../exp/v18/style_bank.py) 把清洁平衡 latent 池变成共同训练缓存。上游每派按 canonical ID 去重、排除 test750 source 与 reference，再按 ID 的 md5 分层选择每派 880 train、60 holdout，因此共 4400/300；test750 固定为 150 源图各对五目标派，共 750 行（Cross600 + Same150）。test750 不是训练样本。V18 每个 split 用 S10 解码，再抽取结构 `c_64 [N,4,64,64]`、灰度亮度 `y_64 [N,1,64,64]` 和历史白化 DINO `dino_16 [N,384,16,16]`；从 z 与 y 拟合亮度线性投影 w/b。test cache 含 `c_64` 与 `dino_16`。实测远端 cache：train z `[4400,4,64,64] float32`、c/y/DINO 均 FP16；holdout 300；test c/DINO `[750,...]` FP16。其磁盘生成入口是 [`build_or_load_ccf_cache`](../../exp/v18/style_bank.py)。原始 latent pool 的完整生产命令依赖上游 cache 与图像路径，当前工作树不能单独保证重建；不在此拼造命令。
 
@@ -109,4 +109,4 @@ R4 细节以[当前执行记录](optimization/training/R4_1_IMPLEMENTATION.md)�
 
 ## 源码与事实边界
 
-关键生产者：[V18 cache](../../exp/v18/style_bank.py)、[V19 foundation](../../exp/v19/fiber_duality.py)、[V22 teacher pool](../../exp/v28_unified/phase3_4_5.py)、[T3/Pool C](../../exp/v28_unified/t3_reverse.py)、V32 CNX assets（`exp/v32_nodino/build_cnx_assets.py`，本地工作副本）、E trainer（`exp/v32_nodino/train_ecore_nodino.py`，本地工作副本）、[P stage C](../../exp/v34_frontier/stage_c_capacity.py)、[P trainer](../../exp/v34_frontier/train_common.py)。端到端资产缺口、A0 输入域边界、训练/部署和审计口径见 [Final 系统与复现 §2、§7–8](../performance-final/03_SYSTEM_AND_REPRODUCTION.md)。本文未对 A0 上游微调轨迹、已缺失历史生成脚本或缓存上游 id 做推测；如果历史生产者命令不在工作树内，则应以 checkpoint metadata、pool manifest、训练日志或原始资产档案为证，而不是提供一个看似可直接运行的假命令。
+关键生产者：[V18 cache](../../exp/v18/style_bank.py)、[V19 foundation](../../exp/v19/fiber_duality.py)、[V22 teacher pool](../../exp/v28_unified/phase3_4_5.py)、[T3/Pool C](../../exp/v28_unified/t3_reverse.py)、V32 CNX assets（`exp/v32_nodino/build_cnx_assets.py`，本地工作副本）、E trainer（`exp/v32_nodino/train_ecore_nodino.py`，本地工作副本）、[P stage C](../../exp/v34_frontier/stage_c_capacity.py)、[P trainer](../../exp/v34_frontier/train_common.py)。端到端资产缺口、A0 输入域边界、训练/部署和审计口径见 [Final 系统与复现 §2、§7–8](final/03_SYSTEM_AND_REPRODUCTION.md)。本文未对 A0 上游微调轨迹、已缺失历史生成脚本或缓存上游 id 做推测；如果历史生产者命令不在工作树内，则应以 checkpoint metadata、pool manifest、训练日志或原始资产档案为证，而不是提供一个看似可直接运行的假命令。

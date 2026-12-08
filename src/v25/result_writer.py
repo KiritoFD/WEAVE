@@ -19,7 +19,7 @@
     读序    = status.json 可解析 → 用之；损坏/缺失 → 回放 JSONL 最后一条有效事件；
               两者皆不可用 → unknown。崩溃中途撕裂的最后一行 JSONL 被宽容跳过。
 
-状态语义（修复审计发现的两个缺口，详见 docs/v25/audits/b06_recovery_report.md）：
+状态语义（修复审计发现的两个缺口，详见 docs/archive/historical/versions/v25/audits/b06_recovery_report.md）：
     - done 必须过 task_id 完整性闸：``done(meta=...)`` 给出 raw meta 或目录内
       ``meta.json`` 存在时，未通过 ``validate_raw_meta_dict``（恰好 expected_tasks 个
       唯一 task_id）则**拒绝记 done**，降级记 incomplete —— 堵住"失败仍记 done"；

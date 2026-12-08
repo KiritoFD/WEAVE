@@ -1,6 +1,6 @@
 """V25 R12 (A08 审查补救 R1/R2, 全程零训练): B4 锚一致重评 —— 机制 A 7 臂 + 机制 B0 修复后 γ 扫描.
 
-A08 (docs/v25/audits/a08_science_review.md §二) FAIL 根因:
+A08 (docs/archive/historical/versions/v25/audits/a08_science_review.md §二) FAIL 根因:
   训练侧教师 z_d6_tr 用 **B4 锚** (precompute_train_latents.py:75-83,117-119), 评测侧 ctx750
   再生却用 **T4 锚** (mechanism_a.build_teacher_latents_750 → exp.v22.t4) —— A2/A3 门控与 B0 学生
   在 eval 时消费 OOD 锚输入; 且 mechanism_b.py 旧 :382 把**未 bypass 的** z_by_gamma 传给 measure,

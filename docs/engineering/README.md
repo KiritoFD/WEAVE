@@ -7,7 +7,7 @@
 - [推理优化](INFERENCE_OPTIMIZATION.md)：缓存执行路径、前向精度、编译和各段时延。
 - [部署合同](DEPLOYMENT.md)：部署包、资产 hash、环境约束和接受门。
 - [3060 实测与质量门](../system/optimization/RESULTS.md)：经过逐任务验收的工具执行方式与未采纳候选。
-- [最新 R6.1 成本核算](../CLEAVE_R6.1_RESULTS_20261203.md)：以训练器耗时与阶段墙钟分列，不推断没有硬件计数器支持的瓶颈。
+- [最新 R6.1 成本核算](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md)：以训练器耗时与阶段墙钟分列，不推断没有硬件计数器支持的瓶颈。
 
 ## 工程结果边界
 

@@ -59,10 +59,10 @@ Core筛选属于离线建库过程；线上归一化场景向量仅在目标画�
 
 ### 证据结论
 
-- **P-Core SWD-off 的实测范围只限 P。** 在五个匹配强度上，No-SWD−SWD-on 的 Top-1 差及 source-cluster 95% CI 分别为：s060 `+.17pp [−.83,+1.33]`、s085 `+.67 [−1.17,+2.50]`、s100 `+1.83 [−.50,+4.17]`、s125 `+.17 [−1.83,+2.17]`、s150 `−1.50 [−3.50,+.50]`；区间均含零。s150 同时 DINO-C `+.0136 [+.0082,+.0188]`、LPIPS `−.0127 [−.0154,−.0100]`，呈现质量取舍。CI 描述固定 checkpoint 的任务样本不确定性，不是训练种子方差。此结果不估计 E-Core 的 moments、GSS 或 GAN 收益。[P-Core SWD 对照](../../../performance/swd_ablation/README.md)
+- **P-Core SWD-off 的实测范围只限 P。** 在五个匹配强度上，No-SWD−SWD-on 的 Top-1 差及 source-cluster 95% CI 分别为：s060 `+.17pp [−.83,+1.33]`、s085 `+.67 [−1.17,+2.50]`、s100 `+1.83 [−.50,+4.17]`、s125 `+.17 [−1.83,+2.17]`、s150 `−1.50 [−3.50,+.50]`；区间均含零。s150 同时 DINO-C `+.0136 [+.0082,+.0188]`、LPIPS `−.0127 [−.0154,−.0100]`，呈现质量取舍。CI 描述固定 checkpoint 的任务样本不确定性，不是训练种子方差。此结果不估计 E-Core 的 moments、GSS 或 GAN 收益。[P-Core SWD 对照](../../performance/swd_ablation/README.md)
 - **旧 E-Core 没有有效配对的 SWD-on/off 结果。** `pair_v1` 的 `swd_on` 训练被 SIGINT 中断，最后只保存第 1800 步，没有 final checkpoint；不得把训练进度或单臂分数当成 E 的 SWD 消融。
 - **历史纯 latent pilot 是非匹配参考，不是下面计划中的 matched arm。** 该 pilot 固定 λ=.75，Cross600 DINO-C `.7538`、DINO-S `.3732`、CSD Top-1 `29.00%`、LPIPS `.4990`，Same150 Top-1 `99.33%`；训练 4067s，峰值分配显存 4.06 GiB。目标为 latent Huber+Haar+latent LCN，不解码；step-zero 与 RGB 基线不同，因此读数只能说明这次 pilot 保内容而风格转移较弱，不能估计 RGB 目标的因果贡献。
-- **V28 Adv1NFE 是另一条有量化读数、但无法分解的联合改动证据。** 对比 V28 Final_5k seed0，λ=1 Top-1 从 `58.67%` 到 `66.83%`（`+8.17pp`，95% CI `[+5.50,+10.83]`），DINO-S `.4792→.5079`，LPIPS `.6146→.5833`。Adv1NFE 以该模型热启动，同时放松高强度 latent L1、保留 GSS/LCN 结构约束并加入 Projected GAN；不能将收益单独归因于 GAN，也不能当作当前 V32 E 的同条件消融。[V28→V32 E 证据](../../performance-final/01_E_CORE.md#91-v28-的目标一致性与-2-tier-决策)
+- **V28 Adv1NFE 是另一条有量化读数、但无法分解的联合改动证据。** 对比 V28 Final_5k seed0，λ=1 Top-1 从 `58.67%` 到 `66.83%`（`+8.17pp`，95% CI `[+5.50,+10.83]`），DINO-S `.4792→.5079`，LPIPS `.6146→.5833`。Adv1NFE 以该模型热启动，同时放松高强度 latent L1、保留 GSS/LCN 结构约束并加入 Projected GAN；不能将收益单独归因于 GAN，也不能当作当前 V32 E 的同条件消融。[V28→V32 E 证据](../final/01_E_CORE.md#91-v28-的目标一致性与-2-tier-决策)
 - 因而，现有量化证据支持继续测量这些 E-Core 目标，但尚未识别当前 E 的 moments、GSS、GAN 或整组 RGB 感知目标的独立净贡献。
 
 ### 逐项隔离设计

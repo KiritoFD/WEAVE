@@ -4,7 +4,7 @@
 
 仓库保存和传递的是 scaled latent。解码必须使用 `src.utils.decode_s10`，由它除以 scaling factor 并通过 checkpoint 内的 `post_quant_conv` 恰好一次，再经 StudentDecoder 得到 RGB01。不要将 scaled latent 直接送进原 SD-VAE decode，也不要重复应用 PQC。
 
-生产权重为 `deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt`。S10B standalone 发行包与旧 S10 权重兼容性依照正式资产文档核对。训练、Taylor 结构剪枝、恢复目标和质量取舍的唯一权威说明见 [S10 训练报告](../../performance-final/04_EVIDENCE_AND_TUNING.md)及[资产合同](../../performance-final/03_SYSTEM_AND_REPRODUCTION.md)。
+生产权重为 `deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt`。S10B standalone 发行包与旧 S10 权重兼容性依照正式资产文档核对。训练、Taylor 结构剪枝、恢复目标和质量取舍的唯一权威说明见 [S10 训练报告](../../system/final/04_EVIDENCE_AND_TUNING.md)及[资产合同](../../system/final/03_SYSTEM_AND_REPRODUCTION.md)。
 
 ## 证据范围
 

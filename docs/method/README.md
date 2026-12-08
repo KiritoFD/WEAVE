@@ -1,6 +1,6 @@
 # 方法与算法
 
-本目录只维护算法定义、组件在推理路径中的作用以及目前可支持的机制解释。权重结构、张量接口和已核查配方见[E-Core](../performance-final/01_E_CORE.md)、[P-Core](../performance-final/02_P_CORE.md)，数值对照见[实验台账](../exp/EXPERIMENT_LEDGER.md)。旧的 `docs/Arch/README.md` 有部分架构叙事未经核验，不能作为算法证据或当前生产配方的来源。
+本目录只维护算法定义、组件在推理路径中的作用以及目前可支持的机制解释。权重结构、张量接口和已核查配方见[E-Core](../system/final/01_E_CORE.md)、[P-Core](../system/final/02_P_CORE.md)，数值对照见[实验台账](../exp/EXPERIMENT_LEDGER.md)。旧的 `docs/archive/historical/early-research/Arch/README.md` 有部分架构叙事未经核验，不能作为算法证据或当前生产配方的来源。
 
 经证据审计后保留的主要方法主张如下。
 

@@ -11,7 +11,7 @@ const HOST = '0.0.0.0';
 
 const ALLOWED_ROOTS = [
   path.resolve(__dirname, 'present'),
-  path.resolve(__dirname, 'docs', 'icme2027'),
+  path.resolve(__dirname, 'icme2027'),
 ];
 
 const MIME = {
@@ -70,7 +70,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Serve strictly confined files under /present and /docs/icme2027
+  // Serve strictly confined files under /present and /icme2027
   const rel = pathname.replace(/^\/+/, '');
   const resolved = path.resolve(__dirname, rel);
   if (!isAllowed(resolved)) {

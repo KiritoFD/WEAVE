@@ -4,7 +4,7 @@
 
 ## 1. 结论先行：到底训练了什么
 
-论文采用的 E-Core 是从随机初始化训练的 `UnifiedHybridUNet`，11,131,268 个可训练参数，训练入口是当前仍存在的 [`train_ecore_nodino.py`](../../exp/v32_nodino/train_ecore_nodino.py)，不是只有论文摘要的复原。checkpoint 实测 `step=2800`、`arch="unet"`、`nodino=true`，只保存 EMA、类条件统计、解析 latent priors 和模型元信息，没有 online weights、optimizer、EMA shadow 更新前状态、D/G、采样 RNG state 或中途 resume checkpoint。
+论文采用的 E-Core 是从随机初始化训练的 `UnifiedHybridUNet`，11,131,268 个可训练参数，训练入口是当前仍存在的 [`train_ecore_nodino.py`](../../../exp/v32_nodino/train_ecore_nodino.py)，不是只有论文摘要的复原。checkpoint 实测 `step=2800`、`arch="unet"`、`nodino=true`，只保存 EMA、类条件统计、解析 latent priors 和模型元信息，没有 online weights、optimizer、EMA shadow 更新前状态、D/G、采样 RNG state 或中途 resume checkpoint。
 
 “Zero-DINO”准确地描述了 V32 E **学生的表征、训练前向和部署前向**：学生接收灰度 ConvNeXt Stage-3 Stiefel `Q32`、Zero-DINO 417-D 类风格统计以及结构图，不调用 DINO 特征，也未从 DINO 训练的 E 权重 warm-start。但其监督目标池 `pool_V22_clean.pt` 是由 **V22 Peak1500 + P1 生成**的；`V22CleanTeacher` 在产生伪标签时显式消费 `dino_16` 和 V19 的 fiber/style features。因此不能把本权重说成“教师、伪标签、学生训练和部署所有祖先都完全不含 DINO”。训练目标是由有 DINO 祖先的强教师生成，学生则以新初始化、无 DINO 条件重新拟合该目标。完整 lineage 在第 5 节。
 
@@ -20,13 +20,13 @@
 | 完整本地复训条件 | E checkpoint 和 V32 CNX 资产在本地；V18 原始训练 cache、V19 foundation cache、V22 pool 当前缺失 | 可以加载/检查 EMA；当前 checkout 不能据此完整重跑训练 |
 | 官方实际训练时长/显存 | E 报告没有单独保存这两个值 | 不从相邻 P-Core 的 27.14 分钟 / 16.19 GB 倒推 E 数值 |
 
-权重 SHA256 在当前磁盘重算为 `9e226f6f8d1fc82f5aaf4d0f74954447008355f58b50080171fc89f4283535dc`，与 [`cleanup.md`](../../cleanup.md) 热保留账本一致。当前文件系统确认文件大小 **44,586,942 bytes**（约44.6 MB / 42.5 MiB），与 V32 历史报告一致；MB/MiB 的不同呈现不构成文件内容差异。
+权重 SHA256 在当前磁盘重算为 `9e226f6f8d1fc82f5aaf4d0f74954447008355f58b50080171fc89f4283535dc`，与 [`cleanup.md`](../../../cleanup.md) 热保留账本一致。当前文件系统确认文件大小 **44,586,942 bytes**（约44.6 MB / 42.5 MiB），与 V32 历史报告一致；MB/MiB 的不同呈现不构成文件内容差异。
 
 ## 2. E-Core 在系统里的角色与数学接口
 
 E 不是把 44M P 缩小后的替代，也不是只做 palette matching 的静态滤镜。它拟合一条目标画派条件的单步 latent 编辑曲线，并作为高内容档独立出口；进入重绘区时，它输出带目标风格信息的 draft，A3 做解析校准，P 再补强纹理。E 的主要价值之一是改变 P 的起点落在哪个目标流形区域。它不应在 E 的原生 `forward` 内硬编码 P 的 A3 操作。
 
-训练/生产接口由 [`UnifiedHybridUNet.forward_latent_opt`](../../exp/v28_unified/student_models.py) 定义：
+训练/生产接口由 [`UnifiedHybridUNet.forward_latent_opt`](../../../exp/v28_unified/student_models.py) 定义：
 
 | 张量 | 规格 | 含义与来源 |
 |---|---|---|
@@ -57,7 +57,7 @@ z_E=z_0+a\,\Delta_\theta([z_0,g_sP_Yz_s,g_sc_{64},0.12a\epsilon],Q_{32},y_t,\lam
 
 ## 3. 架构逐模块与条件通路
 
-实现位于 [`student_models.py`](../../exp/v28_unified/student_models.py)，基础模块来自 [`ccf_model.py`](../../exp/v18/ccf_model.py)、[`slf_flow.py`](../../exp/v20/slf_flow.py)；前两项依赖不表示 E 仍使用 DINO，V32 实际给 E 的是 CNX `Q32`。
+实现位于 [`student_models.py`](../../../exp/v28_unified/student_models.py)，基础模块来自 [`ccf_model.py`](../../../exp/v18/ccf_model.py)、[`slf_flow.py`](../../../exp/v20/slf_flow.py)；前两项依赖不表示 E 仍使用 DINO，V32 实际给 E 的是 CNX `Q32`。
 
 | 模块 | 精确结构/维数 | 作用 |
 |---|---|---|
@@ -80,7 +80,7 @@ z_E=z_0+a\,\Delta_\theta([z_0,g_sP_Yz_s,g_sc_{64},0.12a\epsilon],Q_{32},y_t,\lam
 
 ### 4.1 `C64` 四通道的真实计算
 
-训练缓存生成在 [`style_bank.py`](../../exp/v18/style_bank.py)；核心数值变换在 [`structure.py`](../../src/utils/structure.py)；部署调用 [`pipeline.py`](../../exp/deploy_v35/pipeline.py) 中同一个 `rgb_to_structure_64`。输入应为 RGB `[0,1]`：
+训练缓存生成在 [`style_bank.py`](../../../exp/v18/style_bank.py)；核心数值变换在 [`structure.py`](../../../src/utils/structure.py)；部署调用 [`pipeline.py`](../../../exp/deploy_v35/pipeline.py) 中同一个 `rgb_to_structure_64`。输入应为 RGB `[0,1]`：
 
 1. ITU-R BT.601 灰度 `Y=.299R+.587G+.114B`。
 2. 平均池化 512→128（4×4），反射 padding 的 3×3 binomial Gaussian `(1,2,1;2,4,2;1,2,1)/16`，再平均池化 128→64。
@@ -104,7 +104,7 @@ V32 实测未投影 CNX Stage-3 的 5 类 Gram probe 为 `91.33%`；Stiefel Q32 
 
 V32 `build_cnx_assets.py` 在 S10 解码的 train split 逐图提取：27-D Oklab (`mean3 + std3 + covariance6 + quantile15`)、6-D Haar log-energy signature、384-D RGB ConvNeXt Stage-3 空间均值，拼成 417-D。**E 的类统计**从每类用独立 generator `seed=SEED_V32+100=20261232` 不放回随机抽 64 张；对选中 `[5,64,417]` 用这320张 flatten 的全局 mean/std 标准化（std floor `.01`）后，沿样本轴取每类均值，得到5×417。另一个使用全部4,400张 mean/std 标准化的 `norm_417` 属于 P 端 K8/instance style bank，不应误当成 E raw_stats 的独立预处理步骤。类条件映射由 `Linear(417,64)` 学得；417-D 不是417个额外可训练/预计算画家实例 token。
 
-Haar 6-D 的现有实现来自 [`train_prism1plus.haar_signature`](../../exp/v27_single/train_prism1plus.py)：灰度图做两级 DWT，第一层3个高频band和第二层3个高频band，共6个；以第二级LL空间方差（floor `1e-5`）作归一化，对能量比加 `1e-5` 后取log。论文的“3-level Haar 6-D”措辞与这个两级、每级3频带的实际实现不一致，精确复现应按代码。
+Haar 6-D 的现有实现来自 [`train_prism1plus.haar_signature`](../../../exp/v27_single/train_prism1plus.py)：灰度图做两级 DWT，第一层3个高频band和第二层3个高频band，共6个；以第二级LL空间方差（floor `1e-5`）作归一化，对能量比加 `1e-5` 后取log。论文的“3-level Haar 6-D”措辞与这个两级、每级3频带的实际实现不一致，精确复现应按代码。
 
 `P_Y/P_C/mu_c/std_c` 则取自加载的 V19 foundation latent priors，随 E checkpoint 一起保存；E 当前做色度起点调整用 `apply_latent_chroma_shift(alpha=1.0)`，再乘 `.35λ` 混入起点。这些先验以 latent 空间/类划分定义，不能和 417-D Oklab 统计混为一谈。P 端 A3 的亮度低频 `u_y/mu_low_1d/std_low_1d` 是另从训练数据生成并由 V34 保存，不在 E 本身输出里。
 
@@ -121,7 +121,7 @@ E trainer 从 V18 `ccf_pool_cache.pt` 读取 4,400 张平衡训练图，每个 5
 
 ### 5.2 V22 teacher：单一/一致监督的来历与残余 DINO
 
-pool 的构造入口 [`phase3_4_5.py`](../../exp/v28_unified/phase3_4_5.py) 和 teacher [`teacher_routes.py`](../../exp/v28_unified/teacher_routes.py)：
+pool 的构造入口 [`phase3_4_5.py`](../../../exp/v28_unified/phase3_4_5.py) 和 teacher [`teacher_routes.py`](../../../exp/v28_unified/teacher_routes.py)：
 
 1. `task_plan(train)` 每个 source 类种子抽 300 张。每源广播五个 `tid`；cross row 由 `V22CleanTeacher.generate_two_tiers` 产生 hiC/hiS；same row 初始为原 source latent。
 2. teacher 建立 P1 anchor：V22 teacher 的 basis/latent style fiber 来源 V19/V21；anchor 还通过 V6 B4、canonicalizer 和冻结的 P1 SpatiallyRoutedChordNet。随后 V22 Peak1500 `PrismCore` 从同一 anchor 对相同 noise 生成高内容和高风格两个终点。
@@ -143,7 +143,7 @@ pool 的构造入口 [`phase3_4_5.py`](../../exp/v28_unified/phase3_4_5.py) 和 
 | style mode / CFG | 默认`core8` / full | 默认`core8` / full |
 | rescale_phi | .48 | .48 |
 
-旧教师条件先按 `c8_w=clip(1-g,0,.85)` 将16²布局与2×池化/上采样的8²代理混合；style向量来自旧core K8 bank。令 `gl=clip((progress-.36)/.32,0,1)`，`wc=g*(wc_fig-.45gl)+(1-g)*wc_abs`，`ws_j=g*(ws_fig-1.1gl)+(1-g)*1.4`，`ws_p=g*gl*wsp_fig_late+(1-g)*wsp_abs`。rescale参考 `g*v_sc+(1-g)*v_s0` 的std；同一source/target的hiC/hiS共用P1 anchor及epsilon。P1 anchor先 `canon(c1_gentle,augment=False)`→B4→色度shift alpha=.20，再加P1预测残差，chord为目标barycenter减源fiber编码。teacher batch默认32，输出FP16 CPU；6步midpoint RK2是12次四分支速度评估，不能与现役6步DPM-2M的7次四分支混算。公式入口 [`core.py`](../../exp/v22/core.py) 与 [`teacher_routes.py`](../../exp/v28_unified/teacher_routes.py)。
+旧教师条件先按 `c8_w=clip(1-g,0,.85)` 将16²布局与2×池化/上采样的8²代理混合；style向量来自旧core K8 bank。令 `gl=clip((progress-.36)/.32,0,1)`，`wc=g*(wc_fig-.45gl)+(1-g)*wc_abs`，`ws_j=g*(ws_fig-1.1gl)+(1-g)*1.4`，`ws_p=g*gl*wsp_fig_late+(1-g)*wsp_abs`。rescale参考 `g*v_sc+(1-g)*v_s0` 的std；同一source/target的hiC/hiS共用P1 anchor及epsilon。P1 anchor先 `canon(c1_gentle,augment=False)`→B4→色度shift alpha=.20，再加P1预测残差，chord为目标barycenter减源fiber编码。teacher batch默认32，输出FP16 CPU；6步midpoint RK2是12次四分支速度评估，不能与现役6步DPM-2M的7次四分支混算。公式入口 [`core.py`](../../../exp/v22/core.py) 与 [`teacher_routes.py`](../../../exp/v28_unified/teacher_routes.py)。
 
 ### 5.3 连续 2-tier 目标插值与强度分布
 
@@ -271,7 +271,7 @@ python -c "import torch; p='runs/v32_nodino/ecore/ECore_NoDINO/ECore_NoDINO_fina
 | 项目 | 可确认来源 | 结果与限制 |
 |---|---|---|
 | EMA 权重 | 本地 `.pt` + `runs/v32_nodino/v32_nodino_summary.json` + SHA | 权重可加载，11,131,268 参数、step2800、EMA、stats/priors 均存在 |
-| E 模型 full test750 | [`NODINO_REPORT.md`](../archive/historical/v32/NODINO_REPORT.md) / V32 JSON | 表中是 Cross600 主指标，Same150 单列；见第9节 |
+| E 模型 full test750 | [`NODINO_REPORT.md`](../../archive/README.md) / V32 JSON | 表中是 Cross600 主指标，Same150 单列；见第9节 |
 | E 独立时长/VRAM | 报告没有单独记录 | 无可信值。`v32_nodino_summary` 中 `27.14min/16.191GB` 属于 **22.29M P-Core** 训练，不能套给 E |
 | Pool V22 | 代码要求 `runs/v28_unified/pools/pool_V22_clean.pt` | 当前本地缺失；缺它即无法复训 |
 | V18 source cache | `runs/v18/cache/ccf_pool_cache.pt` | 当前本地缺失；其中含训练 latent/C64/luma projection；test750结构缓存另行存在，不可代替训练cache |
@@ -280,7 +280,7 @@ python -c "import torch; p='runs/v32_nodino/ecore/ECore_NoDINO/ECore_NoDINO_fina
 | 原伪 GT / teacher assets | `pseudo_gt_24h/orig_mean_fp16`、V22/V19/V21 老模型和缓存 | 本地状态不齐；创建池的入口会从这些路径生成/装配 |
 | optimizer/RNG resume | E final checkpoint 内不存在 | 无法精确从任意中断步续训；重跑需重新随机初始化训练 |
 
-因此目前可做权重/推理代码审计，但不能声称“在当前 G:\WEAVE checkout 可从原始数据完整训练复现”。按 [V32 报告](../archive/historical/v32/NODINO_REPORT.md)，4090 的 P-Core 训练实测为 27.14 分钟、峰值 16.191GB；这是另一个网络的环境参考，不是 E 的容量基准。
+因此目前可做权重/推理代码审计，但不能声称“在当前 G:\WEAVE checkout 可从原始数据完整训练复现”。按 [V32 报告](../../archive/README.md)，4090 的 P-Core 训练实测为 27.14 分钟、峰值 16.191GB；这是另一个网络的环境参考，不是 E 的容量基准。
 
 ## 9. V28→V32 选择证据：哪些结果支持当前 E
 
@@ -298,11 +298,11 @@ V28 历史实验回答了“单步学生如何学成一致映射”；V32 由从
 | Final_5k seed0 / seed1 V28 学生 | λ=1 Top-1 `58.67/58.50%`；DINO-S `.479/.482`；两 seed 差 Top-1 `+0.17pp`，CI `[-2.00,+2.33]pp` | 两个旧配置 seed 有重现性证据；并不等于后来的 V32 Zero-DINO E 做了双种子 |
 | V28 Adv1NFE `Projected GAN` vs Final_5k seed0 | 1-NFE λ=1 Top-1 `66.83%` vs `58.67%`（+8.17pp，CI `[5.50,10.83]`）；DINO-S `.5079` vs `.4792`；LPIPS `.5833` vs `.6146`；wrong `.83%` | 提供单步高强度回归应松开 L1、加 pixel/结构/adv 项的配方先例；Adv1NFE 是以 Final_5k seed0 热启动的**另一个模型**，不是 V32 E checkpoint，也不是 V32 相同初始化/条件对照 |
 
-详表见 [`V28 PROGRESS`](../archive/historical/v28/PROGRESS.md) 第四至八节。文档里 Phase4.5 的 pool=7,500 对和单独审计 N=300 是不同单位，不能写作同一 N。
+详表见 [`V28 PROGRESS`](../../archive/README.md) 第四至八节。文档里 Phase4.5 的 pool=7,500 对和单独审计 N=300 是不同单位，不能写作同一 N。
 
 ### 9.2 V32 的学生替换与测量
 
-V32 清除学生端 DINO 表征：Frozen CNX Tiny Stage-3（12.348M 特征网络参数，不计入 E trainable 参数）、CNX Stiefel Q32、417-D Zero-DINO class stats 与 K8 scene/style bank；E 从随机权重初始化，2800 updates，目标仍为 V22 clean pool。其 Cross600 结果由 [`NODINO_REPORT.md`](../archive/historical/v32/NODINO_REPORT.md) 汇总：
+V32 清除学生端 DINO 表征：Frozen CNX Tiny Stage-3（12.348M 特征网络参数，不计入 E trainable 参数）、CNX Stiefel Q32、417-D Zero-DINO class stats 与 K8 scene/style bank；E 从随机权重初始化，2800 updates，目标仍为 V22 clean pool。其 Cross600 结果由 [`NODINO_REPORT.md`](../../archive/README.md) 汇总：
 
 | `ECore_NoDINO` λ | DINO-C↑ | DINO-S↑ | CSD Top-1↑ | LPIPS↓ | Same150 Top-1 | 说明 |
 |---:|---:|---:|---:|---:|---:|---|
@@ -321,7 +321,7 @@ V32 清除学生端 DINO 表征：Frozen CNX Tiny Stage-3（12.348M 特征网络
 | E draft | `.5522` | `.5485` | `66.17%` | `24.17%` |
 | E draft + A3 | `.5628` | `.5570` | `69.00%` | `20.33%` |
 
-这个 2×2/同 P 因果链说明 E draft 把 P 从“同源回拷 basin”路由到目标区域；它不是在等内容下纯提升 P 指标，因为换 draft 同时改变 P 的起始内容工作点。完整臂与 CI 在 [`p1_ecore_report.json`](../archive/historical/v35/data/p1_ecore_report.json)，E-only 全曲线在 [`p7_biglittle_report.json`](../archive/historical/v35/data/p7_biglittle_report.json)。E 不是全谱替身：V35 E-only λ=1 的逐目标 Top-1 为 ER `57.50%`、Imp `95.83%`、Min `96.67%`、Roc `68.33%`、Uki `15.83%`；Uki/ER短板正是继续依靠 P 强重绘，而非无限扩大单步 E 的理由。
+这个 2×2/同 P 因果链说明 E draft 把 P 从“同源回拷 basin”路由到目标区域；它不是在等内容下纯提升 P 指标，因为换 draft 同时改变 P 的起始内容工作点。完整臂与 CI 在 [`p1_ecore_report.json`](../../archive/README.md)，E-only 全曲线在 [`p7_biglittle_report.json`](../../archive/README.md)。E 不是全谱替身：V35 E-only λ=1 的逐目标 Top-1 为 ER `57.50%`、Imp `95.83%`、Min `96.67%`、Roc `68.33%`、Uki `15.83%`；Uki/ER短板正是继续依靠 P 强重绘，而非无限扩大单步 E 的理由。
 
 注意，V32报表里 `s100 vs V29` 以及 V28/V32 中若干对测试集指标做 checkpoint/候选比较，都意味着 test750 已参与闭集研发选择；它是冻结协议的主要正式测量集，不应再被称作完全未接触的 holdout。作品级 Holdout、Artist-Holdout 的严格独立结论另行报告。
 
@@ -329,9 +329,9 @@ V32 清除学生端 DINO 表征：Frozen CNX Tiny Stage-3（12.348M 特征网络
 
 正式高内容出口：生产调用 `run_e_only(rgb, tid, λ, eps, use_a3=False)`，E 输出后 S10B decode，不加载 P；V35系统按 `E` 主线定位高内容 `λ≤.75`。强风格重绘：`run_e_to_p` 根据 `make_v35_schedule(s)` 设定 E 的 `draft_lambda`、从 CNX scene key 匹配目标 K8、得到 E draft，再在 E 外部执行 A3，并调用 P。V35 s=.85 的 locked schedule 用 E λ=.75；s=1.00 用 E λ=.90。**评测 E-only λ、P knob s 和 E draft λ 是三个可不同的量**，不要抄成一个 strength 参数。
 
-训练时 `noise=torch.randn_like(zs)`，生产 pipeline 则由 caller 传入 `eps`。部署评测/测速一般使用由 task ID hash 派生的 deterministic epsilon（[`parity.py`](../../exp/deploy_v35/parity.py)），在线应用应自行固定或抽取 RNG；不传 `eps` 给部署公开 API 会是调用错误。两端 E noise shape/dtype 应 `B×4×64×64,float32`，只经网络 `.12λ` 通道注入；P 的 `z_tau0=(1−tau0)eps+tau0 z_A3` 才是生成轨迹初态，概念不能混同。
+训练时 `noise=torch.randn_like(zs)`，生产 pipeline 则由 caller 传入 `eps`。部署评测/测速一般使用由 task ID hash 派生的 deterministic epsilon（[`parity.py`](../../../exp/deploy_v35/parity.py)），在线应用应自行固定或抽取 RNG；不传 `eps` 给部署公开 API 会是调用错误。两端 E noise shape/dtype 应 `B×4×64×64,float32`，只经网络 `.12λ` 通道注入；P 的 `z_tau0=(1−tau0)eps+tau0 z_A3` 才是生成轨迹初态，概念不能混同。
 
-模型报告把 E 标为1-NFE，是一次E forward。高内容 RGB→RGB 完整pipeline还包含A0 encode、结构/CNX提取、S10 decode；计时须看完整系统入口。4090老报告将 V32 E `41.68ms b1 / 30.20ms/img b16` 标签为“冷启动”，但对应重复循环/预热不证明包含进程启动和权重加载；本报告把它保留为2026-11-25的**历史已加载RGB→RGB计时**。论文当前表列的warm速度是另一测量/运行配置，应以 [`paper.tex`](../icme2027/paper.tex) 和同轮 deployment JSON 为准，不把模型裸forward、host E2E与process cold混报。
+模型报告把 E 标为1-NFE，是一次E forward。高内容 RGB→RGB 完整pipeline还包含A0 encode、结构/CNX提取、S10 decode；计时须看完整系统入口。4090老报告将 V32 E `41.68ms b1 / 30.20ms/img b16` 标签为“冷启动”，但对应重复循环/预热不证明包含进程启动和权重加载；本报告把它保留为2026-11-25的**历史已加载RGB→RGB计时**。论文当前表列的warm速度是另一测量/运行配置，应以 [`paper.tex`](../../../icme2027/paper.tex) 和同轮 deployment JSON 为准，不把模型裸forward、host E2E与process cold混报。
 
 ## 11. 当前没有探索/没有证明的 E 结论
 
@@ -387,8 +387,8 @@ python -m exp.v32_nodino.train_ecore_nodino --device cuda --smoke
 
 ## 14. 代码与报告索引
 
-- E 学生/训练：[模型结构](../../exp/v28_unified/student_models.py) · [E 训练循环](../../exp/v32_nodino/train_ecore_nodino.py) · [V32资产和Q32拟合](../../exp/v32_nodino/build_cnx_assets.py) · [ConvNeXt处理](../../exp/v32_nodino/cnx_layout.py)
-- 数据/teacher lineage：[V22 pool构建](../../exp/v28_unified/phase3_4_5.py) · [teacher路线](../../exp/v28_unified/teacher_routes.py) · [2-tier sampling与pixel/GAN实现](../../exp/v28_unified/train_duel.py) · [V28目标与Student训练](../../exp/v28_unified/train_student.py)
-- 结构和先验：[C64与Haar](../../src/utils/structure.py) · [V18 cache/split](../../exp/v18/style_bank.py) · [CNX/Q32](../../exp/v32_nodino/cnx_layout.py) · [A3/解析先验](../../exp/v34_frontier/stage_a_startpoint.py)
-- 证据：[V28阶段记录](../archive/historical/v28/PROGRESS.md) · [V32 Zero-DINO汇总](../archive/historical/v32/NODINO_REPORT.md) · [V35 E/P因果报告](../archive/historical/v35/V35_FINAL_REPORT.md) · [P1报告JSON](../archive/historical/v35/data/p1_ecore_report.json) · [P7报告JSON](../archive/historical/v35/data/p7_biglittle_report.json) · [论文](../icme2027/paper.tex)
-- 独立的系统训练超参数说明：[HYPERPARAMETERS_AND_MUON.md](../system/optimization/training/HYPERPARAMETERS_AND_MUON.md)（其中 Reference E/One-shot 的值不等于此 closed-set V32 E）
+- E 学生/训练：[模型结构](../../../exp/v28_unified/student_models.py) · [E 训练循环](../../../exp/v32_nodino/train_ecore_nodino.py) · [V32资产和Q32拟合](../../../exp/v32_nodino/build_cnx_assets.py) · [ConvNeXt处理](../../../exp/v32_nodino/cnx_layout.py)
+- 数据/teacher lineage：[V22 pool构建](../../../exp/v28_unified/phase3_4_5.py) · [teacher路线](../../../exp/v28_unified/teacher_routes.py) · [2-tier sampling与pixel/GAN实现](../../../exp/v28_unified/train_duel.py) · [V28目标与Student训练](../../../exp/v28_unified/train_student.py)
+- 结构和先验：[C64与Haar](../../../src/utils/structure.py) · [V18 cache/split](../../../exp/v18/style_bank.py) · [CNX/Q32](../../../exp/v32_nodino/cnx_layout.py) · [A3/解析先验](../../../exp/v34_frontier/stage_a_startpoint.py)
+- 证据：[V28阶段记录](../../archive/README.md) · [V32 Zero-DINO汇总](../../archive/README.md) · [V35 E/P因果报告](../../archive/README.md) · [P1报告JSON](../../archive/README.md) · [P7报告JSON](../../archive/README.md) · [论文](../../../icme2027/paper.tex)
+- 独立的系统训练超参数说明：[HYPERPARAMETERS_AND_MUON.md](../optimization/training/HYPERPARAMETERS_AND_MUON.md)（其中 Reference E/One-shot 的值不等于此 closed-set V32 E）

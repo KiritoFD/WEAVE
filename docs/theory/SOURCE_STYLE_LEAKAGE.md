@@ -10,7 +10,7 @@
 
 五分类 Gram probe 在原始/白化特征为 91.33%/95.67%，Stiefel 为 20.67%。生成模型比较在若干中高风格工作点相对白化有提升，而高内容匹配点接近。P3 的 Stiefel Q0 复用 C2（seed 20261334），白化 Q1 重训 seed 20261135，存在训练 seed 混杂；P4 的 R0/R1 同为 seed 20262134，提供方向一致的同 seed 复核。图像级配对区间不涵盖训练 seed 方差，因此不能把 P3/P4 合称为两个严格同 seed 因果复现。这个组合支持“选择性过滤有助于测得配置”，而不是“任何更多源图信息都会损害迁移”或“所有非 Stiefel 条件都失败”。Q32 置零/打乱的下降也说明过滤不能扩大成丢弃内容布局。
 
-数字和输入预处理定义见[Q32 方法页](../method/STIEFEL_QUOTIENT.md)与[证据台账](../CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)。
+数字和输入预处理定义见[Q32 方法页](../method/STIEFEL_QUOTIENT.md)与[证据台账](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)。
 
 ## 需校正的过宽说法
 

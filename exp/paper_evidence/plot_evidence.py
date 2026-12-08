@@ -18,7 +18,7 @@ import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[2]
-EVIDENCE = ROOT / "docs/CLEAVE_PAPER_REVIEW_R3/evidence"
+EVIDENCE = ROOT / "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence"
 OUTPUT = ROOT / "docs/performance/figures/r3_evidence_diagnostics"
 COLORS = {"P": "#d16b25", "E": "#16847d", "V36": "#7357a6",
           "SG": "#4b5966", "identity": "#192b39", "reconstruction": "#4076a9"}

@@ -12,7 +12,7 @@
 | P-Core | `runs/v34_frontier/stage_c/C2_44m_q32/C2_44m_q32_final.pt` | 3500 | 44,540,532 | EMA 0.996 |
 | Decoder | `deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt` | separate decoder training | body 10,657,923 + PQC 20 | 固定权重 |
 
-E checkpoint 带 EMA、417-D E style stats 和先验；P checkpoint 带 EMA、配置和最终 step。它们是最终推理权重，不含足够的 online/optimizer/scheduler/RNG/sampler 状态以在原训练点无缝恢复。R6.1 和 R6.3 不能覆盖此生产身份；候选/计划细节见[最佳配方](../exp/BEST_RECIPES.md)和[R6.1 证据](../CLEAVE_R6.1_RESULTS_20261203.md)。
+E checkpoint 带 EMA、417-D E style stats 和先验；P checkpoint 带 EMA、配置和最终 step。它们是最终推理权重，不含足够的 online/optimizer/scheduler/RNG/sampler 状态以在原训练点无缝恢复。R6.1 和 R6.3 不能覆盖此生产身份；候选/计划细节见[最佳配方](../exp/BEST_RECIPES.md)和[R6.1 证据](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md)。
 
 ## 2. 仓库 CLI
 
@@ -77,7 +77,7 @@ python train.py --config configs/training/r6_1_zero_copy.json
 
 P3 Pool C 的 Q0/Q3 数值不是同 seed 的配方消融。Q0 是 Stiefel+15% Pool C，复用 C2 checkpoint，训练 seed 为 **20261334**；Q3 是 Stiefel+0% Pool C self-match 重训，seed 为 **20261135**。按 0%→15% 的方向，s=1.25 Cross600 CSD Top-1 从 **78.17%** 到 **80.83%**（+2.67pp，图像 source-cluster paired CI `[+0.50,+4.83]`），s=1.50 从 **88.83%** 到 **91.83%**（+3.00pp），Same150 s=1.50 从 **94.00%** 到 **98.00%**。这些 CI 量化评价任务/源图抽样，不估计训练 seed 变异。因此可称为跨训练 seed 的已观察差值，不可解释成严格隔离 Pool C 因果效应。
 
-P3 的 Q0/Q1 Stiefel/白化比较同样跨训练 seed；P4 的 R0/R1 则共同使用 **20262134**，两臂均保留 15% Pool C，提供同 seed 的归一化方向复核。它不能补成 P3 Pool C 的同 seed 对照，也不能把图像级 CI 扩张为训练 seed CI。详细来源在[P-Core 权威研究记录](../performance-final/02_P_CORE.md)与[P3/P4 训练臂实现](../../exp/v35_final/p3_p4_retrain.py)。
+P3 的 Q0/Q1 Stiefel/白化比较同样跨训练 seed；P4 的 R0/R1 则共同使用 **20262134**，两臂均保留 15% Pool C，提供同 seed 的归一化方向复核。它不能补成 P3 Pool C 的同 seed 对照，也不能把图像级 CI 扩张为训练 seed CI。详细来源在[P-Core 权威研究记录](../system/final/02_P_CORE.md)与[P3/P4 训练臂实现](../../exp/v35_final/p3_p4_retrain.py)。
 
 ## 6. 数据及续训边界
 

@@ -12,7 +12,7 @@ from .common import ROOT, read, sha, write
 from .scoring import BOOT, SEED, _paired
 
 BASE = ROOT / "runs/paper_evidence_r3/s1"
-OUT = ROOT / "docs/CLEAVE_PAPER_REVIEW_R3/evidence"
+OUT = ROOT / "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence"
 TASKS_PATH = ROOT / "eval_protocol/tasks_750.json"
 METRICS = ("dino_c", "dino_s", "target_top1", "lpips")
 

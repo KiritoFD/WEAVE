@@ -10,4 +10,4 @@
 
 在独立重建测试上，S10 的 L1、PSNR、SSIM、LPIPS 较原 decoder 略差，目标画派保持分类也低于原 decoder。后续 CLEAVE 生成 latent 对照又观察到 S10B 在若干强风格点的目标分类收益。这两类结果分别回答重建和生成响应问题，不能按一个指标统一排序。S10 最终作为统一研究解码协议是一项有明确应用范围的选择，同时带有报告过的重建代价。
 
-来源与接口详见[S10B 方法页](../method/SPECTRAL_DECODER.md)、[原 S10 报告](../archive/cleanup_20261118/docs/v6/S10_FINAL_REPORT.md)和[系统接口合同](../performance-final/03_SYSTEM_AND_REPRODUCTION.md)。
+来源与接口详见[S10B 方法页](../method/SPECTRAL_DECODER.md)、[原 S10 报告](../archive/cleanup_20261118/docs/v6/S10_FINAL_REPORT.md)和[系统接口合同](../system/final/03_SYSTEM_AND_REPRODUCTION.md)。

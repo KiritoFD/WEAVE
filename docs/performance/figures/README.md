@@ -9,14 +9,14 @@ python tools/plot_metrics_750.py --vector  # 额外 SVG + PDF
 ```
 
 所有图**固定画布**：不用 `bbox_inches='tight'`，标题/图例/脚注全部在画布内，
-没有越界文字撑出的大白边。配色沿用 `docs/v15` 的蓝(外部)/橙(本工作)/紫(V15)体系。
+没有越界文字撑出的大白边。配色沿用 `docs/archive/historical/versions/v15` 的蓝(外部)/橙(本工作)/紫(V15)体系。
 
 | 图 | 内容 |
 | --- | --- |
-| [correlation_heatmap.png](correlation_heatmap.png) | 12 个指标两两 Spearman ρ（上三角）+ 成对有效样本数 n（下三角）。↓ 指标在算 ρ 前取负号，故 ρ>0 恒表示"两个指标偏好同一臂"。 |
-| [pairs_grid.png](pairs_grid.png) | 6 组关键指标对散点，每点一臂，按 4 个系列着色，虚线为最小二乘目视参考。 |
-| [artfid_landscape.png](artfid_landscape.png) | 41 个同时有 DINO 与 ArtFID 的臂：位置 = DINO-C × DINO-S，颜色 = ArtFID（绿好红差）；灰点 = 只有 DINO 的臂；蓝环 = 外部 baseline 在 (content, DINO-S) 上的 Pareto 集。 |
-| [artfid_ranking.png](artfid_ranking.png) | 44 臂 ArtFID 升序条形图，`*` = 图集不完整（Seedream 缺 30、StyleShot 缺 5）。 |
+| `correlation_heatmap.png` | 12 个指标两两 Spearman ρ（上三角）+ 成对有效样本数 n（下三角）。↓ 指标在算 ρ 前取负号，故 ρ>0 恒表示"两个指标偏好同一臂"。 |
+| `pairs_grid.png` | 6 组关键指标对散点，每点一臂，按 4 个系列着色，虚线为最小二乘目视参考。 |
+| `artfid_landscape.png` | 41 个同时有 DINO 与 ArtFID 的臂：位置 = DINO-C × DINO-S，颜色 = ArtFID（绿好红差）；灰点 = 只有 DINO 的臂；蓝环 = 外部 baseline 在 (content, DINO-S) 上的 Pareto 集。 |
+| `artfid_ranking.png` | 44 臂 ArtFID 升序条形图，`*` = 图集不完整（Seedream 缺 30、StyleShot 缺 5）。 |
 
 ## 读图要点
 
@@ -42,7 +42,7 @@ python tools/plot_metrics_750.py --vector  # 额外 SVG + PDF
 
 ## 附：旧图修复
 
-[`../../v15/plot_v15_dino_artfid.py`](../../archive/historical/v15/plot_v15_dino_artfid.py) 原先把 44 行
+[`../../v15/plot_v15_dino_artfid.py`](../../archive/README.md) 原先把 44 行
 ArtFID/KID 明细表用 `fig.text` 堆在画布外，配合 `bbox_inches='tight'` 把
 `dino_artfid_v15_zoom.png` 撑到 13008 px 宽。已改为图内一行摘要 + 固定画布，
 重画后两版均为 3588×2116。完整明细改由 `metrics_750.csv` 承载。

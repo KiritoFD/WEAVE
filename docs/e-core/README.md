@@ -30,7 +30,7 @@ E 不是 P 的廉价近似，而是学习明确的跨画派编辑映射。它同
 | 联合 Adv1NFE | 66.83%，+8.17pp [5.50,10.83]；S +.0287，C +.0087 | 训练阶段可缓解单步回归折中 |
 | 离散3tier | l060 回落至约1% | 强度覆盖空洞产生恒等捷径 |
 
-以上是历史 V28 工作点，不能混作现役 E 的同构消融。来源：[原始报告](../archive/historical/v28/PROGRESS.md)。
+以上是历史 V28 工作点，不能混作现役 E 的同构消融。来源：[原始报告](../archive/README.md)。
 
 ## 3. 当前独立能力与高内容覆盖
 
@@ -76,4 +76,4 @@ s100 的正误目标 2×2：
 
 - 权重：runs/v32_nodino/ecore/ECore_NoDINO/ECore_NoDINO_final.pt，EMA；含 raw_stats/priors。保留 V22 教师缓存与训练配方冷档，详见 [cleanup](../../cleanup.md)。
 - 实现：[student_models.py](../../exp/v28_unified/student_models.py)，[最终加载及调度](../../exp/v35_final/common.py)。部分 V32 训练源码在当前 main 缺失，不能仅凭摘要精确重训。
-- 原始证据：[V32 Zero-DINO](../archive/historical/v32/NODINO_REPORT.md) · [V35 P1](../archive/historical/v35/data/p1_ecore_report.json) · [P7](../archive/historical/v35/data/p7_biglittle_report.json) · [P9](../archive/historical/v35/data/p9_paper_audit_report.json)。
+- 原始证据：[V32 Zero-DINO](../archive/README.md) · [V35 P1](../archive/README.md) · [P7](../archive/README.md) · [P9](../archive/README.md)。

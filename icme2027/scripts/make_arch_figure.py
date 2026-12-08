@@ -26,8 +26,8 @@ from matplotlib.patches import (
     Rectangle,
 )
 
-ICME_DIR = Path(__file__).resolve().parent
-REPO = ICME_DIR.parents[1]
+ICME_DIR = Path(__file__).resolve().parents[1]
+REPO = ICME_DIR.parent
 FIG_DIR = ICME_DIR / "figures"
 
 plt.rcParams.update({
@@ -294,8 +294,8 @@ def draw_sphere_manifold(ax, cx: float, cy: float, r: float, zorder: int = 6):
 def build_architecture() -> None:
     src_path = REPO / "data/test/Early_Renaissance/Early_Renaissance__benozzo-gozzoli_madonna-and-child-1485.jpg"
     ref_path = REPO / "data/test/Ukiyo_e/Ukiyo_e__katsushika-hokusai_ono-shindon-in-the-suraga-province.jpg"
-    out_p_path = ICME_DIR / "fig_final_picks/0034__p_s100.png"
-    out_e_path = ICME_DIR / "fig_final_picks/0034__e_l075.png"
+    out_p_path = ICME_DIR / "fig_final_picks_v2/0034__p_s100.png"
+    out_e_path = ICME_DIR / "fig_final_picks_v2/0034__e_l075.png"
 
     src_img = load_center_square(src_path, size=256, bias_x=0.5, bias_y=0.45)
     ref_img = load_center_square(ref_path, size=256, bias_x=0.58, bias_y=0.50)
@@ -307,7 +307,7 @@ def build_architecture() -> None:
     zca_src_img, _ = compute_polar_zca_grid(src_img, grid=16, cell_px=14)
     ref_swatches = extract_oklab_swatches(ref_img, k=6)
 
-    W, H = 14.30, 5.25
+    W, H = 14.30, 5.10
     fig = plt.figure(figsize=(W, H), facecolor="white")
     ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor="white")
     ax.set_xlim(0.0, W)
@@ -315,139 +315,166 @@ def build_architecture() -> None:
     ax.axis("off")
 
     # Top Banner
-    card(ax, 1.40, 4.90, 11.50, 0.28, fc="#F1F5F9", ec="#475569", lw=1.1, rad=0.08, zorder=3)
-    ax.text(7.15, 5.04,
-            r"CLEAVE Final Dual-Core System (Gen+Dec 66.33M | Full Resident 112.84M):   Selective Conditioning Filter  →  Standalone E  or  E → A3 → P  →  Compact S10B",
-            ha="center", va="center", fontsize=8.3, weight="bold", color="#0F172A", zorder=4)
+    card(ax, 0.16, 4.74, 13.98, 0.28, fc="#F1F5F9", ec="#475569", lw=1.05, rad=0.07, zorder=3)
+    ax.text(7.15, 4.88,
+            r"CLEAVE Architecture (66.33M Gen+Dec · 112.84M Components):  Filter I (Gram-Normalized $Q_{32}$ + Pre-Baked Bank)  →  Filter II (Standalone E  or  E→A3→P)  →  Filter III (S10B)",
+            ha="center", va="center", fontsize=8.0, weight="bold", color="#0F172A", zorder=4)
 
-    # Left Input Column
-    ax.text(0.73, 4.66, r"Source $x_s$ ($512^2$)", ha="center", va="bottom", fontsize=9.2, weight="bold", color="#0F172A")
-    framed_image(ax, src_img, 0.17, 3.48, 1.12, 1.12, ec="#1E3A8A", lw=1.35, zorder=6)
-    ax.text(0.73, 3.25, r"Shared $A_0$ Enc ($34.2\mathrm{M}$)", ha="center", va="center", fontsize=7.4, color="#1E40AF", weight="bold", zorder=5)
+    # Left Input Column (Zero-Reference Deployment!)
+    ax.text(0.73, 4.46, r"Source $x_s$ ($512^2$)", ha="center", va="bottom", fontsize=9.0, weight="bold", color="#0F172A")
+    framed_image(ax, src_img, 0.17, 3.28, 1.12, 1.12, ec="#1E3A8A", lw=1.35, zorder=6)
+    card(ax, 0.14, 2.86, 1.18, 0.34, fc="#EFF6FF", ec="#3B82F6", lw=0.95, rad=0.05, zorder=4)
+    ax.text(0.73, 3.03, r"$A_0$ Enc ($34.2\mathrm{M}$) $\to z_s$", ha="center", va="center", fontsize=7.2, color="#1E40AF", weight="bold", zorder=5)
 
-    ax.text(0.73, 2.52, r"Closed-Set Target $y_t$", ha="center", va="bottom", fontsize=8.8, weight="bold", color="#7C2D12")
-    framed_image(ax, ref_img, 0.17, 1.34, 1.12, 1.12, ec="#B45309", lw=1.35, zorder=6)
-    card(ax, 0.14, 0.88, 1.18, 0.36, fc="#FFFBEB", ec="#FCD34D", lw=0.9, rad=0.05, zorder=4)
-    ax.text(0.73, 1.06, "5 Movements\n(One-Shot: StyleMLP)", ha="center", va="center", fontsize=7.0, color="#92400E", weight="bold", zorder=5)
+    ax.text(0.73, 2.40, r"Target ID $y_t$", ha="center", va="bottom", fontsize=8.8, weight="bold", color="#92400E")
+    card(ax, 0.14, 1.18, 1.18, 1.16, fc="#FFFBEB", ec="#D97706", lw=1.25, rad=0.07, zorder=4)
+    ax.text(0.73, 2.13, "Zero Ref Image\nat Inference", ha="center", va="center", fontsize=7.3, color="#B45309", weight="bold", zorder=5)
+    ax.text(0.73, 1.73, "Pre-Baked\nStyle Manifolds", ha="center", va="center", fontsize=7.2, color="#78350F", weight="bold", zorder=5)
+    ax.text(0.73, 1.35, r"($y_t \in \{1..5\}$)", ha="center", va="center", fontsize=7.0, color="#92400E", weight="bold", zorder=5)
 
     # Filter I Pillar: Conditioning
-    stage_container(ax, 1.56, 0.84, 3.55, 4.00, r"Filter I · Conditioning (ConvNeXt-S3, 12.35M)",
-                    body_fc="#F8FAFC", border_col="#1E3A5F", header_fc="#1E3A5F", header_h=0.28, title_fs=8.8)
+    stage_container(ax, 1.54, 0.76, 3.56, 3.86, r"Filter I · Conditioning (ConvNeXt-S3, 12.35M)",
+                    body_fc="#F8FAFC", border_col="#1E3A5F", header_fc="#1E3A5F", header_h=0.28, title_fs=8.7)
 
-    m_y, m_s = 3.55, 0.74
-    framed_image(ax, y_map, 1.70, m_y, m_s, m_s, ec="#334155", lw=1.0, zorder=6)
-    ax.text(2.07, 3.38, r"Luma $Y$", ha="center", va="center", fontsize=7.8, weight="bold", color="#0F172A", zorder=10)
-    rounded_ortho_arrow(ax, [(2.46, m_y + m_s / 2), (2.78, m_y + m_s / 2)], col="#1D4ED8", lw=1.3, hs=7.5)
+    m_y, m_s = 3.40, 0.72
+    framed_image(ax, y_map, 1.68, m_y, m_s, m_s, ec="#334155", lw=1.0, zorder=6)
+    ax.text(2.04, 3.24, r"Luma $Y$", ha="center", va="center", fontsize=7.6, weight="bold", color="#0F172A", zorder=10)
+    rounded_ortho_arrow(ax, [(2.42, m_y + m_s / 2), (2.74, m_y + m_s / 2)], col="#1D4ED8", lw=1.3, hs=7.5)
 
-    framed_image(ax, lcn_map, 2.81, m_y, m_s, m_s, ec="#1D4ED8", lw=1.0, zorder=6)
-    ax.text(3.18, 3.38, r"$C_{64}, Y_{16}$", ha="center", va="center", fontsize=7.8, weight="bold", color="#1E3A8A", zorder=10)
-    rounded_ortho_arrow(ax, [(3.57, m_y + m_s / 2), (3.89, m_y + m_s / 2)], col="#1D4ED8", lw=1.3, hs=7.5)
+    framed_image(ax, lcn_map, 2.77, m_y, m_s, m_s, ec="#1D4ED8", lw=1.0, zorder=6)
+    ax.text(3.13, 3.24, r"$C_{64}, Y_{16}$", ha="center", va="center", fontsize=7.6, weight="bold", color="#1E3A8A", zorder=10)
+    rounded_ortho_arrow(ax, [(3.51, m_y + m_s / 2), (3.83, m_y + m_s / 2)], col="#1D4ED8", lw=1.3, hs=7.5)
 
-    framed_image(ax, zca_src_img, 3.92, m_y, m_s, m_s, ec="#1E3A8A", lw=1.15, interp="nearest", zorder=7)
-    ax.text(4.29, 3.38, r"Stiefel $Q_{32}$", ha="center", va="center", fontsize=7.8, weight="bold", color="#1E3A8A", zorder=10)
+    framed_image(ax, zca_src_img, 3.86, m_y, m_s, m_s, ec="#1E3A8A", lw=1.15, interp="nearest", zorder=7)
+    ax.text(4.22, 3.24, r"Stiefel $Q_{32}$", ha="center", va="center", fontsize=7.6, weight="bold", color="#1E3A8A", zorder=10)
 
-    card(ax, 1.68, 2.84, 3.30, 0.34, fc="#FEE2E2", ec="#DC2626", lw=1.0, rad=0.06, zorder=5)
-    ax.text(3.33, 3.01, r"[×] Suppress 2nd-Order Gram ($91.3\%\to 20.7\%$)", ha="center", va="center", fontsize=7.7, weight="bold", color="#991B1B", zorder=10)
+    card(ax, 1.66, 2.72, 3.32, 0.32, fc="#FEE2E2", ec="#DC2626", lw=1.0, rad=0.06, zorder=5)
+    ax.text(3.32, 2.88, r"[×] Clamp 2nd-Order Gram ($91.3\%\to 20.7\%$)", ha="center", va="center", fontsize=7.5, weight="bold", color="#991B1B", zorder=10)
 
-    card(ax, 1.68, 2.42, 3.30, 0.34, fc="#DCFCE7", ec="#16A34A", lw=1.0, rad=0.06, zorder=5)
-    ax.text(3.33, 2.59, r"[+] Keep Spatial Layout ($Q_{32}$, Spatial Acc. $76.3\%$)", ha="center", va="center", fontsize=7.7, weight="bold", color="#166534", zorder=10)
+    card(ax, 1.66, 2.32, 3.32, 0.32, fc="#DCFCE7", ec="#16A34A", lw=1.0, rad=0.06, zorder=5)
+    ax.text(3.32, 2.48, r"[+] Keep Spatial Layout ($Q_{32}=\sqrt{N}UV^\top$, $76.3\%$)", ha="center", va="center", fontsize=7.5, weight="bold", color="#166534", zorder=10)
 
-    card(ax, 1.68, 0.96, 3.30, 1.34, fc="#FFFBEB", ec="#D97706", lw=1.15, rad=0.07, zorder=3)
-    ax.text(3.33, 2.11, r"$K=8$ Sub-School Bank ($417$-D) & Scene Router", ha="center", va="center", fontsize=8.0, weight="bold", color="#92400E", zorder=10)
+    card(ax, 1.66, 0.88, 3.32, 1.32, fc="#FFFBEB", ec="#D97706", lw=1.15, rad=0.07, zorder=3)
+    ax.text(3.32, 2.00, r"Pre-Baked $K{=}8$ Sub-School Bank ($417$-D)", ha="center", va="center", fontsize=7.9, weight="bold", color="#92400E", zorder=10)
     for idx, col_rgb in enumerate(ref_swatches):
-        ax.add_patch(Rectangle((1.82 + idx * 0.23, 1.56), 0.20, 0.22, fc=col_rgb, ec="#334155", lw=0.6, zorder=6))
-    ax.text(2.50, 1.27, "Oklab + Haar + CNX", ha="center", va="center", fontsize=7.4, weight="bold", color="#78350F", zorder=10)
-    rounded_ortho_arrow(ax, [(3.28, 1.65), (3.58, 1.65)], col="#B45309", lw=1.3, hs=7.5)
-    draw_sphere_manifold(ax, cx=3.95, cy=1.60, r=0.27, zorder=6)
-    ax.text(4.58, 1.60, r"Routed" "\n" r"$u_{y_t,k^\star}$", ha="center", va="center", fontsize=7.8, weight="bold", color="#9F1239", zorder=10)
+        ax.add_patch(Rectangle((1.80 + idx * 0.23, 1.46), 0.20, 0.22, fc=col_rgb, ec="#334155", lw=0.6, zorder=6))
+    ax.text(2.48, 1.18, "Oklab + Haar + CNX", ha="center", va="center", fontsize=7.3, weight="bold", color="#78350F", zorder=10)
+    rounded_ortho_arrow(ax, [(3.26, 1.56), (3.56, 1.56)], col="#B45309", lw=1.3, hs=7.5)
+    draw_sphere_manifold(ax, cx=3.93, cy=1.52, r=0.26, zorder=6)
+    ax.text(4.56, 1.52, r"Scene" "\n" r"Routed $u_{y_t,k^\star}$", ha="center", va="center", fontsize=7.4, weight="bold", color="#9F1239", zorder=10)
 
-    rounded_ortho_arrow(ax, [(1.29, 3.92), (1.70, 3.92)], col="#1D4ED8", lw=1.5)
-    rounded_ortho_arrow(ax, [(1.29, 1.65), (1.68, 1.65)], col="#B45309", lw=1.5)
+    rounded_ortho_arrow(ax, [(0.73, 3.28), (0.73, 3.20)], col="#1D4ED8", lw=1.2, hs=6.5)
+    rounded_ortho_arrow(ax, [(1.29, 3.78), (1.68, 3.78)], col="#1D4ED8", lw=1.5)
+    rounded_ortho_arrow(ax, [(1.32, 1.56), (1.66, 1.56)], col="#B45309", lw=1.5)
+    # Latent z_s bus from A0 Encoder cleanly over Filter I into E-Core
+    rounded_ortho_arrow(
+        ax,
+        [(1.32, 3.03), (1.44, 3.03), (1.44, 4.68), (5.20, 4.68), (5.20, 4.02), (5.42, 4.02)],
+        col="#2563EB", lw=1.35, ls="-", rad=0.05, hs=7.5, halo=True, zorder=13,
+    )
+    ax.text(1.44, 4.50, r"$z_s$", ha="center", va="center", fontsize=7.0, weight="bold", color="#1E40AF",
+            bbox=dict(boxstyle="round,pad=0.06", fc="white", ec="none"), zorder=14)
 
-    # Filter II Pillar: Dual-Path Transport (Standalone E vs E -> A3 -> P)
-    stage_container(ax, 5.28, 0.84, 5.52, 4.00, r"Filter II · Specialized Dual-Core Transport ($\mathcal{T}_{\mathrm{E}}$, $\mathcal{T}_{\mathrm{P}}$)",
-                    body_fc="#F8FAFC", border_col="#1E293B", header_fc="#1E293B", header_h=0.28, title_fs=8.8)
+    # Filter II Pillar: Dual-Core E vs E -> A3 -> P
+    stage_container(ax, 5.26, 0.76, 5.50, 3.86, r"Filter II · Specialized Dual-Core Transport ($\mathcal{T}_{\mathrm{E}}$, $\mathcal{T}_{\mathrm{P}}$)",
+                    body_fc="#F8FAFC", border_col="#1E293B", header_fc="#1E293B", header_h=0.28, title_fs=8.7)
 
-    # Top: E-Core Standalone High-Content Path (Does NOT invoke P!)
-    card(ax, 5.44, 3.38, 4.18, 1.12, fc="#F0FDFA", ec="#0D9488", lw=1.45, rad=0.07, zorder=4)
-    ax.text(7.53, 4.28, r"E-Core (1-NFE, 11.13M) — High-Content Standalone Path", ha="center", va="center", fontsize=8.5, weight="bold", color="#115E59", zorder=10)
-    ax.text(7.53, 3.96, r"[+] Gated $64^2$ Contours ($P_Y\!\oplus\!P_C$, exact $\lambda=0$ Identity)", ha="center", va="center", fontsize=7.7, weight="bold", color="#166534", zorder=10)
-    ax.text(7.53, 3.64, r"High-Content Output: Skips P-Core (DINO-C 0.72–0.92)", ha="center", va="center", fontsize=7.6, weight="bold", color="#0F766E", zorder=10)
+    # Top: E-Core Standalone High-Content Path
+    card(ax, 5.42, 3.22, 4.30, 1.04, fc="#F0FDFA", ec="#0D9488", lw=1.45, rad=0.07, zorder=4)
+    ax.text(7.57, 4.06, r"E-Core (1-NFE, 11.13M) — High-Content Standalone", ha="center", va="center", fontsize=8.4, weight="bold", color="#115E59", zorder=10)
+    ax.text(7.57, 3.76, r"[+] Gated $64^2$ Skips ($(1-0.8\lambda)C_{64}$, exact $\lambda{=}0$ Identity)", ha="center", va="center", fontsize=7.5, weight="bold", color="#166534", zorder=10)
+    ax.text(7.57, 3.46, r"Direct Exit for $\lambda \leq 0.75$: 0 P-Core Calls (33.1 img/s @ 4090)", ha="center", va="center", fontsize=7.4, weight="bold", color="#0F766E", zorder=10)
 
-    # E -> S10B direct bypass arrow!
-    rounded_ortho_arrow(ax, [(9.62, 3.95), (10.95, 3.95)], col="#0D9488", lw=2.3, halo=True, hs=9.0, zorder=12)
-    ax.text(10.22, 4.12, "Standalone\nE Exit (0 P)", ha="center", va="bottom", fontsize=7.0, weight="bold", color="#0F766E", zorder=10)
+    # E -> S10B direct bypass arrow
+    rounded_ortho_arrow(ax, [(9.72, 3.74), (10.92, 3.74)], col="#0D9488", lw=2.3, halo=True, hs=9.0, zorder=12)
+    ax.text(10.30, 3.92, "Standalone\nE Exit (0 P)", ha="center", va="bottom", fontsize=7.0, weight="bold", color="#0F766E", zorder=10)
 
     # E-Core -> Analytic A3 -> P-Core
-    rounded_ortho_arrow(ax, [(6.10, 3.38), (6.10, 2.02)], col="#0D9488", lw=2.4, hs=9.5, halo=True, zorder=11)
-    card(ax, 5.44, 2.38, 1.38, 0.72, fc="#CCFBF1", ec="#0F766E", lw=1.15, rad=0.06, zorder=12)
-    ax.text(6.13, 2.86, r"Draft $z_{\mathrm{E}} \to \mathrm{A3}$", ha="center", va="center", fontsize=7.6, weight="bold", color="#115E59", zorder=13)
-    ax.text(6.13, 2.54, "$L_{\\mathrm{low}}+P_C$ (0 Params)", ha="center", va="center", fontsize=6.9, weight="bold", color="#0F766E", zorder=13)
+    rounded_ortho_arrow(ax, [(6.10, 3.22), (6.10, 1.92)], col="#0D9488", lw=2.4, hs=9.5, halo=True, zorder=11)
+    card(ax, 5.42, 2.22, 1.44, 0.72, fc="#CCFBF1", ec="#0F766E", lw=1.15, rad=0.06, zorder=12)
+    ax.text(6.14, 2.70, r"Draft $z_{\mathrm{E}} \to \mathrm{A3}$", ha="center", va="center", fontsize=7.6, weight="bold", color="#115E59", zorder=13)
+    ax.text(6.14, 2.38, r"$L_{\mathrm{low}}+P_C$ (0 Params)", ha="center", va="center", fontsize=6.9, weight="bold", color="#0F766E", zorder=13)
 
-    # P-Core Conditioning Bottleneck Note (Middle Right)
-    card(ax, 7.05, 2.30, 2.56, 0.88, fc="#EEF2FF", ec="#4338CA", lw=1.2, rad=0.07, zorder=4)
-    ax.text(8.33, 2.95, r"P-Core Structural Bottleneck ($16{\times}16$)", ha="center", va="center", fontsize=7.8, weight="bold", color="#312E81", zorder=10)
-    ax.text(8.33, 2.66, r"[×] Drops $64^2/32^2$ Skips ($Q_{32}, Y_{16}$ only)", ha="center", va="center", fontsize=7.3, weight="bold", color="#991B1B", zorder=10)
-    ax.text(8.33, 2.42, r"[+] Breaks Source-Lock (+49pp vs Chroma)", ha="center", va="center", fontsize=7.2, weight="bold", color="#166534", zorder=10)
+    # P-Core Structural Bottleneck Note
+    card(ax, 7.06, 2.16, 2.66, 0.84, fc="#EEF2FF", ec="#4338CA", lw=1.2, rad=0.07, zorder=4)
+    ax.text(8.39, 2.78, r"P-Core Bottleneck ($16{\times}16$ Only)", ha="center", va="center", fontsize=7.8, weight="bold", color="#312E81", zorder=10)
+    ax.text(8.39, 2.52, r"[×] Drops $64^2/32^2$ Src Skips ($Q_{32}, Y_{16}$ only)", ha="center", va="center", fontsize=7.1, weight="bold", color="#991B1B", zorder=10)
+    ax.text(8.39, 2.29, r"[+] Breaks Source-Lock (+49pp vs Chroma)", ha="center", va="center", fontsize=7.2, weight="bold", color="#166534", zorder=10)
 
     # Bottom: P-Core 44.54M Redraw
-    card(ax, 5.44, 0.96, 4.18, 1.06, fc="#FFF1F2", ec="#E11D48", lw=1.45, rad=0.07, zorder=4)
-    ax.text(7.53, 1.80, r"P-Core (44.54M) — Specialized Painterly Redraw", ha="center", va="center", fontsize=8.5, weight="bold", color="#9F1239", zorder=10)
-    ax.text(7.53, 1.49, r"Nominal 6-Step DPM-2M (7×4-Branch Calls = 28 P Evals)", ha="center", va="center", fontsize=7.5, weight="bold", color="#881337", zorder=10)
-    ax.text(7.53, 1.18, r"[+] Pool C Reversed Pairs + Pixel SWD (s=0.60..1.50)", ha="center", va="center", fontsize=7.5, weight="bold", color="#166534", zorder=10)
+    card(ax, 5.42, 0.88, 4.30, 1.04, fc="#FFF1F2", ec="#E11D48", lw=1.45, rad=0.07, zorder=4)
+    ax.text(7.57, 1.70, r"P-Core (44.54M) — Specialized Painterly Redraw", ha="center", va="center", fontsize=8.4, weight="bold", color="#9F1239", zorder=10)
+    ax.text(7.57, 1.40, r"6-Step DPM-2M · 4-Branch Decoupled CFG (28 P + 1 E Evals)", ha="center", va="center", fontsize=7.4, weight="bold", color="#881337", zorder=10)
+    ax.text(7.57, 1.10, r"[+] Noise-to-Data Flow + Pool C Reversed Pairs ($s{\in}[0.6,1.5]$)", ha="center", va="center", fontsize=7.3, weight="bold", color="#166534", zorder=10)
 
-    # Non-smooth handoff regime box on right side of Filter II
-    card(ax, 9.75, 1.38, 0.95, 2.00, fc="#FEF2F2", ec="#BE123C", lw=1.1, rad=0.06, zorder=6)
-    ax.text(10.225, 3.04, "Regime\nDispatch\n(Knob $s$)", ha="center", va="center", fontsize=7.3, weight="bold", color="#9F1239", zorder=10)
-    ax.text(10.225, 2.32, "Distinct\nCores\n(Not Smooth)", ha="center", va="center", fontsize=6.7, weight="bold", color="#881337", zorder=10)
-    ax.text(10.225, 1.66, "RMSE .194\n@ Boundary", ha="center", va="center", fontsize=6.6, weight="bold", color="#991B1B", zorder=10)
+    # Connect P-Core Bottleneck card directly down into P-Core
+    rounded_ortho_arrow(ax, [(8.39, 2.16), (8.39, 1.92)], col="#4338CA", lw=1.6, hs=7.5, halo=True, zorder=12)
 
-    rounded_ortho_arrow(ax, [(9.62, 1.49), (10.95, 1.49)], col="#BE123C", lw=2.3, halo=True, hs=9.0, zorder=12)
+    # Discrete Core Dispatch Badge + routing pointers
+    card(ax, 9.82, 1.56, 0.84, 1.52, fc="#FEF2F2", ec="#BE123C", lw=1.05, rad=0.06, zorder=6)
+    ax.text(10.24, 2.74, "Strength\nDispatch", ha="center", va="center", fontsize=7.1, weight="bold", color="#9F1239", zorder=10)
+    ax.text(10.24, 2.24, "E: Fast\nContour", ha="center", va="center", fontsize=6.5, weight="bold", color="#0F766E", zorder=10)
+    ax.text(10.24, 1.80, "P: Deep\nRedraw", ha="center", va="center", fontsize=6.5, weight="bold", color="#9F1239", zorder=10)
+    rounded_ortho_arrow(ax, [(10.24, 3.08), (10.24, 3.68)], col="#0D9488", lw=1.15, ls="--", hs=6.5, zorder=11)
+    rounded_ortho_arrow(ax, [(10.24, 1.56), (10.24, 1.43)], col="#BE123C", lw=1.15, ls="--", hs=6.5, zorder=11)
 
-    rounded_ortho_arrow(ax, [(5.11, 3.92), (5.44, 3.92)], col="#1D4ED8", lw=1.5, halo=True, hs=8.0)
-    rounded_ortho_arrow(ax, [(5.11, 1.48), (5.44, 1.48)], col="#B45309", lw=1.5, halo=True, hs=8.0)
+    rounded_ortho_arrow(ax, [(9.72, 1.38), (10.92, 1.38)], col="#BE123C", lw=2.3, halo=True, hs=9.0, zorder=12)
+
+    # Filter I -> Filter II buses: Structure (C64, Y16, Q32) & Pre-Baked Style u_{y_t,k*}
+    rounded_ortho_arrow(ax, [(5.10, 3.74), (5.42, 3.74)], col="#1D4ED8", lw=1.5, halo=True, hs=8.0)
+    rounded_ortho_arrow(
+        ax,
+        [(5.10, 3.74), (5.22, 3.74), (5.22, 3.09), (8.39, 3.09), (8.39, 3.00)],
+        col="#4338CA", lw=1.3, ls="-", rad=0.05, hs=7.0, halo=True, zorder=11,
+    )
+    rounded_ortho_arrow(ax, [(5.10, 1.40), (5.42, 1.40)], col="#B45309", lw=1.5, halo=True, hs=8.0)
+    rounded_ortho_arrow(
+        ax,
+        [(5.10, 1.40), (5.22, 1.40), (5.22, 3.44), (5.42, 3.44)],
+        col="#B45309", lw=1.25, ls="--", rad=0.04, hs=7.0, halo=True, zorder=11,
+    )
 
     # Filter III Pillar: S10B Compact Decoder
-    stage_container(ax, 10.96, 0.84, 1.66, 4.00, r"Filter III · S10B",
-                    body_fc="#FFF1F2", border_col="#BE123C", header_fc="#BE123C", header_h=0.28, title_fs=8.8)
+    stage_container(ax, 10.94, 0.76, 1.68, 3.86, r"Filter III · S10B",
+                    body_fc="#FFF1F2", border_col="#BE123C", header_fc="#BE123C", header_h=0.28, title_fs=8.7)
 
-    ax.text(11.79, 4.34, r"$49.5\mathrm{M}\!\to\!10.66\mathrm{M}$", ha="center", va="center", fontsize=8.6, weight="bold", color="#881337", zorder=10)
-    ax.text(11.79, 4.08, r"($-78.5\%$ Channels)", ha="center", va="center", fontsize=7.4, weight="bold", color="#9F1239", zorder=10)
+    ax.text(11.78, 4.14, r"$49.5\mathrm{M}\!\to\!10.66\mathrm{M}$", ha="center", va="center", fontsize=8.5, weight="bold", color="#881337", zorder=10)
+    ax.text(11.78, 3.88, r"($-78.5\%$ Params)", ha="center", va="center", fontsize=7.3, weight="bold", color="#9F1239", zorder=10)
 
-    stage_xs = [11.08, 11.42, 11.77, 12.12]
-    full_hs = [0.90, 1.10, 1.32, 1.54]
-    kept_hs = [0.40, 0.54, 0.72, 0.94]
+    stage_xs = [11.06, 11.40, 11.75, 12.10]
+    full_hs = [0.86, 1.06, 1.28, 1.50]
+    kept_hs = [0.38, 0.52, 0.70, 0.92]
     for sx, fh, kh, slbl in zip(stage_xs, full_hs, kept_hs, [r"$64^2$", r"$128^2$", r"$256^2$", r"$512^2$"]):
-        ax.add_patch(Rectangle((sx, 2.34 + kh), 0.22, fh - kh, fc="#E2E8F0", ec="#94A3B8", lw=0.8, ls="--", zorder=4))
-        ax.add_patch(Rectangle((sx, 2.34), 0.22, kh, fc="#FB7185", ec="#9F1239", lw=0.95, zorder=6))
-        ax.text(sx + 0.11, 2.20, slbl, ha="center", va="center", fontsize=6.9, color="#475569", weight="bold", zorder=10)
+        ax.add_patch(Rectangle((sx, 2.20 + kh), 0.22, fh - kh, fc="#E2E8F0", ec="#94A3B8", lw=0.8, ls="--", zorder=4))
+        ax.add_patch(Rectangle((sx, 2.20), 0.22, kh, fc="#FB7185", ec="#9F1239", lw=0.95, zorder=6))
+        ax.text(sx + 0.11, 2.06, slbl, ha="center", va="center", fontsize=6.8, color="#475569", weight="bold", zorder=10)
 
-    card(ax, 11.04, 1.54, 1.50, 0.50, fc="#FEE2E2", ec="#DC2626", lw=1.0, rad=0.06, zorder=5)
-    ax.text(11.79, 1.79, "Suppresses SD-VAE\nNatural-Texture Bias", ha="center", va="center", fontsize=7.1, weight="bold", color="#991B1B", zorder=10)
+    card(ax, 11.02, 1.44, 1.52, 0.48, fc="#FEE2E2", ec="#DC2626", lw=1.0, rad=0.06, zorder=5)
+    ax.text(11.78, 1.68, "Drops Natural-Texture\nOver-Restoration", ha="center", va="center", fontsize=7.0, weight="bold", color="#991B1B", zorder=10)
 
-    card(ax, 11.04, 0.94, 1.50, 0.52, fc="#DCFCE7", ec="#16A34A", lw=1.0, rad=0.06, zorder=5)
-    ax.text(11.79, 1.20, "+7.3 to +12.2pp Top-1\n(3.43× Decode @ 4090)", ha="center", va="center", fontsize=7.0, weight="bold", color="#166534", zorder=10)
+    card(ax, 11.02, 0.88, 1.52, 0.48, fc="#DCFCE7", ec="#16A34A", lw=1.0, rad=0.06, zorder=5)
+    ax.text(11.78, 1.12, "+7.3 to +12.2pp Top-1\n(3.43× Decode @ 4090)", ha="center", va="center", fontsize=6.9, weight="bold", color="#166534", zorder=10)
 
-    # Right Output Column (Real P8 s=1.00 + E l=0.75 contrast)
-    ax.text(13.52, 4.66, r"Redraw $\hat{x}_{\mathrm{P}}$ ($s=1.00$)", ha="center", va="bottom", fontsize=8.8, weight="bold", color="#881337", zorder=10)
-    framed_image(ax, out_p_img, 12.90, 3.36, 1.24, 1.24, ec="#BE123C", lw=1.45, zorder=6)
+    # Right Output Column (Real P8 s=1.00 + E l=0.75 contrast from fig_final_picks_v2)
+    ax.text(13.52, 4.46, r"Redraw $\hat{x}_{\mathrm{P}}$ ($s{=}1.00$)", ha="center", va="bottom", fontsize=8.6, weight="bold", color="#881337", zorder=10)
+    framed_image(ax, out_p_img, 12.90, 3.18, 1.24, 1.24, ec="#BE123C", lw=1.45, zorder=6)
 
-    ax.text(13.52, 2.94, r"Standalone $\hat{x}_{\mathrm{E}}$ ($\lambda=0.75$)", ha="center", va="bottom", fontsize=8.4, weight="bold", color="#0F766E", zorder=10)
-    framed_image(ax, out_e_img, 12.90, 1.66, 1.24, 1.24, ec="#0D9488", lw=1.35, zorder=6)
+    ax.text(13.52, 2.78, r"Standalone $\hat{x}_{\mathrm{E}}$ ($\lambda{=}0.75$)", ha="center", va="bottom", fontsize=8.2, weight="bold", color="#0F766E", zorder=10)
+    framed_image(ax, out_e_img, 12.90, 1.52, 1.24, 1.24, ec="#0D9488", lw=1.35, zorder=6)
 
-    card(ax, 12.88, 0.84, 1.28, 0.72, fc="#F8FAFC", ec="#475569", lw=0.95, rad=0.05, zorder=5)
-    ax.text(13.52, 1.34, "Warm Resident Speed:", ha="center", va="center", fontsize=6.7, weight="bold", color="#0F172A", zorder=10)
-    ax.text(13.52, 1.15, "4090: E 33.1 | P 14.3/s", ha="center", va="center", fontsize=6.6, weight="bold", color="#0F766E", zorder=10)
-    ax.text(13.52, 0.97, "3060 Opt: 12.3 | 5.5/s", ha="center", va="center", fontsize=6.6, weight="bold", color="#9F1239", zorder=10)
+    card(ax, 12.88, 0.76, 1.28, 0.66, fc="#F8FAFC", ec="#475569", lw=0.95, rad=0.05, zorder=5)
+    ax.text(13.52, 1.22, "Warm Resident Speed:", ha="center", va="center", fontsize=6.7, weight="bold", color="#0F172A", zorder=10)
+    ax.text(13.52, 1.04, "4090: E 33.1 | P 14.3/s", ha="center", va="center", fontsize=6.6, weight="bold", color="#0F766E", zorder=10)
+    ax.text(13.52, 0.87, "3060 Opt: 12.3 | 5.5/s", ha="center", va="center", fontsize=6.6, weight="bold", color="#9F1239", zorder=10)
 
-    rounded_ortho_arrow(ax, [(12.62, 3.25), (12.90, 3.95)], col="#BE123C", lw=1.5, halo=True, hs=8.0)
-    rounded_ortho_arrow(ax, [(12.62, 2.45), (12.90, 2.28)], col="#0D9488", lw=1.5, halo=True, hs=8.0)
+    rounded_ortho_arrow(ax, [(12.62, 3.16), (12.90, 3.80)], col="#BE123C", lw=1.5, halo=True, hs=8.0)
+    rounded_ortho_arrow(ax, [(12.62, 2.36), (12.90, 2.14)], col="#0D9488", lw=1.5, halo=True, hs=8.0)
 
     # Bottom Offline Strip
-    card(ax, 0.14, 0.16, 14.02, 0.42, fc="#FEFCE8", ec="#A16207", lw=1.05, rad=0.07, ls="--", zorder=2)
-    ax.text(7.15, 0.37,
-            r"Offline Training Only (0 ms Inference):  3,500 EMA Updates (Bell Curve)  ·  85% Core k-NN + 15% Pool C Reversed Pairs  ·  Open-Ref Extension: 45.2M P + 0.94M MLP + Ref-A3",
-            ha="center", va="center", fontsize=7.8, weight="bold", color="#78350F", zorder=10)
+    card(ax, 0.14, 0.14, 14.02, 0.40, fc="#FEFCE8", ec="#A16207", lw=1.05, rad=0.07, ls="--", zorder=2)
+    ax.text(7.15, 0.34,
+            r"Offline Pre-Baking & Training (0 ms Inference):  Zero-DINO · Flow Matching + Sparse SWD · 3,500 EMA Updates · Domain-Portable (WikiArt & Shan-shui)",
+            ha="center", va="center", fontsize=7.6, weight="bold", color="#78350F", zorder=10)
 
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png", "svg"):

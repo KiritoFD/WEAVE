@@ -398,7 +398,7 @@ def train_l0_arm(bundle, c21, v16_tr, arm: str, spec: dict, device: str = "cuda"
 
 
 def _write_l0_report(results: dict) -> None:
-    p = ROOT / "docs/v26/4090/L0_CROSSSTYLE_CAUSAL.md"
+    p = ROOT / "docs/archive/historical/versions/v26/4090/L0_CROSSSTYLE_CAUSAL.md"
     p.parent.mkdir(parents=True, exist_ok=True)
     L = ["# L0 — 真实跨画派参考采样因果实验 (V26-L)", "",
          f"> 生成时间: {utc()} ｜ 三臂 = A0 旧同画派近邻 / A1 严格跨画派 / A2 跨画派+Core 典型性, 各 1200 upd",

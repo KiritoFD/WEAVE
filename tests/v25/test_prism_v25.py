@@ -439,7 +439,7 @@ def test_describe_recovers_full_params_via_from_descriptor():
     assert d["strength_mapping"]["status"] == "ok"
     assert d["strength_mapping"]["family"] == "hybrid_gamma"
     assert "clamp" in d["strength_mapping"]["clamp_policy"]
-    assert d["strength_mapping"]["source_path"] == "docs/v25/audits/a04_strength_curves.json"
+    assert d["strength_mapping"]["source_path"] == "docs/archive/historical/versions/v25/audits/a04_strength_curves.json"
     assert d["strength_mapping"]["a04_sha256_12"] is not None
     # 无实测族引擎 → 摘要如实为 None
     assert describe(TransferConfig.for_engine("student"))["strength_mapping"] is None

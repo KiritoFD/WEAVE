@@ -12,4 +12,4 @@ Haar-HH 观测中 S10B 相对原 decoder 低约 45–58%，WikiArt fine-tuning �
 
 ## 适用与接口
 
-S10B 被采用为当前研究评测/出图统一 decoder。项目 scaled latent 应通过 `src.utils.decode_s10`，该入口负责除以 0.18215 并恰好一次应用 checkpoint 内 `post_quant_conv`。重建结果显示 L1/LPIPS 相比原 decoder 略差，S10 不是无损压缩或所有指标支配。训练轨迹、数据清理、独立测试和 full SD-VAE 对照见[系统与复现合同](../performance-final/03_SYSTEM_AND_REPRODUCTION.md)、[S10 原报告](../archive/cleanup_20261118/docs/v6/S10_FINAL_REPORT.md)及[论文固定 latent 审计](../CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)。
+S10B 被采用为当前研究评测/出图统一 decoder。项目 scaled latent 应通过 `src.utils.decode_s10`，该入口负责除以 0.18215 并恰好一次应用 checkpoint 内 `post_quant_conv`。重建结果显示 L1/LPIPS 相比原 decoder 略差，S10 不是无损压缩或所有指标支配。训练轨迹、数据清理、独立测试和 full SD-VAE 对照见[系统与复现合同](../system/final/03_SYSTEM_AND_REPRODUCTION.md)、[S10 原报告](../archive/cleanup_20261118/docs/v6/S10_FINAL_REPORT.md)及[论文固定 latent 审计](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)。

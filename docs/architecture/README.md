@@ -40,4 +40,4 @@ E+P+S10B 为 66,329,743 个生成与解码参数；加上 A0、ConvNeXt 条件�
 - [方法说明](../method/README.md)描述 Q32、双核、A3、Pool C、S10B 与推理 schedule。
 - [训练和推理最佳配方](../exp/BEST_RECIPES.md)区分已验收生产配方、近期观测候选与推荐方案。
 
-生产架构数字来自[系统与复现权威报告](../performance-final/03_SYSTEM_AND_REPRODUCTION.md)。闭集固定 latent 消融及主张边界参见[R3 证据台账](../CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)。R6.1 的新候选不能依据最大单点替换 V35 生产架构。
+生产架构数字来自[系统与复现权威报告](../system/final/03_SYSTEM_AND_REPRODUCTION.md)。闭集固定 latent 消融及主张边界参见[R3 证据台账](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)。R6.1 的新候选不能依据最大单点替换 V35 生产架构。
