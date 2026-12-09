@@ -301,25 +301,18 @@ def _train_pcore_v34_impl(
     if not r4_enabled and not r5_enabled and smoke_steps == 0 and (ckpt_p.exists() or resume_p.exists()):
         raise FileExistsError(f"V35 P run already has weights/state: {run_dir}; choose a new run_name")
 
-    adapt_cache = Path(r5_recipe["cache_root"]) if r5_enabled and r5_recipe and r5_recipe.get("cache_root") else None
-    assets = (load_adapt_cnx_training_assets(adapt_cache / "runs/v32_nodino/cache", core="P")
-              if adapt_cache is not None else load_r5_cnx_training_assets(core="P") if r5_enabled
+    adapt_root = Path(r5_recipe["cache_root"]) if r5_enabled and r5_recipe and "cache_root" in r5_recipe else None
+    assets = (load_adapt_cnx_training_assets(adapt_root / "runs/v32_nodino/cache", core="P")
+              if adapt_root is not None else load_r5_cnx_training_assets(core="P") if r5_enabled
               else build_or_load_cnx_assets(device=device))
     if r5_should_stop is not None and r5_should_stop() and not smoke_steps:
         raise InterruptedError("P execution deadline reached after asset loading")
+    if r5_enabled and r5_recipe is not None:
+        r4_pool_c_fraction = float(r5_recipe["pool_c_fraction"])
     stiefel, cnx_bank = assets["stiefel"], assets["bank"]
     norm417_all = cnx_bank["norm_417_all"]
     sub_raw417 = cnx_bank["sub_raw417"]
     core_cls = [ci.long() for ci in cnx_bank["core_idx_per_style"]]
-    if adapt_cache is not None:
-        v18 = load_training_cache(adapt_cache / "runs/v18/cache/ccf_pool_cache.pt", mmap=True)
-        cnx_full = torch.load(adapt_cache / "runs/v32_nodino/cache/cnx_stiefel_cache.pt", map_location="cpu", weights_only=False)
-        cnx_bank = torch.load(adapt_cache / "runs/v32_nodino/cache/k8_cnx417_bank.pt", map_location="cpu", weights_only=False)
-        stiefel = {"train": cnx_full["train"]}
-        norm417_all = cnx_bank["norm_417_all"]
-        sub_raw417 = cnx_bank["sub_raw417"]
-        core_cls = [ci.long() for ci in cnx_bank["core_idx_per_style"]]
-        r4_pool_c_path = adapt_cache / "runs/v28_unified/pools/pool_C.pt"
     q16_all = stiefel["train"]["q32"]
     if r6_zero_copy:
         q16_all = q16_all.to(device)
@@ -338,8 +331,8 @@ def _train_pcore_v34_impl(
     source32_provenance = None
     pert_vars = build_or_load_s2_pert_cache(n_variants=2, device=device)["variants"] if use_adapter else None
 
-    cache_path = adapt_cache / "runs/v18/cache/ccf_pool_cache.pt" if r5_enabled and r5_recipe and r5_recipe.get("cache_root") else "runs/v18/cache/ccf_pool_cache.pt"
-    v18 = load_training_cache(cache_path, mmap=True) if r5_enabled else load_cache(cache_path)
+    v18_path = adapt_root / "runs/v18/cache/ccf_pool_cache.pt" if adapt_root is not None else "runs/v18/cache/ccf_pool_cache.pt"
+    v18 = load_training_cache(v18_path, mmap=True) if r5_enabled else load_cache(v18_path)
     tr = v18["train"]
     w_luma = v18["luma_proj"]["w"].to(device).float()
     b_luma = v18["luma_proj"]["b"].to(device).float()
@@ -1399,7 +1392,6 @@ def train_pcore_v35(
     if "seed" in values:
         seed = int(values["seed"])
     pool_c_fraction = float(values.get("pool_c_fraction", pool_c_fraction))
-    values["cache_root"] = str(pool_c_path.parents[3])
     return _train_pcore_v34_impl(
         arm_name,
         run_dir,
@@ -1424,15 +1416,15 @@ def train_pcore_v35(
         seed_offset=seed_offset,
         checkpoint_interval=checkpoint_interval,
         r4_pool_c_path=pool_c_path,
-        r4_pool_c_fraction=float(values["pool_c_fraction"]) if values.get("cache_root") else pool_c_fraction,
+        r4_pool_c_fraction=pool_c_fraction,
         r4_paired_rng=paired_rng,
         r4_seed=seed,
         disable_s10_swd=disable_s10_swd,
         r4_convnext_path=convnext_path,
         r4_vgg16_path=vgg16_path,
         r4_s10_path=s10_path,
+        r5_recipe=values if values else None,
         r5_init_path=r5_init_path,
-        r5_recipe=values,
         r5_provenance=r5_provenance,
         r5_ema_specs=r5_ema_specs,
         r5_shared_init_provenance=shared_init_provenance,

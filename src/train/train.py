@@ -38,14 +38,14 @@ def _recipe(request: TrainingRequest, core: str, root: Path) -> dict:
         config.pop("checkpoint_interval", None)
         config.pop("seed_offset", None)
         if config["teacher_pool_path"]:
-            teacher_path = Path(config["teacher_pool_path"])
-            config["teacher_pool_path"] = str((root / teacher_path).resolve()) if not teacher_path.is_absolute() else str(teacher_path)
-            if not config["teacher_pool_sha256"]:
-                config["teacher_pool_sha256"] = hashlib.sha256(
-                    Path(config["teacher_pool_path"]).read_bytes()).hexdigest()
-        if config["priors_path"]:
-            priors_path = Path(config["priors_path"])
-            config["priors_path"] = str((root / priors_path).resolve())
+            config["cache_root"] = str(root.resolve())
+        for key in ("teacher_pool_path", "priors_path"):
+            if config[key]:
+                path = Path(config[key])
+                config[key] = str((root / path).resolve()) if not path.is_absolute() else str(path)
+        if config["teacher_pool_path"] and not config["teacher_pool_sha256"]:
+            config["teacher_pool_sha256"] = hashlib.sha256(
+                Path(config["teacher_pool_path"]).read_bytes()).hexdigest()
     else:
         for key in ("disable_y16", "y16_input", "q32_input", "source32_adapter", "source32_input", "archive_checkpoints", "compute_dtype", "channels_last", "fused_adamw",
                     "compile_mode", "cuda_graph", "r6_zero_copy", "ema_weights"):
@@ -55,6 +55,8 @@ def _recipe(request: TrainingRequest, core: str, root: Path) -> dict:
         config.pop("seed_offset", None)
         config.pop("disable_s10_swd", None)
         config["pool_c_fraction"] = float(request.p.pool_c_fraction)
+        if config["pool_c_fraction"] == 0:
+            config["cache_root"] = str(root.resolve())
     return config
 
 

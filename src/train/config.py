@@ -143,6 +143,8 @@ class ECoreConfig:
     teacher_pool_path: str | None = None
     teacher_pool_sha256: str | None = None
     priors_path: str | None = None
+    teacher_pair_fraction: float = 1.0
+    teacher_pair_seed: int = 20261130
     updates: int = 2800
     lr: float = 4.5e-4
     discriminator_lr: float = 2e-4

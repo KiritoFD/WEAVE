@@ -20,7 +20,7 @@ STYLES = ["Early_Renaissance", "Impressionism", "Minimalism", "Rococo", "Ukiyo_e
 class FeatureStack:
     """Loads CSD (ViT-L), DINOv2-small, CLIP ViT-B/32 and LPIPS once (3060-safe micro-batched)."""
 
-    def __init__(self, device: str = "cuda"):
+    def __init__(self, device: str = "cuda", *, load_csd_prototypes: bool = True):
         from src.utils import _local_eval_refs as ref
         self._ref = ref
         self.device = device
@@ -36,7 +36,8 @@ class FeatureStack:
             cache_dir=cache).to(device).eval()
         self.clip_proc = CLIPProcessor.from_pretrained(
             "openai/clip-vit-base-patch32", local_files_only=True, cache_dir=cache)
-        self.csd_prototypes = ref.csd_prototypes()
+        if load_csd_prototypes:
+            self.csd_prototypes = ref.csd_prototypes()
 
     @torch.inference_mode()
     def extract(self, images, *, batch: int = 8) -> dict:

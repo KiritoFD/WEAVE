@@ -87,8 +87,7 @@ def validate_assets(request: TrainingRequest, root: Path) -> dict:
     fixed_required = {"ccf_pool", "cnx_stiefel"}
     passed_required = set()
     if "E" in request.cores:
-        if not request.e.teacher_pool_path:
-            fixed_required.add("e_pool")
+        fixed_required.add("e_pool")
         if request.scratch and request.evaluate:
             fixed_required.add("test750_struct")
         # The E pixel bridge and discriminator always use these frozen features;

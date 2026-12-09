@@ -89,8 +89,6 @@ R4_E_DEFAULTS = {
     "parameter_groups": None,
     "tail_start_after": None,
     "haar_target": "original",
-    "teacher_pair_fraction": 1.0,
-    "teacher_pair_seed": 20261130,
     "teacher_pool_path": None,
 }
 
@@ -99,6 +97,7 @@ R5_E_DEFAULTS = {
     "chroma_scale": 0.35, "noise_scale": 0.12,
     "teacher_pool_path": None, "teacher_pool_sha256": None, "priors_path": None,
     "teacher_pair_fraction": 1.0, "teacher_pair_seed": 20261130,
+    "cache_root": None,
     "seed": SEED_V32,
     "paired_rng": False,
     "lr": 4.5e-4, "betas": (0.5, 0.99), "weight_decay": 1.5e-4,
@@ -613,27 +612,21 @@ def train_ecore_nodino(
     if smoke_steps == 0 and recipe is None and r5 is None and (ckpt_p.exists() or resume_p.exists()):
         raise FileExistsError(f"V35 E run already has weights/state: {run_dir}; choose a new run_name")
 
-    adapt_cache = Path(r5["teacher_pool_path"]).parents[2] if r5 is not None and r5["teacher_pool_path"] else None
-    assets = (load_adapt_cnx_training_assets(adapt_cache / "runs/v32_nodino/cache", core="E")
-              if adapt_cache is not None else load_r5_cnx_training_assets(core="E") if r5 is not None
+    adapt_dataset = r5 is not None and bool(r5["teacher_pool_path"])
+    adapt_root = Path(r5["cache_root"]) if adapt_dataset else None
+    assets = (load_adapt_cnx_training_assets(adapt_root / "runs/v32_nodino/cache", core="E")
+              if adapt_root is not None else load_r5_cnx_training_assets(core="E") if r5 is not None
               else build_or_load_cnx_assets(device=device))
     if r5_should_stop is not None and r5_should_stop() and not smoke_steps:
         raise InterruptedError("E execution deadline reached after asset loading")
     stiefel, ec_a = assets["stiefel"], assets.get("ec_stats")
-    if adapt_cache is not None:
-        stiefel_file = torch.load(adapt_cache / "runs/v32_nodino/cache/cnx_stiefel_cache.pt",
-                                  map_location="cpu", weights_only=False)
-        stiefel = {"train": stiefel_file["train"]}
-        ec_a = torch.load(adapt_cache / "runs/v32_nodino/cache/ecore_raw_stats_cnx417.pt",
-                          map_location="cpu", weights_only=False)
     q32_tr = stiefel["train"]["q32"]
     q32_750 = None
     raw_stats = (ec_a["raw_stats"].to(device).float() if ec_a is not None else
                  load_cache("runs/v32_nodino/cache/ecore_raw_stats_cnx417.pt")["raw_stats"].to(device).float())
 
-    cache_path = (adapt_cache / "runs/v18/cache/ccf_pool_cache.pt" if adapt_cache is not None
-                  else "runs/v18/cache/ccf_pool_cache.pt")
-    v18 = load_training_cache(cache_path) if r5 is not None else load_cache(cache_path)
+    v18_path = adapt_root / "runs/v18/cache/ccf_pool_cache.pt" if adapt_root is not None else "runs/v18/cache/ccf_pool_cache.pt"
+    v18 = load_training_cache(v18_path) if r5 is not None else load_cache(v18_path)
     tr = v18["train"]
     warm_contract = None
     start_contract_path = r4_calibration_init_ckpt or r4_warmstart_ckpt
@@ -649,7 +642,8 @@ def train_ecore_nodino(
         raw_stats = warm_contract["raw_stats"].to(device).float()
         priors = {key: value.to(device).float() for key, value in warm_contract["priors"].items()}
     elif r5 is not None and r5["priors_path"]:
-        priors_path = adapt_cache / "runs/deploy_bundle_v35/a3_priors.pt" if adapt_cache is not None else Path(r5["priors_path"])
+        priors_path = (adapt_root / "runs/deploy_bundle_v35/a3_priors.pt"
+                       if adapt_root is not None else Path(r5["priors_path"]))
         priors = torch.load(priors_path, map_location="cpu", weights_only=False)
         priors = {key: priors[key].to(device).float() for key in ("P_Y", "P_C", "mu_c", "std_c")}
     else:
@@ -698,9 +692,14 @@ def train_ecore_nodino(
             w = torch.randn(basis.shape, device=device, generator=pg_cnx)
             basis.copy_(w / w.norm(dim=0, keepdim=True).clamp_min(1e-8))
     teacher_recipe = r5 if r5 is not None else recipe
-    teacher_path = (Path(teacher_recipe["teacher_pool_path"])
-                    if teacher_recipe is not None and teacher_recipe["teacher_pool_path"]
-                    else V28_OUT / "pools/pool_V22_clean.pt")
+    if adapt_dataset:
+        teacher_path = Path(r5["teacher_pool_path"])
+        if not teacher_path.is_absolute():
+            teacher_path = Path(r5["cache_root"]) / teacher_path
+    elif teacher_recipe is not None and teacher_recipe["teacher_pool_path"]:
+        teacher_path = Path(teacher_recipe["teacher_pool_path"])
+    else:
+        teacher_path = V28_OUT / "pools/pool_V22_clean.pt"
     if teacher_recipe is not None and teacher_recipe["teacher_pool_path"] and teacher_recipe["teacher_pool_sha256"]:
         from src.train.core.checkpoint import sha256_file
         if sha256_file(teacher_path) != teacher_recipe["teacher_pool_sha256"]:
@@ -792,32 +791,31 @@ def train_ecore_nodino(
         del init_check
     if r6_zero_copy and r5["compile_mode"] == "model":
         model.forward = torch.compile(model.forward, dynamic=False)
-    if r6_zero_copy or recipe is None:
+    if r6_zero_copy:
         opt_g = torch.optim.AdamW(model.parameters(), lr=lr_g, betas=adam_betas,
                                   weight_decay=weight_decay, fused=fused_adamw)
-    elif r5 is not None and recipe["optimizer"] == "muon_adamw":
+    elif r5 is not None and r5["optimizer"] == "muon_adamw":
         from src.train.core.optim import build_r5_muon_optimizer
         if r5_muon_control_lr is None or not math.isfinite(r5_muon_scale) or r5_muon_scale <= 0:
             raise ValueError("R5 E Muon needs the E00 LR and a positive registered scale")
-        control_recipe = r5_e_control_recipe(recipe)
-        muon_recipe = {**dict(recipe), "muon_control_lr": float(r5_muon_control_lr),
+        control_recipe = r5_e_control_recipe(r5)
+        muon_recipe = {**dict(r5), "muon_control_lr": float(r5_muon_control_lr),
                        "muon_control_arm": r5_muon_control_arm}
         opt_g, calibration = build_r5_muon_optimizer(
             model, core="E", control_arm=r5_muon_control_arm, init_sha256=r5_candidate_init_sha,
             control_lr=float(r5_muon_control_lr), candidate_recipe=muon_recipe,
-            scale=r5_muon_scale, betas=tuple(recipe["betas"]),
-            weight_decay=float(recipe["weight_decay"]), momentum=float(recipe["muon_momentum"]),
-            ns_steps=int(recipe["muon_ns_steps"]),
-            weight_decay_mode=str(recipe["muon_weight_decay_mode"]))
+            scale=r5_muon_scale, betas=tuple(r5["betas"]),
+            weight_decay=float(r5["weight_decay"]), momentum=float(r5["muon_momentum"]),
+            ns_steps=int(r5["muon_ns_steps"]),
+            weight_decay_mode=str(r5["muon_weight_decay_mode"]))
         calibration["reference_recipe"] = control_recipe
-        recipe["muon_calibration"] = calibration
-        recipe.pop("muon_calibration_sha256", None)
-        recipe["muon_control_arm"] = r5_muon_control_arm
-        recipe["muon_control_lr"] = float(r5_muon_control_lr)
-        recipe["muon_scale"] = float(r5_muon_scale)
+        r5["muon_calibration"] = calibration
+        r5["muon_control_arm"] = r5_muon_control_arm
+        r5["muon_control_lr"] = float(r5_muon_control_lr)
+        r5["muon_scale"] = float(r5_muon_scale)
         atomic_json(run_dir / "param_groups.json", calibration["parameter_groups"])
-        atomic_json(run_dir / "recipe.json", recipe)
-    else:
+        atomic_json(run_dir / "recipe.json", r5)
+    elif recipe is not None:
         if recipe["optimizer"] == "muon_adamw":
             raise ValueError("R4 E Muon requires its original measured calibration contract")
         from src.train.core.optim import build_optimizer
@@ -829,6 +827,9 @@ def train_ecore_nodino(
             muon_weight_decay=float(recipe["muon_weight_decay"]),
             muon_weight_decay_mode=str(recipe["muon_weight_decay_mode"]),
             parameter_group_multipliers=recipe.get("parameter_groups"))
+    else:
+        opt_g = torch.optim.AdamW(model.parameters(), lr=lr_g, betas=adam_betas,
+                                  weight_decay=weight_decay, fused=fused_adamw)
     opt_d = None if disc is None else torch.optim.AdamW(
         disc.parameters(), lr=lr_d, betas=discriminator_betas,
         weight_decay=discriminator_weight_decay, fused=fused_adamw)
@@ -913,22 +914,25 @@ def train_ecore_nodino(
             if r6_zero_copy and "r6_rng" in resume:
                 torch.cuda.set_rng_state(resume["r6_rng"], device)
     TailSWA = None
-    if recipe is not None:
+    if r5 is not None or recipe is not None:
         from src.train.core.checkpoint import (
             atomic_torch_save as _atomic_torch_save, capture_rng_state as _capture_rng_state,
             restore_rng_state as _restore_rng_state, sha256_file as _sha256_file,
         )
-        from src.train.core.optim import TailSWA as _TailSWA
         atomic_torch_save, capture_rng_state = _atomic_torch_save, _capture_rng_state
-        restore_rng_state, sha256_file, TailSWA = _restore_rng_state, _sha256_file, _TailSWA
-        if r5 is None:
-            init_sha = sha256_file(start_contract_path) if start_contract_path else None
+        restore_rng_state, sha256_file = _restore_rng_state, _sha256_file
+    if r5 is not None:
+        recipe_sha = r4_e_recipe_sha256(r5)
+    elif recipe is not None:
+        from src.train.core.optim import TailSWA as _TailSWA
+        TailSWA = _TailSWA
+        init_sha = sha256_file(start_contract_path) if start_contract_path else None
         recipe_sha = r4_e_recipe_sha256(recipe)
     target_steps = smoke_steps if smoke_steps > 0 else updates
     r6_profile = R6ProfileWindow(device)
     tail_swa = (TailSWA(start_after=(target_steps // 2 if recipe["tail_start_after"] is None else int(recipe["tail_start_after"])), stride=int(recipe["tail_stride"]))
-                if recipe is not None and bool(recipe["tail_swa"]) and smoke_steps == 0 else None)
-    raw_gen = torch.Generator().manual_seed(train_seed + int(recipe["raw_seed"])) if recipe is not None else None
+                if recipe is not None and r5 is None and bool(recipe["tail_swa"]) and smoke_steps == 0 else None)
+    raw_gen = torch.Generator().manual_seed(train_seed + int(recipe["raw_seed"])) if r5 is None and recipe is not None else None
     raw_c64_all = raw_q32_all = None
     if recipe is not None and r5 is None and recipe["input_domain"] != "rec":
         raw_cache = torch.load(Path(recipe["raw_condition_cache"]), map_location="cpu", weights_only=False)
@@ -1111,7 +1115,7 @@ def train_ecore_nodino(
         if r6_zero_copy and not smoke_steps and r5_should_stop is not None and r5_should_stop():
             save_resume(step - 1)
             raise InterruptedError(f"E deadline reached before optimizer update {step}")
-        if recipe is not None:
+        if recipe is not None and r5 is None:
             from src.train.core.optim import schedule_multiplier
             lr_mult = schedule_multiplier(step, warmup_steps=int(recipe["warmup_steps"]),
                 schedule=recipe["schedule"], schedule_steps=int(recipe["schedule_steps"]),
@@ -1126,14 +1130,14 @@ def train_ecore_nodino(
             lr_mult = min_lr_ratio + (1.0 - min_lr_ratio) * 0.5 * (1.0 + math.cos(math.pi * frac))
         for pg in opt_g.param_groups:
             pg["lr"] = lr_g * lr_mult
-        if recipe is not None and r5 is not None and recipe["optimizer"] == "muon_adamw":
+        if r5 is not None and r5["optimizer"] == "muon_adamw":
             from src.train.core.optim import set_lr_multiplier
             set_lr_multiplier(opt_g, lr_mult * lr_g / float(r5_muon_control_lr))
         if opt_d is not None:
             for pg in opt_d.param_groups:
                 pg["lr"] = lr_d * lr_mult
 
-        if recipe is not None:
+        if recipe is not None and r5 is None:
             from src.train.core.optim import set_lr_multiplier, update_ema
             set_lr_multiplier(opt_g, lr_mult)
             batch = make_r4_batch(step, gen, raw_gen, 2)
@@ -1382,6 +1386,12 @@ def train_ecore_nodino(
                 "train_min": elapsed_min, "peak_vram_gb": round(vram_gb, 3),
                 "ema_weights": ema_names,
                 "resume": str(run_dir / "resume_final.pt"), "status": "TRAINED"}
+    if r5 is not None:
+        del model, opt_g, opt_d, disc, ema
+        gc.collect()
+        torch.cuda.empty_cache()
+        return {"arm": arm_name, "updates": target_steps,
+                "init_sha256": init_sha, "status": "SMOKE"}
     zs_t = tr["z"][:2].to(device).float()
     with torch.no_grad():
         id_out = ema(zs_t, tr["c_64"][:2].to(device).float(), q32_tr[:2].to(device).float(),
@@ -1431,7 +1441,8 @@ def train_ecore_nodino(
                                    "tail_swa": tail_swa.state_dict()}, tail_path)
             r4_final["tail_swa_ckpt"] = str(tail_path)
 
-    del critic, disc, model, opt_g, opt_d
+    if smoke_steps == 0:
+        del critic, disc, model, opt_g, opt_d
     gc.collect()
     torch.cuda.empty_cache()
 
@@ -1440,18 +1451,15 @@ def train_ecore_nodino(
         torch.cuda.empty_cache()
         return {"arm": arm_name, "params": num_params, "peak_vram_gb": round(vram_gb, 3), "elapsed_min": elapsed_min, "lambda_zero_max_abs": id_err}
 
-    if recipe is None:
+    if adapt_dataset:
+        q32_750, test_struct = None, None
+    else:
+        q32_750 = load_r5_test750_q32() if recipe is not None else None
+        test_struct = load_training_cache("runs/v18/cache/test750_struct_cache.pt")
+    if r5 is None and recipe is None:
         atomic_save({"ema": {key: value.detach().cpu() for key, value in ema.state_dict().items()},
                      "raw_stats": raw_stats.cpu(), "priors": {k: v.cpu() for k, v in priors.items()},
                      "step": target_steps, "params": num_params, "arch": "unet", "nodino": True}, ckpt_p)
-    if r5 is not None:
-        if adapt_cache is None:
-            q32_750 = load_r5_test750_q32()
-            test_struct = load_training_cache("runs/v18/cache/test750_struct_cache.pt")
-        else:
-            q32_750, test_struct = None, None
-    else:
-        test_struct = load_training_cache("runs/v18/cache/test750_struct_cache.pt")
     levels = (evaluate_ecore_nodino(ema, raw_stats, priors, test_struct, q32_750, tag=arm_name,
                                     levels=tuple(r4_eval_levels) if recipe is not None else (0.40, 0.60, 0.75, 1.00),
                                     device=device, output_root=output_root)

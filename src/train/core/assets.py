@@ -90,9 +90,8 @@ def load_r5_cnx_training_assets(*, core: str) -> dict:
 
 
 def load_adapt_cnx_training_assets(cache_dir: Path, *, core: str) -> dict:
-    stiefel_path = cache_dir / "cnx_stiefel_cache.pt"
-    stiefel_file = torch.load(stiefel_path, map_location="cpu", weights_only=False)
-    result = {"stiefel": {"train": stiefel_file["train"]}}
+    packed = torch.load(cache_dir / "cnx_stiefel_cache.pt", map_location="cpu", weights_only=False)
+    result = {"stiefel": {"train": packed["train"]}}
     if core == "P":
         bank = torch.load(cache_dir / "k8_cnx417_bank.pt", map_location="cpu", weights_only=False)
         result["bank"] = {key: bank[key] for key in ("norm_417_all", "sub_raw417", "core_idx_per_style")}
