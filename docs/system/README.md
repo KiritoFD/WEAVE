@@ -19,11 +19,11 @@ RGB source -> A0 encoder + Conditioning
 
 | 模块 | 参数 | 权威说明 |
 |---|---:|---|
-| E | 11.13M | [单步编辑](../model/e-core/README.md) |
-| P | 44.54M | [条件重绘/A3/CFG](../model/p-core/README.md) |
+| E | 11.13M | [单步编辑](final/01_E_CORE.md) |
+| P | 44.54M | [条件重绘/A3/CFG](final/02_P_CORE.md) |
 | A3 | 0 | P起点，不是额外模型 |
-| S10B | 10.66M | [Decoder](../model/decoder/README.md) |
-| A0 + ConvNeXt | 34.16M + 12.35M | [Encoder](../model/encoder/README.md) · [Conditioning](../model/conditioning/README.md) |
+| S10B | 10.66M | [Decoder合同](final/03_SYSTEM_AND_REPRODUCTION.md) |
+| A0 + ConvNeXt | 34.16M + 12.35M | [Encoder](../model/encoder/README.md) · [Conditioning合同](final/03_SYSTEM_AND_REPRODUCTION.md) |
 | 生成+解码 | 66.33M | E+P+S10 |
 | 完整常驻 | 112.84M | 含公共编码器 |
 
