@@ -317,14 +317,14 @@ def build_architecture() -> None:
     # Top Banner
     card(ax, 0.16, 4.74, 13.98, 0.28, fc="#F1F5F9", ec="#475569", lw=1.05, rad=0.07, zorder=3)
     ax.text(7.15, 4.88,
-            r"CLEAVE Architecture (66.33M Gen+Dec · 112.84M Components):  Filter I (Gram-Normalized $Q_{32}$ + Pre-Baked Bank)  →  Filter II (Standalone E  or  E→A3→P)  →  Filter III (S10B)",
+            r"HELIOS Hybrid-Core Architecture (66.33M Gen+Dec · 112.84M Components):  Input Filter (Conditioning)  →  Hybrid Generative Cores (1-NFE E-Core & Multi-Step P-Core)  →  Output Filter (Compact S10B)",
             ha="center", va="center", fontsize=8.0, weight="bold", color="#0F172A", zorder=4)
 
     # Left Input Column (Zero-Reference Deployment!)
     ax.text(0.73, 4.46, r"Source $x_s$ ($512^2$)", ha="center", va="bottom", fontsize=9.0, weight="bold", color="#0F172A")
     framed_image(ax, src_img, 0.17, 3.28, 1.12, 1.12, ec="#1E3A8A", lw=1.35, zorder=6)
     card(ax, 0.14, 2.86, 1.18, 0.34, fc="#EFF6FF", ec="#3B82F6", lw=0.95, rad=0.05, zorder=4)
-    ax.text(0.73, 3.03, r"$A_0$ Enc ($34.2\mathrm{M}$) $\to z_s$", ha="center", va="center", fontsize=7.2, color="#1E40AF", weight="bold", zorder=5)
+    ax.text(0.73, 3.03, r"VAE Enc ($34.2\mathrm{M}$) $\to z_s$", ha="center", va="center", fontsize=7.2, color="#1E40AF", weight="bold", zorder=5)
 
     ax.text(0.73, 2.40, r"Target ID $y_t$", ha="center", va="bottom", fontsize=8.8, weight="bold", color="#92400E")
     card(ax, 0.14, 1.18, 1.18, 1.16, fc="#FFFBEB", ec="#D97706", lw=1.25, rad=0.07, zorder=4)
@@ -333,7 +333,7 @@ def build_architecture() -> None:
     ax.text(0.73, 1.35, r"($y_t \in \{1..5\}$)", ha="center", va="center", fontsize=7.0, color="#92400E", weight="bold", zorder=5)
 
     # Filter I Pillar: Conditioning
-    stage_container(ax, 1.54, 0.76, 3.56, 3.86, r"Filter I · Conditioning (ConvNeXt-S3, 12.35M)",
+    stage_container(ax, 1.54, 0.76, 3.56, 3.86, r"Input Filter · Conditioning (ConvNeXt-S3, 12.35M)",
                     body_fc="#F8FAFC", border_col="#1E3A5F", header_fc="#1E3A5F", header_h=0.28, title_fs=8.7)
 
     m_y, m_s = 3.40, 0.72
@@ -376,14 +376,14 @@ def build_architecture() -> None:
             bbox=dict(boxstyle="round,pad=0.06", fc="white", ec="none"), zorder=14)
 
     # Filter II Pillar: Dual-Core E vs E -> A3 -> P
-    stage_container(ax, 5.26, 0.76, 5.50, 3.86, r"Filter II · Specialized Dual-Core Transport ($\mathcal{T}_{\mathrm{E}}$, $\mathcal{T}_{\mathrm{P}}$)",
+    stage_container(ax, 5.26, 0.76, 5.50, 3.86, r"Hybrid Generative Cores (1-NFE E-Core & Multi-Step P-Core)",
                     body_fc="#F8FAFC", border_col="#1E293B", header_fc="#1E293B", header_h=0.28, title_fs=8.7)
 
     # Top: E-Core Standalone High-Content Path
     card(ax, 5.42, 3.22, 4.30, 1.04, fc="#F0FDFA", ec="#0D9488", lw=1.45, rad=0.07, zorder=4)
     ax.text(7.57, 4.06, r"E-Core (1-NFE, 11.13M) — High-Content Standalone", ha="center", va="center", fontsize=8.4, weight="bold", color="#115E59", zorder=10)
     ax.text(7.57, 3.76, r"[+] Gated $64^2$ Skips ($(1-0.8\lambda)C_{64}$, exact $\lambda{=}0$ Identity)", ha="center", va="center", fontsize=7.5, weight="bold", color="#166534", zorder=10)
-    ax.text(7.57, 3.46, r"Direct Exit for $\lambda \leq 0.75$: 0 P-Core Calls (33.1 img/s @ 4090)", ha="center", va="center", fontsize=7.4, weight="bold", color="#0F766E", zorder=10)
+    ax.text(7.57, 3.46, r"Direct Exit for $\lambda \leq 0.75$: 0 P-Core Calls (12.3 img/s PyTorch / 16.4 TRT @ 3060)", ha="center", va="center", fontsize=7.0, weight="bold", color="#0F766E", zorder=10)
 
     # E -> S10B direct bypass arrow
     rounded_ortho_arrow(ax, [(9.72, 3.74), (10.92, 3.74)], col="#0D9488", lw=2.3, halo=True, hs=9.0, zorder=12)
@@ -399,13 +399,13 @@ def build_architecture() -> None:
     card(ax, 7.06, 2.16, 2.66, 0.84, fc="#EEF2FF", ec="#4338CA", lw=1.2, rad=0.07, zorder=4)
     ax.text(8.39, 2.78, r"P-Core Bottleneck ($16{\times}16$ Only)", ha="center", va="center", fontsize=7.8, weight="bold", color="#312E81", zorder=10)
     ax.text(8.39, 2.52, r"[×] Drops $64^2/32^2$ Src Skips ($Q_{32}, Y_{16}$ only)", ha="center", va="center", fontsize=7.1, weight="bold", color="#991B1B", zorder=10)
-    ax.text(8.39, 2.29, r"[+] Breaks Source-Lock (+49pp vs Chroma)", ha="center", va="center", fontsize=7.2, weight="bold", color="#166534", zorder=10)
+    ax.text(8.39, 2.29, r"[+] Breaks Source-Lock (+40.3pp vs Chroma)", ha="center", va="center", fontsize=7.2, weight="bold", color="#166534", zorder=10)
 
     # Bottom: P-Core 44.54M Redraw
     card(ax, 5.42, 0.88, 4.30, 1.04, fc="#FFF1F2", ec="#E11D48", lw=1.45, rad=0.07, zorder=4)
     ax.text(7.57, 1.70, r"P-Core (44.54M) — Specialized Painterly Redraw", ha="center", va="center", fontsize=8.4, weight="bold", color="#9F1239", zorder=10)
     ax.text(7.57, 1.40, r"6-Step DPM-2M · 4-Branch Decoupled CFG (28 P + 1 E Evals)", ha="center", va="center", fontsize=7.4, weight="bold", color="#881337", zorder=10)
-    ax.text(7.57, 1.10, r"[+] Noise-to-Data Flow + Pool C Reversed Pairs ($s{\in}[0.6,1.5]$)", ha="center", va="center", fontsize=7.3, weight="bold", color="#166534", zorder=10)
+    ax.text(7.57, 1.10, r"[+] Noise-to-Data Flow + Reversed Target Pairs ($s{\in}[0.6,1.5]$)", ha="center", va="center", fontsize=7.3, weight="bold", color="#166534", zorder=10)
 
     # Connect P-Core Bottleneck card directly down into P-Core
     rounded_ortho_arrow(ax, [(8.39, 2.16), (8.39, 1.92)], col="#4338CA", lw=1.6, hs=7.5, halo=True, zorder=12)
@@ -435,7 +435,7 @@ def build_architecture() -> None:
     )
 
     # Filter III Pillar: S10B Compact Decoder
-    stage_container(ax, 10.94, 0.76, 1.68, 3.86, r"Filter III · S10B",
+    stage_container(ax, 10.94, 0.76, 1.68, 3.86, r"Output Filter · S10B",
                     body_fc="#FFF1F2", border_col="#BE123C", header_fc="#BE123C", header_h=0.28, title_fs=8.7)
 
     ax.text(11.78, 4.14, r"$49.5\mathrm{M}\!\to\!10.66\mathrm{M}$", ha="center", va="center", fontsize=8.5, weight="bold", color="#881337", zorder=10)
@@ -453,7 +453,7 @@ def build_architecture() -> None:
     ax.text(11.78, 1.68, "Drops Natural-Texture\nOver-Restoration", ha="center", va="center", fontsize=7.0, weight="bold", color="#991B1B", zorder=10)
 
     card(ax, 11.02, 0.88, 1.52, 0.48, fc="#DCFCE7", ec="#16A34A", lw=1.0, rad=0.06, zorder=5)
-    ax.text(11.78, 1.12, "+7.3 to +12.2pp Top-1\n(3.43× Decode @ 4090)", ha="center", va="center", fontsize=6.9, weight="bold", color="#166534", zorder=10)
+    ax.text(11.78, 1.12, "+6.4 to +11.1pp Top-1\n(3.43× faster decode)", ha="center", va="center", fontsize=6.9, weight="bold", color="#166534", zorder=10)
 
     # Right Output Column (Real P8 s=1.00 + E l=0.75 contrast from fig_final_picks_v2)
     ax.text(13.52, 4.46, r"Redraw $\hat{x}_{\mathrm{P}}$ ($s{=}1.00$)", ha="center", va="bottom", fontsize=8.6, weight="bold", color="#881337", zorder=10)
@@ -463,9 +463,9 @@ def build_architecture() -> None:
     framed_image(ax, out_e_img, 12.90, 1.52, 1.24, 1.24, ec="#0D9488", lw=1.35, zorder=6)
 
     card(ax, 12.88, 0.76, 1.28, 0.66, fc="#F8FAFC", ec="#475569", lw=0.95, rad=0.05, zorder=5)
-    ax.text(13.52, 1.22, "Warm Resident Speed:", ha="center", va="center", fontsize=6.7, weight="bold", color="#0F172A", zorder=10)
-    ax.text(13.52, 1.04, "4090: E 33.1 | P 14.3/s", ha="center", va="center", fontsize=6.6, weight="bold", color="#0F766E", zorder=10)
-    ax.text(13.52, 0.87, "3060 Opt: 12.3 | 5.5/s", ha="center", va="center", fontsize=6.6, weight="bold", color="#9F1239", zorder=10)
+    ax.text(13.52, 1.22, "RTX 3060 Speed:", ha="center", va="center", fontsize=6.7, weight="bold", color="#0F172A", zorder=10)
+    ax.text(13.52, 1.04, "PyTorch: 12.3 | 5.5/s", ha="center", va="center", fontsize=6.5, weight="bold", color="#0F766E", zorder=10)
+    ax.text(13.52, 0.87, "TRT FP16: 16.4 | 6.2/s", ha="center", va="center", fontsize=6.5, weight="bold", color="#9F1239", zorder=10)
 
     rounded_ortho_arrow(ax, [(12.62, 3.16), (12.90, 3.80)], col="#BE123C", lw=1.5, halo=True, hs=8.0)
     rounded_ortho_arrow(ax, [(12.62, 2.36), (12.90, 2.14)], col="#0D9488", lw=1.5, halo=True, hs=8.0)

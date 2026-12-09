@@ -1,0 +1,146 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[UTF8,fontset=windows]{ctex}
+\usepackage{amsmath,booktabs,graphicx}
+\usetheme{default}\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\definecolor{grn}{RGB}{15,118,110}
+\setbeamercolor{structure}{fg=grn}
+\newcommand{\method}{HELIOS}
+\title{\method：面向高速艺术风格迁移的混合生成双核架构\\[2pt]\large Hybrid Efficiency--Performance Latent Inference with Orthogonalized Statistics}
+\author{匿名 ICME 投稿}\date{}
+
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+
+\begin{frame}{灵感：混合架构 CPU 的 P/E 核分工}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\includegraphics[width=\textwidth]{figures/intel_pe_core.jpg}\\[-2pt]{\tiny 图源：Intel（经 IndustrialPC 发布），原图注明仅为示意}
+\column{0.46\textwidth}
+\begin{itemize}\setlength\itemsep{6pt}
+\item \textbf{P-Core}：单线程/轻线程性能更高（>50\%）
+\item \textbf{E-Core}：给定物理约束下计算密度更高
+\item 常开能效核 + 按需性能核
+\end{itemize}
+\vspace{4pt}\alert{迁移到风格迁移：}\\
+E-Core（1-NFE，RTX~3060 上 $81.2$\,ms / TRT $61.2$\,ms）负责保结构编辑；P-Core 只在需要强重绘时启用（合计 $182.0$\,ms / TRT $160.9$\,ms）。
+\end{columns}
+\end{frame}
+
+\begin{frame}{问题：容量变大，不等于编辑变好}
+\begin{itemize}\setlength\itemsep{6pt}
+\item 自配对流从 $3.16$M 扩到 $34.19$M：无条件生成 Top-1 $36.67\%\to49.33\%$
+\item 但跨风格编辑仍被源锁定：目标 Top-1 $19.87\%\to19.47\%$，源预测 $58.4\%\to71.2\%$
+\item 匹配内容 $C=.50$：$58.04$M 共享流 $61.06\%$ \;vs\; 更小的专用 E+P $83.85\%$
+\item 剪掉 $78.5\%$ 解码器参数：相同潜变量上 Top-1 最多 $+11.07$\,pp
+\end{itemize}
+\vspace{4pt}\alert{共同失效模式：}要保几何，模型却连源风格和照片纹理一起保留了。\\
+$\Rightarrow$ 起作用的是\textbf{专用化}（P/E 分工），不是规模。
+\end{frame}
+
+\begin{frame}{思路：P/E 双核 + 三环节选择性滤除}
+\begin{center}\includegraphics[width=0.97\textwidth]{figures/fig3_prism_architecture.pdf}\end{center}
+\small \textbf{I 条件} Stiefel 极分解商 + 离线风格库\quad
+\textbf{II 传输} E $\to$ A3 $\to$ P 双核\quad
+\textbf{III 解码} 剪枝 S10B
+\end{frame}
+
+\begin{frame}{滤波器 I：切断二阶 Gram 泄漏}
+\begin{itemize}\setlength\itemsep{5pt}
+\item 中心化特征 $Z$（ConvNeXt-S3，$32\times256$）：PCA / 对角白化后线性探针仍有 $95\%$
+\item 极分解投影 $Q=\sqrt N UV^\top=(ZZ^\top/N)^{-1/2}Z$：样本协方差变为单位阵
+\item 5 类源风格 Gram 探针 $91.33\%\to\mathbf{20.67\%}$（随机水平 $20\%$），空间探针仍 $76.33\%$
+\item All750：Stiefel 比白化 Top-1 高 $+3.47/+5.60$\,pp（两个种子）
+\item 离线风格库：画派级统计，推理时不需要选参考图
+\end{itemize}
+\end{frame}
+
+\begin{frame}{滤波器 II：P/E 双核——把起点推离源，再重绘}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{为什么源会锁定：}$\tau_0\to1$ 时后验被 $z_s$ 附近的质量主导，目标支撑按 $\tau_0^2/(1-\tau_0)^2$ 指数被压制。\\[6pt]
+\begin{itemize}
+\item \textbf{E-Core}（$11.13$M，1-NFE）：保结构草稿，$\lambda\le.75$ 可独立使用
+\item A3：零参数的类别矩校准
+\item \textbf{P-Core}（$44.54$M）：去掉 $64^2/32^2$ 源跳连，四分支解耦 CFG
+\end{itemize}
+\column{0.5\textwidth}
+\textbf{固定 P 的证据（Top-1）：}
+\begin{center}\begin{tabular}{lc}\toprule 起点 & Top-1\\\midrule 源色度 & $31.73\%$\\ E 草稿 & $72.00\%$\\ E + A3 & $\mathbf{74.13\%}$\\ 错误草稿标签 & $21.87\%$\\\bottomrule\end{tabular}\end{center}
+专用 E+P $83.85\%$ vs 共享流 $61.06\%$（$C=.50$）
+\end{columns}
+\end{frame}
+
+\begin{frame}{滤波器 III：解码器不是中性渲染器}
+\begin{itemize}\setlength\itemsep{5pt}
+\item 完整 SD-VAE（$49.49$M）把风格化潜变量拉回自然纹理：Haar-HH 能量是 S10B 的 $1.78$--$2.03\times$
+\item Taylor 剪枝 $78.5\%$ $\to$ S10B（$10.66$M），L1+LPIPS 恢复
+\end{itemize}
+\begin{center}\begin{tabular}{lccc}\toprule 解码器 & $s=.85$ & $s=1.00$ & $s=1.50$\\\midrule
+完整 SD-VAE & $59.07$ & $64.00$ & $84.67$\\
+WikiArt 微调 & $62.40$ & $68.67$ & $80.93$\\
+\textbf{剪枝 S10B} & $\mathbf{65.47}$ & $\mathbf{75.07}$ & $\mathbf{92.40}$\\\bottomrule\end{tabular}\end{center}
+\small 相同潜变量，All750 Top-1 (\%)；S10B 解码还快 $3.43\times$。
+\end{frame}
+
+\begin{frame}{结果：All750 内容--风格--速度前沿}
+\begin{center}\includegraphics[width=\textwidth]{figures/fig1_cleave_pareto.pdf}\end{center}
+\small StyleGallery 内容水平（$C=.6304$）：\method{} $70.55\%$ vs $61.20\%$（$+9.35$\,pp），DINO-S 低 $.0153$；RTX~3060 吞吐约 $167\times$（TRT 约 $189\times$）。
+\end{frame}
+
+\begin{frame}{主表要点（All750，含 BSS，RTX~3060 TensorRT FP16）}
+\small\begin{center}\begin{tabular}{lcccccc}\toprule
+方法 & Ref. & Top-1 & DINO-S & DINO-C & \textbf{BSS}$\uparrow$ & ms/图\\\midrule
+Identity 原图 & -- & 20.00 & .4116 & 1.0000 & 0.0804 & 0\\
+CUT & No & 23.07 & .4185 & .8497 & 0.1123 & 400\\
+StyTr$^2$ & Yes & 50.53 & .4482 & .7215 & 0.3039 & 3040\\
+Seedream 4.5 & Yes & 48.47 & .4306 & .7565 & 0.2461 & 20000\\
+Qwen-Img-2.1T & Yes & 53.60 & .4948 & .7314 & 0.4368 & 16077\\
+StyleGallery & Yes & 61.20 & .5797 & .6304 & \underline{0.5944} & 30400\\
+StyleShot & Yes & 93.56 & .5852 & .3924 & 0.5608 & 24480\\\midrule
+E-Core $\lambda=.90$ & No & 64.27 & .5139 & .7079 & 0.5215 & \textbf{61.2}\\
+E$\to$P $s=1.00$ & No & 74.67 & .5780 & .5845 & \textbf{0.6396} & 160.9\\\bottomrule\end{tabular}\end{center}
+\normalsize \textbf{BSS} 综合平衡内容、风格相似度与目标准确率：E$\to$P（$0.6396$）居全表第一，Artist-Holdout 复核同样第一（$0.6516$ vs $0.5288$）。
+\end{frame}
+
+\begin{frame}{视觉对比}
+\begin{center}\includegraphics[width=\textwidth]{figures/fig5_qualitative.pdf}\end{center}
+\small 洛可可$\to$印象派；早期文艺复兴$\to$浮世绘。E-Core 保轮廓，P-Core 强重绘。
+\end{frame}
+
+\begin{frame}{机制对照}
+\begin{center}\includegraphics[width=0.92\textwidth]{figures/fig4_mechanism_contrasts.pdf}\end{center}
+\small (a) E 草稿与 A3 打破源锁定；(b) 专用双核优于共享流；(c) 剪枝解码器优于完整/微调解码器。
+\end{frame}
+
+\begin{frame}{泛化与扩展}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{itemize}\setlength\itemsep{4pt}\small
+\item \textbf{未见源画家}（38 位）：$s=1.00$ Top-1 $72.13\%$（错标签 $11.33\%$），领先 StyleGallery $10.24$\,pp，区间 $[6.81,13.44]$
+\item \textbf{HELIOS-One}（开放参考原型）：匹配 $C=.6304$ 时 $55.54\%$，闭集 $70.55\%$，仍有差距
+\item \textbf{中国山水}：为水墨/浅绛/青绿重训，仅作视觉案例
+\end{itemize}
+\column{0.5\textwidth}
+\includegraphics[width=\textwidth]{figures/fig4_shanshui_comparison.pdf}
+\end{columns}
+\end{frame}
+
+\begin{frame}{部署效率}
+\begin{center}\begin{tabular}{lcc}\toprule 路径 & 批大小 & ms/图\\\midrule
+3060 PyTorch E-Only & B1 / B2 & 111.8 / 81.2\\
+3060 PyTorch E$\to$P & B1 / B4 & 221.4 / 182.0\\
+3060 TRT FP16 E / P & B4 & 61.15 / 160.87\\\bottomrule\end{tabular}\end{center}
+\small 3060 通过六项完整基准质量门；编码器剪枝与单分支 CFG 未满足质量约束。
+\end{frame}
+
+\begin{frame}{结论}
+\begin{enumerate}\setlength\itemsep{8pt}
+\item 风格迁移失败，常因模型把源风格和照片纹理保留得太好，而非容量不足
+\item \method{} 借鉴 P/E 核分工：E-Core 高效保结构，P-Core 按需强重绘，并在条件、传输、解码三处滤除源信息
+\item 匹配内容下 CSD 目标 Top-1 领先 StyleGallery $9.35$\,pp，RTX~3060 延迟 $81.2$--$182.0$\,ms（TRT $61.2$--$160.9$\,ms）；结论限于闭集画派设置
+\end{enumerate}
+\end{frame}
+\end{document}
+

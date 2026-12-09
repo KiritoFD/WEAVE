@@ -2,7 +2,7 @@
 
 ## WikiArt visual comparison
 
-The main figure uses paired tasks `0461` (Rococo to Impressionism) and `0034` (Early Renaissance to Ukiyo-e) from `fig_final_picks_v2/`. Every column in a row uses the same source and target movement. The Target Ref column uses the fixed style exemplar from `docs/baseline/StyleGallery/sg750_manifest.csv` at the same task index. The CLEAVE columns use E at $\lambda=.75$ and E-to-P at $s=1.00$. The rendering code is `scripts/make_qualitative_figure.py`; it does not register or retouch image content.
+The main figure uses paired tasks `0461` (Rococo to Impressionism) and `0034` (Early Renaissance to Ukiyo-e) from `fig_final_picks_v2/`. Every column in a row uses the same source and target movement. The Target Ref column uses the fixed style exemplar from `docs/baseline/StyleGallery/sg750_manifest.csv` at the same task index. The Qwen-Image-2.1-Turbo column uses the corresponding All750 output from `docs/baseline/QwenImage21Turbo/images/`. The CLEAVE columns use E at $\lambda=.75$ and E-to-P at $s=1.00$. The rendering code is `scripts/make_qualitative_figure.py`; it does not register or retouch image content.
 
 Seedream 4.5, StyleShot, StyleGallery, and StyleID consume a test-time style reference; CLEAVE consumes the target movement label and its offline style bank. The times in the figure headings are the warm settings in Table I, not timings measured for these three individual images. The visual rows are examples, while All750 scores in Table I are aggregate results.
 

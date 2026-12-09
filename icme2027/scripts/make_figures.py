@@ -114,6 +114,14 @@ def _place_labels(figure, axes):
                                           "shrinkB": 5}, zorder=4)
 
 
+def _bss(dc: float | None, ds: float | None, t1: float | None,
+         s0: float = 0.411641, t0: float = 0.20) -> float | None:
+    if dc is None or ds is None or t1 is None:
+        return None
+    t_norm = (t1 / 100.0 - t0) / (1.0 - t0)
+    return float(-0.2 * np.log((np.exp(-5.0 * dc) + np.exp(-20.0 * (ds - s0)) + np.exp(-5.0 * t_norm)) / 3.0))
+
+
 def plot_fig1_all750_pareto() -> None:
     """All750 Pareto triptych excluding trivial near-identity E l=0.25."""
     data = json.loads(COMP_JSON.read_text(encoding="utf-8"))
@@ -123,12 +131,16 @@ def plot_fig1_all750_pareto() -> None:
         # Exclude trivial near-identity lambda=0.25 so curves stay cleanly focused on active stylization
         if p["branch"] == "E" and p["knob"] == "l025":
             continue
-        sc = p["scopes"][scope]
+        sc = dict(p["scopes"][scope])
+        # Switch reported speed to warm RTX 3060 TensorRT FP16 (B4: 61.15/160.87 ms)
+        sc["ips"] = 1000.0 / 61.15 if p["branch"] == "E" else 1000.0 / 160.87
+        sc["bss"] = _bss(sc.get("dc"), sc.get("ds"), sc.get("t1"))
         ours_raw.append({**p, **sc})
 
     baselines = []
     for p in data["baselines"]:
-        sc = p["scopes"][scope]
+        sc = dict(p["scopes"][scope])
+        sc["bss"] = _bss(sc.get("dc"), sc.get("ds"), sc.get("t1"))
         baselines.append({**p, **sc})
 
     comparison = data["comparison"][scope]
@@ -149,7 +161,7 @@ def plot_fig1_all750_pareto() -> None:
     layout = (
         ("dc", "ds", "DINO-C (Content) ↑", "DINO-S (Style) ↑", "(a) All750 Content vs. Style Similarity"),
         ("dc", "t1", "DINO-C (Content) ↑", "CSD Top-1 (%) ↑", "(b) All750 Content vs. Style Specificity"),
-        ("ips", "t1", "Throughput (img/s, log) ↑", "CSD Top-1 (%) ↑", "(c) All750 Target Accuracy vs. Speed"),
+        ("ips", "bss", "Throughput (img/s, log) ↑", "Balanced Stylization Score (BSS) ↑", "(c) All750 Quality (BSS) vs. Speed"),
     )
     core_colors = {"P": FINAL_GRN, "E": TEAL}
     env_col = "#1e293b"
@@ -160,7 +172,7 @@ def plot_fig1_all750_pareto() -> None:
         avail = [p for p in avail if p not in off_scale]
 
         disp_ours = ours_raw if panel < 2 else [
-            p for p in ours_raw if p["knob"] in ("l050", "l075", "l090", "s085", "s100", "s150")
+            p for p in ours_raw if p["knob"] in ("l050", "l075", "l090", "l100", "s085", "s100")
         ]
 
         public = [p for p in avail if p.get("literature")]
@@ -274,11 +286,21 @@ def plot_fig1_all750_pareto() -> None:
         ax.set_ylabel(ylabel, fontweight="bold")
         ax.grid(alpha=0.25, ls="--", lw=0.6)
         if panel == 2:
+            ax.axhline(0.0804, color=CRIMSON, lw=1.05, ls=(0, (5, 3)), alpha=0.78, zorder=2)
+            ax.annotate("Identity BSS 0.080", xy=(0.02, 0.0804), xycoords=("axes fraction", "data"),
+                        xytext=(4, 4), textcoords="offset points", ha="left", fontsize=7.0, color=CRIMSON)
+            sg = next(p for p in avail if p["name"] == "StyleGallery")
+            p_ips = 1000.0 / 160.87
+            ax.annotate("", xy=(p_ips, 0.618), xytext=(sg["ips"], 0.618),
+                        arrowprops={"arrowstyle": "<->", "color": FINAL_DARK, "lw": 1.25}, zorder=6)
+            ax.text(np.sqrt(sg["ips"] * p_ips), 0.625, "189×–497× Faster\n#1 BSS: 0.6396 vs. 0.5944",
+                    ha="center", va="bottom", fontsize=7.0, fontweight="bold", color=FINAL_DARK,
+                    bbox=dict(boxstyle="round,pad=0.18", fc="#ecfdf5", ec="#a7f3d0", lw=0.7), zorder=7)
             ax.set_xscale("log")
             all_x = [p[xkey] for p in avail] + [p[xkey] for p in disp_ours]
-            all_y = [p[ykey] for p in avail] + [p[ykey] for p in disp_ours]
+            all_y = [p[ykey] for p in avail] + [p[ykey] for p in disp_ours] + [0.0804]
             ax.set_xlim(*_auto_bounds(all_x, log=True, pad_lo=0.07, pad_hi=0.10))
-            ax.set_ylim(*_auto_bounds(all_y, log=False, pad_lo=0.08, pad_hi=0.16))
+            ax.set_ylim(*_auto_bounds(all_y, log=False, pad_lo=0.08, pad_hi=0.18))
         else:
             all_x = [p[xkey] for p in avail] + [p[xkey] for p in ours_raw]
             all_y = [p[ykey] for p in avail] + [p[ykey] for p in ours_raw] + ([0.4116] if panel == 0 else [20.0])
@@ -293,8 +315,8 @@ def plot_fig1_all750_pareto() -> None:
                         ha="left", va="top", annotation_clip=False)
 
     handles = [
-        Line2D([], [], color=FINAL_GRN, marker="o", lw=2.0, label="CLEAVE P (E→A3→P)"),
-        Line2D([], [], color=TEAL, marker="D", lw=2.0, label="CLEAVE E (1-NFE, λ≥0.40)"),
+        Line2D([], [], color=FINAL_GRN, marker="o", lw=2.0, label="HELIOS P (E→A3→P)"),
+        Line2D([], [], color=TEAL, marker="D", lw=2.0, label="HELIOS E (1-NFE, λ≥0.40)"),
         Line2D([], [], color=env_col, ls=(0, (4, 3)), lw=1.5, label="Joint frontier"),
         Line2D([], [], color="#64748b", ls="--", lw=1.35, label="Literature front"),
         Line2D([], [], color=BLUE, marker="s", markerfacecolor="white", lw=0, label="Online reference"),
@@ -304,7 +326,7 @@ def plot_fig1_all750_pareto() -> None:
                    fontsize=7.2, handlelength=1.7)
     axes[1].text(0.025, 0.02, "† StyleShot 745/750 · Seedream 720/750",
                  transform=axes[1].transAxes, fontsize=6.9, color="#475569")
-    axes[2].text(0.025, 0.02, "Warm RTX 4090 (ours) vs. reported baseline speeds",
+    axes[2].text(0.025, 0.02, "Warm RTX 3060 TRT FP16 (ours) vs. reported baseline speeds",
                  transform=axes[2].transAxes, fontsize=6.9, color="#475569")
     fig.subplots_adjust(left=0.048, right=0.99, top=0.96, bottom=0.16, wspace=0.25)
     _place_labels(fig, list(axes))

@@ -18,7 +18,7 @@ ROWS = (
     ("changjiang6__light_crimson", "Light Crimson · Gorge"),
     ("beiyue9__blue_green", "Blue-Green · Foliage"),
 )
-COLS = ("Photo + Ref", "StyTr²", "AesPA-Net", "StyleGallery", "CLEAVE")
+COLS = ("Photo + Ref", "StyTr²", "AesPA-Net", "StyleGallery", "HELIOS")
 
 
 def main() -> None:

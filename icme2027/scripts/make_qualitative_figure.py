@@ -37,14 +37,19 @@ def main() -> None:
         ("Seedream\n20 s", "seedream", False),
         ("StyleShot\n24.5 s", "styleshot", False),
         ("StyleGallery\n30.4 s", "stylegallery", False),
+        ("Qwen-Img-2.1T\n16.1 s", "qwen", False),
         ("StyleID\n5.04 s", "styleid", False),
-        ("CLEAVE E\n30 ms", "e_l075", True),
-        ("CLEAVE P\n70 ms", "p_s100", True),
+        ("HELIOS E\n61 ms", "e_l075", True),
+        ("HELIOS P\n161 ms", "p_s100", True),
     )
+    qwen = {
+        "0461": REPO / "docs/baseline/QwenImage21Turbo/images/Rococo__Rococo__antoine-watteau_the-delicate-musician__Impressionism.png",
+        "0034": REPO / "docs/baseline/QwenImage21Turbo/images/Early_Renaissance__Early_Renaissance__benozzo-gozzoli_madonna-and-child-1485__Ukiyo_e.png",
+    }
     with MANIFEST.open(encoding="utf-8-sig", newline="") as manifest:
         refs = list(csv.DictReader(manifest))
     fig = plt.figure(figsize=(14, 4.1), facecolor="white")
-    top = fig.add_gridspec(2, 8, left=.073, right=.995, bottom=.02, top=.91,
+    top = fig.add_gridspec(2, 9, left=.082, right=.995, bottom=.02, top=.91,
                            wspace=.018, hspace=.035)
     for r, (task, label) in enumerate(rows):
         for c, (heading, key, ours) in enumerate(cols):
@@ -53,6 +58,8 @@ def main() -> None:
             if key == "ref":
                 ref = refs[int(task)]
                 path = REPO / "datasets/distinct5_512/train" / ref["target_style"] / Path(ref["style_paths"]).name
+            elif key == "qwen":
+                path = qwen[task]
             tile(ax, path, ours=ours)
             if r == 0:
                 ax.set_title(heading, fontsize=13, fontweight="bold", pad=6,
@@ -61,7 +68,8 @@ def main() -> None:
                 ax.set_ylabel(label, fontsize=11, fontweight="bold", labelpad=5)
     OUT.mkdir(exist_ok=True)
     for ext in ("pdf", "png", "svg"):
-        fig.savefig(OUT / f"fig5_qualitative.{ext}", dpi=300 if ext == "png" else None)
+        fig.savefig(OUT / f"fig5_qualitative.{ext}", dpi=300 if ext == "png" else None,
+                    bbox_inches="tight", pad_inches=0.05)
     plt.close(fig)
 
 
