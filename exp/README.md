@@ -1,8 +1,10 @@
 # exp/ — 活跃实验入口与历史谱系
 
+先读[实验结论总览](../docs/exp/EXPERIMENT_OVERVIEW.md)掌握当前生产基线、代表性发现和未完成项；本页索引代码谱系，[完整实验台账](../docs/exp/EXPERIMENT_LEDGER.md)记录按科学问题整理的详细证据。实验状态以对应 run manifest、结果文件和更晚的进度记录为准。
+
 > **仓库规范**：`exp/` 仅存放模块化实验代码（均以 `python -m exp.<pkg>.<mod>` 从仓库根运行，统一经 `paths.py` / 相对路径寻址，通过 `tests/test_no_absolute_paths.py` 防硬编码护栏校验）。运行时权重、缓存与评测输出一律写入 `runs/`（gitignore 隔离），跨代统一指标汇总于 [`docs/performance/`](../docs/performance/)。
 
-当前权威说明按 [组件文档](../docs/README.md) 导航；本页用于找源码及其证据，**模块存在不代表已执行或有效**。代码重构、目录探查、验证与提交记录统一维护在 [仓库维护计划](../docs/system/maintenance/PLAN.md)。
+当前权威说明按 [组件文档](../docs/README.md) 导航；研究结论先看[实验总览](../docs/exp/EXPERIMENT_OVERVIEW.md)，详细证据见[实验台账](../docs/exp/EXPERIMENT_LEDGER.md)。本页用于找源码及其证据，**模块存在不代表已执行或有效**。代码重构、目录探查、验证与提交记录统一维护在 [仓库维护计划](../docs/system/maintenance/PLAN.md)。
 
 ## 当前配方实验与只读运维
 

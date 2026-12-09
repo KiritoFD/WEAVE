@@ -2,9 +2,11 @@
 
 > **R6.3状态更正（2026-12-08）**：计划文件含2026-12-04 22:19历史执行增补；该记录所链接的结果报告与raw尚未在当前checkout独立核验，以下“计划”表示未完成本次独立验收，不表示完全没有历史运行记录。当前消融状态见[消融进度](../ablation/progress.md)。
 
+> **先读摘要：** 当前采用结论、主要正/负结果、未验收线和文档路径见[实验总括与索引](EXPERIMENT_OVERVIEW.md)。本页是科学问题详细台账，不是实时运行面板。
+
 本台账按照研究问题而非迭代编号组织，并将版本号保留为实验标识。每个阶段只摘要最能改变方法判断的实验。指标不能跨协议直接排序。早期报告的 all-750、600/150、Quick200、V9 双域 60 任务，以及后期 Test750 的 Cross600 / Same150 是不同口径。
 
-机器索引 [experiment_index.json](data/experiment_index.json) 为同一组条目的筛选入口。历史证据优先看相应原报告或逐任务结果，当前系统身份与生产配方以 [整体报告](../system/OVERALL_REPORT.md) 和 [训练配方交接](../system/final/README.md) 为准。版本综述中的结论不覆盖训练 manifest、实际 checkpoint 和评测原始行。
+本页的机器索引 [experiment_index.json](data/experiment_index.json) 只涵盖20项代表性研究，供筛选导航，不是完整运行清册。历史证据优先看原报告或逐任务结果，当前系统身份与配方以 [整体报告](../system/OVERALL_REPORT.md) 和 [训练配方交接](../system/final/README.md) 为准。版本综述不覆盖训练 manifest、checkpoint 和评测原始行。
 
 ## 证据和状态约定
 

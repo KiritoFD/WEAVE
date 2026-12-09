@@ -11,7 +11,7 @@
 | 模型组件与权重合同 | [model/](model/README.md) |
 | 方法、损失与理论边界 | [method/](method/README.md) · [theory/](theory/README.md) |
 | 现行系统与训练配方 | [system/](system/README.md) |
-| 实验总账、负结果与最佳配方 | [exp/](exp/EXPERIMENT_LEDGER.md) |
+| 实验记录总括、阶段状态与索引 | [总括索引](exp/EXPERIMENT_OVERVIEW.md) · [完整问题台账](exp/EXPERIMENT_LEDGER.md) · [逐实验负结果](exp/negative-results/NEGATIVE_RESULTS.md) |
 | 正在执行的 A/B/C 消融 | [ablation/](ablation/plan.md) · [进度](ablation/progress.md) · [结论](ablation/conclusions.md) |
 | 性能台账与 Pareto | [performance/](performance/README.md) |
 | 复现、资产与部署 | [reproduction/](reproduction/README.md) · [engineering/](engineering/README.md) |
@@ -20,7 +20,7 @@
 ## 状态分层
 
 - **冻结生产基线**：V35 Final，E-Core 11.13M、P-Core 44.54M、S10B 10.66M；详细合同见 [system/final/](system/final/README.md)。
-- **活跃研究**：A1–A5 冻结权重矩阵已验收；B1/B2 三 seed 与 P/C 仍在推进，见 [消融进度](ablation/progress.md)。
+- **最近记录的研究状态**：A1–A5 固定权重矩阵已验收；B/C及多 seed 仍有未完成项。状态以 [消融进度](ablation/progress.md) 顶部时间戳为准，不把历史队列记录当成实时运行。
 - **历史记录**：R6.1/R6.3、V8–V35、R3 审查和旧 PRISM 材料只用于追溯，不覆盖当前结论。
 
 ## 协议
