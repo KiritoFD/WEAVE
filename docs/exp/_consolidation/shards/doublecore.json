@@ -1,0 +1,692 @@
+{
+  "topic": "dual_core_A3_PoolC",
+  "scope_note": "Covers frozen E/A3/P route, paired source/target and wrong-label controls, P1/P7/P8/P9 system evidence, P3/P4 Pool C factors, and same-contract unified-backbone comparison. Does not duplicate the underlying E/P training recipes, Q32 mechanism, or decoder family records; refer to their IDs and sources.",
+  "sources": [
+    {
+      "path": "exp/v35_final/p0_p2_evals.py",
+      "lines": "P1_ARM_SPECS; run_p1",
+      "level": "source_code",
+      "note": "P1 is an inference intervention: frozen C2 P; seven startpoint/label arms at s=.85,1.00; common task list, generated epsilon, cached drafts."
+    },
+    {
+      "path": "exp/v35_final/p5_p8_finalize.py",
+      "lines": "run_p7; run_p8",
+      "level": "source_code",
+      "note": "P7 E-only/P-only/full E+P construction and final P8 lock/measurement."
+    },
+    {
+      "path": "exp/v35_final/p3_p4_retrain.py",
+      "lines": "run_p3; run_p4",
+      "level": "source_code",
+      "note": "P3 Q0 reuses C2; Q1/Q2/Q3 train at SEED_V35+0; P4 Stiefel/whiten pair at SEED_V35+999."
+    },
+    {
+      "path": "exp/v35_final/common.py",
+      "lines": "646-720",
+      "level": "source_code",
+      "note": "44M ablation config, seed, updates, content-mode and Pool C mode; training data implementation."
+    },
+    {
+      "path": "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+      "lines": "18-25, 41, 61-69, 100-114",
+      "level": "canonical_contract",
+      "note": "E-only and E→A3→P route, parameter-accounting boundary, Pool C/Y16 source distinction, A3 algorithm and actual solver call count."
+    },
+    {
+      "path": "docs/system/final/02_P_CORE.md",
+      "lines": "47-57, 186-199",
+      "level": "canonical_training_contract",
+      "note": "109 self/19 Pool C per effective batch 128, exact 14.84375%, real endpoint vs synthetic Y16, P3/P4 seed limits."
+    },
+    {
+      "path": "runs/v35_final/p1_ecore_report.json",
+      "level": "machine_summary",
+      "note": "Seven P1 arms at s085/s100 and source-cluster paired results; original loose JSON is present in 10,092,282-byte p1_p8_p9_eval.tar.gz, archive member paths preserve each measured eval.json."
+    },
+    {
+      "path": "runs/v35_final/p7_biglittle_report.json",
+      "level": "machine_summary",
+      "note": "P7 E-only, P-only and complete E+P Cross600 rows; report source is represented in 175106-row evidence register, but loose report is absent from local runs/v35_final checkout."
+    },
+    {
+      "path": "runs/v35_final/p8_final_report.json",
+      "level": "machine_summary",
+      "note": "Production E/P checkpoint identity, 3500-step C2 EMA, final schedule, P3/P4 matched-C summaries, holdout and 4090 end-to-end profile; present in checkout."
+    },
+    {
+      "path": "runs/v35_final/p9_paper_audit_report.json",
+      "level": "machine_summary",
+      "note": "P9a dense P workpoints/handoff latent RMSE, P9c P-only controls, P9e Unified58M shared baseline and paired CIs; present in checkout."
+    },
+    {
+      "path": "runs/v35_final/recovered_4090_20261206/p1_p8_p9_eval.tar.gz",
+      "level": "raw_task_rows_archive",
+      "note": "Contains 42 eval.json members (10MB compressed), including all 14 P1 arm/strength rows; all have identical 750 ordered task IDs: 600 Cross600 +150 Same150. The archive is retained and is not to be extracted into the run tree."
+    },
+    {
+      "path": "docs/exp/WEAVE_EXPERIMENTS_20261209.csv",
+      "level": "derived_source_pointer_index",
+      "note": "The p1/p3/p4/p7/p8/p9 aggregate JSON source pointers and metrics. P1/P7/P3/P4 reports remain recoverable from this extract even though those loose JSON files are absent locally."
+    },
+    {
+      "path": "docs/ablation/conclusions.md",
+      "lines": "historical V35 startpoint/capacity section",
+      "level": "canonical_summary_and_source_index",
+      "note": "Merged historical P1/C2/equal-content/B3 evidence and protocol limits; B3 task summary and source register remain primary for their respective records.",
+      "sections": "Historical P1, equal-content P8/P9c, B3 and system comparison evidence; current summary report."
+    },
+    {
+      "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/b3_measurements.md",
+      "lines": "1-31",
+      "level": "task_summary_and_ci",
+      "note": "Eight-cell capacity-by-startpoint comparison, same P8 scheduler and 150-source paired cluster bootstrap."
+    },
+    {
+      "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+      "lines": "56-68, 195-199",
+      "level": "canonical_decision_summary",
+      "note": "P1/P3/P4/P7/P8/P9 evidence, decisions and limits."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "V35-P1-FROZENP-STARTPOINT-2X2",
+      "question": "Under a fixed 44.54M P and shared noise/schedule, what changes when replacing raw source latent with analytic chroma alignment, E draft, E+A3, or wrong E/P labels?",
+      "parent_control": "P1_A0_src at same P checkpoint, task IDs, s, schedule and epsilon; P1_A1_src_chroma isolates analytic chroma start; P1_A2_ecore adds learned E draft; P1_A3_ecore_a3 adds analytic A3; P1_A4/5/6 form wrong-P/wrong-draft 2x2.",
+      "change": "Zero-training 7-arm intervention of frozen C2 44M P; P1_A4 is correct E+A3 draft with deliberately wrong P target, A5 is wrong E+A3 draft with correct P target, A6 both wrong. A4/A5 names were corrected against source code after paper rows were swapped.",
+      "status": "completed_measured",
+      "runs": [
+        {
+          "run_id": "P1-inference-intervention",
+          "core": "frozen 44.54M P; upstream E checkpoint frozen",
+          "seed": null,
+          "training": false,
+          "step": null,
+          "initialization": null,
+          "notes": "No new model training; P identity is C2_44m_q32 EMA step 3500 inherited from P8. E generated startpoints are a separate frozen checkpoint path; exact checkpoint is in P0/P8 machine evidence, not persisted in every extracted aggregate row."
+        }
+      ],
+      "checkpoints": [
+        {
+          "run_id": "P1-inference-intervention",
+          "path": "runs/v34_frontier/stage_c/C2_44m_q32/C2_44m_q32_final.pt",
+          "weight_type": "EMA",
+          "step": 3500,
+          "full_resume": false,
+          "relationship": "frozen P for every P1 arm; source task rows are archived in p1_p8_p9_eval.tar.gz"
+        }
+      ],
+      "eval_points": [
+        {
+          "eval_id": "P1-A0-s100",
+          "arm": "P1_A0_src_s100",
+          "protocol": "Test750 P1 same ordered tasks; Cross600 primary + Same150 control",
+          "n": 750,
+          "cross_n": 600,
+          "same_n": 150,
+          "strength": 1.0,
+          "metrics": {
+            "dino_c": 0.7848,
+            "dino_s": 0.4646,
+            "csd_top1": 0.1017,
+            "lpips": 0.2563
+          },
+          "raw_pointer": "runs/v35_final/measured/P1_A0_src_s100/eval.json inside recovered tar"
+        },
+        {
+          "eval_id": "P1-A1-s100",
+          "arm": "P1_A1_src_chroma_s100",
+          "protocol": "same P1 task/strength contract",
+          "n": 750,
+          "cross_n": 600,
+          "same_n": 150,
+          "strength": 1.0,
+          "metrics": {
+            "dino_c": 0.7555,
+            "dino_s": 0.4696,
+            "csd_top1": 0.1717,
+            "lpips": 0.3837
+          },
+          "raw_pointer": "runs/v35_final/measured/P1_A1_src_chroma_s100/eval.json inside recovered tar"
+        },
+        {
+          "eval_id": "P1-A2-s100",
+          "arm": "P1_A2_ecore_s100",
+          "protocol": "same P1 task/strength contract",
+          "n": 750,
+          "cross_n": 600,
+          "same_n": 150,
+          "strength": 1.0,
+          "metrics": {
+            "dino_c": 0.5522,
+            "dino_s": 0.5485,
+            "csd_top1": 0.6617,
+            "lpips": 0.5744
+          },
+          "same150_csd_top1": 0.9533,
+          "raw_pointer": "runs/v35_final/measured/P1_A2_ecore_s100/eval.json inside recovered tar"
+        },
+        {
+          "eval_id": "P1-A3-s100",
+          "arm": "P1_A3_ecore_a3_s100",
+          "protocol": "same P1 task/strength contract",
+          "n": 750,
+          "cross_n": 600,
+          "same_n": 150,
+          "strength": 1.0,
+          "metrics": {
+            "dino_c": 0.5628,
+            "dino_s": 0.557,
+            "csd_top1": 0.69,
+            "lpips": 0.5894
+          },
+          "same150_csd_top1": 0.9467,
+          "raw_pointer": "runs/v35_final/measured/P1_A3_ecore_a3_s100/eval.json inside recovered tar"
+        },
+        {
+          "eval_id": "P1-A4-s100",
+          "arm": "P1_A4_td_wp_s100",
+          "protocol": "same task/strength; correct E+A3, wrong P target",
+          "n": 750,
+          "cross_n": 600,
+          "same_n": 150,
+          "metrics": {
+            "dino_c": 0.5741,
+            "dino_s": 0.5395,
+            "csd_top1": 0.53,
+            "lpips": 0.5836
+          },
+          "raw_pointer": "runs/v35_final/measured/P1_A4_td_wp_s100/eval.json inside recovered tar"
+        },
+        {
+          "eval_id": "P1-A5-s100",
+          "arm": "P1_A5_wd_tp_s100",
+          "protocol": "same task/strength; wrong E+A3 draft, correct P target",
+          "n": 750,
+          "cross_n": 600,
+          "same_n": 150,
+          "metrics": {
+            "dino_c": 0.5813,
+            "dino_s": 0.5085,
+            "csd_top1": 0.0367,
+            "lpips": 0.5791
+          },
+          "raw_pointer": "runs/v35_final/measured/P1_A5_wd_tp_s100/eval.json inside recovered tar"
+        },
+        {
+          "eval_id": "P1-A6-s100",
+          "arm": "P1_A6_wd_wp_s100",
+          "protocol": "same task/strength; wrong draft and P target",
+          "n": 750,
+          "cross_n": 600,
+          "same_n": 150,
+          "metrics": {
+            "dino_c": 0.5644,
+            "dino_s": 0.4771,
+            "csd_top1": 0.0217,
+            "lpips": 0.5896
+          },
+          "raw_pointer": "runs/v35_final/measured/P1_A6_wd_wp_s100/eval.json inside recovered tar"
+        }
+      ],
+      "conclusions": [
+        "At s=1, E draft versus analytic chroma start is +49.00 pp CSD Top-1 (66.17% vs17.17%) with DINO-C -0.2033 and LPIPS +0.1906; this large classifier effect has substantial content/perceptual change and is not matched-content dominance.",
+        "Adding A3 to the E draft changes Top-1 +2.83 pp (69.00 vs66.17), DINO-S +.0085, DINO-C +.0106, LPIPS +.0150; paired source CI for Top-1 in report summary is +.67 to +5.00 pp and for S +.0066 to +.0104. This identifies A3 as a smaller, startpoint-dependent correction.",
+        "The wrong-draft/wrong-P factorial shows both label routes matter and interact; at s=1 correct P with wrong draft is 3.67%, correct draft with wrong P is 53.00%, both wrong 2.17%. These do not add as independent effects."
+      ],
+      "evidence": [
+        "exp/v35_final/p0_p2_evals.py::P1_ARM_SPECS/run_p1",
+        "runs/v35_final/p1_ecore_report.json#/arms/P1_A3_ecore_a3/s100",
+        "runs/v35_final/recovered_4090_20261206/p1_p8_p9_eval.tar.gz::runs/v35_final/measured/P1_*_s100/eval.json",
+        "docs/system/final/04_EVIDENCE_AND_TUNING.md#P1",
+        "docs/ablation/conclusions.md#historical-v35-startpoint-capacity"
+      ],
+      "gaps": [
+        "P1 report and raw measured members do not persist on loose `runs/v35_final` in the current tree; they exist as recoverable members inside the retained tar and are mirrored by register source pointers.",
+        "P1 source rows have CSD scores but no persisted human perceptual judgment; conclusions stay metric-bound.",
+        "The E checkpoint hash/training seed are not bound in each P1 raw arm metadata in the recovered tar; use P8/E manifest as upstream identity and keep run-level lineage partial if not found."
+      ]
+    },
+    {
+      "experiment_id": "V35-P7-BIGLITTLE-SYSTEM-NECESSITY",
+      "question": "Under the P8 selected schedule and test suite, what system outputs result from E-only, P-only on analytic chroma-aligned raw latent, and E→A3→P?",
+      "parent_control": "P7 E-only sweep and P-only/full E+P are matched in frozen task suite, evaluator and selected P/E weights; component role comparison, not equal-operation or matched-C experiment.",
+      "change": "Compare E-only one model call, P-only using chroma-aligned raw source startpoint, and complete E+A3 draft→P redraw; P-only P is still the same trained P, but does not receive the target-directed E draft.",
+      "status": "completed_measured",
+      "runs": [
+        {
+          "run_id": "P7-frozen-system-intervention",
+          "core": "selected E EMA; selected C2 P EMA step3500",
+          "seed": null,
+          "training": false,
+          "updates": 0,
+          "schedule_source": "P6 final schedule; P8 uses six nominal solver steps",
+          "notes": "P7 was inference-only; do not count E/P separate outputs as different trained seeds.",
+          "activity_type": "inference_measurement_only"
+        }
+      ],
+      "checkpoints": [
+        {
+          "run_id": "P7-frozen-system-intervention",
+          "path": "runs/v32_nodino/ecore/ECore_NoDINO/ECore_NoDINO_final.pt",
+          "weight_type": "EMA",
+          "step": 2800,
+          "full_resume": false,
+          "role": "E-only/draft"
+        },
+        {
+          "run_id": "P7-frozen-system-intervention",
+          "path": "runs/v34_frontier/stage_c/C2_44m_q32/C2_44m_q32_final.pt",
+          "weight_type": "EMA",
+          "step": 3500,
+          "full_resume": false,
+          "role": "P-only and full E/P"
+        }
+      ],
+      "eval_points": [
+        {
+          "eval_id": "P7-Eonly-l075",
+          "protocol": "Test750 Cross600 + Same150; E only, 1 E evaluation",
+          "strength": 0.75,
+          "n": 750,
+          "cross_n": 600,
+          "same_n": 150,
+          "metrics": {
+            "dino_c": 0.7204,
+            "dino_s": 0.4671,
+            "csd_top1": 0.4533,
+            "lpips": 0.4734
+          }
+        },
+        {
+          "eval_id": "P7-Ponly-chroma-s100",
+          "protocol": "Test750; same P6 schedule; raw source with analytic chroma startpoint, no E",
+          "strength": 1.0,
+          "n": 750,
+          "cross_n": 600,
+          "same_n": 150,
+          "metrics": {
+            "dino_c": 0.7137,
+            "dino_s": 0.4837,
+            "csd_top1": 0.2067,
+            "lpips": 0.413
+          }
+        },
+        {
+          "eval_id": "P7-full-EP-s100",
+          "protocol": "Test750; E→A3→P with final P6 schedule",
+          "strength": 1.0,
+          "n": 750,
+          "cross_n": 600,
+          "same_n": 150,
+          "metrics": {
+            "dino_c": 0.5502,
+            "dino_s": 0.5597,
+            "csd_top1": 0.6967,
+            "lpips": 0.596
+          }
+        },
+        {
+          "eval_id": "P8-prod-s150",
+          "protocol": "Production P8 Test750; Cross600/Same150 split; nominal solver steps6, actual 7 four-branch batches =28 P conditional-equivalent evaluations plus 1 E",
+          "strength": 1.5,
+          "n": 750,
+          "cross_n": 600,
+          "same_n": 150,
+          "metrics": {
+            "dino_c": 0.3435,
+            "dino_s": 0.5919,
+            "csd_top1": 0.9117,
+            "lpips": 0.7233
+          },
+          "same150_csd_top1": 0.9733
+        }
+      ],
+      "conclusions": [
+        "The trained E/P system has two quality/compute routes: E-only (one E evaluation, no P) preserves more content at lower strength; full E→A3→P achieves stronger style at increased content/perceptual change and substantially more P computation.",
+        "At s=1, full system versus P-only chroma start is +49.0 pp Top-1, but DINO-C is -0.1635 and LPIPS +0.183; this is the contribution of replacing the P-only start route in the measured system, not an isolated ‘E network always wins’ theorem.",
+        "Production s=1.5 reaches 91.17% Cross600 Top-1, while DINO-C=.3435 and LPIPS=.7233; style rate alone must not stand for overall quality."
+      ],
+      "evidence": [
+        "runs/v35_final/p7_biglittle_report.json#/e_only",
+        "#/p_only_src_chroma",
+        "#/cleave_ep",
+        "runs/v35_final/p8_final_report.json#/test750_levels/s150",
+        "runs/v35_final/p8_final_report.json#/perf_4090",
+        "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md#routes",
+        "docs/system/final/04_EVIDENCE_AND_TUNING.md#P7-P8"
+      ],
+      "gaps": [
+        "P7 aggregate report is recoverable in the source pointer inventory, but is absent as a loose JSON file in the current run tree; individual P7 eval.json exports are not in the 42-member recovered tar. Retain aggregate-only evidence for P7.",
+        "The 4090 report is cached as historical inference measurement; do not claim a fresh service measurement. Measured full E2E is 30.2 ms/img batch1 and 69.82 ms/img batch16, cold-start RGB→RGB; at B16 memory 6.52 GiB, 14.3 img/s. Not directly comparable to external batch/latency numbers."
+      ]
+    },
+    {
+      "experiment_id": "V35-P3-P4-POOLC-STIEFEL-FACTORIAL",
+      "question": "Does the selected Stiefel Q32 representation and 15% real-target Pool C recipe retain its position versus whitening/PCA32 and 0%-PoolC self-match, and is the representation comparison direction reproduced on a second training seed?",
+      "parent_control": "P3 Q0 is the already selected C2 checkpoint (seed 20261334); P3 Q1/Q2/Q3 train with SEED_V35=20261135. P4 R0/R1 use common seed_offset 999 => 20262134 and both retain 15% Pool C.",
+      "change": "P3 changes content projection for Q1/Q2 and Pool C rate for Q3; P4 changes Stiefel vs channel whitening with shared second seed, each 15% Pool C. These axes are not jointly randomized in a fully matched seed factorial.",
+      "status": "completed_measured",
+      "runs": [
+        {
+          "run_id": "P3-Q0",
+          "core": "44.540532M P",
+          "seed": 20261334,
+          "steps": 3500,
+          "pool_c_mode": "15pct",
+          "source": "selected C2 reused; not newly retrained"
+        },
+        {
+          "run_id": "P3-Q1",
+          "core": "44.540532M P",
+          "seed": 20261135,
+          "steps": 3500,
+          "content_mode": "whiten32",
+          "pool_c_mode": "15pct",
+          "train_min": 41.61,
+          "peak_vram_gb": 18.958
+        },
+        {
+          "run_id": "P3-Q2",
+          "core": "44.540532M P",
+          "seed": 20261135,
+          "steps": 3500,
+          "content_mode": "pca32",
+          "pool_c_mode": "15pct",
+          "train_min": 41.53,
+          "peak_vram_gb": 18.95
+        },
+        {
+          "run_id": "P3-Q3",
+          "core": "44.540532M P",
+          "seed": 20261135,
+          "steps": 3500,
+          "content_mode": "stiefel",
+          "pool_c_mode": "0pct_self_match",
+          "train_min": 41.56,
+          "peak_vram_gb": 18.951
+        },
+        {
+          "run_id": "P4-R0",
+          "core": "44.540532M P",
+          "seed": 20262134,
+          "steps": 3500,
+          "content_mode": "stiefel",
+          "pool_c_mode": "15pct",
+          "train_min": 41.52,
+          "peak_vram_gb": 18.951
+        },
+        {
+          "run_id": "P4-R1",
+          "core": "44.540532M P",
+          "seed": 20262134,
+          "steps": 3500,
+          "content_mode": "whiten32",
+          "pool_c_mode": "15pct",
+          "train_min": 41.54,
+          "peak_vram_gb": 18.951
+        }
+      ],
+      "checkpoints": [
+        {
+          "run_id": "P3-Q0",
+          "path": "runs/v34_frontier/stage_c/C2_44m_q32/C2_44m_q32_final.pt",
+          "weight_type": "EMA",
+          "step": 3500,
+          "full_resume": false
+        },
+        {
+          "run_id": "P3-Q3",
+          "path": "runs/v35_final/p3/P3_Q3_stiefel_nopc/P3_Q3_stiefel_nopc_final.pt",
+          "weight_type": "EMA",
+          "step": 3500,
+          "full_resume": false
+        },
+        {
+          "run_id": "P3-Q1/P3-Q2/P4-R0/P4-R1",
+          "path": null,
+          "weight_type": "final weights used by reports",
+          "full_resume": null,
+          "notes": "Checkpoint paths recorded in reports and inventory, but files/report manifests not all in loose current v35_final tree; do not claim local weight recoverability without checking actual path."
+        }
+      ],
+      "eval_points": [
+        {
+          "eval_id": "P3-matched-C",
+          "raw_pointers": [
+            "runs/v35_final/p8_final_report.json#/p3_matched_c_summary",
+            "runs/v35_final/p8_final_report.json#/p4_matched_c_summary"
+          ],
+          "protocol": "Test750 five-style; report matched-C interpolation, source-cluster CI only",
+          "c_grid": [
+            0.5,
+            0.61,
+            0.7
+          ],
+          "matched_c_dino_s": {
+            "Q0_stiefel_poolc": [
+              0.5708,
+              0.5388,
+              0.501
+            ],
+            "Q1_whiten_poolc": [
+              0.566,
+              0.5355,
+              0.5013
+            ],
+            "Q2_pca32_poolc": [
+              0.5593,
+              0.5328,
+              0.5013
+            ],
+            "Q3_stiefel_nopc": [
+              0.5698,
+              0.5395,
+              0.5023
+            ]
+          },
+          "status_note": "s=.70 nearly no Stiefel-vs-whiten style difference; matched-C aggregate report only."
+        },
+        {
+          "eval_id": "P3-s100",
+          "protocol": "Test750; fixed schedule point, Cross600 primary",
+          "metrics": {
+            "Q0": {
+              "dino_c": 0.5628,
+              "dino_s": 0.557,
+              "csd_top1": 0.69,
+              "lpips": 0.5894
+            },
+            "Q1": {
+              "dino_c": 0.5927,
+              "dino_s": 0.5417,
+              "csd_top1": 0.6417,
+              "lpips": 0.5805
+            },
+            "Q2": {
+              "dino_c": 0.596,
+              "dino_s": 0.5374,
+              "csd_top1": 0.63,
+              "lpips": 0.5797
+            }
+          },
+          "source": "docs/system/final/04_EVIDENCE_AND_TUNING.md#P3"
+        },
+        {
+          "eval_id": "P3-PoolC-s125-s150",
+          "protocol": "Test750, fixed Stiefel representation; source-cluster paired CI for Top-1 at s125",
+          "metrics": {
+            "s125_top1_15pct": 0.8083,
+            "s125_top1_0pct": 0.7817,
+            "s150_top1_15pct": 0.9183,
+            "s150_top1_0pct": 0.8883,
+            "same150_s150_15pct": 0.98,
+            "same150_s150_0pct": 0.94
+          },
+          "delta_s125_pp": 2.67,
+          "source_ci_s125_pp": [
+            0.5,
+            4.83
+          ],
+          "seed_confounding": "P3 Q0 reused C2 seed=20261334; Q3 new seed=20261135. Source-bootstrap CI does not capture this training-seed difference."
+        },
+        {
+          "eval_id": "P4-Stiefel-vs-Whiten",
+          "protocol": "Test750, P4 both seed20262134 and both PoolC15; s=.85/1.00/1.25 paired source CI",
+          "top1_delta_stiefel_minus_whiten_pp": {
+            "s085": 2.33,
+            "s100": 6.67,
+            "s125": 5.17
+          },
+          "confidence_intervals": "report states source-cluster 95% CI excludes zero at each; direct pointer /paired_ci/R0_minus_R1_s* in p4_seed2_report.json; raw interval values unavailable from current condensed summary."
+        }
+      ],
+      "conclusions": [
+        "P3/P4 support Stiefel over whitening in a second same-seed representation comparison, but this does not cleanly identify Pool C because P3 0% vs15% arms differ in seed.",
+        "15% Pool C is retained in production based on high-strength gains in P3 source-cluster evidence; the reported CI is task-source uncertainty only and not a training-seed CI. Neighboring 5/10/20% levels were not tested.",
+        "Pool C is real target endpoint supervision (`z_real`, `real_idx` condition) mixed with self-pairs, but its Y16 structural condition originates from reverse teacher synthesis. Do not describe the entire pair as raw-pixel-aligned real source-target supervision."
+      ],
+      "evidence": [
+        "exp/v35_final/p3_p4_retrain.py::run_p3/run_p4",
+        "exp/v35_final/common.py::train_44m_ablation",
+        "runs/v35_final/p8_final_report.json#/p3_matched_c_summary",
+        "runs/v35_final/p8_final_report.json#/p4_matched_c_summary",
+        "runs/v35_final/p3_stiefel_poolc_report.json#/paired_ci",
+        "runs/v35_final/p4_seed2_report.json#/paired_ci",
+        "docs/system/final/02_P_CORE.md#Pool-C",
+        "docs/system/final/04_EVIDENCE_AND_TUNING.md#P3-P4",
+        "docs/exp/WEAVE_EXPERIMENTS_20261209.csv#source_json=v35_final/p3_stiefel_poolc_report.json"
+      ],
+      "gaps": [
+        "P3/P4 loose full reports are absent locally; JSON aggregate pointer rows remain in evidence register and P8 carries matched-C summaries. Several trained checkpoints were either cleaned before this objective or not included in current local inventory; rerun/read-only restoration is forbidden for frozen V35 scope.",
+        "P3-Q0 vs P3-Q3 is not a matched-seed Pool C factorial; observed +2.67pp s125 CI is not seed-general.",
+        "No 5/10/20% Pool C dose curve; no P3/P4 seed-variance estimate.",
+        "Source-cluster interval values for P3 Q0-Q3 paired comparisons are missing from normalized row data; cite aggregate report pointer and do not fabricate interval endpoints."
+      ]
+    },
+    {
+      "experiment_id": "V35-P9-HIGHCONTENT-AND-SHARED-BACKBONE",
+      "question": "Does the distinct E-only high-content route, P-only route or a larger shared one-network model reproduce the measured E→A3→P system at equal content, and is there a smooth handoff?",
+      "parent_control": "P8 locked production route; P9 raw task rows and P9 report aggregates, same Test750 Cross600/Same150 family. P9b decoder swaps and P9d holdout excluded from this dual-core conclusion.",
+      "change": "P9 adds dense high-content P strength evaluation, P-only raw/chroma/A3 start controls, one Unified58M scratch-trained backbone and adjacent-latent continuity diagnostics. It does not modify Production weights.",
+      "status": "completed_measured_with_boundary",
+      "runs": [
+        {
+          "run_id": "P9-Unified58M",
+          "core": "58.035444M shared PCore-like model",
+          "steps": 3500,
+          "optimizer": "see P3 shared trainer contract; exact P9 full training config pointer is summarized in report",
+          "train_min": 46.73,
+          "peak_vram_gb": 19.374,
+          "pool_c_mode": "15pct",
+          "content_mode": "stiefel",
+          "candidate_ckpt": "runs/v35_final/p9/P9_Unified58M/P9_Unified58M_final.pt",
+          "notes": "Training seed inferred as shared SEED_V35+offset from report cfg and common trainer; verify if importer supports; store as report-derived rather than independent raw run artifact. Seed is report-derived; do not use as a verified identity key. Set seed to unknown in normalized identity: 20261135 was report-derived from common SEED_V35+offset, not primary resolved run manifest.",
+          "seed_report_inference": 20261135,
+          "seed": null,
+          "seed_status": "inferred from shared trainer SEED_V35+offset, not a resolved run manifest",
+          "reported_seed_inference": null
+        }
+      ],
+      "checkpoints": [
+        {
+          "run_id": "P9-Unified58M",
+          "path": "runs/v35_final/p9/P9_Unified58M/P9_Unified58M_final.pt",
+          "weight_type": "final",
+          "step": 3500,
+          "full_resume": false,
+          "status": "reported trained; checkpoint existed in inventory but absent from current local directory listing"
+        }
+      ],
+      "eval_points": [
+        {
+          "eval_id": "P9c-Ponly-raw-chroma-fullA3-s100",
+          "protocol": "Test750, Cross600 primary; frozen final P, no E; A3 condition changes across the three separate P-only start variants",
+          "strength": 1.0,
+          "n": 750,
+          "cross_n": 600,
+          "same_n": 150,
+          "metrics": {
+            "raw": {
+              "dino_c": 0.7423,
+              "dino_s": 0.4788,
+              "csd_top1": 0.1117,
+              "lpips": 0.2913
+            },
+            "chroma_a1": {
+              "dino_c": 0.7137,
+              "dino_s": 0.4837,
+              "csd_top1": 0.2067,
+              "lpips": 0.413
+            },
+            "full_a3": {
+              "dino_c": 0.6831,
+              "dino_s": 0.5008,
+              "csd_top1": 0.395,
+              "lpips": 0.5042
+            }
+          },
+          "raw_pointers": [
+            "runs/v35_final/p9_paper_audit_report.json#/p9c_unified_ep_necessity/P9_Ponly_raw_src/levels/s100",
+            "#/P9_Ponly_chroma_a1/levels/s100",
+            "#/P9_Ponly_full_a3/levels/s100"
+          ]
+        },
+        {
+          "eval_id": "P9e-shared-selfEP-s100",
+          "protocol": "Test750, shared Unified58M self-draft route, 600/150 split; P9 matched-C bracket is NOT all bracketed beyond C=.50",
+          "metrics": {
+            "dino_c": 0.4676,
+            "dino_s": 0.5782,
+            "csd_top1": 0.575,
+            "lpips": 0.6862
+          }
+        },
+        {
+          "eval_id": "P9e-shared-vs-CLEAVE-s100",
+          "protocol": "paired same task suite Cross600; 150-source cluster CI",
+          "metrics": {
+            "delta_top1_pp": 12.17,
+            "top1_ci_pp": [
+              8.83,
+              15.67
+            ],
+            "delta_dino_c": 0.0827,
+            "delta_dino_s": -0.0185,
+            "delta_lpips": -0.0902
+          },
+          "note": "Difference direction is CLEAVE EP minus Unified58M."
+        },
+        {
+          "eval_id": "P9a-handoff",
+          "protocol": "Adjacent P9 A3/E/P latents; latent RMSE diagnostic",
+          "metrics": {
+            "E_to_P_s060_latent_rmse": 0.1935
+          },
+          "note": "Latent discontinuity diagnostic only; not RGB perceptual smoothness/human judgment."
+        }
+      ],
+      "conclusions": [
+        "There are distinct operational routes, E-only and E→A3→P; the latter materially increases P calls and style reach while accepting a separate content-cost region.",
+        "At equal content, P9a matched-C All-bracketed production CLEAVE scores DINO-S .5690/.5398/.5053/.4801 at DINO-C .50/.61/.70/.75 versus V32 increments +.0092/.0160/.0245/.0130 (mean +.0157); this is evidence of a useful content-style frontier for the tested E/P route, not same-cost strict dominance over every external method.",
+        "P9e fixed-point same task paired comparison at s=1: CLEAVE vs Unified58M +12.17pp target Top-1 (CI +8.83,+15.67), DINO-C +.0827 and LPIPS improves .0902 but DINO-S is -.0185; this supports this specific E/P specialization against that shared-baseline training, not a theorem against all shared backbones.",
+        "The measured E→P s=.60 handoff latent RMSE=.1935 is a discontinuity warning. No complete same-source RGB/HVS handoff evaluation is attached; do not call output smooth."
+      ],
+      "evidence": [
+        "runs/v35_final/p9_paper_audit_report.json#/p9a_high_content_and_handoff/matched_c_bracketed",
+        "#/p9a_high_content_and_handoff/handoff_latent_continuity",
+        "#/p9c_unified_ep_necessity",
+        "#/p9e_iso_param_shared_backbone",
+        "runs/v35_final/p8_final_report.json#/test750_matched_c",
+        "exp/v35_final/p9_paper_audit.py",
+        "docs/system/final/04_EVIDENCE_AND_TUNING.md#P9",
+        "docs/exp/WEAVE_EXPERIMENTS_20261209.csv#source_json=v35_final/p9_paper_audit_report.json"
+      ],
+      "gaps": [
+        "P9 shared model train_id/checkpoint raw file/report are protected/unavailable in this local checkout; record report-backed state and size/cost as observed, not current file presence.",
+        "Unified58M `matched_c` result is extrapolated/non-bracketed for C=.61/.70/.75 (all C levels beyond .50 outside its raw C range). Do not use those `delta_s_vs_v32` values as accurate matched-C cross-model claims; use actual paired fixed-strength CI instead.",
+        "P9 E→P handoff lacks exact same-source downstream visual/perceptual continuity test; only latent RMSE exists."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,661 @@
+{
+  "schema_version": 1,
+  "scope": "Markdown files under docs/archive only; use P0 docs_baseline.csv for whole-directory counts, but this map focuses on cleanup decisions and evidence linkage.",
+  "generated_from": [
+    "docs/exp/data/source_inventory.csv",
+    "git ls-files docs/archive",
+    "targeted SHA-256 comparison of same-basename/snapshot candidates",
+    "current docs/exp/EXPERIMENT_LEDGER.md and docs/exp/EXPERIMENT_OVERVIEW.md"
+  ],
+  "summary": {
+    "markdown_files_at_inventory": 1119,
+    "markdown_bytes": 8117684,
+    "git_tracked_markdown": 30,
+    "git_ignored_or_untracked_markdown": 1089,
+    "unique_evidence_notice": "Most ignored archive Markdown files are not recoverable from Git HEAD. Treat them as unique until their specific facts are merged and independently checked; do not batch-delete by directory age or archive placement.",
+    "exact_duplicate_instances": 20,
+    "exact_duplicate_bytes_reclaimable": 158205,
+    "exact_duplicate_action": "Found 20 excess byte-identical copies / 158205 theoretical bytes; only the 2-copy old WEAVE baseline-template group (5442 bytes) was executed after path/inode/link review; all other groups remain excluded or blocked, so theoretical total is not safe-removal authorization.",
+    "exact_duplicate_instances_executed": 2,
+    "exact_duplicate_bytes_removed": 5442,
+    "exact_duplicate_bytes_remaining_theoretical": 152763,
+    "exact_duplicate_instances_remaining": 18
+  },
+  "canonical_targets": [
+    {
+      "id": "historical_science",
+      "path": "docs/exp/EXPERIMENT_LEDGER.md",
+      "also": "docs/exp/negative-results/NEGATIVE_RESULTS.md",
+      "purpose": "Protocol-bounded historical hypotheses, outcomes, failed/unexecuted routes and status."
+    },
+    {
+      "id": "early_reports",
+      "path": "docs/archive/historical/early-research/1111/weave/",
+      "purpose": "Current compact V4-V18 evidence reports; preserve as historical primary source until all unique experiment/run pointers are merged and validated."
+    },
+    {
+      "id": "r3_evidence",
+      "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/",
+      "purpose": "Claim/evidence ledger, R3 3060/4090 review records and machine-readable evidence JSON. Keep; current ledger points to it and it has unique source-cluster/audit materials."
+    },
+    {
+      "id": "r6_1_results",
+      "path": "docs/archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md",
+      "purpose": "18-arm single-seed zero-copy matrix, EMA/checkpoint curve, endpoint evaluations and cost. Keep; current index, best-recipe and training-dynamics ledger link here."
+    },
+    {
+      "id": "v35_final_system",
+      "path": "docs/system/final/",
+      "purpose": "Current production system/evidence canonical; historical operations archaeology is not a substitute for live asset contract."
+    },
+    {
+      "id": "cache_cleanup_evidence",
+      "path": "docs/archive/historical/operations/1130clean/",
+      "purpose": "Historical cache provenance/cleanup incident, raw-loss boundary and retained execution receipts. Keep machine-readable ledgers, plans, receipts and scripts because current run states differ; stale dates must remain explicit."
+    },
+    {
+      "id": "phase2_external_project",
+      "path": "docs/archive/experiments/phase2_fiber_bundle/",
+      "purpose": "Ignored SchrodingerBridge/Latent_Style project snapshots, not current WEAVE evidence. External absolute links and adjacent raw tables make some unique ledgers unrecoverable here. Preserve until ownership/source authority and values are dispositioned; do not merge as WEAVE results."
+    },
+    {
+      "id": "legacy_review",
+      "path": "docs/archive/reviews/",
+      "purpose": "AAAI tokenization project review packets are scope-ambiguous/non-WEAVE. Keep out of WEAVE evidence claims and retain pending project ownership review; do not classify their review conclusions as WEAVE results."
+    }
+  ],
+  "groups": [
+    {
+      "prefix": "docs/archive/historical/early-research/1111/weave/",
+      "action": "KEEP_UNTIL_LEDGER_VALIDATED",
+      "canonical_target": "docs/exp/EXPERIMENT_LEDGER.md#按科学问题整理的实验脉络 and docs/exp/negative-results/NEGATIVE_RESULTS.md",
+      "reason": "Five reports hold unique early run strata (W01/W02, V4/V5, V6, V7-V11, R1/R2 and explicit unexecuted routes), original protocol boundaries, and metrics missing from machine total ledger. Ledger currently cites these directly. Git HEAD recovery is not available for these ignored paths. After merging structured shard facts, keep these sources if any claim/table/pointer remains unique; defer deletion until pointer-by-pointer equivalence is checked.",
+      "coverage": "5 files / 100,433 bytes; ignored; inventory does not imply experiment count."
+    },
+    {
+      "prefix": "docs/archive/historical/early-research/Arch/",
+      "action": "MERGE_THEN_DELETE_DUPLICATE_PROSE_IF_REFS_UPDATED",
+      "canonical_target": "docs/architecture/README.md; docs/model/README.md; docs/theory/README.md",
+      "reason": "Three ignored early architecture/theory/reflection notes overlap current component documentation. Extract still-valid design decisions and historical caveats into relevant canonical sections; preserve a short source pointer if claims remain. README.md is Git-tracked and may have historical indexes not in other sources; review it separately before any deletion.",
+      "coverage": "3 ignored source notes / 13,264 bytes plus one tracked 18,455-byte README."
+    },
+    {
+      "prefix": "docs/archive/historical/operations/1130/",
+      "action": "MERGE_THEN_DELETE_REDUNDANT_MIGRATION_NARRATIVE",
+      "canonical_target": "docs/exp/EXPERIMENT_LEDGER.md; docs/training/CLEANUP_AND_RETENTION_20261209.md; .git history 9135ed16",
+      "reason": "Three tracked migration/architecture snapshots precede the later 1130clean archaeology and current docs. Preserve only version-specific architecture decisions or migrations not recoverable from Git/code; old operational status is stale. Git records these tracked files at commit 9135ed16 and current source has evolved, but don't delete until unique facts are confirmed redundant.",
+      "coverage": "3 tracked Markdown files / 9,143 bytes."
+    },
+    {
+      "prefix": "docs/archive/historical/operations/1130clean/",
+      "action": "KEEP_SOURCE_DATA_MERGE_NARRATIVE",
+      "canonical_target": "docs/exp/EXPERIMENT_LEDGER.md; docs/exp/WEAVE_RUNS_INVENTORY_20261209.md; docs/training/CLEANUP_AND_RETENTION_20261209.md",
+      "reason": "The four tracked Markdown files distinguish a prior safe 82-GiB event, Sparse16 deletion and the 55.42-GiB raw-data incident; they also preserve historical source/code provenance and unresolved candidates. Current cleanup report must retain event-level distinction. Most JSON/CSV/gzip ledgers are ignored but are the only detailed machine evidence. asset_consolidation_20261209.json verifies original large plan CSV/JSON byte identity to compressed versions; source originals are absent, so compressed assets are canonical and must not be deleted.",
+      "coverage": "4 tracked Markdown files / 57,531 bytes; 21 machine-readable data files plus 7 scripts."
+    },
+    {
+      "prefix": "docs/archive/historical/experiments/r6_1/",
+      "action": "KEEP",
+      "canonical_target": "docs/exp/EXPERIMENT_LEDGER.md; docs/exp/BEST_RECIPES.md; docs/exp/EVALUATION_PROTOCOL.md",
+      "reason": "Three tracked files preserve 18-arm P/E factorial design, runtime/asset lineage, seed42, EMA/checkpoint dense curve and currently incomplete online-stop decision boundary. This is an indispensable historical evidence source, not duplicate current best recipe. R6.3 plan stays planned, not completed.",
+      "coverage": "3 tracked files / 36,961 bytes."
+    },
+    {
+      "prefix": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/",
+      "action": "KEEP_MACHINE_EVIDENCE_MERGE_ONLY_DUPLICATE_REVIEW_SUMMARY",
+      "canonical_target": "docs/exp/EXPERIMENT_LEDGER.md; docs/ablation/conclusions.md; docs/one-shot/V37_RESULTS.md; docs/performance data as specifically linked",
+      "reason": "Tracked evidence ledger, evaluation contracts, audits, final fresh F1 JSON, pairwise effects and measured JSON are source authority for R3/A2/A3/B3/S3/F1. Merge only the resulting current claims into canonical ledgers; do not delete original review evidence. Scope is historical paper review and includes WEAVE findings; preserve transparent project attribution.",
+      "coverage": "15 tracked Markdown files / 182,322 bytes plus 27 tracked evidence JSON/CSV/Markdown files."
+    },
+    {
+      "prefix": "docs/archive/historical/reviews/PRISM_STORY_2026.md",
+      "action": "MERGE_UNIQUE_METHOD_LINEAGE_THEN_RETAIN_IF_UNIQUE",
+      "canonical_target": "docs/exp/EXPERIMENT_LEDGER.md; docs/exp/EXPERIMENT_OVERVIEW.md",
+      "reason": "Single tracked narrative is a dated story correction. Current overview already gives bounded V19-V26 findings; verify whether any unique caveat/claim survives before deleting tracked copy. Historical claims should be tied back to original run/eval evidence rather than this narrative.",
+      "coverage": "1 tracked file / 6,292 bytes."
+    },
+    {
+      "prefix": "docs/archive/historical/versions/v25/",
+      "action": "KEEP_ORIGIN_AND_AUDIT_JSON_MERGE_EVIDENCE",
+      "canonical_target": "docs/exp/EXPERIMENT_LEDGER.md; docs/exp/data/research_index.json",
+      "reason": "Tracked README is a pointer and the a04_strength_curves.json is historical numeric evidence. Keep JSON unless normalized experiment/eval point index references same source hash and rows; report summary rows alone cannot replace curve data.",
+      "coverage": "1 tracked Markdown pointer + 1 tracked JSON curve source."
+    },
+    {
+      "prefix": "docs/archive/historical/setup/",
+      "action": "MERGE_VALID_REPRO_FACTS_OR_DELETE_STALE_INSTRUCTIONS",
+      "canonical_target": "docs/training/ASSETS_AND_REBUILD.md; docs/engineering/README.md; docs/reproduction/README.md",
+      "reason": "Legacy install instructions are dated and may imply removed versions. Preserve only proven dependency/download facts absent from the canonical recipe; delete obsolete steps after link/command verification.",
+      "coverage": "1 tracked file / 7,721 bytes."
+    },
+    {
+      "prefix": "docs/archive/experiments/phase2_fiber_bundle/",
+      "action": "HOLD_BLOCKED_SCOPE_PROVENANCE",
+      "canonical_target": null,
+      "reason": "All 91 files / 608,081 bytes are ignored local-only; reports address a named external SchrodingerBridge project and link to untracked external absolute paths. Some exact duplicates occur between the root/616 docs copies, but the source tables and project owner are not in this WEAVE repository. Don't promote its metrics into WEAVE or delete until owner/project authority and replacement source are established.",
+      "duplicates_exact_sha": [
+        {
+          "keep": "docs/archive/experiments/phase2_fiber_bundle/README.md",
+          "duplicate": "docs/archive/experiments/phase2_fiber_bundle/616/docs/README.md",
+          "bytes": 6811,
+          "note": "Identical bytes; both versions' many absolute links target source repo outside this checkout. Delete duplicate only after local link references checked."
+        },
+        {
+          "keep": "docs/archive/experiments/phase2_fiber_bundle/2026-06-14-implementation-log.md",
+          "duplicate": "docs/archive/experiments/phase2_fiber_bundle/616/docs/2026-06-14-implementation-log.md",
+          "bytes": 3223,
+          "note": "Identical bytes."
+        },
+        {
+          "keep": "docs/archive/experiments/phase2_fiber_bundle/2026-06-16-performance-status.md",
+          "duplicate": "docs/archive/experiments/phase2_fiber_bundle/616/docs/2026-06-16-performance-status.md",
+          "bytes": 5025,
+          "note": "Identical bytes."
+        },
+        {
+          "keep": "docs/archive/experiments/phase2_fiber_bundle/2026-06-16-stage-summary.md",
+          "duplicate": "docs/archive/experiments/phase2_fiber_bundle/616/docs/2026-06-16-stage-summary.md",
+          "bytes": 3110,
+          "note": "Identical bytes."
+        },
+        {
+          "keep": "docs/archive/experiments/phase2_fiber_bundle/fiber_sde_closure.md",
+          "duplicate": "docs/archive/experiments/phase2_fiber_bundle/616/docs/fiber_sde_closure.md",
+          "bytes": 3089,
+          "note": "Identical bytes."
+        },
+        {
+          "keep": "docs/archive/experiments/phase2_fiber_bundle/i2sb_latent_slerp_k070_e3_closure.md",
+          "duplicate": "docs/archive/experiments/phase2_fiber_bundle/616/docs/i2sb_latent_slerp_k070_e3_closure.md",
+          "bytes": 1719,
+          "note": "Identical bytes."
+        },
+        {
+          "keep": "docs/archive/experiments/phase2_fiber_bundle/i2sb_orthogonal_lowanchor050_k070_e3_closure.md",
+          "duplicate": "docs/archive/experiments/phase2_fiber_bundle/616/docs/i2sb_orthogonal_lowanchor050_k070_e3_closure.md",
+          "bytes": 1818,
+          "note": "Identical bytes."
+        },
+        {
+          "keep": "docs/archive/experiments/phase2_fiber_bundle/latent_affine_closure.md",
+          "duplicate": "docs/archive/experiments/phase2_fiber_bundle/616/docs/latent_affine_closure.md",
+          "bytes": 2537,
+          "note": "Identical bytes."
+        },
+        {
+          "keep": "docs/archive/experiments/phase2_fiber_bundle/latent_affine_refine_closure.md",
+          "duplicate": "docs/archive/experiments/phase2_fiber_bundle/616/docs/latent_affine_refine_closure.md",
+          "bytes": 2376,
+          "note": "Identical bytes."
+        }
+      ]
+    },
+    {
+      "prefix": "docs/archive/experiments/round1_full_sweep/",
+      "action": "HOLD_EXTERNAL_RESEARCH_SNAPSHOT",
+      "canonical_target": null,
+      "reason": "86 ignored files / 203,223 bytes are SchrodingerBridge round-one solver/tokenizer sweep notes. Current WEAVE ledger has no direct evidence mapping; preserve separate scope and don't treat these measurements as CLEAVE results. Legacy absolute links point outside this checkout. Consolidate/delete only after intended project's ownership and original tables are located."
+    },
+    {
+      "prefix": "docs/archive/experiments/round2_pure_sde/",
+      "action": "HOLD_EXTERNAL_RESEARCH_SNAPSHOT",
+      "canonical_target": null,
+      "reason": "49 ignored files / 87,161 bytes, external pure-SDE experiments. Keep distinct from WEAVE FM/SDEdit results. Some short stubs may be redundant but not worth destructive cleanup before project authority/source resolution."
+    },
+    {
+      "prefix": "docs/archive/cleanup_20261118/docs/",
+      "action": "MERGE_CLOSED_SET_HISTORICAL_FACTS_THEN_DELETE_REDUNDANT_SNAPSHOTS; PRESERVE UNIQUE PROTOCOLS",
+      "canonical_target": "docs/exp/EXPERIMENT_LEDGER.md; docs/exp/negative-results/NEGATIVE_RESULTS.md; docs/training/; docs/performance/; docs/model/; docs/engineering/",
+      "reason": "122 ignored Markdown files / 1,081,718 bytes are an older mirror of legacy docs, with many serial per-epoch results, configs, manifests and notes. Current canonical architecture, V35, experiment ledger, negative results and training docs supersede many narrative summaries, but the mirror has unique protocol and raw-plan details. Merge topic-by-topic using the archive inventory; retain serial raw artifacts only where current index has a named source. Remove legacy duplicate prose only after the normalized evidence ledger points to primary evidence and all links update. Do not copy this tree into another archive.",
+      "high_value_candidates": [
+        {
+          "path": "docs/archive/cleanup_20261118/docs/exp/experiment_inventory.md",
+          "reason": "Dense inventory over legacy experiment scopes; compare against early shard and current machine index, extract unique run identifiers/metrics/gaps."
+        },
+        {
+          "path": "docs/archive/cleanup_20261118/docs/v15/WEAVE_V15_WHERE_PROTOCOL.md",
+          "reason": "Protocol details for V15 source-strength causality; retain if unique data/cache lineage is not in system ledger."
+        },
+        {
+          "path": "docs/archive/cleanup_20261118/docs/model_probe/target_hf_subband_gradinfo_statprobe.md",
+          "reason": "Detailed probe evidence; use to refine bounded early finding, do not promote standalone gradient probe to end-task result."
+        },
+        {
+          "path": "docs/archive/cleanup_20261118/docs/baseline/UNIFIED_FULL_RANKING.md",
+          "reason": "Historical external method ranking with mixed protocols. Preserve its protocol-specific sources/cautions; don't import aggregate rank as current comparison."
+        },
+        {
+          "path": "docs/archive/cleanup_20261118/docs/exp/b3_reference_stability.md",
+          "reason": "Could contain run-level reference stability details; reconcile to current B2/R3 evidence before pruning."
+        }
+      ],
+      "exact_duplicates": [
+        {
+          "keep": "docs/archive/cleanup_20261118/docs/baseline/OmniStyle/README_REPRO.md",
+          "duplicates": [
+            "docs/archive/cleanup_20261118/docs/baseline/SMS/README_REPRO.md",
+            "docs/archive/cleanup_20261118/docs/baseline/StyleSSP/README_REPRO.md"
+          ],
+          "bytes_each": 2721,
+          "note": "SHA-identical shared feasibility template, not model-specific reports despite folder names. Check references; one copy sufficient."
+        },
+        {
+          "keep": "docs/archive/cleanup_20261118/docs/model_probe/deep_target_path_target_hf_delta_ft15_epoch_0003.md",
+          "duplicates": "per-epoch generated stubs are identical except epoch token/path; exact groups from local census should be verified before deleting; richer parent diagnostics remain in neighboring files.",
+          "note": "Do not remove all rows; keep one example or link the unique parent summary only after proving no epoch-specific metrics."
+        }
+      ]
+    },
+    {
+      "prefix": "docs/archive/620/",
+      "action": "HOLD_UNTIL_TOPIC_OWNERSHIP_CONFIRMED; EXTRACT ONLY WEAVE-SCOPE LOSS/GRADIENT EVIDENCE",
+      "canonical_target": "docs/method/; docs/theory/; docs/exp/EXPERIMENT_LEDGER.md",
+      "reason": "55 top-level Markdown files / 550,982 bytes, including 39 fog notes. This family mixes WEAVE loss/gradient probes with generic research/model design and external multimodal topics. Some gradient/theory entries may explain early WEAVE losses; others (T5/tokenizer/VLM labeling) are unrelated. Need statement-level scope mapping; avoid mass deletion or mass promotion."
+    },
+    {
+      "prefix": "docs/archive/merged-20261103/",
+      "action": "HOLD_SOURCE_PROVENANCE_REVIEW",
+      "canonical_target": null,
+      "reason": "50 ignored Markdown files / 466,343 bytes represent an earlier merge/snapshot across dated source trees. Current inventory maps files but not original repo commit identity; names imply migration. Inspect source provenance and overlap to docs/exp/experiment ledger before deletion."
+    },
+    {
+      "prefix": "docs/archive/pre_v6_snapshots/",
+      "action": "HOLD_SNAPSHOT_DENSITY_REVIEW",
+      "canonical_target": "docs/exp/EXPERIMENT_LEDGER.md; docs/exp/negative-results/NEGATIVE_RESULTS.md",
+      "reason": "35 ignored Markdown files / 377,581 bytes are pre-V6 experiment and planning snapshots. Current early ledger may supersede result summaries but not original control detail. Need compare each unique experiment against normalized index; retain fail/skip statuses until mapped."
+    },
+    {
+      "prefix": "docs/archive/612-phase2/.codeartsdoer/node_modules/ and docs/archive/619/.codeartsdoer/node_modules/",
+      "action": "DELETE_EXACT_VENDOR_DOC_DUPLICATES_AFTER_REFERENCE_CHECK",
+      "canonical_target": null,
+      "reason": "Eight package README/CHANGELOG Markdown files are SHA-exact copies across two ignored snapshots; they are vendored package documentation, not WEAVE science. Can delete one identical copy per group and its still-used archive folder safely, after repo-wide link/path reference and junction check. Estimated Markdown saving 18,303 bytes."
+    },
+    {
+      "prefix": "docs/archive/experiments/phase2_fiber_bundle/616/docs/",
+      "action": "DELETE_BYTE_IDENTICAL_DUPLICATES_AFTER_LINK_CHECK",
+      "canonical_target": "docs/archive/experiments/phase2_fiber_bundle/ (same external project scope)",
+      "reason": "Eight Markdown files are exact byte copies found in root sibling directory; no unique content. Do not merge unrelated files in the 616 directory. Estimated Markdown saving 22,877 bytes, plus log duplicate counted in the parent group; total duplicate accounting must de-overlap.",
+      "duplicate_pairs": "See exact_duplicate list in phase2_fiber_bundle group."
+    },
+    {
+      "prefix": "docs/archive/writing.md and docs/archive/wrinting.md",
+      "action": "DELETE_ONE_EXACT_DUPLICATE_AFTER_REFERENCE_CHECK",
+      "canonical_target": "docs/archive/ (only if retained, as a historical draft), otherwise no active target",
+      "reason": "Two ignored spelling variants have identical SHA and no Markdown links reference either at current source search. Retain one or remove both only after confirm current docs don't rely on content. One-copy saving 15,925 bytes."
+    },
+    {
+      "prefix": "docs/archive/618/",
+      "action": "MERGE_UNIQUE_HISTORICAL_CONCLUSION_THEN_DELETE_PROGRESS_NOTES",
+      "canonical_target": "docs/exp/EXPERIMENT_LEDGER.md; docs/exp/negative-results/NEGATIVE_RESULTS.md",
+      "reason": "12 ignored notes / 75,227 bytes on style/content balance, StyleGallery/StyleShot, solver and close-result triage. Extract unique protocol-bound result and failed-route distinctions. Delete planning/status repetition only when exact run and source is mapped."
+    },
+    {
+      "prefix": "docs/archive/619/",
+      "action": "MERGE_ROOT_CAUSE_THEN_DELETE_DUPLICATE_ANALYSIS",
+      "canonical_target": "docs/theory/; docs/exp/EXPERIMENT_LEDGER.md",
+      "reason": "4 core design/diagnostic reports / 34,404 bytes; separate `.codeartsdoer` vendored docs. Root cause and solution narratives may be summarized into current theory while retaining primary evidence only."
+    },
+    {
+      "prefix": "docs/archive/622/history/",
+      "action": "MERGE_VERIFIABLE_HISTORY_THEN_PRUNE_PREDICTIONS",
+      "canonical_target": "docs/exp/EXPERIMENT_LEDGER.md; docs/theory/",
+      "reason": "11 historical data/architecture/loss/training/theory snapshots / 123,831 bytes. Empirical lineage can merge into ledger; prediction notes only keep if they set up a falsifiable test and outcome is linked."
+    },
+    {
+      "prefix": "docs/archive/620/fog/ablation_audit/ and docs/archive/620/fog/gradient_probe/",
+      "action": "EXTRACT_WEAVE_RELEVANT_CAUSAL_PROBES; DELETE DUPLICATE SUMMARY LATER",
+      "canonical_target": "docs/method/; docs/theory/; docs/exp/EXPERIMENT_LEDGER.md",
+      "reason": "Unique detailed loss ablation and gradient-probe reports may ground the move from early WEAVE to Stiefel/Q32. Other VLM/tokenizer scope is not necessarily WEAVE. These reports are ignored, not in Git; preserve until evidence ledger absorbs them."
+    },
+    {
+      "prefix": "docs/archive/reviews/aaai2027_*",
+      "action": "HOLD_PROJECT_OWNERSHIP_REVIEW",
+      "canonical_target": null,
+      "reason": "About 90 review notes / 461 KB appear associated with tokenizer/AAAI other research scope; only explicitly WEAVE-bound claims may be mapped. Preserve until ownership confirmed; don't pad WEAVE history with unrelated project evidence."
+    },
+    {
+      "prefix": "docs/archive/CLEAN_BASE.md and docs/archive/CLEAN_BASE_V2.md",
+      "action": "MERGE_DOC_CLEANUP_FINDINGS_TO_EXISTING_PLAN_AND_DELETE_DUPLICATE_CHECKLIST",
+      "canonical_target": "WEAVE_CLEANUP_TASK.md and docs/exp/WEAVE_4090_STORAGE_AND_DELIVERY_PROGRESS_20261209.md",
+      "reason": "Two ignored cleanup task snapshots of 10.8/17.4 KB likely mostly prior task-method context and stale instructions. Check unique evidence before deletion; never transfer unrelated projects' authorization/figures."
+    },
+    {
+      "prefix": "docs/archive/experiments/round1_full_sweep/ and round2_pure_sde/",
+      "action": "HOLD_ORPHAN_PROJECT_SCOPE",
+      "canonical_target": null,
+      "reason": "Ignored external SchrodingerBridge experiments, not CLEAVE evidence. Review source ownership before any pruning."
+    }
+  ],
+  "exact_duplicate_sha_clusters": [
+    {
+      "sha256": "022aa5bc5706ce14899569741b420e8cb59108c90871d341f31b684d279bd594",
+      "paths": [
+        "docs/archive/612-phase2/.codeartsdoer/node_modules/cross-spawn/README.md",
+        "docs/archive/619/.codeartsdoer/node_modules/cross-spawn/README.md"
+      ],
+      "bytes_each": 4117,
+      "action": "KEEP_ONE_OR_DELETE_BOTH_IF_VENDOR_SOURCE_REDUNDANT"
+    },
+    {
+      "sha256": "ab12ff031a831156ebd4f4253c2e8047d37547fb95fde416be524c8b8cfe4c74",
+      "paths": [
+        "docs/archive/612-phase2/.codeartsdoer/node_modules/isexe/README.md",
+        "docs/archive/619/.codeartsdoer/node_modules/isexe/README.md"
+      ],
+      "bytes_each": 1395,
+      "action": "KEEP_ONE_OR_DELETE_BOTH_IF_VENDOR_SOURCE_REDUNDANT"
+    },
+    {
+      "sha256": "dcd0d891bc1a13eefa64655c4601387daecbf5c93f96d868f9c0eaf97c723c1a",
+      "paths": [
+        "docs/archive/612-phase2/.codeartsdoer/node_modules/path-key/readme.md",
+        "docs/archive/619/.codeartsdoer/node_modules/path-key/readme.md"
+      ],
+      "bytes_each": 1347,
+      "action": "KEEP_ONE_OR_DELETE_BOTH_IF_VENDOR_SOURCE_REDUNDANT"
+    },
+    {
+      "sha256": "7918385f0c22cac3aeae9bcebdc589649f3cd4b62ce087afd60ee35ce6f5b6f8",
+      "paths": [
+        "docs/archive/612-phase2/.codeartsdoer/node_modules/shebang-command/readme.md",
+        "docs/archive/619/.codeartsdoer/node_modules/shebang-command/readme.md"
+      ],
+      "bytes_each": 495,
+      "action": "KEEP_ONE_OR_DELETE_BOTH_IF_VENDOR_SOURCE_REDUNDANT"
+    },
+    {
+      "sha256": "e2a766922c93592759da2f6982d4eac586c2578e1dba11e120b244bb2764a848",
+      "paths": [
+        "docs/archive/612-phase2/.codeartsdoer/node_modules/shebang-regex/readme.md",
+        "docs/archive/619/.codeartsdoer/node_modules/shebang-regex/readme.md"
+      ],
+      "bytes_each": 649,
+      "action": "KEEP_ONE_OR_DELETE_BOTH_IF_VENDOR_SOURCE_REDUNDANT"
+    },
+    {
+      "sha256": "89bc599ca0b3a119d711c62855b2e3619b734bf371ef55dcc049454313f9904e",
+      "paths": [
+        "docs/archive/612-phase2/.codeartsdoer/node_modules/which/CHANGELOG.md",
+        "docs/archive/619/.codeartsdoer/node_modules/which/CHANGELOG.md"
+      ],
+      "bytes_each": 2667,
+      "action": "KEEP_ONE_OR_DELETE_BOTH_IF_VENDOR_SOURCE_REDUNDANT"
+    },
+    {
+      "sha256": "0c91f714f46006bc9a543e629a3ce3b63700fa8cfbe7c6310a0bcff2738356dd",
+      "paths": [
+        "docs/archive/612-phase2/.codeartsdoer/node_modules/which/README.md",
+        "docs/archive/619/.codeartsdoer/node_modules/which/README.md"
+      ],
+      "bytes_each": 1352,
+      "action": "KEEP_ONE_OR_DELETE_BOTH_IF_VENDOR_SOURCE_REDUNDANT"
+    },
+    {
+      "sha256": "67485f7fe9fda912f02235894aa782f4354ca2f568b4735db005d0ee52390628",
+      "paths": [
+        "docs/archive/612-phase2/.codeartsdoer/node_modules/zod/README.md",
+        "docs/archive/619/.codeartsdoer/node_modules/zod/README.md"
+      ],
+      "bytes_each": 6281,
+      "action": "KEEP_ONE_OR_DELETE_BOTH_IF_VENDOR_SOURCE_REDUNDANT"
+    },
+    {
+      "sha256": "889a8daa56c1ba032748fa837df77a0b2b66d1823209c752b02059f907868faa",
+      "paths": [
+        "docs/archive/cleanup_20261118/docs/baseline/OmniStyle/README_REPRO.md",
+        "docs/archive/cleanup_20261118/docs/baseline/SMS/README_REPRO.md",
+        "docs/archive/cleanup_20261118/docs/baseline/StyleSSP/README_REPRO.md"
+      ],
+      "bytes_each": 2721,
+      "action": "KEEP_ONE_AND_REPOINT_OR_DELETE_UNUSED_COPIES"
+    },
+    {
+      "sha256": "be4e5a79585eb9087e651a3487563e4226a3658afca288b1e417403d6b5cc33d",
+      "paths": [
+        "docs/archive/experiments/phase2_fiber_bundle/2026-06-14-implementation-log.md",
+        "docs/archive/experiments/phase2_fiber_bundle/616/docs/2026-06-14-implementation-log.md"
+      ],
+      "bytes_each": 63694,
+      "action": "KEEP_ONE_EXTERNAL_SCOPE_DUPLICATE"
+    },
+    {
+      "sha256": "22eac5d14225fa26a647349e58b981fef38b8e42793a9a02fb43dee6afa449ca",
+      "paths": [
+        "docs/archive/experiments/phase2_fiber_bundle/2026-06-16-performance-status.md",
+        "docs/archive/experiments/phase2_fiber_bundle/616/docs/2026-06-16-performance-status.md"
+      ],
+      "bytes_each": 13135,
+      "action": "KEEP_ONE_EXTERNAL_SCOPE_DUPLICATE"
+    },
+    {
+      "sha256": "2bc8840ef519177217c5a7759d8aa25780c1a608f48b89b34893c96e521ec6a7",
+      "paths": [
+        "docs/archive/experiments/phase2_fiber_bundle/2026-06-16-stage-summary.md",
+        "docs/archive/experiments/phase2_fiber_bundle/616/docs/2026-06-16-stage-summary.md"
+      ],
+      "bytes_each": 3638,
+      "action": "KEEP_ONE_EXTERNAL_SCOPE_DUPLICATE"
+    },
+    {
+      "sha256": "7510b50e7a579375a4a9b94d6e8062766317dac9fcd1bb340affb777548626ce",
+      "paths": [
+        "docs/archive/experiments/phase2_fiber_bundle/616/docs/README.md",
+        "docs/archive/experiments/phase2_fiber_bundle/README.md"
+      ],
+      "bytes_each": 23843,
+      "action": "KEEP_ONE_EXTERNAL_SCOPE_DUPLICATE"
+    },
+    {
+      "sha256": "8b4d59c0742e0bc00da03a4536d3897ef2bce4616ba83502093a525d34f6a150",
+      "paths": [
+        "docs/archive/experiments/phase2_fiber_bundle/616/docs/fiber_sde_closure.md",
+        "docs/archive/experiments/phase2_fiber_bundle/fiber_sde_closure.md"
+      ],
+      "bytes_each": 3089,
+      "action": "KEEP_ONE_EXTERNAL_SCOPE_DUPLICATE"
+    },
+    {
+      "sha256": "9c89d25c6d60f951859422c39ff2456b0a11703ce547531ac78dedc677ad1286",
+      "paths": [
+        "docs/archive/experiments/phase2_fiber_bundle/616/docs/i2sb_latent_slerp_k070_e3_closure.md",
+        "docs/archive/experiments/phase2_fiber_bundle/i2sb_latent_slerp_k070_e3_closure.md"
+      ],
+      "bytes_each": 3136,
+      "action": "KEEP_ONE_EXTERNAL_SCOPE_DUPLICATE"
+    },
+    {
+      "sha256": "2c8d723d7f60b85ecc14ea3c1ea9a801ace52a13f5b34e2f815f1ffbd74e573e",
+      "paths": [
+        "docs/archive/experiments/phase2_fiber_bundle/616/docs/i2sb_orthogonal_lowanchor050_k070_e3_closure.md",
+        "docs/archive/experiments/phase2_fiber_bundle/i2sb_orthogonal_lowanchor050_k070_e3_closure.md"
+      ],
+      "bytes_each": 3087,
+      "action": "KEEP_ONE_EXTERNAL_SCOPE_DUPLICATE"
+    },
+    {
+      "sha256": "7164f7377c41cb21cb1644454e19a7c4aeb9a7d7f0c0008abbbb267829380624",
+      "paths": [
+        "docs/archive/experiments/phase2_fiber_bundle/616/docs/latent_affine_closure.md",
+        "docs/archive/experiments/phase2_fiber_bundle/latent_affine_closure.md"
+      ],
+      "bytes_each": 2537,
+      "action": "KEEP_ONE_EXTERNAL_SCOPE_DUPLICATE"
+    },
+    {
+      "sha256": "471258e617e8f1e6bf1234991dc6c82a7b02e4c80906bd3e0871ae8ae03c757d",
+      "paths": [
+        "docs/archive/experiments/phase2_fiber_bundle/616/docs/latent_affine_refine_closure.md",
+        "docs/archive/experiments/phase2_fiber_bundle/latent_affine_refine_closure.md"
+      ],
+      "bytes_each": 2376,
+      "action": "KEEP_ONE_EXTERNAL_SCOPE_DUPLICATE"
+    },
+    {
+      "sha256": "3edaee7cb3afcec505729afb1a8ee9491a04a94528aa88263d3b65f3022ec049",
+      "paths": [
+        "docs/archive/wrinting.md",
+        "docs/archive/writing.md"
+      ],
+      "bytes_each": 15925,
+      "action": "KEEP_ONE_OR_DELETE_BOTH_AFTER_REVIEW"
+    }
+  ],
+  "not_in_scope_or_blocked": [
+    {
+      "prefix": "docs/archive/experiments/round1_full_sweep/",
+      "reason": "This is an ignored external SchrodingerBridge project, not CLEAVE; don't mix its experimental findings or data into WEAVE."
+    },
+    {
+      "prefix": "docs/archive/experiments/round2_pure_sde/",
+      "reason": "Ignored external project experiments; protocol/scientific conclusion ownership absent in current WEAVE checkout."
+    },
+    {
+      "prefix": "docs/archive/experiments/phase2_fiber_bundle/",
+      "reason": "Ignored external project; source tables/docs referenced through absolute paths outside checkout. Preserve/scope-check only."
+    },
+    {
+      "prefix": "docs/archive/reviews/aaai2027_*",
+      "reason": "Numerous ignored reviews appear to cover another tokenizer/AAAI project; require explicit WEAVE scope before merging or deletion."
+    },
+    {
+      "prefix": "docs/archive/620/fog/",
+      "reason": "Mixed WEAVE loss-probe and non-WEAVE T5/tokenizer/VLM material; only individually mapped WEAVE evidence may merge."
+    },
+    {
+      "prefix": "docs/archive/merged-20261103/",
+      "reason": "Ignored merged snapshot. The snapshot provenance and contained code/data assets are beyond Markdown-only source review."
+    },
+    {
+      "prefix": "docs/archive/pre_v6_snapshots/",
+      "reason": "Historical snapshots/experiments; some summaries are unique, and source/experiment coverage mapping has not yet independently proved redundancy."
+    },
+    {
+      "prefix": "docs/archive/cleanup_20261118/docs/",
+      "reason": "Many ignored legacy docs embed unique task results and sequence logs; requires evidence ledger remap before deletion."
+    }
+  ],
+  "known_issues": [
+    "The high-level 2026-12-09 storage progress report does not record archive document counts. A new final report must use source_inventory baseline/after measurements.",
+    "The inventory path-topic classification is not semantic uniqueness or evidence coverage.",
+    "Archive markdown count/bytes excludes JSON/CSV/figures and other binary/source attachments; docs tree must be remeasured in final acceptance.",
+    "Two duplicate SHA entries for phase2 README/footer groups are external-scope and ignored; map is not permission to prune the external project.",
+    "Any cleanup should append rows to one existing cleanup manifest with before SHA/inode/nlink/reference/commit and after path-absent receipt; two exact duplicate files were deleted under the explicit execution receipt in executed_exact_duplicate_deletions; all other archive paths were untouched."
+  ],
+  "executed_exact_duplicate_deletions": {
+    "timestamp": "2026-12-10 Asia/Shanghai",
+    "scope": "ignored old-WEAVE archive text duplicates only; no run, binary, external-project or protected path touched",
+    "kept_path": "docs/archive/cleanup_20261118/docs/baseline/OmniStyle/README_REPRO.md",
+    "kept_bytes": 2721,
+    "kept_sha256": "889a8daa56c1ba032748fa837df77a0b2b66d1823209c752b02059f907868faa",
+    "deleted": [
+      {
+        "path": "docs/archive/cleanup_20261118/docs/baseline/SMS/README_REPRO.md",
+        "bytes": 2721,
+        "sha256_before": "889a8daa56c1ba032748fa837df77a0b2b66d1823209c752b02059f907868faa",
+        "nlink_before": 1,
+        "tracked_at_HEAD": false,
+        "active_markdown_path_references": 0,
+        "result": "absent"
+      },
+      {
+        "path": "docs/archive/cleanup_20261118/docs/baseline/StyleSSP/README_REPRO.md",
+        "bytes": 2721,
+        "sha256_before": "889a8daa56c1ba032748fa837df77a0b2b66d1823209c752b02059f907868faa",
+        "nlink_before": 1,
+        "tracked_at_HEAD": false,
+        "active_markdown_path_references": 0,
+        "result": "absent"
+      }
+    ],
+    "logical_bytes_removed": 5442,
+    "scope_note": "Exact SHA byte-identical feasibility template reappeared under three candidate method folder names; retained one canonical copy. External repo links within the retained note are intentional and are not deletion dependencies."
+  },
+  "executed_duplicate_cleanup_receipts": [
+    {
+      "timestamp_local": "2026-12-10T02:58:02+0800",
+      "action": "DELETED_EXACT_DUPLICATE_CSV",
+      "path": "docs/exp/WEAVE_RUNS_TRAINING_METRICS_20261209.csv",
+      "survivor": "docs/exp/WEAVE_EXPERIMENTS_20261209.csv",
+      "bytes_deleted": 24845742,
+      "sha256_before": "9975f858a1ddb1ec42fa1bf218b02ec8ee1a361a633f23d447bae6136486b21f",
+      "survivor_sha256_after": "9975f858a1ddb1ec42fa1bf218b02ec8ee1a361a633f23d447bae6136486b21f",
+      "source_rows_preserved": 114200,
+      "manifest_entries_before": 25,
+      "manifest_entries_after": 24,
+      "verification": "Both files had exact size/SHA immediately before removal; source_json/json_pointer evidence rows preserved in survivor; only the exact duplicate path and its delivery-manifest row removed. Other manifest entries preserved byte-for-byte; unrelated inventory-doc size mismatch intentionally not altered."
+    }
+  ],
+  "executed_doc_consolidations": [
+    {
+      "timestamp_local": "2026-12-10T05:10:00+08:00",
+      "action": "DELETE_REDUNDANT_AUDIT_REPORT_AFTER_UNIQUE_FACT_MIGRATION",
+      "deleted_path": "docs/AUDIT_REPORT.md",
+      "bytes_deleted": 13660,
+      "git_tracked_at_head": true,
+      "unique_fact_migration": "Historical 2026-12-05 audit scope: 42 active docs/315 relative links, 7 topic/20 representative experiments/55 evidence paths, README/6-page PDF/24-page editable deck and Pareto/package checks; configuration READY did not mean retraining/GPU evaluation.",
+      "survivor": "docs/exp/WEAVE_CLEANUP_PROGRESS_20261210.md#historical-delivery-check-2026-12-05",
+      "incoming_active_markdown_links_before_delete": 0,
+      "verification": "Exact active markdown link search found no references; unique dated facts copied into final progress page before deletion; current link test rerun by root."
+    },
+    {
+      "source": "docs/exp/WEAVE_4090_STORAGE_AND_DELIVERY_PROGRESS_20261209.md",
+      "bytes_deleted": 38111,
+      "timestamp_local": "2026-12-10 Asia/Shanghai",
+      "action": "merged_into_dated_subsection",
+      "canonical_target": "docs/exp/WEAVE_CLEANUP_PROGRESS_20261210.md#4090-2026-12-09-historical-storage-baseline",
+      "unique_facts_migrated": [
+        "2026-12-09 Workspace NVMe and root overlay initial/post-cleanup df snapshots",
+        "Workspace tree du and directory distribution; 1.416 TB unaccounted within/outside scope",
+        "runs three-stage logical inventory and counts",
+        "75-item deletion logical bytes versus df availability delta",
+        "CSD referee presence and 13,500 new-domain package retrieval limitation"
+      ],
+      "retained_source_pointers": [
+        "docs/exp/WEAVE_RUNS_INVENTORY_20261209.md",
+        "docs/ablation/ADAPT4090_RESULTS_20261209.md"
+      ],
+      "disposition": "delete redundant historical status report after retargeting active links",
+      "source_bytes": 38111
+    },
+    {
+      "source": "docs/exp/CLEAVE_ABLATION_AUDIT_AND_PLAN.md",
+      "timestamp_local": "2026-12-10 Asia/Shanghai",
+      "action": "merged_unique_historical_claims_then_deleted",
+      "canonical_targets": [
+        "docs/ablation/conclusions.md#historical-v35-startpoint-capacity",
+        "docs/exp/EXPERIMENT_LEDGER.md#historical-component-evidence-and-limits",
+        "docs/exp/EXPERIMENT_LEDGER.md#superseded-2026-12-07-plan-status"
+      ],
+      "source_bytes": 18399,
+      "sha256_before": "a65d9139bd5270692cb402a24b8b78ff64415ff5cf4d77ffd635cf52e8030a27",
+      "unique_content_migrated": [
+        "P1 4090 fixed-P startpoint/wrong-target effects and historical A4/A5 row-name correction",
+        "3060 frozen P1 four- and six-startpoint values, including distinct pipeline/CI note",
+        "R3 B3 8-arm startpoint x capacity table and matched-endpoint limitation",
+        "P8/P9c equal-DINO-C three-anchor table, 22 same-order Test750 files, 2,000 source-cluster resamples and no-E A3 range",
+        "15 component-specific evidence/boundary judgments, including K8, Y16/Q32, CFG, capacity, unified58M, S10B, A0/enc20/enc10, E RGB losses, P SWD-off, training duration and compile/TRT",
+        "Historical 25-arm C1-C4 definitions, six C2 starts, 14 PNG/meta retained versus 11 raw-pixel unavailable, C3/C4 protocol distinctions",
+        "Historical 3060 RawWriter-to-PNG storage/infra contract, task slice referee timing and generation-time caveats",
+        "R6 4/4 HuberxHaar one-seed/EMA/56 endpoint snapshot and historical 4/6 integration-step coverage"
+      ],
+      "retained_primary_sources": [
+        "docs/exp/data/3060_v35_ablation_full.json",
+        "docs/exp/data/p9_anchor_equal_content.json",
+        "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/b3_measurements.md",
+        "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/b3_effects_existing.json",
+        "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+        "docs/system/optimization/3060_R6_LATENT_RESULTS.md",
+        "docs/ablation/plan.md",
+        "docs/ablation/progress.md"
+      ],
+      "inbound_links_retargeted": [
+        "docs/exp/EXPERIMENT_LEDGER.md",
+        "docs/exp/EVALUATION_PROTOCOL.md",
+        "docs/presentation/CLEAVE_TECHNICAL_REPORT_CN.md",
+        "docs/AUDIT_REPORT.md absent from current tree"
+      ],
+      "deleted_after_migration": true,
+      "remaining_unique_claims": []
+    }
+  ]
+}

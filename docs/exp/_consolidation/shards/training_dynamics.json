@@ -1,0 +1,539 @@
+{
+  "schema_version": 1,
+  "topic": "training_dynamics",
+  "created": "2026-12-09",
+  "sources": [
+    {
+      "path": "docs/performance/protocol_comparison/r4_recipe_tuning_20261130/data/complete_results_and_paired_statistics.json",
+      "level": "primary",
+      "pointer": "/training_arms;/source_records;/exact_strength_paired_comparisons",
+      "lines": null,
+      "commit": null,
+      "note": null
+    },
+    {
+      "path": "docs/performance/protocol_comparison/r4_recipe_tuning_20261130/R4_RECIPE_TUNING_20261130.md",
+      "level": "primary",
+      "pointer": "§1-§10",
+      "lines": null,
+      "commit": null,
+      "note": null
+    },
+    {
+      "path": "docs/performance/protocol_comparison/r5_scratch_search_20261201/R5_INTERIM_ANALYSIS.md",
+      "level": "primary",
+      "pointer": "§1-Result files",
+      "lines": null,
+      "commit": null,
+      "note": null
+    },
+    {
+      "path": "docs/system/optimization/training/R5_TRAINING_COST.md",
+      "level": "primary",
+      "pointer": "§1-§5",
+      "lines": null,
+      "commit": null,
+      "note": null
+    },
+    {
+      "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+      "level": "primary",
+      "pointer": "/protocol;/arms;/points",
+      "lines": null,
+      "commit": null,
+      "note": null
+    },
+    {
+      "path": "docs/performance/data/r6_1_e_continuation_20261203.json",
+      "level": "primary",
+      "pointer": "/summary;/matched_readouts;/arms",
+      "lines": null,
+      "commit": null,
+      "note": null
+    },
+    {
+      "path": "docs/performance/data/r6_1_p_checkpoint_curve_test750.json",
+      "level": "primary",
+      "pointer": "/protocol;/checkpoints;/snapshot",
+      "lines": null,
+      "commit": null,
+      "note": null
+    },
+    {
+      "path": "docs/archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md",
+      "level": "primary",
+      "pointer": "§1-§9",
+      "lines": null,
+      "commit": null,
+      "note": null
+    },
+    {
+      "path": "docs/archive/historical/experiments/r6_1/CLEAVE_R6.1_EARLY_STOP_PLAN_20261203.md",
+      "level": "primary",
+      "pointer": "early-stop boundary",
+      "lines": null,
+      "commit": null,
+      "note": null
+    },
+    {
+      "path": "docs/archive/historical/experiments/r6_3/CLEAVE_R6.3_4090_ONLINE_EMA_EARLY_STOP_PLAN.md",
+      "level": "primary",
+      "pointer": "§7.1-§7.3",
+      "lines": null,
+      "commit": null,
+      "note": null
+    },
+    {
+      "path": "docs/exp/WEAVE_EXPERIMENTS_20261209.csv",
+      "level": "machine",
+      "pointer": "family/r5_scratch_search and family/r4_recipe_tuning",
+      "lines": null,
+      "commit": null,
+      "note": null
+    },
+    {
+      "path": "docs/exp/WEAVE_RUNS_INVENTORY_20261209.md",
+      "level": "audit",
+      "pointer": "R5 retention / cleanup sections",
+      "lines": "",
+      "commit": "170454f5",
+      "note": null
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "R4.1_4090_recipe_tuning_continuation",
+      "question": "在V35/V34冻结基线附近改变P/E训练目标、优化器、LR、burn、参数组、SWD频率、EMA/tail-SWA和续训，能否得到全面更好的质量前沿？",
+      "parent_control": "冻结V34 C2 44M-Q32 P + V32 E-Core；pilot复用与新continuation分开；四个R6-joint是2x2评测组合，不是四次训练。",
+      "change": "R2/R3/R4/R5/R6多组短预算continuation/finetune候选；R2/R3部分臂REUSED，不重复计数。",
+      "status": "COMPLETE_WITH_GAPS",
+      "runs": [
+        {
+          "run_id": "r4.1_queue",
+          "core": "mixed",
+          "seed": "20261129 seed_offset in configs; not a new independent seed",
+          "updates": "varies 400/500/600/1000",
+          "arms_done": 54,
+          "arms_reused": 9,
+          "queue_entries": 78,
+          "failed": 3,
+          "unimplemented_optional": 4
+        },
+        {
+          "run_id": "r4.1_pilot",
+          "core": "mixed",
+          "status": "evidence reused by continuation"
+        }
+      ],
+      "checkpoints": [
+        {
+          "identity": "R2/R3 pilot final weights",
+          "status": "REUSED for some entries",
+          "resume": "unknown/not uniformly preserved",
+          "note": "Do not count reused evaluations as new training."
+        },
+        {
+          "identity": "R4/R5 candidate final.pt / final_resume.pt",
+          "status": "DONE for 54 fresh training arms; exact checkpoint SHA available for 36 candidate evidence records",
+          "note": "Current cleanup removed only verified periodic/intermediate resumes; remaining unique terminal weights are protected pending further evidence."
+        }
+      ],
+      "eval_points": [
+        {
+          "protocol_id": "v35_frozen_test750",
+          "dataset": "WikiArt five-style closed set",
+          "n_total": 750,
+          "cross": 600,
+          "same": 150,
+          "decoder": "S10",
+          "same_bypass": false,
+          "judges": "DINO-C/S, CSD Top-1, LPIPS",
+          "evidence_count": 339,
+          "rows_checked": 254250,
+          "bootstrap": "2000 source-cluster bootstrap; 150 source clusters",
+          "seed": "evaluation seeds 20261129 Cross / 20261130 Same in report"
+        }
+      ],
+      "conclusions": [
+        {
+          "claim": "No candidate proved full-frontier domination of V35 baseline.",
+          "numbers": "E/P B11 s=1.50: candidate C=.3679,S=.5829,Top1=87.00%,LPIPS=.7083 vs baseline C=.3436,S=.5919,Top1=91.00%,LPIPS=.7233; tradeoff.",
+          "scope": "same protocol; not external holdout"
+        },
+        {
+          "claim": "R4-P-Mu-Std provides local matched-content style movement but no reliable global replacement.",
+          "numbers": "At matched C=.61 DINO-S +.00102 with CI [.00034,.00168]; Top-1 CI crosses zero in report.",
+          "scope": "single continuation contract"
+        },
+        {
+          "claim": "E candidate changes can improve content/LPIPS at high-content points while reducing style/Top-1.",
+          "numbers": "R5-E-G0 l=.60 C +.0292, LPIPS -.0195 but DINO-S -.0149, Top-1 -6.83pp (report table)."
+        },
+        {
+          "claim": "R6 E extension and teacher-probe optional work are not equivalent to scientific negatives.",
+          "numbers": "R6-P-extend failed state-contract validation; teacher probe/full UNIMPLEMENTED_OPTIONAL."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/performance/protocol_comparison/r4_recipe_tuning_20261130/R4_RECIPE_TUNING_20261130.md",
+          "level": "primary",
+          "pointer": "§1, §2, §6, §8-§10",
+          "lines": "1-15; 373-510",
+          "commit": null,
+          "note": "Complete-with-gaps status, 339 JSON/254250 rows, protocol, training costs, failures and evidence paths."
+        },
+        {
+          "path": "docs/performance/protocol_comparison/r4_recipe_tuning_20261130/data/complete_results_and_paired_statistics.json",
+          "level": "primary",
+          "pointer": "/source_records; /training_arms; /exact_strength_paired_comparisons; /matched_content_paired_comparisons",
+          "lines": "",
+          "commit": null,
+          "note": "Machine-readable 339 eval records, 63 training-arm entries and paired comparisons."
+        },
+        {
+          "path": "docs/exp/WEAVE_RUNS_INVENTORY_20261209.md",
+          "level": "audit",
+          "pointer": "/cleanups",
+          "lines": "",
+          "commit": "170454f5",
+          "note": "Current storage/cleanup boundary; not a unique experiment count."
+        }
+      ],
+      "gaps": [
+        "Some REUSED arm training time/checkpoint SHA are null by design; source pilot evidence is retained.",
+        "R4 continuation has no independent multi-seed or external holdout; report test set was used for candidate screening.",
+        "R4-P-Mu-Rel05, R3-E-F4 and R6-P-extend failures are engineering/contract failures, not quality negatives."
+      ]
+    },
+    {
+      "experiment_id": "R5_scratch_seed42_all_swd_off",
+      "question": "在固定scratch初始化下，E/P学习率、G beta1、D LR、训练时长与EMA轨迹如何改变风格—内容前沿？",
+      "parent_control": "同一共享step0初始化；seed42；R5 scratch config；E/P候选是单因素配方改变，不是独立训练seed。",
+      "change": "E00/E01/E02 G-LR；E03 G beta1；E04 D LR；E06及E2000/E4000周期；P00 baseline/P01/P04/P05 LR曲线/P2500/P5000 horizon。P/E均关闭相应Patch/S10 SWD按R5 contract，但E Moments/VGG/GAN等未全部关闭。",
+      "status": "TRAINED_AND_EVALUATED",
+      "runs": [
+        {
+          "run_id": "r5_scratch_seed42",
+          "core": "E",
+          "arms": [
+            "E00",
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E06",
+            "E2000",
+            "E4000"
+          ],
+          "updates": "2800 except E2000=2000,E4000=4000",
+          "seed": 42,
+          "initialization_sha256": "29164b2cbe24fe367be4f30f3989e77f9dc0bb22abc6b8e1aa55b81961d92d7e"
+        },
+        {
+          "run_id": "r5_scratch_seed42",
+          "core": "P",
+          "arms": [
+            "P00",
+            "P01",
+            "P04",
+            "P05",
+            "P2500",
+            "P5000"
+          ],
+          "updates": "3500 except P2500=2500,P5000=5000",
+          "seed": 42,
+          "initialization_sha256": "d7c8ea3e225ffbf4c1397f4fde5935f69ab5a42aa74641e5066e716b1303e6aa"
+        }
+      ],
+      "checkpoints": [
+        {
+          "identity": "each arm fixed EMA / ramp / online weights",
+          "status": "retained for inference evidence per run; fixed_996/fixed_994 are evaluated tracks",
+          "note": "Full optimizer/RNG terminal resumes were not equivalent to EMA weights. Ten low-priority full resumes were removed in prior cleanup; P00/P04/E00/E01 retained locally and on 4090. This shard does not treat deleted resumes as absent training evidence."
+        },
+        {
+          "identity": "arm status.json and train_progress.json",
+          "status": "TRAINED for 14 principal arms; smoke/failed queue records excluded from science conclusions"
+        }
+      ],
+      "eval_points": [
+        {
+          "protocol_id": "r5_scratch_test750",
+          "n_total": 750,
+          "cross": 600,
+          "same": 150,
+          "report_scope": "Cross600 tables; Same150 controls retained",
+          "decoder": "S10",
+          "evaluation_seed": "fixed task contract; source-cluster bootstrap 3000",
+          "ema": "E fixed_996/fixed_994; P fixed_996/ramp_998 in report",
+          "levels": "E lambda .50/.75/1.00 plus wrong target; P strength .60/1.00/1.50 plus wrong target"
+        }
+      ],
+      "conclusions": [
+        {
+          "claim": "E01 is a candidate at lambda=1, not a new default.",
+          "numbers": "vs E00: Top-1 +4.17pp CI [+1.50,+6.83], LPIPS -.0033 CI [-.0047,-.0019]; lower lambda has no aligned gain and DINO-C intervals include zero."
+        },
+        {
+          "claim": "E02 raises style classification at one mid strength while harming content.",
+          "numbers": "lambda=.75 Top-1 +4.83pp, DINO-C -.0131, LPIPS +.0160; lambda=1 Top-1 CI crosses zero."
+        },
+        {
+          "claim": "E03 beta1=.9 changes the mid-strength tradeoff, not global quality.",
+          "numbers": "lambda=.75 Top-1 +2.33pp but DINO-C -.0067 and LPIPS +.0056; lambda=1 Top-1 +.67pp with DINO-S -.0041."
+        },
+        {
+          "claim": "P04 half LR is a high-style candidate; P05 1.5x LR is not a winner.",
+          "numbers": "P04 s=1.5 Top-1 +12.00pp, DINO-C -.0222, DINO-S +.0227, LPIPS +.0075; P05 s=1.5 Top-1 -2.50pp and margin -.0185."
+        },
+        {
+          "claim": "Longer/shorter horizon is non-monotonic; no universal train-longer rule.",
+          "numbers": "R6/R5 duration evidence: P2500 can raise s=1 Top-1 while lowering Q; P5000 lowers Q/Top-1/LPIPS relative to P111. R5 E2000/E4000 similarly separate composite vs Top-1."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/performance/protocol_comparison/r5_scratch_search_20261201/R5_INTERIM_ANALYSIS.md",
+          "level": "primary",
+          "pointer": "§1-§5; Result files",
+          "lines": "",
+          "commit": null,
+          "note": "R5 protocol, one-seed caveats, LR/beta evidence, EMA tracks, 54 test/regression tests."
+        },
+        {
+          "path": "docs/system/optimization/training/R5_TRAINING_COST.md",
+          "level": "primary",
+          "pointer": "§1-§5",
+          "lines": "",
+          "commit": null,
+          "note": "4090 wall/training times, batch/micro, SWD-off semantics and hot-path limits."
+        },
+        {
+          "path": "docs/exp/WEAVE_EXPERIMENTS_20261209.csv",
+          "level": "machine",
+          "pointer": "family=r5_scratch_search; source_json; json_pointer",
+          "lines": "",
+          "commit": null,
+          "note": "175106-row register view; rows are source/pointer evidence, not independent runs."
+        },
+        {
+          "path": "docs/exp/WEAVE_RUNS_INVENTORY_20261209.md",
+          "level": "audit",
+          "pointer": "R5 retention section",
+          "lines": "",
+          "commit": "170454f5",
+          "note": "R5 cleanup/freeze and retained/deleted resume scope."
+        }
+      ],
+      "gaps": [
+        "No independent seed or external holdout; test750 participated in candidate screening.",
+        "R5 scratch records must not be merged with R5-WikiArt/P2A new-domain runs; those have separate data contracts and are frozen.",
+        "Some status JSON records duplicate queue/train_progress views; normalize by arm/run_id and source pointer."
+      ]
+    },
+    {
+      "experiment_id": "R6.1_seed42_18arm_matrix",
+      "question": "R6.1损失开关、Y16、SWD-off、学习率、训练长度和microbatch怎样影响E/P质量与成本？EMA与online是否构成独立重复？",
+      "parent_control": "从随机初始化、seed42；V35 frozen test750/S10；P effective batch256 micro128，E effective batch96 micro32；P/E关闭SWD，但E Moments/GSS/GAN按臂配置。",
+      "change": "P six arms (P111, P_lr050, P_y16_off, P_y16_micro, P2500, P5000); E initial E111/E110 plus continuation E101/E011/E100/E010/E001/E000/E000_L0/E2000/E4000/E000_4000.",
+      "status": "COMPLETE_SINGLE_SEED",
+      "runs": [
+        {
+          "run_id": "R6.1_ZeroCopy_4090_seed42_b256_e96",
+          "arms": 8,
+          "seed": 42,
+          "updates": "P3500/2500/5000; E2800",
+          "config": "configs/training/r6_1_zero_copy.json",
+          "runtime": "BF16 autocast, fused AdamW, model compile, cuda_graph=false, channels_last=false, zero-copy flag is config/implementation label not complete H2D proof"
+        },
+        {
+          "run_id": "R6.1 continuation",
+          "arms": 10,
+          "seed": 42,
+          "updates": "E 2000/2800/4000",
+          "status": "TRAINED/evaluated; E001 relaunch byte-identical eval files per continuation evidence"
+        }
+      ],
+      "checkpoints": [
+        {
+          "identity": "P fixed_996 and ramp_998; E fixed_994/fixed_996",
+          "status": "matrix endpoint tracks; not independent seed replicas",
+          "note": "Dense P111 has 25/35 checkpoints and 50/76 incremental eval points; step2200 interrupted without full eval."
+        },
+        {
+          "identity": "online vs EMA",
+          "status": "not a causal independent repeat; R6.3 online-EMA combination remains plan, not result"
+        }
+      ],
+      "eval_points": [
+        {
+          "protocol_id": "r6_1_test750",
+          "n_total": 750,
+          "cross": 600,
+          "same": 150,
+          "same_bypass": false,
+          "decoder": "S10",
+          "eval_seed": 20261185,
+          "solver": "six-step dpm2m (actual NFE not recounted in matrix file)",
+          "matrix_endpoints": 144,
+          "correct_target": 108,
+          "wrong_target": 36
+        },
+        {
+          "protocol_id": "r6_1_p111_dense",
+          "checkpoints": 25,
+          "full750_points": 50,
+          "levels": [
+            "s=.85",
+            "s=1.00"
+          ],
+          "status": "partial trajectory; no step2200 full eval"
+        }
+      ],
+      "conclusions": [
+        {
+          "claim": "Loss switches trade composite and Top-1; no linear module contribution.",
+          "numbers": "E111 Q=6.40166/Top1=43.33%; E001 GAN-only Q=6.41424/Top1=39.67%; E010 GSS-only Q=5.68448/Top1=9.83%; E110 no-GAN Q=6.26589/Top1=30.83% at fixed994 lambda=.75."
+        },
+        {
+          "claim": "P micro/Y16/horizon effects are strength-dependent.",
+          "numbers": "P_y16_micro Q=5.54827 vs P111 5.50739 at s=1 but Top1 55.50 vs 56.67; P2500 s=1 Top1=62.67 vs P111=56.67 while Q is .04499 lower; P5000 Q=5.33844, Top1=53.33, LPIPS=.60383 vs P111 .59182."
+        },
+        {
+          "claim": "Training duration does not monotonicly improve all metrics.",
+          "numbers": "E111 fixed994 Q at E2000/E2800/E4000=6.41708/6.40166/6.39658 while Top1=38.17/43.33/48.17."
+        },
+        {
+          "claim": "Dense P111 curve only supports an observed-subset candidate, not an early-stop policy.",
+          "numbers": "At s=.85 Q peak observed step2800, at s=1 Q peak step3200, Top-1 peak ~1900; missing late points and one trajectory invalidate causal stop claim."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md",
+          "level": "primary",
+          "pointer": "§1-§9",
+          "lines": "",
+          "commit": null,
+          "note": "Full protocol, costs, matrix tables, dense curve, early-stop caveats and failures."
+        },
+        {
+          "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+          "level": "primary",
+          "pointer": "/protocol; /arms; /points; /performance_comparisons",
+          "lines": "",
+          "commit": null,
+          "note": "Eight initial arms, 64 endpoint records and microbatch comparison."
+        },
+        {
+          "path": "docs/performance/data/r6_1_e_continuation_20261203.json",
+          "level": "primary",
+          "pointer": "/summary; /matched_readouts; /arms",
+          "lines": "",
+          "commit": null,
+          "note": "Ten E continuation arms, 80 points, matched contrasts and checkpoint SHA."
+        },
+        {
+          "path": "docs/performance/data/r6_1_p_checkpoint_curve_test750.json",
+          "level": "primary",
+          "pointer": "/protocol; /checkpoints; /snapshot",
+          "lines": "",
+          "commit": null,
+          "note": "25 dense checkpoints, 50 full750 points and hash/task checks."
+        },
+        {
+          "path": "docs/archive/historical/experiments/r6_1/CLEAVE_R6.1_EARLY_STOP_PLAN_20261203.md",
+          "level": "primary",
+          "pointer": "§1-§early stop",
+          "lines": "",
+          "commit": null,
+          "note": "CPU probe protocol mismatch, no original .pt/raw step JSON and no validated stop."
+        },
+        {
+          "path": "docs/exp/BEST_RECIPES.md",
+          "level": "summary",
+          "pointer": "R6.1/R6.3 sections",
+          "lines": "",
+          "commit": null,
+          "note": "Production vs Best observed vs Recommended next boundary."
+        }
+      ],
+      "gaps": [
+        "All R6.1 claims are seed42 closed-set point estimates; no independent seed or holdout.",
+        "Dense P111 checkpoint SHA and formal endpoint data are partial; CPU probe uses different lambda/tau/guidance than formal GPU curve.",
+        "R6.3 is a planned online-EMA early-stop study, not an executed run; do not write online as measured."
+      ]
+    },
+    {
+      "experiment_id": "R6.3_online_ema_early_stop_plan",
+      "question": "能否以纯online checkpoint的低成本内部信号前瞻预测未来Test750质量，并在跨seed验证后净省训练成本？",
+      "parent_control": "R6.1 dense trajectory motivates hypotheses only; planned P06 3000-step pure-FM B128 seed42/43/44 and E05 exploratory. Formal full750 labels; CPU/internal probes are not formal quality set.",
+      "change": "Proposed online checkpoints, causal rolling features, step/LR baselines, holdout seed44 confirmation, net-cost/quality-regret contract.",
+      "status": "PLANNED_NOT_EXECUTED",
+      "runs": [
+        {
+          "run_id": "R6.3_plan",
+          "arms": [
+            "P06 seed42/43/44 planned",
+            "E05 seed42 exploratory planned"
+          ],
+          "status": "no verified execution"
+        }
+      ],
+      "checkpoints": [
+        {
+          "identity": "online dense weights",
+          "status": "planned; no measured files or stop rule"
+        }
+      ],
+      "eval_points": [
+        {
+          "protocol_id": "planned_test750",
+          "n_total": 750,
+          "cross": 600,
+          "same": 150,
+          "status": "planned labels; internal probe explicitly not substitute"
+        }
+      ],
+      "conclusions": [
+        {
+          "claim": "No automatic stop policy is validated.",
+          "numbers": "Plan requires same recipe across seeds, causal prefix features, seed44 lock, future-horizon labels, and net probe cost; none are completed."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/archive/historical/experiments/r6_3/CLEAVE_R6.3_4090_ONLINE_EMA_EARLY_STOP_PLAN.md",
+          "level": "primary",
+          "pointer": "§7.1-§7.3; status/disclaimer",
+          "lines": "",
+          "commit": null,
+          "note": "Plan states P06/seed schedule and explicitly separates planned from completed."
+        },
+        {
+          "path": "docs/exp/BEST_RECIPES.md",
+          "level": "summary",
+          "pointer": "R6.3 status section",
+          "lines": "",
+          "commit": null,
+          "note": "Candidate/planned boundary."
+        }
+      ],
+      "gaps": [
+        "No run, checkpoint, online EMA evidence, multi-seed labels or net-cost measurement exists."
+      ]
+    }
+  ],
+  "coverage": {
+    "r4": "63 training-arm records: 54 DONE, 9 REUSED; 339 full750 JSONs; status COMPLETE_WITH_GAPS",
+    "r5_scratch": "14 principal seed42 arms; 27 reported points in interim + additional duration arms; current register contains duplicate source/pointer views",
+    "r6_1": "18 arms across initial matrix/continuation; 144 matrix endpoint evaluations plus 25 dense checkpoints/50 points",
+    "r6_3": "planned only"
+  },
+  "global_gaps": [
+    "No independent seed establishes production replacement for R4/R5/R6.1 candidates.",
+    "EMA tracks and online weights are alternative checkpoints along one training trajectory, not training repetitions.",
+    "Protocol, source path, config SHA and checkpoint identity must remain joined; source JSON summary rows may repeat same workpoint."
+  ]
+}

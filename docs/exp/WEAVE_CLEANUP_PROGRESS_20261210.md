@@ -1,0 +1,64 @@
+# WEAVE研究收尾进度与验收
+
+更新时间：2026-12-10（北京）。唯一执行计划和owner登记见[PLAN.md](./_consolidation/PLAN.md)与[PROGRESS.md](./_consolidation/PROGRESS.md)。本页取代过时的12-09 storage报告“当前状态”措辞；历史磁盘快照和75项既有删除回执保留原日期/单位。本轮没有新增4090资产删除；此前75项历史清理另附在12-09回执。3060仅清理经审核的pyc派生缓存。本机新增删除为旧archive同SHA副本2份/5,442 B，以及SHA一致的重复source CSV 24,845,742 B；3060另删除pyc缓存37项/849,592 B。完整本机跟踪文档路径净减14项，Markdown净减13项；进度页和manifest保留详细计数。
+
+## 研究索引与范围
+
+复用现有175,106行研究总账，没有重新读取总账或扫描冻结运行目录。来源层核对结果为60,906份文件记录、114,200个JSON source/pointer记录；6541份JSON inventory中5420份含抽取字段、1121份无选取字段。0个 source-path unmatched、0个重复source+pointer组合。文件/JSON pointer/EMA/arm数均不直接等于unique实验数。
+
+规范化source rows已复核为175,106行＝60,906 inventory +114,200 source/pointer，6541 JSON源、无duplicate source-pointer组合。结构化源在[规范化索引](data/research_index.json)拆分为70个curated experiment-family bundles、196条run references、69条checkpoint references、366个评估工作点references、424条证据references与174条curated-source references；协议声明候选组162个。run activity references分为reported_training_attributes 76、reported_training_context_unverified 27、unknown_activity 78、inference_or_measurement_only 10、failed/planned 5。训练身份与执行状态仍有未知；这些计数不代表unique experiment或training run。153条非推理且非failed/planned的run references缺seed或init。Checkpoint按路径引用分类：47无路径、15仅4090 inventory snapshot可见、3未出现在4090 inventory、2在本机路径存在、1外部/冻结路径、1为manifest引用而非checkpoint文件；snapshot不证明当前远端文件仍存在，S10别名通过包SHA合并。总账不能称为69个当前checkpoint文件。机器表包括[experiment bundles](data/research_experiments.json)、[run references](data/research_run_index.csv)、[checkpoint references](data/research_checkpoint_index.csv)、[evaluation workpoints](data/research_eval_index.csv)、[evidence references](data/research_evidence.csv)、[curated source refs](data/research_curated_sources.csv)、[JSON source coverage](data/research_source_coverage.csv)和[有限20项旧示例](data/experiment_index.json)。
+
+涵盖early V0–V18、conditioning/Q32、E/P、双核/A3/Pool C、decoder、R4/R5-scratch/R6训练动力学、One-shot/F1、ShanShui与新域、统计/基线/效率主题；逐专题结构化证据在`docs/exp/_consolidation/shards/`。主要不可恢复项：早期V4–V11原始run报告和逐臂指标缺失；部分V15–V18训练seed/manifest缺失；若干V35 unique raw reports位于冻结或ignored引用路径；R6.3无执行证据；新域图像/feature/checkpoint包未本地接收；部分ShanShui config不在HEAD。专题主张没有据缺失数据补造。
+
+P0单次文件metadata census及来源覆盖为[清单](data/source_inventory.csv)、[baseline](../../.work/weave_consolidation/baseline.json)；source路径专题标签仅表示调度路由。4090首次远端保护快照为12/09；本次只读复核2026-12-10 02:18 +08，Workspace NVMe可用600,203,968,512 B（84%使用），root overlay可用61,001,342,976 B（97%使用）。`WEAVE/runs`当前目录逻辑大小316,629,807,104 B，含V35 final 161,842,515,968 B、R5 scratch 18,543,132,672 B、R4 17,356,382,208 B、V28 13,331,902,464 B。现存DiT服务PID2395249仍监听7860；tmux仍含DiT、隧道和adapt retrieval/delivery任务。另见独立`/root/Workspace/WEAVE_24H_20261210/release` validate-only Python PID3216381，使用CUDA 0；所有服务/队列均未停止、覆盖或争用。NVMe一层目录分布仍沿用12/09快照，不能由差值推算其他项目占用；详细当次状态在 `.work/weave_consolidation/remote_guard.json`。
+
+## 正式成果与数值边界
+
+- **Production**为V35 Final：E 11.13M/2800 update/EMA .994，P C2 44.54M/3500 update/EMA .996，S10B 10.66M。P物理micro历史值未知。唯一配方见[docs/training/V35_PRODUCTION.md](../training/V35_PRODUCTION.md)；资产依赖/获取/重建边界见[ASSETS_AND_REBUILD.md](../training/ASSETS_AND_REBUILD.md)。
+- **Best observed**是R6.1 seed42单seed开发矩阵中metric/workpoint特定的候选，不构成一套替代production的联合最佳 recipe；Patch-SWD设置和EMA/工作点不同。
+- **Recommended next**是独立seed、预注册source holdout、固定预算和完整状态报告建议；没有新训练或评测执行。
+- Test750定义为Cross600+Same150。Style强分类、Same150和内容保留各自解释，不把Top-1当整体质量。
+- P1相同任务/冻结P的` s=1`起点实验：source/chroma/E/E+A3 Top-1为10.17/17.17/66.17/69.00%；E vs chroma +49.00pp、源簇CI[45.50,52.33]pp，同时DINO-C−.2033、LPIPS+.1907。A3在E草稿上+2.83pp、CI[.67,5.00]pp，DINO-S+.0086 CI[.0066,.0104]。这是起点路径控制，不是等内容优势。
+- Stiefel Q32在V32的灰度ConvNeXt表示probe将Gram五类识别91.33%压至20.67%（chance20%），空间probe仍76.33%。只支持所测Gram统计抑制。
+- P9b同P8 latent decoder swap下，S10B相对SD-VAE decoder在Cross600 Top-1 `s=.85/1/1.50`分别+7.33/+12.17/+8.33pp；`s=1` DINO-C−.01123、DINO-S+.00332、LPIPS−.00149。decoder参数49.49→10.66M；3.43×为4090 decoder-module timing而非系统端到端。
+- RTX3060 final_v2 compile_ps warm resident RGB-to-RGB仅E λ=.75、P s=.72完整750任务通过非劣门，B1 P50分别169.72→112.44ms（1.51×）及357.08→227.83ms（1.57×）；编译/加载时间未计、只测试两点。V35六名义积分步实际7个P四路调用=28条件等价P evaluation +1 E=29 NFE。
+
+## 文档与清理进展
+
+`README.md`已改成77行，凝练6项科学发现并链接权威证据；docs/README仍为全局职责导航。架构/模型文档合并7份重复页，源字节减6,294；方法/理论合并4份重复页，净减7,144字节；训练V35单一配方已并入commands/resume/Production vs candidate并删除`system/TRAINING_RECIPE.md`和`reproduction/TRAINING.md`两份正文，`BEST_RECIPES.md`缩为配方索引。方法、模型、训练入口、实验总览/台账均删除重复职责，不搬archive树。
+
+基准HEAD为`a4baa0b9ce0c923c80d1a8d4ec8ffdf04cb2306f`：tracked docs 837文件/511,354,987 B，Markdown 158份/1,708,897 B；活跃Markdown128份/1,390,940 B，archive Markdown30份/317,957 B。本任务路径集合（排除并行baseline-comparison）为tracked docs 820文件/487,976,349 B，Markdown142份/1,664,190 B，活跃Markdown112份/1,343,991 B，archive Markdown30份/320,199 B。对照HEAD净少17个docs路径/23,378,638 B、16份Markdown/44,707 B、16份active Markdown/46,949 B。并行baseline-comparison新增12项（1 MD+11附件，2,721,515 B），共同树audit snapshot另列于`.work/weave_consolidation/git_scope_audit.json`。其间一份重复tracked source CSV（24,845,742 B）与保留source表SHA完全相同，114,200 source/pointer行原样保留；因HEAD历史版源CSV另有行数/字节漂移，cleaning贡献按迁移回执单列，不能同Markdown净减相加。旧archive工作镜像1119/8,117,684→1117/8,112,242 B，另列。
+
+ignored archive不在Git HEAD：初始工作树inventory 1,119份/8,117,684 B，当前1,117份/8,112,242 B（净减2份/5,442 B），其中约1,087份/7,792,043 B仍为ignored/local-only。删除的是旧cleanup mirror里SHA相同、nlink=1、无路径引用的baseline feasibility template副本，保留一份。完整archive最初19个SHA重复簇（20份excess、158,205 B理论上限）；其余外部scope、node_modules和unique历史材料保留。tracked docs所有文件字节因新增结构化证据/coverage表增加；因此文档瘦身按tracked Markdown数与字节及ignored archive单独报告，不以丢弃source evidence强行压低整棵docs字节。
+
+4090最后实时保护快照（12/10 05:02 +08）：Workspace NVMe总3,779,302,944,768 B，已用2,993,233,408,000 B，可用594,014,965,760 B（84%）；root overlay已用1,734,041,862,880 B，可用58,526,588,928 B（97%）。DiT端点7860 `/config`返回200；tmux仍有DiT serve/tunnel及adapt检索/交付。另见独立`/root/Workspace/WEAVE_24H_20261210/release` validate-only PID3216381，GPU约5.5GiB/24GiB、19%。保护范围内服务/任务全保留。Workspace其他目录明细沿用12/09快照，不以异时刻数值推算项目占用。runs树一次目录测量316,629,807,104 B与旧60,906文件/313.19GB增量账口径不同，不伪称完整重建inventory。
+
+3060只读盘点于本轮可连接的IPv4/IPv6地址进行。I盘总量480,461,713,408 B，可用25,469,816,832 B；WEAVE约181,061,889,939 B/348,007文件，其中runs 128,216,217,819 B、datasets 31,038,697,952 B。未发现WEAVE训练、tmux或WSL；caption viewer属于其他项目并受保护。已有`I:\Latent_Style\WEAVE_TRAINING_BACKUP_20261209`约15,237,009,142 B，与本机已验收manifest不符（按路径/大小仅1,317项完全匹配，5,074项大小不符，722项缺失，另多48,941项），原目录保留。WEAVE根`__pycache__`下37个有源码对应的`.pyc`已按逐项manifest删除，共849,592 B；两个无源码缓存排除。重要本机资产已打包为10,194,230,109 B无压缩ZIP并传输到`F:\WEAVE\backups\training_v35_20261210.zip`，远端SHA与本机一致（`fd057f8199f6351d651941d2502726bc3555226810c63036787f78a2510ff94f`）。后以Python ZIP标准库提取至`F:\WEAVE\backups\training_v35_20261210`，CRC及本机已有逐文件manifest路径/大小/SHA验证全部通过：7,113 payload文件+6 resume/manifest/receipt条目=7,119项，校验字节10,189,586,679 B；receipt同时写入HDD目标和I盘WEAVE `.maintenance`。`I:\Latent_Style\WEAVE\backups\training_v35_20261210`junction现指向该F盘归档目录，读回target一致。I盘剩余25,466,814,464 B、F盘已在移除ZIP容器后释放10,194,230,109 B临时传输占用；余量以最后容量收据为准。先前失败stage已精准清除留receipt；旧不匹配目录原样不动。
+
+## 验证、清理回执与边界
+
+- `python -m py_compile src/research_assets/ledger/normalize.py`及基于压缩来源缓存重生成canonical JSON/CSV通过；175,106行来源总账未修改。索引按70 families、196 run refs、69 checkpoint refs和366 eval workpoints记录；unique training-run数未知。checkpoint只从自身路径与旧4090 inventory分类，不从实验报告引用继承存在状态；S10 alias聚为单一包实体。JSON引用的原始pointer仅标记为“source path在原register、pointer未验证”，不宣称JSON语法路径可解析。
+- 本地索引审计为`PASS_WITH_LIMITS`（13项），计数/活动类别、P1/P7、S10 alias和checkpoint路径分类通过；源pointer只有1个精确register匹配，其余189个source JSON pointer显式留作未验证，不越界解析。175,106行源账未改，unique训练run数量仍未知。
+- `tests/test_markdown_links.py`通过（1项）；规范化JSON/CSV加载、生成器编译、`git diff --check`通过。一次独立子代理的pointer检查误试打开可能指向冻结/远端runs的路径，已立即中断；无写入/哈希/修改，其direct-resolve统计作废，细节和防复发范围见PROGRESS。
+- Git范围清单：初始HEAD为837 docs路径/511,354,987 B；最终共享checkout audit snapshot为832/490,697,864 B、143 Markdown/1,672,197 B，含baseline-comparison并行新增12路径/2,721,515 B（1 MD 8,007 B）；排除该并行集合后的本任务范围820/487,976,349 B。相对HEAD的本任务scope净少17路径/23,378,638 B；tracked Markdown由158/1,708,897变为本任务142/1,664,190 B，净少16篇/44,707 B；active Markdown从128/1,390,940变为112/1,343,991，净少16篇/46,949 B，tracked archive则30/317,957→30/320,199。统计由git ls-tree/filesize和并行path manifest复算；外部线程新增资产不归入本任务。
+
+## 4090存储基线（2026-12-09历史快照）
+
+以下是旧存储交付报告唯一的树级磁盘快照，保留其采样日期与单位，不作当前空间读数：
+
+| 挂载/目录 | 2026-12-09历史统计 | 边界 |
+|---|---:|---|
+| Workspace NVMe `/root/Workspace` | 总量3,779,302,944,768 B；初次已用3,264,286,892,032 B、可用322,961,481,728 B（91%） | 与root overlay不同挂载 |
+| root overlay `/` | 总量1,888,578,551,808 B；初次已用1,728,240,951,296 B、可用64,327,503,872 B（97%） | 清理Workspace runs不会直接释放此overlay |
+| 后续df快照 | Workspace可用326,132,207,616 B；overlay可用64,277,676,032 B | 期间仍有传输/运行，非单次删除净效果 |
+| Workspace `du` 可见目录树 | 约1,848.4 GB，其中canonical WEAVE约335.0 GB、WEAVE之外约1,513.3 GB | NVMe整体已用与这次树统计相差约1.416 TB；未经全盘归属扫描，不能分摊至其他项目 |
+
+该次Workspace目录snapshot列出的较大目录为：`xy` 722.7 GB、`WEAVE_r63_online_20261204` 108.5 GB、`WEAVE_r61_b128_e96_20261202_101929` 92.6 GB、`WEAVE_r61_e101_resume_20261203_0400` 71.8 GB、`WEAVE_r4_day_20261130_0210` 55.4 GB、`WEAVE_ABLATION_SMALL_BATCH_P_V4_20261208` 54.2 GB、`WEAVE_VAE` 51.2 GB、`models`/`DiT` 49.1/47.6 GB、`BACKUP_v68_base` 41.4 GB、`WEAVE_ADAPT_R5`/`WEAVE_ADAPT_P2A` 36.8/14.9 GB。这是路径及体积快照，不能推断项目实际所有权、工作区外占用或可清理性。
+
+旧 `WEAVE/runs` inventory 的三阶段口径也仅作历史增量账：清理前60,972文件/355,605,860,747 B；第一批后60,947文件/325,580,105,379 B；再按回执扣除第二批R5终态resume与R6.1 smoke重复后为60,906文件/313,189,799,109 B。旧实验口径（排除V35 final、R4 tuning、R5 scratch）约115.46 GB，其中inventory分类的checkpoint候选约29.28 GB，不等于安全释放量。累计75项历史resume/smoke文件逻辑删除42,416,062,058 B；runs树按初末logical ledger计算净少42,416,061,638 B，差额是9个420 B cleanup-note文件。同期df可用空间只增加约3.17 GB，且有其他运行/传输活动，故逻辑字节不能当成磁盘净释放。旧inventory字段及回执见[运行清理库存](WEAVE_RUNS_INVENTORY_20261209.md)。
+
+该日期的4090 CSD-ViT-L referee 权重为2,438,228,893 B，CPU mmap核对297个weight keys通过；此为当日资产证据，不代替当前runtime状态检查。完整新域图像/features/checkpoint分块包当时仍未全部回收到本机，详见[新域结果](../ablation/ADAPT4090_RESULTS_20261209.md)。
+
+### 历史交付核验（2026-12-05，非本轮重跑）
+
+被合并的旧审计页曾记录：当时抽取的42份活动正文共315个相对Markdown链接无缺失；机器索引7主题/20个代表实验、55条证据路径通过结构检查；V35 E/P配置 `--check` 返回 `READY`，但这不代表复训或GPU验收。该日期审计还记录了当时六页PDF、24页可编辑演示、Pareto图和资产清单的交付状态。这些是2026-12-05历史范围，不等价于今天全仓链接/资产重验。报告独有的这组事实和范围已保留于本页；重复的生产状态、核心科学发现与当前配方以本页及README/实验台账为准。

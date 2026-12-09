@@ -1,0 +1,155 @@
+{
+  "topic": "evaluation_protocols_statistics_pareto_and_baselines",
+  "sources": [
+    {"path": "docs/exp/EVALUATION_PROTOCOL.md", "lines": "5-35", "level": "canonical_protocol", "note": "Canonical closed-set tasks, metrics, noise and decoder contracts, touched-test boundary."},
+    {"path": "eval_protocol/tasks_750.json", "level": "primary_task_manifest", "note": "750 unique tasks; SHA256 8b578c2bc421f954fba2d76c64ed763d1a91c01522c29181d88f1231b83bbb12."},
+    {"path": "eval_protocol/references_v1.json", "level": "primary_reference_manifest", "note": "Five styles × 30 works, disjoint from source works."},
+    {"path": "src/eval/measure.py", "level": "primary_evaluator", "note": "Task count/identity/target outputs; authoritative evaluator implementation."},
+    {"path": "src/eval/metrics.py", "lines": "105-148,206-229", "level": "primary_statistics_implementation", "note": "Source cluster bootstrap preserves duplicate draws; paired deltas align task IDs."},
+    {"path": "docs/system/OVERALL_REPORT.md", "lines": "45-57,113-144,362-375", "level": "protocol_audit", "note": "All750 semantics, baseline sample deficits, Qwen incompleteness, claim boundaries."},
+    {"path": "docs/performance/pareto.md", "lines": "3-21", "level": "canonical_pareto_policy", "note": "Separate external literature/current/historical/commercial groups and protocol-limited fronts."},
+    {"path": "docs/baseline/README.md", "lines": "47-138", "level": "baseline_manifest_summary", "note": "Three dataset generations/baseline coverage; evaluator versions and missing denominators."},
+    {"path": "docs/ablation/conclusions.md", "lines": "151-219", "level": "primary_accepted_ablation_summary", "note": "B1/B2 training-seed/protocol and bootstrap limits."},
+    {"path": "docs/performance/protocol_comparison/r4_recipe_tuning_20261130/R4_RECIPE_TUNING_20261130.md", "lines": "48,261,495-512", "level": "primary_recipe_matrix_analysis", "note": "150 source cluster bootstrap, matched-C recompute from checked rows, seed scope."},
+    {"path": "docs/performance/protocol_comparison/r5_scratch_search_20261201/R5_INTERIM_ANALYSIS.md", "lines": "3,8", "level": "primary_recipe_matrix_analysis", "note": "Partial 27 All750 points; 3000 source-cluster paired bootstrap, test-set selection."},
+    {"path": "docs/ablation/ADAPT4090_RESULTS_20261209.md", "lines": "1-12,65-71", "level": "frozen_new_domain_summary", "note": "R5-WikiArt/P2A-256 separate contracts, 9 arms each, protocol caveats and baseline blockers."},
+    {"path": "docs/one-shot/V37_RESULTS.md", "lines": "1-4,31-43", "level": "one_shot_primary_report", "note": "Reference holdout CSD 2-way and closed-set Core-5 are distinct protocols; no extrapolation."},
+    {"path": "docs/exp/negative-results/NEGATIVE_RESULTS.md", "lines": "11,35", "level": "statistics_correction", "note": "Early R2 confidence intervals invalid due to np.isin duplicate cluster collapse; mean unaffected."},
+    {"path": "docs/archive/historical/early-research/1111/weave/04_r1_oracle_distill_r2.md", "lines": "273-274", "level": "primary_ci_bug_audit", "note": "R2 bootstrap inclusion bug; do not use reported CI as valid cluster uncertainty."}
+  ],
+  "experiments": [
+    {
+      "experiment_id": "EVAL_D5_TEST750_V1",
+      "question": "How are closed-set five-style editing outcomes measured under the canonical in-development task bank?",
+      "parent_control": null,
+      "change": "Freeze 150 source works and five target labels per source, split into 600 cross-style tasks and 150 same-style controls, with independent 150-work reference bank.",
+      "status": "adopted_protocol",
+      "runs": [],
+      "checkpoints": [],
+      "eval_points": [
+        {
+          "evaluation_id": "TEST750_CROSS600_SAME150",
+          "task_manifest": "eval_protocol/tasks_750.json",
+          "task_manifest_sha256": "8b578c2bc421f954fba2d76c64ed763d1a91c01522c29181d88f1231b83bbb12",
+          "n_total": 750,
+          "cross_n": 600,
+          "same_n": 150,
+          "source_clusters": 150,
+          "target_styles": ["Early Renaissance", "Impressionism", "Minimalism", "Rococo", "Ukiyo-e"],
+          "references": "references_v1.json; 30 works/style; disjoint from source works",
+          "metrics": {
+            "dino_c": "DINOv2-small CLS cosine(output, source); content proxy, not geometry proof",
+            "dino_s": "maximum DINOv2-small CLS cosine to target style reference bank; not brushstroke truth",
+            "csd_top1": "official CSD-ViT-L target rank among five closed-set prototypes; not arbitrary-reference transfer",
+            "csd_margin": "target score minus best non-target score",
+            "lpips": "AlexNet LPIPS(output, source); perceptual change, not naturalness",
+            "clip_s_affinity": "target prototype CLIP; report-defined Affinity is not interchangeable with DINO-S or CSD",
+            "q": "-log(exp(-10*mean(DINO-C))+exp(-15*mean(DINO-S))); means first computed over Cross600"
+          },
+          "aggregation": "Report Cross600 as main transfer readout and Same150 separately as same-style reconstruction control. Optional All750 is exactly 0.8*Cross600 + 0.2*Same150 from same outputs; it is not another evaluation or generalization set.",
+          "noise_and_repro": "Historical research evaluation EVAL_SEED=20261185. Deployment gate uses task-id-derived deterministic epsilon and seed 42; not bitwise identical noise contract.",
+          "decoder": "Current research protocol uses S10/S10B; exact model bundle records the chosen weight. Historical test750 caches E draft as CPU FP16 whereas deployment computes online; this can break exact reproduction.",
+          "solver": "For nominal six-step midpoint solver: 7 four-branch P batch calls = 28 single-condition-equivalent P evaluations; with E, 29 model-condition-equivalent evaluations. This is not 29 solver time steps.",
+          "judge": "Frozen DINOv2/CSD/CLIP/LPIPS referee stack. Cite exact evaluator/referee/code hashes per run.",
+          "evidence": ["eval_protocol/tasks_750.json", "eval_protocol/references_v1.json", "src/eval/measure.py", "src/eval/metrics.py", "docs/exp/EVALUATION_PROTOCOL.md:5-35"],
+          "gaps": ["test750 participated in development, scheduler and workpoint selection; it is not an untouched blind test.", "DINO-C is not a direct geometric fidelity measure; DINO-S is reference-bank dependent; CSD Top-1 is only five-class recognition."]
+        }
+      ],
+      "conclusions": [],
+      "evidence": ["docs/exp/EVALUATION_PROTOCOL.md:5-35", "eval_protocol/tasks_750.json"],
+      "gaps": []
+    },
+    {
+      "experiment_id": "BOOTSTRAP_SOURCE_CLUSTER_VALIDITY",
+      "question": "What sampling uncertainty do reported confidence intervals quantify, and when are they invalid?",
+      "parent_control": null,
+      "change": "Pair task-level deltas by identical task_id, resample source clusters with replacement and retain duplicate draws.",
+      "status": "adopted_statistical_method_with_historical_exception",
+      "runs": [],
+      "checkpoints": [],
+      "eval_points": [
+        {
+          "evaluation_id": "SOURCE_CLUSTER_CI_GENERAL",
+          "n_clusters": 150,
+          "procedure": "Paired rows align by task_id; draw 150 of 150 source IDs with replacement each bootstrap replicate; preserve repeated source selections and all related tasks. CI is percentile 2.5/97.5 of replicate statistic.",
+          "implementation": "src/eval/metrics.py::_SourceBootstrap / paired_cluster_ci",
+          "common_recorded_settings": "Ablation factorials often 2,000 replicates, 150 source clusters, seed 20261208; R4 uses separate Cross/Same seeds 20261129/20261130 and 2,000 replicates; R5 interim uses 3,000 replicates.",
+          "interpretation": "Conditional on fixed checkpoint/weights, tasks, protocol and chosen estimator; reflects source/task sampling uncertainty only. It does not quantify training-seed variance, checkpoint selection bias, cross-domain/protocol variation or uncorrected multiple-comparison risk.",
+          "matched_content": "Curve interpolation is an analysis point only when bracketed by observed workpoints; bootstrap must recompute curve and interpolation in each replicate. Never extrapolate or present it as a newly evaluated generation.",
+          "evidence": ["src/eval/metrics.py:105-148", "src/eval/metrics.py:206-229", "docs/ablation/conclusions.md:189-213", "docs/performance/protocol_comparison/r4_recipe_tuning_20261130/R4_RECIPE_TUNING_20261130.md:512"],
+          "gaps": ["Intervals generally not adjusted for multiplicity where reports state so.", "R4 report notes some old continuation matched-C summary intervals do not agree with re-computation from checked raw rows; use its checked-row recomputed estimates, not suspect JSON intervals."]
+        },
+        {
+          "evaluation_id": "R2_INVALID_CLUSTER_CI",
+          "n_clusters": null,
+          "procedure": "Historical R2 helper selects sampled clusters using np.isin; duplicate draws collapse to a set, so the interval is not a valid with-replacement cluster bootstrap.",
+          "mean_status": "Mean values unaffected by CI bug.",
+          "confidence_interval_status": "incomplete_invalid_for_claim",
+          "evidence": ["docs/archive/historical/early-research/1111/weave/04_r1_oracle_distill_r2.md:273-274", "docs/exp/negative-results/NEGATIVE_RESULTS.md:11"],
+          "gaps": ["No corrected R2 cluster-bootstrap interval was computed in the cited audit; do not claim significance from those CIs."]
+        }
+      ],
+      "conclusions": ["A source-cluster CI for fixed outputs is not an independent training run or seed replication.", "Do not call a confidence interval crossing zero equivalence; state the estimated effect and limits.", "R2 historical CI is specifically invalid under its duplicate-collapse sampler; its reported means remain reportable with that caveat."],
+      "evidence": ["src/eval/metrics.py:105-148", "docs/ablation/conclusions.md:49,189-213", "docs/archive/historical/early-research/1111/weave/04_r1_oracle_distill_r2.md:273-274"],
+      "gaps": []
+    },
+    {
+      "experiment_id": "BASELINE_PAPER_RGB_V1_D5",
+      "question": "How does current closed-set D5 compare with available external and historical baselines under the repository's re-evaluation?",
+      "parent_control": "D5 canonical Test750, report Cross600 and Same150 separately; paper_rgb_v1 evaluator output",
+      "change": "Re-evaluate methods under one repository evaluator where task outputs are available; preserve their native output generation settings and incomplete sample sizes.",
+      "status": "partial_coverage_not_full_pareto_dominance",
+      "runs": [],
+      "checkpoints": [],
+      "eval_points": [
+        {
+          "evaluation_id": "PAPER_RGB_V1_BASELINE_AGGREGATES",
+          "protocol": "D5-512, Cross600/Same150/All750 re-evaluation aggregate; sample deficits kept.",
+          "cross_n": {"AdaIN": 600, "WCT": 600, "CUT": 600, "SaMST": 600, "SaMAM": 600, "SD-Turbo": 600, "StyleID": 600, "StyleShot": 596, "StyTr2": 600, "AesPA": 600, "Seedream_4_5": 576, "StyleGallery": 600, "Hist2Style": 600},
+          "same_n": {"StyleShot": 149, "Seedream_4_5": 144, "others": 150},
+          "selected_cross_metrics": {
+            "StyleShot": {"dino_c": 0.3569, "dino_s": 0.5750, "csd_top1_pct": 92.62, "cross_n": 596},
+            "StyleGallery": {"dino_c": 0.6113, "dino_s": 0.5604, "csd_top1_pct": 52.50, "cross_n": 600},
+            "StyTr2": {"dino_c": 0.7023, "dino_s": 0.4074, "csd_top1_pct": 39.50, "cross_n": 600},
+            "Seedream_4_5": {"dino_c": 0.7343, "dino_s": 0.3885, "csd_top1_pct": 37.33, "cross_n": 576}
+          },
+          "comparison_limit": "No single method is superior on all axes; sample deficits mean not a complete same-task paired test, and external original-paper scores are not the source of these coordinates.",
+          "evidence": ["docs/system/OVERALL_REPORT.md:113-138", "docs/baseline/evaluation/paper_rgb_v1_aggregates.json", "docs/performance/pareto.md:3-21"],
+          "gaps": ["Current aggregate has no matched per-task output for every method; where missing, paired CI cannot be inferred.", "Commercial Seedream is a separate reference group, not part of external literature frontier."]
+        },
+        {
+          "evaluation_id": "QWEN_TURBO_CROSS600_ONLY",
+          "protocol": "Qwen-Image-2.1-Turbo, 512px, 8 steps, NF4 text encoder and transformer, CPU offload; 600 Cross tasks; 599 valid timing rows.",
+          "metrics": {"dino_c": 0.7016, "dino_s": 0.4660, "csd_top1_pct": 42.17, "clip_s": 0.6975, "affinity": 0.5817, "lpips": 0.6256, "mean_sec_per_img": 16.071, "peak_vram_mb": 7322.5},
+          "same_n": null,
+          "all750": null,
+          "status": "cross_only; no usable Same150/All750 result",
+          "evidence": ["docs/system/OVERALL_REPORT.md:140-144"],
+          "gaps": ["Source-specialty aggregate JSON was absent from this checkout per report; do not fill Same/All from launch history."]
+        }
+      ],
+      "conclusions": ["For D5, StyleShot has the highest measured CSD Top-1 among methods in the cited table (92.62% over 596 valid cross tasks), whereas StyleGallery is much stronger on the DINO-S/Top-1/content-balanced region; WEAVE is fast but does not dominate all quality axes.", "The existing system report's matched-content interpolation against StyleGallery is a separate derived analysis; it is an in-bracket curve comparison, not a new generation or same-task all-method paired superiority test."],
+      "evidence": ["docs/system/OVERALL_REPORT.md:20,89-105,113-144", "docs/performance/pareto.md:3-21"],
+      "gaps": []
+    },
+    {
+      "experiment_id": "CROSS_PROTOCOL_COMPARISON_LIMITS",
+      "question": "Which evaluation families can be numerically compared, and which must remain separate?",
+      "parent_control": null,
+      "change": "Use separate contract IDs for D5 Test750, historical subsets, baseline datasets, V34 Holdout, One-shot, ShanShui and new-domain evaluations.",
+      "status": "protocol_boundary",
+      "runs": [],
+      "checkpoints": [],
+      "eval_points": [
+        {"evaluation_id": "EARLY_V9_DUAL_STYLE", "n": 60, "scope": "Impressionism ↔ Ukiyo-e, 60 ordered tasks; not five-style Cross600.", "metrics": {"csd_top1_pct_ot05_at_step4000": 31.67, "csd_top1_pct_ot05_at_step8000": 10.0}, "evidence": ["docs/exp/negative-results/NEGATIVE_RESULTS.md:13"]},
+        {"evaluation_id": "HOLDOUT_V34_AND_F1", "n": 750, "scope": "V34 Holdout has own task/cache/reference contract; original Holdout-750 had 146/150 sources and 143/150 reference artists already seen; later strict-source-artist F1 distinct.", "evidence": ["docs/exp/EVALUATION_PROTOCOL.md:35", "docs/system/OVERALL_REPORT.md:57"]},
+        {"evaluation_id": "ONESHOT_CORE5_REFERENCE_HOLDOUT", "n": 1500, "scope": "V37 14 arms each full test750; Artist-OOD1000 and Movement-OOD500 use instance-reference 2-way CSD, not five-class closed-set CSD Top-1.", "evidence": ["docs/one-shot/V37_RESULTS.md:1-4,31-43"]},
+        {"evaluation_id": "BASELINE_DATASETS_D5_P2A_R5", "n": null, "scope": "Baseline package D5-512, P2A-256 and R5-WikiArt have incomplete/mixed method coverage and historical metric CSVs. D5 Evaluator V2 scores do not cover P2A/R5; do not combine ranking values. P2A-256 4090 training/eval source was 256px artwork scaled to 512px, cache 9357/300 imbalanced and y16 evaluator branch differed from released V35; its 9 arms each have 750 scored task records but not exact V35 evaluator identity.", "evidence": ["docs/baseline/README.md:3-7,47-138", "docs/ablation/ADAPT4090_RESULTS_20261209.md:3-10,65-71"]},
+        {"evaluation_id": "SHANSHUI_450_SUBSTYLE", "n": 450, "scope": "Three-style landscape-specific evaluation; not five-class WikiArt Cross600.", "evidence": ["docs/exp/EVALUATION_PROTOCOL.md:35", "docs/exp/SHANSHUI_BASELINE_COMPARISON.md"]}
+      ],
+      "conclusions": ["Task population, target label space, reference contract, metric evaluator, decoder, noise, solver, resolution and sample denominator must match before treating numerical differences as paired effects.", "Historical 600-task dual-style or V9 subsets, All750 aggregations, one-shot instance-reference 2-way accuracy, ShanShui three-style results, and new-domain test750 summaries do not populate the D5 V35 Test750 frontier."],
+      "evidence": ["docs/exp/EVALUATION_PROTOCOL.md:35", "docs/baseline/README.md:129-138", "docs/ablation/ADAPT4090_RESULTS_20261209.md:1-10"],
+      "gaps": ["R5/P2A full generated images/features/checkpoints remain not locally returned; this is an explicit local evidence delivery gap and frozen from action."]
+    }
+  ]
+}

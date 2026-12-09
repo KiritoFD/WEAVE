@@ -1,29 +1,31 @@
 # WEAVE 实验总括与索引
 
-**更新时间：2026-12-09。** 本页是高层实验总括与索引：先交代哪些证据改变了方法选择、当前采用什么、哪些研究线仍待验收，再链接到逐项实验和原始记录。详细研究问题脉络见[实验台账](EXPERIMENT_LEDGER.md)，全指标矩阵见[消融指标](../ablation/metrics.md)，逐项运行以 run manifest、逐任务评分和原始日志为准。
+**更新时间：2026-12-10。** 本页先给研究路线和采用状态。完整历史实验身份、训练run、工作点评估及原始来源pointer见[规范化实验台账](EXPERIMENT_LEDGER.md)和[机器索引](data/research_experiments.json)；175,106行[来源总账](WEAVE_RUNS_INVENTORY_20261209.md)是文件及JSON切片来源层，不是独立实验计数。
 
 ## 一页读懂实验主线
+
+从伪标签/Oracle监督在多协议下表现不稳定，到二阶条件泄漏和起点source-lock被定位，最终采用E/P不对称双路径：E负责内容敏感的一次编辑，E+A3为P重绘提供目标定向起点；Stiefel Q32只约束测得Gram统计，S10B在固定latent对照中有指标特定响应。Production、Best observed和Recommended next分开，不把模型参数、EMA曲线、强度档或异构协议合并成一个排行榜。
 
 | 阶段 | 问题与结论 | 保留状态 | 权威索引 |
 |---|---|---|---|
 | V4–V18：监督目标与源风格锁定 | 拼贴伪标签可达性有限；直接分布/检索目标有崩塌、无操作或通用恢复偏置；单纯扩大自配对模型提高重建不等于跨风格编辑 | 具体路线判负，负结果保留；历史协议之间不直接排名 | [科学问题台账](EXPERIMENT_LEDGER.md) · [负结果与边界](negative-results/NEGATIVE_RESULTS.md) |
 | V19–V26：PRISM、条件空间与开放参考 | 正交商—纤维、A3 与 Stiefel/Q32 为后续系统提供机制证据；闭集 prototype、任意单参考和内容保持是不同任务，不能把单轴 DINO-S/Top-1 提升写成全指标支配 | 作为历史研究链归档；未覆盖当前闭集生产基线 | [历史 V6–V21 汇总](../performance/MASTER_LEDGER.md) · [系统组件证据](../system/final/README.md) |
 | V27–V35：闭集双核定型 | E 负责高内容编辑，强重绘走 E→A3→44.54M P C2→S10B；统一 Test750 的质量—强度工作点可复核 | **V35 Final 为当前生产基线** | [整体报告](../system/OVERALL_REPORT.md) · [系统定型](../system/final/README.md) · [V35 配方](../training/V35_PRODUCTION.md) |
-| R4/R5/R6：训练和推理候选 | 多项局部工作点改变 Top-1、内容或 LPIPS 的折衷；单 seed/跨 trainer 对照不等于独立种子因果。R6.3 early-stop 仍是计划 | 保留候选和负结果，不替代 V35；具体阶段完整度按各报告 | [R4.1 完整结果](../performance/protocol_comparison/r4_recipe_tuning_20261130/R4_RECIPE_TUNING_20261130.md) · [R5中期结果](../performance/protocol_comparison/r5_scratch_search_20261201/R5_INTERIM_ANALYSIS.md) · [R6.1归档](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md) |
+| R4/R5/R6：训练和推理候选 | 多项局部工作点改变 Top-1、内容或 LPIPS 的折衷；单 seed/跨 trainer 对照不等于独立种子因果。R6.3 early-stop 仍是计划 | 保留候选和负结果，不替代 V35；具体阶段完整度按各报告 | [R4.1 完整结果](../performance/protocol_comparison/r4_recipe_tuning_20261130/R4_RECIPE_TUNING_20261130.md) · [R5中期结果](../performance/protocol_comparison/r5_scratch_search_20261201/R5_INTERIM_ANALYSIS.md) · [R6.1归档](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md) · [配方状态](../training/V35_PRODUCTION.md) |
 | V36/V37 与 Artist-Holdout | V36 P+A3 仍是开放域 One-shot 基线；V37 指定 Reference E 续训未达到替换门槛。fresh Artist-Holdout 是独立新合同，结果不能回填为旧合同重现 | V36 保留；V37指定路线判负；fresh holdout 已完成但不证明实例笔触全面胜出 | [One-shot 总览](../one-shot/README.md) · [V37结果](../one-shot/V37_RESULTS.md) · [R3/F1证据](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/f1_final_report.json) |
 | R5-WikiArt / P2A-256 新域适配 | 新域 E/P 运行从 V35 主线配方派生，采用新缓存与 P 自蒸馏 teacher；不是原 V35 checkpoint 续训 | 训练与每域9臂 Test750 评分已完成；summary 和指标已本地核对。13,500张图片及features/checkpoint完整包仍未回收；P2A类别不平衡且y16评测路径偏离正式主线，须单列协议解释 | [新域配方](../training/ADAPTATION_R5_P2A.md) · [4090结果摘要](../ablation/ADAPT4090_RESULTS_20261209.md) |
 
-## 当前运行与待验收状态
+## 运行和回收状态边界
 
-以下状态按 **2026-12-09 最近可读机器记录**列出。4090 和 3060 的运行状态容易随连接/队列变化；必须先看各自实时 session、worker、状态文件和产物，不能拿旧的 `RUNNING` 快照当当前事实。新域训练和评分已结束；PNG与特征归档的本地回收仍未完成。
+历史4090快照只读观察到检索pane仍在运行；任何后续操作须重查实时process/tmux。R5/P2A、ShanShui、V35生产权重和备份冻结。旧A/B/C计划的时间戳不是实时状态。新域Test750结果已有两域各9臂摘要，但完整13,500图像/features/checkpoint包尚未在本地逐文件验收，外部baseline亦无同合同结果。
 
-| 工作线 | 最近确认的事实 | 尚未完成或限制 | 状态依据 |
-|---|---|---|---|
-| A1–A5 冻结权重矩阵 | 177/177 臂、132,750 条评分已验收 | 仅推理干预，不是训练因果或多 seed 结论 | [A/B/C进度](../ablation/progress.md) · [全指标](../ablation/metrics.md) |
-| B1/B2、P、C 与多 seed | 旧 batch96 seed42 B1/B2 结果已回收；更小 batch 和后续训练臂在不同 release/队列中运行过 | seed44/3060 SSH 故障后的当前状态不确定；P Test750、C线和三 seed 汇总不能据旧状态断言完成 | [进度快照](../ablation/progress.md) · [计划](../ablation/plan.md) · [结论](../ablation/conclusions.md) |
-| 4090 新域 Test750 | R5 scoring 状态 `all_evaluation_complete`，P2A recovery 状态也记录 complete；4090 `adapt4090_main`/delivery 操作 session仍需看实时队列 | PNG/features/checkpoint完整包仍需独立传输并SHA验收；当前本地仅有summary、指标与小型manifest，不据此宣称图像包已回收 | [新域结果](../ablation/ADAPT4090_RESULTS_20261209.md) · [现场记录](../ablation/ADAPT4090_CURRENT.md) |
-| 新域外部基线 | 当前无可复核的完整 StyleGallery / Qwen-Image 同合同结果 | 固定模型版本、reference/test隔离、750任务和S10口径后再比较 | [新域资产/协议](../training/ASSETS_AND_REBUILD.md) |
-| 4090 冗余 checkpoint 清理 | R5 同步重复 `resume.pt` 14份、R4已终结训练的step-200/400中间 resume 20份已删除；各自更晚的完整 final resume 与所有实验结果/记录保留 | 其它权重仍需按评分和研究价值分组选优，不按扩展名批删 | [保留与清理清单](../training/CLEANUP_AND_RETENTION_20261209.md) · 本地机器总账见 `backups/training_v35_20261209/4090_audit/` |
+## 当前配方身份
+
+| 层级 | 当前状态 | 边界 |
+|---|---|---|
+| Production | V35 Final：E 11.13M/2800/EMA .994；P C2 44.54M/3500/EMA .996；S10B 10.66M | 闭集五画派目标标签体系；P物理micro未知，不从示例config推断 |
+| Best observed | R6.1 seed42不同指标/强度有不同胜者；R5 E01/P04局部候选；它们均未替代Production | Patch-SWD、EMA和训练轨迹不同；单seed且多个分数用作筛选，不拼成一个最优模型 |
+| Recommended next | 固定候选+独立训练seed+预注册source holdout；分报Cross600、Same150、optimizer时间和stage wall | 尚未执行；不是早停器，不授权替换Production |
 
 ## 采用的质量解释边界
 
@@ -36,10 +38,10 @@
 ## 机器索引与深读路径
 
 1. 先读本页判断主结论和当前未验收项。
-2. 按科学问题读[完整实验台账](EXPERIMENT_LEDGER.md)；其中 [`data/experiment_index.json`](data/experiment_index.json) 仅是 **20项代表性研究的查询索引**，不是全仓运行清册。
+2. 按科学问题读[完整实验台账](EXPERIMENT_LEDGER.md)，并用[规范化实验索引](data/research_experiments.json)、训练run、eval与coverage子表查询实体。
 3. 看[负结果台账](negative-results/NEGATIVE_RESULTS.md)理解哪些结论被否定及边界。
 4. 检查当前机器状态时读[消融进度](../ablation/progress.md)，检查逐行结果时读[全指标](../ablation/metrics.md)和各run的 manifests/JSON。
-5. 生产权重/训练 recipe 看[V35最佳配方](BEST_RECIPES.md)、[V35训练说明](../training/V35_PRODUCTION.md)及[资产清单](../reproduction/ASSET_MANIFEST.md)；归档材料状态看[历史档案说明](../archive/README.md)。
+5. 生产配方看[V35 Production](../training/V35_PRODUCTION.md)，资产状态看[清单](../reproduction/ASSET_MANIFEST.md)；归档材料状态看[历史档案说明](../archive/README.md)。
 
 ## 当前采用结论
 
@@ -52,7 +54,7 @@
 | E λ=1.00 | .5502 | .5597 | 69.67% | E-only 目标编辑 |
 | E→A3→P s=1.50 | .3435 | .5919 | 91.17% | 目标风格识别强，内容代价明显 |
 
-读数均为 `Test750 = Cross600 + Same150` 协议中的 Cross600 工作点；高风格 Top-1 不能单独说明内容/感知质量更好。详细全指标和Same150见[整体报告](../system/OVERALL_REPORT.md)，配方身份见[最佳配方](BEST_RECIPES.md)和[系统训练合同](../system/final/README.md)。
+读数均为 `Test750 = Cross600 + Same150` 协议中的 Cross600 工作点；高风格 Top-1 不能单独说明内容/感知质量更好。详细全指标和Same150见[整体报告](../system/OVERALL_REPORT.md)，配方身份见[配方索引](BEST_RECIPES.md)和[系统训练合同](../system/final/README.md)。
 
 ## 主要机制结论
 
@@ -72,25 +74,34 @@
 
 这些否定绑定于被测实现、训练数据、预算和协议，不外推为方法家族定理。每项证据及 `rejected / candidate / incomplete` 的边界见[负结果台账](negative-results/NEGATIVE_RESULTS.md)。
 
-## 当前研究与运行状态
+## 研究证据覆盖与缺口
 
-| 工作线 | 最近可引用状态 | 尚未完成 |
+| 来源/专题 | 已恢复范围 | 未恢复/限制 |
 |---|---|---|
-| A1–A5 固定权重矩阵 | 177/177 臂、132,750 条评分已验收 | 这些是推理部件干预，不构成训练因果或多 seed 结论 |
-| 旧 batch96 seed42 B1/B2、小 batch E seed42 B1/B2 | 对应结果按各自协议验收 | 新 batch32/64 P、C 和三 seed 汇总仍缺 |
-| P V4、B3/B4、C 与多 seed | 以进度页顶部时间戳为准 | P Test750 评分、C 线和多 seed 质量未齐；3060 SSH 故障后的队列状态为 UNKNOWN，不能按旧 `RUNNING` 记录重启或宣称完成 |
-| R5-WikiArt / P2A-256 | 4090 run status 记录 P/E 均 `TRAINED`；2026-12-09 汇总了每域9臂 Test750 指标 | PNG/features/checkpoint完整包仍待传输和SHA验收；P2A y16评测分支不同于正式主线，跨协议比较必须单列 |
-| 新域外部基线 | StyleGallery 与 Qwen-Image 尚无可复核的完整对照 | 运行权重、参考集和任务表合同必须匹配后再启动 |
+| V0–V11早期路线 | 10个专题族、205个带来源评测摘要点；失败、未执行路线保留；V15–V18另有评测JSON | W01–W34是专题标签、不是unique run；大部分V4–V11原始报告/config/checkpoint/逐任务表缺失，数值标secondary summary |
+| 表示、E/P与双核 | V21/V32 probe、V28/V32 E lineage、V34容量、V35 P1/P3/P4/P7/P9和Decoder P9b fixed-latent控制 | 部分V35唯一report是冻结/ignored run路径；PoolC P3 seed混杂；少数terminal checkpoints及完整asset graph未恢复 |
+| R4/R5/R6训练动力学 | R4 queue reused/failed/planned分开；旧R5 scratch seed42；R6.1 18臂单seed和密集轨迹；R6.3计划 | optimizer/RNG原始resume不全；EMA不是seed；早停不是已验证策略 |
+| One-shot与Artist-Holdout | V36/V37和fresh R3 F1：15臂、750任务、150源、38 artists | V10.1/10.2、V12/13部分仅二手总结；V36 E权重未找到；Movement类别不等同实例参考风格 |
+| ShanShui、R5-WikiArt/P2A | P0 V1/V3 aggregate、V35 preview、domain recipes；四个新域core训练run、一个失败P2A E请求、18个域内评估臂已分开记录 | ShanShui冻结路径未再读；有些config不在HEAD。P2A原图256px、训练/评测输入512px、类别不平衡且Y16 evaluator变体；完整新域图片/features/checkpoint包未本地验收 |
+| 评价、效率与baseline | canonical Test750、CI单位、3060 final_v2的两个质量门控warm点、历史baseline边界 | 3060/4090不同运行合同和One-shot/Holdout/3style ShanShui/V9任务不可混排；新域基线缺同合同实现 |
 
-**时间边界：** A/B/C 最新可引用快照在[消融进度](../ablation/progress.md)顶部，时间为 2026-12-08 23:15；这是快照，不是2026-12-09的实时状态。R5/P2A 的 2026-12-09 汇总见[新域结果](../ablation/ADAPT4090_RESULTS_20261209.md)，PNG/逐图原始包是否完整可回收须单独核对。
+canonical coverage记录6,541个JSON inventory文件，其中5,420个含被提取的状态/指标字段、1,121个没有选中字段；零source path不匹配、零重复source+pointer。这是文件与字段覆盖，**不是唯一实验run覆盖率**；未选中字段不能推出JSON不可解析或无研究价值。来源等级和ID分别见[规范化实验索引](data/research_experiments.json)、[训练run表](data/research_run_index.csv)、[评估点表](data/research_eval_index.csv)、[证据链接表](data/research_evidence.csv)、[source coverage](data/research_source_coverage.csv)。
+
+当前研究coverage针对可访问证据的主要问题和run家族，不声称逐checkpoint/逐task完全恢复。missing raw files、ignored-only、冻结asset和二手摘要明确留在coverage/gap表。
 
 ## 权威证据导航
 
 - [完整实验台账](EXPERIMENT_LEDGER.md)：按科学问题组织的跨版本证据。
 - [负结果与边界](negative-results/NEGATIVE_RESULTS.md)：具体被否定的假设和未完成路线。
 - [消融计划](../ablation/plan.md)、[进度](../ablation/progress.md)、[结论](../ablation/conclusions.md)、[全指标](../ablation/metrics.md)：当前矩阵定义与评测数据。
-- [V35最佳配方](BEST_RECIPES.md)、[训练恢复与资产说明](../training/README.md)。
+- [V35 Production与候选配方索引](BEST_RECIPES.md)、[训练恢复与资产说明](../training/README.md)。
 - [性能台账](../performance/MASTER_LEDGER.md)：主要覆盖 V6–V21 的历史材料；不是当前 V35 榜单。
 - [历史档案说明](../archive/README.md)：缺失原始报告、报告级二手证据及可追溯边界。
 - [4090 runs 总账](WEAVE_RUNS_INVENTORY_20261209.md)：运行文件、JSON指标总表、checkpoint 分类和精确清理回执。
 - [R5/P2A 新域主实验结果](../ablation/ADAPT4090_RESULTS_20261209.md)：逐臂Test750汇总、协议边界与资产回收状态；[R5 Pareto图](../ablation/adapt_r5_pareto_20261209.svg) · [P2A图](../ablation/adapt_p2a_pareto_20261209.svg)。
+
+
+## 规范化数据与任务入口
+
+- [规范化实验family索引](data/research_experiments.json)及[独立训练run表](data/research_run_index.csv)、[评估工作点表](data/research_eval_index.csv)、[证据来源表](data/research_evidence.csv)、[来源coverage](data/research_source_coverage.csv)区分研究问题、唯一训练run、checkpoint/EMA和多强度评估。表中候选/summary/pointer仍需据identity level解读，不把指标行当训练次数。
+- [canonical source inventory](data/source_inventory.csv)按HEAD状态、文件路径和来源类型列证据coverage；[旧代表索引](data/experiment_index.json)只有20条例子，保留给旧链接，不再作为完整research inventory。

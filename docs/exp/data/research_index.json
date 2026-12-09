@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "status": "normalized_source_and_curated_entity_index",
+  "source_register": "docs\\exp\\WEAVE_RESEARCH_REGISTER_20261209.csv",
+  "source_rows": {
+    "total": 175106,
+    "file_inventory": 60906,
+    "json_source_pointer": 114200,
+    "json_files": 6541,
+    "json_sources_with_extracted_fields": 5420,
+    "json_sources_without_extracted_fields": 1121,
+    "unmatched_source_paths": 0,
+    "duplicate_source_json_pointer_pairs": 0
+  },
+  "curated_entities": {
+    "curated_experiment_families": 70,
+    "run_references": 196,
+    "run_reference_activity_classes": {
+      "unknown_activity": 78,
+      "reported_training_attributes": 76,
+      "inference_or_measurement_only": 10,
+      "reported_training_context_unverified": 27,
+      "status_failed_or_planned": 5
+    },
+    "raw_run_entries_in_shards": 196,
+    "run_references_missing_seed_or_init_noninference_nonfailed": 153,
+    "checkpoint_references": 69,
+    "checkpoint_path_status_counts": {
+      "no_path_reference": 47,
+      "present_in_4090_inventory_snapshot_not_local_proof": 15,
+      "manifest_reference_not_checkpoint_file": 1,
+      "present_in_local_checkout": 2,
+      "external_or_frozen_reference": 1,
+      "not_in_4090_inventory_snapshot": 3
+    },
+    "evaluation_point_references": 366,
+    "protocol_declaration_groups": 162,
+    "evidence_refs": 424,
+    "curated_source_refs": 174
+  },
+  "source_semantics": "Register rows are inventory files and extracted JSON source/pointer evidence; they are not experiment counts. Curated family bundles, run references, checkpoint references and evaluation workpoints are separate units. Run references with missing seed/init/provenance are not proven unique training processes; checkpoint references include inventory-only, historical, report-only and path-missing mentions.",
+  "index_files": {
+    "experiments": "research_experiments.json",
+    "run_references": "research_run_index.csv",
+    "checkpoint_references": "research_checkpoint_index.csv",
+    "evaluation_workpoints": "research_eval_index.csv",
+    "evidence": "research_evidence.csv",
+    "curated_source_citations": "research_curated_sources.csv",
+    "json_source_coverage": "research_source_coverage.csv",
+    "legacy_example_set": "experiment_index.json (20 selected examples only)"
+  },
+  "validation": {
+    "duplicate_experiment_ids": 0,
+    "unique_evidence_refs": 424,
+    "report_pointer_fragments_without_source_path": [],
+    "register_pointer_matches": 1,
+    "source_json_refs_unresolved_or_unverified": 189,
+    "section_or_code_references": 130,
+    "citations_without_exact_register_pointer_match": 104,
+    "evidence_refs_not_verified_present_in_local_checkout": 174
+  },
+  "limits": [
+    "Historic primary reports for large portions of V4-V11 are absent; values remain secondary archaeology summaries.",
+    "Some training seed/config/resume/checkpoint identities are unknown or report-only; counts are references, not verified unique runs.",
+    "Some run sources are observed remote/archive pointers and were not reread; R5/P2A, ShanShui and V35 production paths remain frozen.",
+    "Protocol declarations are preserved, not merged by natural-language similarity; Test750, One-shot, Artist-Holdout, P2A and ShanShui are separate contracts."
+  ]
+}

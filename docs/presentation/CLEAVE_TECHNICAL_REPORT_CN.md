@@ -99,7 +99,7 @@ DINO-C衡量内容特征相似度，DINO-S为相对画派库的风格特征读�
 | S10B | 固定 latent，原解码器 → S10B，s=1.00 | +12.17 pp |
 | E 损失 | λ=.75，八臂析因的 GAN / Moments / GSS 主效应 | +13.71 / +11.71 / −8.71 pp |
 
-E 损失对照使用一个训练 seed，并关闭 Patch-SWD。 [消融明细](../exp/CLEAVE_ABLATION_AUDIT_AND_PLAN.md) · [训练损失原表](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md)
+E 损失对照使用一个训练 seed，并关闭 Patch-SWD。 [消融明细](../ablation/conclusions.md) · [训练损失原表](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md)
 
 上述容量、Stiefel、decoder与E损失来自不同训练/权重或固定latent实验；最后一行为历史4090单seed析因，不能与3060的起点+54 pp排成统一贡献榜。E正式checkpoint为2800更新、EMA beta=.994，P最终checkpoint为3500更新；恢复同预算训练需新的共同step0和完整随机状态，不能仅凭已交付EMA复现训练轨迹。
 

@@ -24,7 +24,7 @@
 | M4 | 状态/报告/绘图之间重复证据校验合并 | 主代理 | 待实施 | 单一 canonical test750 校验；保持报告与绘图接口 |
 | M5 | 分批提交与定向验收、记录实际收益 | 主代理 | 进行中 | 此轮形成源闭包、备份与运行结果独立记录 |
 | R4 资产备份 | 训练/评测资产、离线裁判、4400原图与来源索引打包 | 主代理 + 资产 agent | 已完成 | 本地备份说明（`backups/r4_assets_20261129_2303/README.md`，本地工作副本，待独立代码整合），远端/本地SHA一致 |
-| R4 Final recipe 文档 | E/P 配方、资产来源与事实边界 | 主代理 | 已完成待提交 | [训练配方](../TRAINING_RECIPE.md)，含系统与文档导航 |
+| R4 Final recipe 文档 | E/P 配方、资产来源与事实边界 | 主代理 | 已完成（历史事项） | 权威配方已归并至[docs/training/V35_PRODUCTION.md](../../training/V35_PRODUCTION.md)；2026-11-29现场快照和配方来源证据保留在组件交接/调参报告。 |
 | R4 CUDA readiness 修复 | P 训练启动前显式初始化 CUDA | 主代理 | 已验证 | cu121复现报错并验证 init 后 peak stats 正常；P-J0完成500步 |
 | R4 evaluator closure | 冻结评测依赖源码/协议缓存进独立快照 | 主代理 | 已补齐 | 232项源 manifest 哈希匹配；P-J0 All750已完成 |
 

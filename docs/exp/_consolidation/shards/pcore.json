@@ -1,0 +1,3651 @@
+{
+  "topic": "pcore_design_and_training",
+  "sources": [
+    {
+      "path": "docs/system/final/02_P_CORE.md",
+      "sections": [
+        "1 C2 identity and architecture",
+        "2 training pool and sampling",
+        "3 FM and endpoint SWD objective",
+        "6 capacity and adapter",
+        "7 P3/P4",
+        "8 A3",
+        "10 rejected routes"
+      ]
+    },
+    {
+      "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+      "sections": [
+        "P0-P9 evidence ledger",
+        "P5/P6 restart and calibration",
+        "R6.1 results and limits"
+      ]
+    },
+    {
+      "path": "docs/p-core/README.md",
+      "sections": [
+        "C2 architecture",
+        "capacity/pool/duration",
+        "P8/P9 spectrum",
+        "negative routes"
+      ]
+    },
+    {
+      "path": "docs/exp/data/experiment_index.json",
+      "pointers": [
+        "/topics/architecture_and_initialization/experiments/V35_DUAL_CORE_STARTPOINT",
+        "/topics/architecture_and_initialization/experiments/V28_V35_POOL_CAPACITY_DURATION",
+        "/topics/training_objectives/experiments/R6_SWDOFF_PCORE",
+        "/topics/training_objectives/experiments/R6_1_OBJECTIVE_MATRIX",
+        "/topics/training_dynamics/experiments/V15_V18_SELFPAIRED_FLOW",
+        "/topics/training_dynamics/experiments/R6_1_EARLY_STOP"
+      ]
+    },
+    {
+      "path": "docs/archive/historical/operations/1130clean/01_WEAVE_experiment_archaeology.md",
+      "sections": [
+        "V15-V18",
+        "V27",
+        "V28",
+        "V29",
+        "V34-V35"
+      ]
+    },
+    {
+      "path": "docs/archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md",
+      "sections": [
+        "18-arm matrix",
+        "P111 dense checkpoint curve",
+        "training cost"
+      ]
+    },
+    {
+      "path": "docs/exp/BEST_RECIPES.md",
+      "sections": [
+        "P-Core Production",
+        "formal/best/recommended status"
+      ]
+    },
+    {
+      "path": "docs/archive/historical/early-research/Arch/02_THEORY_AND_FILTERING.md",
+      "sections": [
+        "Proposition 2 Source-Lock and dual-core specialization"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "V15_V18_SELFPAIRED_FLOW",
+      "question": "自配对Flow Matching的容量扩张能否解决跨风格编辑中的源风格锁定？",
+      "parent_control": "V15小模型自配对Flow与V16-V18指定编辑/控制路线；具体父run身份与每阶段seed在可引用摘要中未完整给出",
+      "change": "从0.13M扩到34.2M并评估tau0=0合成及tau0=.7跨风格编辑；另有V17 P2_S4与V18自配对控制。",
+      "status": "rejected",
+      "runs": [
+        {
+          "run_id": "V15-V16 capacity trajectory",
+          "seed": null,
+          "initialization": null,
+          "updates": null,
+          "parameters": [
+            130000,
+            34200000
+          ],
+          "recipe_evidence": "docs/performance/MASTER_LEDGER.md; exact per-run manifest not located in current source set"
+        },
+        {
+          "run_id": "V17 P2_S4",
+          "seed": null,
+          "initialization": null,
+          "updates": null,
+          "recipe_evidence": "docs/archive/historical/operations/1130clean/01_WEAVE_experiment_archaeology.md; docs/performance/MASTER_LEDGER.md"
+        },
+        {
+          "run_id": "V18 self-paired control",
+          "seed": null,
+          "initialization": null,
+          "updates": null,
+          "recipe_evidence": "same sources; exact run manifest not located in this shard"
+        }
+      ],
+      "checkpoints": [],
+      "eval_points": [
+        {
+          "point_id": "capacity_tau0_generation",
+          "protocol": "early-stage classifier protocol; not current Test750",
+          "tau0": 0,
+          "target_top1": 0.493,
+          "n": null
+        },
+        {
+          "point_id": "capacity_tau07_edit",
+          "protocol": "specified cross-style edit at tau0=.7; historical stage protocol",
+          "tau0": 0.7,
+          "target_top1": 0.0667,
+          "baseline_top1": 0.1067,
+          "n": null
+        },
+        {
+          "point_id": "V17_P2_S4",
+          "protocol": "stage-specific edit protocol",
+          "target_top1": 0.1333,
+          "n": null
+        },
+        {
+          "point_id": "V18_selfpaired",
+          "protocol": "stage-specific self-paired control",
+          "target_top1": 0.1867,
+          "n": null
+        }
+      ],
+      "conclusions": [
+        "纯生成/重建能力提高不表示编辑中遗忘源风格；该结果支持任务/起点差异的假设，不支持所有大Flow模型必然源锁。"
+      ],
+      "evidence": [
+        {
+          "path": "docs/exp/data/experiment_index.json",
+          "pointer": "/topics/training_dynamics/experiments/V15_V18_SELFPAIRED_FLOW",
+          "level": "recovered_summary"
+        },
+        {
+          "path": "docs/archive/historical/early-research/Arch/02_THEORY_AND_FILTERING.md",
+          "level": "interpretive_hypothesis_plus_reported_empirical_values"
+        }
+      ],
+      "gaps": [
+        "各阶段run_id、训练seed、精确数据量、预算/时长、逐任务分数与checkpoint SHA未在本分片已查来源中还原。",
+        "Source-Lock不等式在该材料中是理论解释，所列实测不是对所有架构/数据的普遍定理。"
+      ]
+    },
+    {
+      "experiment_id": "V29_BIGLITTLE_P_DURATION",
+      "question": "同名P实验的独立训练周期从3500延长到5000，是否单调改善？",
+      "parent_control": "V29 BigLittle各训练臂自身3500步观测；不得跨不同臂拼成同一曲线",
+      "change": "分别比较P2b、P3、P4在3500与5000步的阶段报告目标Top-1。",
+      "status": "candidate",
+      "runs": [
+        {
+          "run_id": "V29 P2b",
+          "seed": null,
+          "updates": [
+            3500,
+            5000
+          ],
+          "recipe_evidence": "docs/archive/historical/operations/1130clean/01_WEAVE_experiment_archaeology.md"
+        },
+        {
+          "run_id": "V29 P3",
+          "seed": null,
+          "updates": [
+            3500,
+            5000
+          ],
+          "recipe_evidence": "same"
+        },
+        {
+          "run_id": "V29 P4",
+          "seed": null,
+          "updates": [
+            3500,
+            5000
+          ],
+          "recipe_evidence": "same"
+        }
+      ],
+      "checkpoints": [],
+      "eval_points": [
+        {
+          "point_id": "P2b_s100_step3500_vs_5000",
+          "protocol": "V29 stage report; protocol/task count/seed not recovered here",
+          "strength": 1.0,
+          "target_top1": [
+            0.7117,
+            0.6683
+          ]
+        },
+        {
+          "point_id": "P3_step3500_vs_5000",
+          "protocol": "V29 stage report; protocol/task count/seed not recovered here",
+          "target_top1": [
+            0.7267,
+            0.6717
+          ]
+        },
+        {
+          "point_id": "P4_step3500_vs_5000",
+          "protocol": "V29 stage report; protocol/task count/seed not recovered here",
+          "target_top1": [
+            0.755,
+            0.7083
+          ]
+        }
+      ],
+      "conclusions": [
+        "三组指定臂的5000步观测Top-1均低于各自3500步；只能作为对应历史运行的非单调时长观察，不能取代V35 3500步生产轨迹或归因成通用延长必然退化。"
+      ],
+      "evidence": [
+        {
+          "path": "docs/archive/historical/operations/1130clean/01_WEAVE_experiment_archaeology.md",
+          "level": "historical_stage_summary"
+        },
+        {
+          "path": "docs/exp/data/experiment_index.json",
+          "pointer": "/topics/architecture_and_initialization/experiments/V28_V35_POOL_CAPACITY_DURATION",
+          "level": "summary"
+        }
+      ],
+      "gaps": [
+        "独立run、seed、初始化、其他指标/区间、各点resume/EMA身份与纯训练成本需查V29原始runs；当前历史摘要不足。"
+      ]
+    },
+    {
+      "experiment_id": "V34_P_CAPACITY_ADAPTER_C0_C3",
+      "question": "在相同Q32训练目标与3500更新下，P容量和32x32结构Adapter如何影响质量前沿？",
+      "parent_control": "C0 22.29M Q32；C2 44.54M Q32采用同Stage-C训练目标/数据/更新预算",
+      "change": "Stage-C四臂capacity x adapter：C0=22.29M无adapter；C1=22.29M+6.98M S2 adapter；C2=44.54M无adapter；C3=44.54M+7.17M adapter。",
+      "status": "adopted",
+      "runs": [
+        {
+          "run_id": "V34 stage_c C0_22m_q32",
+          "seed": null,
+          "updates": 3500,
+          "parameters": 22290000,
+          "recipe_evidence": "docs/system/final/02_P_CORE.md §1,6; exp/v34_frontier/stage_c_capacity.py"
+        },
+        {
+          "run_id": "V34 stage_c C1_22m_s2",
+          "seed": null,
+          "updates": 3500,
+          "parameters": 29270000,
+          "recipe_evidence": "same"
+        },
+        {
+          "run_id": "V34 stage_c C2_44m_q32",
+          "seed": 20261334,
+          "updates": 3500,
+          "parameters": 44540532,
+          "weight": "C2_44m_q32_final.pt EMA",
+          "train_minutes": 44.34,
+          "peak_vram_gib": 7.248,
+          "recipe_evidence": "runs/v34_frontier/stage_c/C2_44m_q32/arm_report.json (historically referenced, currently remote/local presence not asserted); docs/system/final/02_P_CORE.md"
+        },
+        {
+          "run_id": "V34 stage_c C3_44m_s2",
+          "seed": null,
+          "updates": 3500,
+          "parameters": 51710000,
+          "recipe_evidence": "docs/system/final/02_P_CORE.md §6"
+        }
+      ],
+      "checkpoints": [
+        {
+          "run_id": "V34 stage_c C2_44m_q32",
+          "step": 3500,
+          "weight_type": "EMA",
+          "path": "runs/v34_frontier/stage_c/C2_44m_q32/C2_44m_q32_final.pt",
+          "optimizer_rng_resume": false,
+          "adopted_as_production": true
+        }
+      ],
+      "eval_points": [
+        {
+          "point_id": "capacity_at_s150",
+          "protocol": "V34 stage-C target Top-1; source report summary, point-level N not repeated here",
+          "parameters": [
+            22290000,
+            44540532
+          ],
+          "target_top1_approx": [
+            0.76,
+            0.9117
+          ]
+        },
+        {
+          "point_id": "C2_vs_C0_s085",
+          "protocol": "Cross600 paired image comparison",
+          "n": 600,
+          "delta_content_dino_c": 0.0059,
+          "delta_dino_s": -0.0031,
+          "delta_top1_pp": 1.33,
+          "top1_ci_excludes_zero": false
+        },
+        {
+          "point_id": "matched_C_capacity",
+          "protocol": "bracketed matched-content points",
+          "content_c": [
+            0.5,
+            0.61
+          ],
+          "delta_top1_pp": [
+            5.11,
+            2.92
+          ]
+        },
+        {
+          "point_id": "adapter_matched_C",
+          "protocol": "vs C0 matched-C mean",
+          "arms": [
+            "C1",
+            "C3"
+          ],
+          "delta_dino_s": [
+            -0.0087,
+            -0.0111
+          ],
+          "delta_top1_pp": [
+            -4.29,
+            -0.59
+          ]
+        }
+      ],
+      "conclusions": [
+        "C2的证据支持当前配方下扩大生成容量能提高目标识别，且没有把低分辨率结构Adapter叠加进主干；并不表示C2每个固定强度/指标都支配C0。",
+        "C1/C3匹配内容前沿低于Q32基线，限制结论于所测adapter/训练配方，不外推为细粒结构条件普遍有害。"
+      ],
+      "evidence": [
+        {
+          "path": "docs/archive/historical/operations/1130clean/01_WEAVE_experiment_archaeology.md",
+          "level": "summary"
+        },
+        {
+          "path": "docs/system/final/02_P_CORE.md",
+          "sections": [
+            "1.1",
+            "6"
+          ],
+          "level": "source-audited handoff"
+        },
+        {
+          "path": "docs/exp/BEST_RECIPES.md",
+          "sections": [
+            "Production"
+          ],
+          "level": "checkpoint identity"
+        },
+        {
+          "path": "docs/reproduction/ASSET_MANIFEST.md",
+          "lines": "29",
+          "level": "sha,size,step,param identity"
+        }
+      ],
+      "gaps": [
+        "本分片未重新打开stage_c_report.json/per-task rows；Q0/C0 seed及C1/C3 seed未从当前读取内容确认；matched-C评测样本与CI需按stage report核对。"
+      ]
+    },
+    {
+      "experiment_id": "V35_P3_P4_Q32_POOLC_FACTORIAL",
+      "question": "Q32用Stiefel极分解而非PCA/逐通道白化是否降低Gram泄漏并改善目标前沿？Pool C 15%是否贡献高强度端？",
+      "parent_control": "P3复用V34 C2的Q32+15% Pool C C2及相同44M架构；P4两臂共同新seed作独立归一化方向复核",
+      "change": "P3比较Stiefel/PCA32/Whiten32与Pool C 15%/0%组合；P4在相同新seed比较Stiefel与Whiten。",
+      "status": "adopted",
+      "runs": [
+        {
+          "run_id": "V35 P3 Q0 C2 reused",
+          "seed": 20261334,
+          "updates": 3500,
+          "initialization": "trained C2 reused; not a new train run",
+          "arm_counted_as_training_run": false
+        },
+        {
+          "run_id": "V35 P3 Q1/Q2/Q3",
+          "seed": 20261135,
+          "updates": 3500,
+          "pool_c_fraction": [
+            0.15,
+            0.15,
+            0.0
+          ],
+          "identity_note": "three distinct arms; exact mapping Q1/Q2/Q3 to whitening/PCA/Stiefel-noPC is specified in archived report"
+        },
+        {
+          "run_id": "V35 P4 R0/R1",
+          "seed": 20262134,
+          "updates": 3500,
+          "identity_note": "shared second seed; R0 Stiefel, R1 whiten"
+        }
+      ],
+      "checkpoints": [],
+      "eval_points": [
+        {
+          "point_id": "P3_gram_probe",
+          "protocol": "five-class train/test source probe as stage report",
+          "chance": 0.2,
+          "raw": 0.9133,
+          "pca32": 0.95,
+          "whiten32": 0.9567,
+          "stiefel": 0.2067,
+          "stiefel_spatial_probe": 0.7633
+        },
+        {
+          "point_id": "P3_s100_whiten_stiefel",
+          "protocol": "reported Cross600 stage endpoint",
+          "n": 600,
+          "top1": [
+            0.6417,
+            0.69
+          ],
+          "dino_s": [
+            0.5417,
+            0.557
+          ],
+          "delta_top1_pp": 4.83,
+          "delta_top1_ci95_pp": [
+            2.83,
+            6.83
+          ],
+          "delta_dino_s": 0.0153,
+          "delta_dino_s_ci95": [
+            0.0114,
+            0.0191
+          ]
+        },
+        {
+          "point_id": "P4_same_seed_stiefel_whiten",
+          "protocol": "same-seed Cross600 paired task comparisons; image bootstrap not seed variance",
+          "seed": 20262134,
+          "strengths": [
+            0.85,
+            1.0,
+            1.25
+          ],
+          "delta_top1_pp": [
+            2.33,
+            6.67,
+            5.17
+          ],
+          "all_ci_exclude_zero": true,
+          "s100_absolute_top1": [
+            0.6983,
+            0.6317
+          ],
+          "s100_delta_dino_s": 0.0159,
+          "s100_dino_s_ci95": [
+            0.0124,
+            0.0198
+          ]
+        },
+        {
+          "point_id": "P3_poolc_15_vs_0",
+          "protocol": "P3; Q0 reused seed 20261334, Q3 seed 20261135, hence seed-confounded",
+          "strengths": [
+            1.25,
+            1.5
+          ],
+          "top1": {
+            "s125": [
+              0.7817,
+              0.8083
+            ],
+            "s150": [
+              0.8883,
+              0.9183
+            ]
+          },
+          "same150_top1_s150": [
+            0.94,
+            0.98
+          ],
+          "s125_delta_ci95_pp": [
+            0.5,
+            4.83
+          ]
+        }
+      ],
+      "conclusions": [
+        "Stiefel使所测五类聚合Gram探针从约91–96%降到20.67%机会线，但空间布局probe仍76.33%，不能称完全去风格。",
+        "P4共同seed确认Stiefel相对白化方向的图像级配对差；两训练seed不足以估计seed方差。",
+        "15% Pool C有利于指定高强度读数，但P3 0/15比较跨seed，不能写成干净训练因果。"
+      ],
+      "evidence": [
+        {
+          "path": "docs/system/final/02_P_CORE.md",
+          "section": "7"
+        },
+        {
+          "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+          "section": "P3/P4"
+        },
+        {
+          "path": "docs/system/final/02_P_CORE.md",
+          "pointer": null,
+          "availability": "archived manifest references report; raw report not read in this shard",
+          "section": "7",
+          "note": "raw report referenced by handoff; not present in local checkout"
+        },
+        {
+          "path": "docs/system/final/02_P_CORE.md",
+          "pointer": null,
+          "availability": "archived manifest references report; raw report not read in this shard",
+          "section": "7",
+          "note": "raw report referenced by handoff; not present in local checkout"
+        }
+      ],
+      "gaps": [
+        "P3具体各臂参数与seed/结果JSON需以stage报告逐臂映射；当前摘要未断言Q1/Q2/Q3顺序。",
+        "Gram probe具体分割样本数/实现与拟合对象需原报告核验；这里只登记摘要值。"
+      ]
+    },
+    {
+      "experiment_id": "V35_P5_DURATION_RESTART",
+      "question": "把3500 EMA以重新初始化AdamW续训到更长步数能否提升质量？",
+      "parent_control": "V35 P5 3500-step C2 EMA；原终态不含optimizer/online/RNG",
+      "change": "从C2 EMA重启AdamW并100步warmup后续训到4500/5500/7000；不是同一优化器轨迹自然延长。",
+      "status": "rejected",
+      "runs": [
+        {
+          "run_id": "V35 P5 restarted trajectory",
+          "seed": null,
+          "base_checkpoint": "C2 3500 EMA",
+          "optimizer_state_restored": false,
+          "warmup_updates": 100,
+          "lr": "1e-5 to 6e-5 warmup; cosine to 1.5e-5",
+          "actual_train_seed": null
+        }
+      ],
+      "checkpoints": [
+        {
+          "run_id": "V35 P5 restarted trajectory",
+          "steps": [
+            3500,
+            4500,
+            5500,
+            7000
+          ],
+          "weight_type": "EMA; baseline is original C2 EMA, later points from restarted optimizer trajectory"
+        }
+      ],
+      "eval_points": [
+        {
+          "point_id": "P5_s100_duration",
+          "protocol": "V35 final Cross600; P8-style strength",
+          "strength": 1.0,
+          "steps": [
+            3500,
+            4500,
+            5500,
+            7000
+          ],
+          "top1": [
+            0.69,
+            0.6783,
+            0.665,
+            0.64
+          ],
+          "matched_c_mean_dino_s_vs_v32": {
+            "step3500": 0.0136,
+            "step7000": 0.0084
+          }
+        }
+      ],
+      "conclusions": [
+        "这次optimizer重启续训的3500点以后质量指标退化，故停止采用该续训路线；不证明保留原AdamW moments的自然延长一定退化。训练loss继续下降不等于评测质量提高。"
+      ],
+      "evidence": [
+        {
+          "path": "docs/system/final/02_P_CORE.md",
+          "sections": [
+            "3.2 optimizer state",
+            "P5 duration"
+          ]
+        },
+        {
+          "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+          "section": "P5"
+        }
+      ],
+      "gaps": [
+        "续训run精确seed、完整run_id、各强度全指标及成本来自V35报告；本分片未独立解析对应JSON/逐任务CSV。"
+      ]
+    },
+    {
+      "experiment_id": "V35_P8_P9_POLICY_AND_FRONTIER",
+      "question": "P-Core强度工作点、E/A3起点、错误条件及容量路径形成了什么质量—风格前沿？",
+      "parent_control": "V35冻结C2 44.54M EMA step3500与P8双CFG/dpm2m/s10合同；P0/P1/P7/P9为固定权重推理干预，非新训练run",
+      "change": "固定权重扫描strength、起点raw/chroma/E/E+A3、正确/错误目标条件、P-only与共享干线控制。",
+      "status": "adopted",
+      "runs": [
+        {
+          "run_id": "V35 C2 production training",
+          "seed": 20261334,
+          "updates": 3500,
+          "parameters": 44540532,
+          "train_minutes": 44.34,
+          "peak_vram_gib": 7.248,
+          "checkpoint_sha256": "50bcbb4fbc3daf527a0349d2e68b604914c216fae3ac9746b2a49efb3c36ad4c"
+        },
+        {
+          "run_id": "P0/P1/P6/P7/P8/P9 evaluations",
+          "training_run": false,
+          "weights": "frozen E/P; named intervention points are separate evaluation variants"
+        }
+      ],
+      "checkpoints": [
+        {
+          "run_id": "V35 C2 production training",
+          "step": 3500,
+          "weight_type": "EMA",
+          "path": "runs/v34_frontier/stage_c/C2_44m_q32/C2_44m_q32_final.pt",
+          "optimizer_rng_resume": false,
+          "production": true,
+          "sha256": "50bcbb4fbc3daf527a0349d2e68b604914c216fae3ac9746b2a49efb3c36ad4c"
+        }
+      ],
+      "eval_points": [
+        {
+          "point_id": "P8_main_spectrum",
+          "protocol": "Test750=Cross600+Same150; S10; five-way closed-set; metrics below Cross600 then Same150 CSD Top1",
+          "strengths": [
+            0.75,
+            1.0,
+            1.5
+          ],
+          "cross600_top1": [
+            0.5567,
+            0.6967,
+            0.9117
+          ],
+          "same150_top1": [
+            0.9733,
+            0.9467,
+            0.9733
+          ],
+          "dino_c": {
+            "s100": 0.5502,
+            "s150": 0.3435
+          },
+          "dino_s": {
+            "s100": 0.5597,
+            "s150": 0.5919
+          },
+          "lpips": {
+            "s100": 0.596,
+            "s150": 0.7233
+          }
+        },
+        {
+          "point_id": "P9a_high_content_bracket",
+          "protocol": "Test750 Cross600 bracketed matched-C interpolation; no extrapolation",
+          "content_c": [
+            0.5,
+            0.61,
+            0.7,
+            0.75
+          ],
+          "dino_s": [
+            0.569,
+            0.5398,
+            0.5053,
+            0.4801
+          ],
+          "delta_dino_s_vs_v32": [
+            0.0092,
+            0.016,
+            0.0245,
+            0.013
+          ],
+          "mean_delta_dino_s": 0.0157
+        },
+        {
+          "point_id": "R3_B3_capacity_startpoint_factorial",
+          "protocol": "R3 B3 fixed-weight 2x2 capacity (22.29M/44.54M) x startpoint (raw/E+A3); exact canonical Test750 tasks, Cross600 and Same150 separate; source-cluster bootstrap 2000 draws, seed 20261129; no training run",
+          "factors": {
+            "capacity_parameters": [
+              22290000,
+              44540532
+            ],
+            "startpoints": [
+              "raw_source",
+              "E_plus_A3"
+            ],
+            "p_checkpoint": "C2_44m_q32_final EMA in 44M cells; 22M checkpoint identity via B3 manifest",
+            "task_count_per_cell": 750,
+            "cross": 600,
+            "same": 150,
+            "task_ids_sha256": "68811ce415dd61d8feeecd7457c91f330a033c9afd092a89add041e11316caa9"
+          },
+          "cells": {
+            "s085": {
+              "22_raw": {
+                "eval_path": "runs/v35_final/measured/R3B3_22_raw_s085/eval.json",
+                "sha256": "f5e40e856e7d1521e05adad469c093084dd816f24e80ce809f476a78df7fc48e",
+                "n_total": 750,
+                "cross600": {
+                  "dino_c": 0.8478942034641902,
+                  "dino_s": 0.4395597503644725,
+                  "lpips": 0.2058041613580038,
+                  "target_top1": 0.056666666666666664
+                },
+                "same150": {
+                  "dino_c": 0.8603938817977905,
+                  "dino_s": 0.6373935372630755,
+                  "lpips": 0.1980621781696876,
+                  "target_top1": 0.92
+                }
+              },
+              "22_ea3": {
+                "eval_path": "runs/v35_final/measured/R3B3_22_ea3_s085/eval.json",
+                "sha256": "2468cb18e6d26477ed49e782496db6232148981b274d838ff39fc8dcb5820fce",
+                "n_total": 750,
+                "cross600": {
+                  "dino_c": 0.6437547473361095,
+                  "dino_s": 0.5281810190280278,
+                  "lpips": 0.5505214774111906,
+                  "target_top1": 0.5666666666666667
+                },
+                "same150": {
+                  "dino_c": 0.8183638534943263,
+                  "dino_s": 0.6371774267156919,
+                  "lpips": 0.33277417947848636,
+                  "target_top1": 0.94
+                }
+              },
+              "44_raw": {
+                "eval_path": "runs/v35_final/measured/R3B3_44_raw_s085/eval.json",
+                "sha256": "531ed74aab96d9ecc92f015a83c182ef09d53432951dcf38af41e511b9fe38ee",
+                "n_total": 750,
+                "cross600": {
+                  "dino_c": 0.8534065544605255,
+                  "dino_s": 0.4387410351882378,
+                  "lpips": 0.2029775755510976,
+                  "target_top1": 0.04833333333333333
+                },
+                "same150": {
+                  "dino_c": 0.8681404920419057,
+                  "dino_s": 0.6346826333800951,
+                  "lpips": 0.1951389059672753,
+                  "target_top1": 0.9333333333333333
+                }
+              },
+              "44_ea3": {
+                "eval_path": "runs/v35_final/measured/R3B3_44_ea3_s085/eval.json",
+                "sha256": "9abed6c7123ed1400906228bbe7dcfb96d0071e4366332de38391dd4f6dd2392",
+                "n_total": 750,
+                "cross600": {
+                  "dino_c": 0.6514164488017559,
+                  "dino_s": 0.5261483613401652,
+                  "lpips": 0.5472624492396911,
+                  "target_top1": 0.5783333333333334
+                },
+                "same150": {
+                  "dino_c": 0.8293314405282338,
+                  "dino_s": 0.6339568824569384,
+                  "lpips": 0.32859427337845165,
+                  "target_top1": 0.96
+                }
+              }
+            },
+            "s100": {
+              "22_raw": {
+                "eval_path": "runs/v35_final/measured/R3B3_22_raw_s100/eval.json",
+                "sha256": "c5998301ea94e3b16ac7521a9e9a6767ca3bad7351004233d3b7ace0f70d4c98",
+                "n_total": 750,
+                "cross600": {
+                  "dino_c": 0.7290744382639726,
+                  "dino_s": 0.48200478331496316,
+                  "lpips": 0.2979071677910785,
+                  "target_top1": 0.13333333333333333
+                },
+                "same150": {
+                  "dino_c": 0.7477459216117859,
+                  "dino_s": 0.6503126576046149,
+                  "lpips": 0.2850831586619218,
+                  "target_top1": 0.78
+                }
+              },
+              "22_ea3": {
+                "eval_path": "runs/v35_final/measured/R3B3_22_ea3_s100/eval.json",
+                "sha256": "f1e08fab6d1459d35fe0614e89d52bb0852a75e272b92267658bae4cd20c3cf5",
+                "n_total": 750,
+                "cross600": {
+                  "dino_c": 0.5400885222479701,
+                  "dino_s": 0.5627066325644652,
+                  "lpips": 0.6009189464648564,
+                  "target_top1": 0.67
+                },
+                "same150": {
+                  "dino_c": 0.7013569939136505,
+                  "dino_s": 0.6567467587192853,
+                  "lpips": 0.408837333569924,
+                  "target_top1": 0.92
+                }
+              },
+              "44_raw": {
+                "eval_path": "runs/v35_final/measured/R3B3_44_raw_s100/eval.json",
+                "sha256": "cd1137d18e50bb3504d460b683791b6a31ee989155aad26fb77f412b64b51637",
+                "n_total": 750,
+                "cross600": {
+                  "dino_c": 0.7422723233203093,
+                  "dino_s": 0.4787811611468593,
+                  "lpips": 0.291283222536246,
+                  "target_top1": 0.11166666666666666
+                },
+                "same150": {
+                  "dino_c": 0.7644932850201924,
+                  "dino_s": 0.648896396184961,
+                  "lpips": 0.27921697643895943,
+                  "target_top1": 0.88
+                }
+              },
+              "44_ea3": {
+                "eval_path": "runs/v35_final/measured/R3B3_44_ea3_s100/eval.json",
+                "sha256": "f267271522df2f20573d5ecb7da3fdce14b6a5e9ad7bd30ef1a016766367f8d9",
+                "n_total": 750,
+                "cross600": {
+                  "dino_c": 0.550234533958137,
+                  "dino_s": 0.559666866188248,
+                  "lpips": 0.5960214678943158,
+                  "target_top1": 0.6966666666666667
+                },
+                "same150": {
+                  "dino_c": 0.7217677841583888,
+                  "dino_s": 0.6512879200776418,
+                  "lpips": 0.4029962215324243,
+                  "target_top1": 0.9466666666666667
+                }
+              }
+            }
+          },
+          "contrasts": {
+            "s085": {
+              "target_top1": {
+                "capacity_main_44_minus_22": {
+                  "mean": 0.0016666666666666668,
+                  "ci95": [
+                    -0.009166666666666667,
+                    0.0125
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": 0.16666666666666669,
+                  "ci95_pp": [
+                    -0.9166666666666666,
+                    1.25
+                  ]
+                },
+                "startpoint_main_ea3_minus_raw": {
+                  "mean": 0.52,
+                  "ci95": [
+                    0.47833333333333333,
+                    0.5625
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": 52.0,
+                  "ci95_pp": [
+                    47.833333333333336,
+                    56.25
+                  ]
+                },
+                "interaction_capacity_by_startpoint": {
+                  "mean": 0.02,
+                  "ci95": [
+                    -0.0016666666666666668,
+                    0.041666666666666664
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": 2.0,
+                  "ci95_pp": [
+                    -0.16666666666666669,
+                    4.166666666666666
+                  ]
+                },
+                "capacity_at_raw": {
+                  "mean": -0.008333333333333333,
+                  "ci95": [
+                    -0.016666666666666666,
+                    -0.0016666666666666668
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": -0.8333333333333334,
+                  "ci95_pp": [
+                    -1.6666666666666667,
+                    -0.16666666666666669
+                  ]
+                },
+                "capacity_at_ea3": {
+                  "mean": 0.011666666666666667,
+                  "ci95": [
+                    -0.008333333333333333,
+                    0.03166666666666667
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": 1.1666666666666667,
+                  "ci95_pp": [
+                    -0.8333333333333334,
+                    3.166666666666667
+                  ]
+                },
+                "startpoint_at_22": {
+                  "mean": 0.51,
+                  "ci95": [
+                    0.4683333333333333,
+                    0.5516666666666666
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": 51.0,
+                  "ci95_pp": [
+                    46.833333333333336,
+                    55.166666666666664
+                  ]
+                },
+                "startpoint_at_44": {
+                  "mean": 0.53,
+                  "ci95": [
+                    0.4866666666666667,
+                    0.5733333333333334
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": 53.0,
+                  "ci95_pp": [
+                    48.66666666666667,
+                    57.333333333333336
+                  ]
+                }
+              },
+              "dino_c": {
+                "capacity_main_44_minus_22": {
+                  "mean": 0.006587026230990886,
+                  "ci95": [
+                    0.0042852435149252415,
+                    0.008803829694166777
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "startpoint_main_ea3_minus_raw": {
+                  "mean": -0.20306478089342514,
+                  "ci95": [
+                    -0.21810018002086629,
+                    -0.1881687949728221
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "interaction_capacity_by_startpoint": {
+                  "mean": 0.0021493504693110782,
+                  "ci95": [
+                    -0.0011429359273364146,
+                    0.0055016728223611895
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "capacity_at_raw": {
+                  "mean": 0.005512350996335348,
+                  "ci95": [
+                    0.0031852526813745496,
+                    0.007786241697768368
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "capacity_at_ea3": {
+                  "mean": 0.007661701465646426,
+                  "ci95": [
+                    0.00439797863488396,
+                    0.010799667064721385
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "startpoint_at_22": {
+                  "mean": -0.20413945612808068,
+                  "ci95": [
+                    -0.21923957351160547,
+                    -0.18916507128129403
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "startpoint_at_44": {
+                  "mean": -0.2019901056587696,
+                  "ci95": [
+                    -0.2169063369128853,
+                    -0.18696168885690473
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                }
+              },
+              "dino_s": {
+                "capacity_main_44_minus_22": {
+                  "mean": -0.0014256864320486783,
+                  "ci95": [
+                    -0.003082228404392178,
+                    0.00020119859953410835
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "startpoint_main_ea3_minus_raw": {
+                  "mean": 0.08801429740774135,
+                  "ci95": [
+                    0.07706066599441692,
+                    0.09965267151384614
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "interaction_capacity_by_startpoint": {
+                  "mean": -0.0012139425116280715,
+                  "ci95": [
+                    -0.004207304622977972,
+                    0.0018104670755565166
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "capacity_at_raw": {
+                  "mean": -0.0008187151762346427,
+                  "ci95": [
+                    -0.0030316295747955637,
+                    0.0013475756859406818
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "capacity_at_ea3": {
+                  "mean": -0.002032657687862714,
+                  "ci95": [
+                    -0.004354893511782089,
+                    0.0003103769682347756
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "startpoint_at_22": {
+                  "mean": 0.08862126866355538,
+                  "ci95": [
+                    0.07765097811693947,
+                    0.10019180199659117
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "startpoint_at_44": {
+                  "mean": 0.08740732615192731,
+                  "ci95": [
+                    0.07653008110510806,
+                    0.09916252766735852
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                }
+              },
+              "lpips": {
+                "capacity_main_44_minus_22": {
+                  "mean": -0.0030428069892028966,
+                  "ci95": [
+                    -0.0036785294579652445,
+                    -0.0023710662591038276
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "startpoint_main_ea3_minus_raw": {
+                  "mean": 0.3445010948708902,
+                  "ci95": [
+                    0.3200158892642551,
+                    0.3707279347420359
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "interaction_capacity_by_startpoint": {
+                  "mean": -0.0004324423645933469,
+                  "ci95": [
+                    -0.0014994099667916694,
+                    0.0007338473104561354
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "capacity_at_raw": {
+                  "mean": -0.002826585806906223,
+                  "ci95": [
+                    -0.003569474579611172,
+                    -0.0020417061486126234
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "capacity_at_ea3": {
+                  "mean": -0.0032590281714995704,
+                  "ci95": [
+                    -0.00414758787676692,
+                    -0.002296942339589199
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "startpoint_at_22": {
+                  "mean": 0.34471731605318684,
+                  "ci95": [
+                    0.32040597727320463,
+                    0.3709595646354525
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "startpoint_at_44": {
+                  "mean": 0.3442848736885935,
+                  "ci95": [
+                    0.3195026228518691,
+                    0.37050168681416346
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                }
+              },
+              "source_follow": {
+                "capacity_main_44_minus_22": {
+                  "mean": 0.01,
+                  "ci95": [
+                    -0.0033333333333333335,
+                    0.0225
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": 1.0,
+                  "ci95_pp": [
+                    -0.33333333333333337,
+                    2.25
+                  ]
+                },
+                "startpoint_main_ea3_minus_raw": {
+                  "mean": -0.5533333333333333,
+                  "ci95": [
+                    -0.6008333333333333,
+                    -0.5008333333333334
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": -55.333333333333336,
+                  "ci95_pp": [
+                    -60.083333333333336,
+                    -50.083333333333336
+                  ]
+                },
+                "interaction_capacity_by_startpoint": {
+                  "mean": -0.013333333333333334,
+                  "ci95": [
+                    -0.03666666666666667,
+                    0.01
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": -1.3333333333333335,
+                  "ci95_pp": [
+                    -3.6666666666666665,
+                    1.0
+                  ]
+                },
+                "capacity_at_raw": {
+                  "mean": 0.016666666666666666,
+                  "ci95": [
+                    0.0016666666666666668,
+                    0.03333333333333333
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": 1.6666666666666667,
+                  "ci95_pp": [
+                    0.16666666666666669,
+                    3.3333333333333335
+                  ]
+                },
+                "capacity_at_ea3": {
+                  "mean": 0.0033333333333333335,
+                  "ci95": [
+                    -0.015,
+                    0.021666666666666667
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": 0.33333333333333337,
+                  "ci95_pp": [
+                    -1.5,
+                    2.166666666666667
+                  ]
+                },
+                "startpoint_at_22": {
+                  "mean": -0.5466666666666666,
+                  "ci95": [
+                    -0.5966666666666667,
+                    -0.495
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": -54.666666666666664,
+                  "ci95_pp": [
+                    -59.66666666666667,
+                    -49.5
+                  ]
+                },
+                "startpoint_at_44": {
+                  "mean": -0.56,
+                  "ci95": [
+                    -0.6083333333333333,
+                    -0.505
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": -56.00000000000001,
+                  "ci95_pp": [
+                    -60.83333333333333,
+                    -50.5
+                  ]
+                }
+              }
+            },
+            "s100": {
+              "target_top1": {
+                "capacity_main_44_minus_22": {
+                  "mean": 0.0025,
+                  "ci95": [
+                    -0.010833333333333334,
+                    0.015833333333333335
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": 0.25,
+                  "ci95_pp": [
+                    -1.0833333333333335,
+                    1.5833333333333335
+                  ]
+                },
+                "startpoint_main_ea3_minus_raw": {
+                  "mean": 0.5608333333333333,
+                  "ci95": [
+                    0.5275,
+                    0.5933333333333334
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": 56.08333333333333,
+                  "ci95_pp": [
+                    52.75,
+                    59.333333333333336
+                  ]
+                },
+                "interaction_capacity_by_startpoint": {
+                  "mean": 0.04833333333333333,
+                  "ci95": [
+                    0.023333333333333334,
+                    0.075
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": 4.833333333333333,
+                  "ci95_pp": [
+                    2.3333333333333335,
+                    7.5
+                  ]
+                },
+                "capacity_at_raw": {
+                  "mean": -0.021666666666666667,
+                  "ci95": [
+                    -0.03833333333333333,
+                    -0.006666666666666667
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": -2.166666666666667,
+                  "ci95_pp": [
+                    -3.833333333333333,
+                    -0.6666666666666667
+                  ]
+                },
+                "capacity_at_ea3": {
+                  "mean": 0.02666666666666667,
+                  "ci95": [
+                    0.006666666666666667,
+                    0.04666666666666667
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": 2.666666666666667,
+                  "ci95_pp": [
+                    0.6666666666666667,
+                    4.666666666666667
+                  ]
+                },
+                "startpoint_at_22": {
+                  "mean": 0.5366666666666666,
+                  "ci95": [
+                    0.5016666666666667,
+                    0.5717083333333332
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": 53.666666666666664,
+                  "ci95_pp": [
+                    50.16666666666667,
+                    57.17083333333331
+                  ]
+                },
+                "startpoint_at_44": {
+                  "mean": 0.585,
+                  "ci95": [
+                    0.55,
+                    0.62
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": 58.5,
+                  "ci95_pp": [
+                    55.00000000000001,
+                    62.0
+                  ]
+                }
+              },
+              "dino_c": {
+                "capacity_main_44_minus_22": {
+                  "mean": 0.011671948383251826,
+                  "ci95": [
+                    0.008416852912865579,
+                    0.01478349542043482
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "startpoint_main_ea3_minus_raw": {
+                  "mean": -0.19051185268908738,
+                  "ci95": [
+                    -0.2053177858252699,
+                    -0.17639408995816486
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "interaction_capacity_by_startpoint": {
+                  "mean": -0.0030518733461697895,
+                  "ci95": [
+                    -0.008596699882609148,
+                    0.002473849515430628
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "capacity_at_raw": {
+                  "mean": 0.013197885056336721,
+                  "ci95": [
+                    0.009391272624333698,
+                    0.017053200044979646
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "capacity_at_ea3": {
+                  "mean": 0.01014601171016693,
+                  "ci95": [
+                    0.005647242728620767,
+                    0.014661153295698255
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "startpoint_at_22": {
+                  "mean": -0.1889859160160025,
+                  "ci95": [
+                    -0.2037821016383047,
+                    -0.17484904208748295
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "startpoint_at_44": {
+                  "mean": -0.19203778936217228,
+                  "ci95": [
+                    -0.20770547089508423,
+                    -0.17702622848780206
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                }
+              },
+              "dino_s": {
+                "capacity_main_44_minus_22": {
+                  "mean": -0.00313169427216053,
+                  "ci95": [
+                    -0.005532089450551818,
+                    -0.0006556460070423783
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "startpoint_main_ea3_minus_raw": {
+                  "mean": 0.08079377714544535,
+                  "ci95": [
+                    0.06906486176295827,
+                    0.09403171685431151
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "interaction_capacity_by_startpoint": {
+                  "mean": 0.00018385579188664753,
+                  "ci95": [
+                    -0.003886488008623322,
+                    0.004270397941271464
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "capacity_at_raw": {
+                  "mean": -0.003223622168103854,
+                  "ci95": [
+                    -0.006243921045834819,
+                    -0.0002595917532841383
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "capacity_at_ea3": {
+                  "mean": -0.0030397663762172064,
+                  "ci95": [
+                    -0.006363340732951959,
+                    0.0003081660090635183
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "startpoint_at_22": {
+                  "mean": 0.08070184924950202,
+                  "ci95": [
+                    0.06878867852004866,
+                    0.09388429251561561
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "startpoint_at_44": {
+                  "mean": 0.08088570504138867,
+                  "ci95": [
+                    0.06871940372666965,
+                    0.0942871108992646
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                }
+              },
+              "lpips": {
+                "capacity_main_44_minus_22": {
+                  "mean": -0.005760711912686626,
+                  "ci95": [
+                    -0.006676930956464882,
+                    -0.004821894399899368
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "startpoint_main_ea3_minus_raw": {
+                  "mean": 0.3038750120159239,
+                  "ci95": [
+                    0.2781574111059308,
+                    0.331285182935729
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "interaction_capacity_by_startpoint": {
+                  "mean": 0.00172646668429176,
+                  "ci95": [
+                    0.0002498986371792853,
+                    0.003271594984456895
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "capacity_at_raw": {
+                  "mean": -0.006623945254832506,
+                  "ci95": [
+                    -0.00775251490669325,
+                    -0.005500794280320407
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "capacity_at_ea3": {
+                  "mean": -0.004897478570540746,
+                  "ci95": [
+                    -0.0060125633006294565,
+                    -0.003652058433741333
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "startpoint_at_22": {
+                  "mean": 0.303011778673778,
+                  "ci95": [
+                    0.27747114190040156,
+                    0.3301132099423557
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                },
+                "startpoint_at_44": {
+                  "mean": 0.30473824535806976,
+                  "ci95": [
+                    0.2788530370433194,
+                    0.33250663156574595
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "metric units"
+                }
+              },
+              "source_follow": {
+                "capacity_main_44_minus_22": {
+                  "mean": 0.028333333333333332,
+                  "ci95": [
+                    0.013333333333333334,
+                    0.043333333333333335
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": 2.833333333333333,
+                  "ci95_pp": [
+                    1.3333333333333335,
+                    4.333333333333334
+                  ]
+                },
+                "startpoint_main_ea3_minus_raw": {
+                  "mean": -0.4866666666666667,
+                  "ci95": [
+                    -0.5341875,
+                    -0.43583333333333335
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": -48.66666666666667,
+                  "ci95_pp": [
+                    -53.41875,
+                    -43.583333333333336
+                  ]
+                },
+                "interaction_capacity_by_startpoint": {
+                  "mean": -0.06666666666666667,
+                  "ci95": [
+                    -0.09666666666666666,
+                    -0.04
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": -6.666666666666667,
+                  "ci95_pp": [
+                    -9.666666666666666,
+                    -4.0
+                  ]
+                },
+                "capacity_at_raw": {
+                  "mean": 0.06166666666666667,
+                  "ci95": [
+                    0.04,
+                    0.085
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": 6.166666666666667,
+                  "ci95_pp": [
+                    4.0,
+                    8.5
+                  ]
+                },
+                "capacity_at_ea3": {
+                  "mean": -0.005,
+                  "ci95": [
+                    -0.025,
+                    0.013333333333333334
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": -0.5,
+                  "ci95_pp": [
+                    -2.5,
+                    1.3333333333333335
+                  ]
+                },
+                "startpoint_at_22": {
+                  "mean": -0.4533333333333333,
+                  "ci95": [
+                    -0.5033333333333333,
+                    -0.40162500000000023
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": -45.33333333333333,
+                  "ci95_pp": [
+                    -50.33333333333333,
+                    -40.16250000000002
+                  ]
+                },
+                "startpoint_at_44": {
+                  "mean": -0.52,
+                  "ci95": [
+                    -0.57,
+                    -0.4666666666666667
+                  ],
+                  "n": 600,
+                  "n_source_clusters": 150,
+                  "bootstrap_draws": 2000,
+                  "seed": 20261129,
+                  "unit": "probability",
+                  "mean_pp": -52.0,
+                  "ci95_pp": [
+                    -56.99999999999999,
+                    -46.666666666666664
+                  ]
+                }
+              }
+            }
+          },
+          "source_lock": {
+            "s085": {
+              "metric": "CSD argmax == canonical source sid",
+              "cross600_cell_rates": {
+                "22_raw": 0.8583333333333333,
+                "22_ea3": 0.31166666666666665,
+                "44_raw": 0.875,
+                "44_ea3": 0.315
+              },
+              "interpretation": "Same150 source equals target, so Same source-follow is target accuracy; only Cross600 is source-lock diagnostic."
+            },
+            "s100": {
+              "metric": "CSD argmax == canonical source sid",
+              "cross600_cell_rates": {
+                "22_raw": 0.65,
+                "22_ea3": 0.19666666666666666,
+                "44_raw": 0.7116666666666667,
+                "44_ea3": 0.19166666666666668
+              },
+              "interpretation": "Same150 source equals target, so Same source-follow is target accuracy; only Cross600 is source-lock diagnostic."
+            }
+          },
+          "evidence": [
+            {
+              "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/b3_effects_existing.json",
+              "sha256": "184dd8ac7d1f3b27e7ade729ea6f0d782c0fd6b51b0f4170acac7cfbaa734828",
+              "level": "frozen task/source validated existing-run reanalysis"
+            },
+            {
+              "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/paper_results_r3.json",
+              "sha256": "b7fe6b35a02d4169d4b6eb5d5f4f4482c6f9d947e7b96693594237d90954ba7d",
+              "pointer": "/b3",
+              "level": "source manifest of task-level eval cells"
+            }
+          ],
+          "gaps": [
+            "22M/44M capacity cells use archived frozen runs, not newly trained matched-seed replicates; inferential unit is 150 source clusters, not training seeds.",
+            "The 2x2 source effect changes content workpoint strongly; fixed strength is not fixed content. Do not sum factorial effects as an additive production gain."
+          ]
+        },
+        {
+          "point_id": "P9c_p_only",
+          "protocol": "same P checkpoint with P-only A3; Cross600 under P8 schedule",
+          "strengths": [
+            0.85,
+            1.0
+          ],
+          "top1": [
+            0.2033,
+            0.395
+          ],
+          "control": "not a universal P-only theorem"
+        },
+        {
+          "point_id": "P9e_unified58m",
+          "protocol": "specified Unified58M shared model vs specialized E+P; Cross600, frozen closed set",
+          "shared_parameters": 58040000,
+          "specialized_E_plus_P_flow_parameters": 55670000,
+          "same_c": 0.5,
+          "top1_shared": 0.5563,
+          "top1_specialized": 0.7647,
+          "s100_top1_shared": 0.575,
+          "s100_top1_production": 0.6967,
+          "s150_top1_shared": 0.7467,
+          "s150_top1_production": 0.9117
+        }
+      ],
+      "conclusions": [
+        "C2 is the adopted closed-set production P model; step3500 EMA is the identified checkpoint. At higher strength target classification rises while DINO-C falls and LPIPS rises, so 91.17% at s=1.5 is not full-quality dominance.",
+        "The fixed-P origin intervention gives large target-recognition changes; E+A3 vs raw source at s=1.0 is +58.83pp and vs chroma +49pp on the reported points. This is a selected Test750 study and the start-point change also shifts content; do not add component effects or call it untouched holdout.",
+        "P-only and Unified58M controls support the tested E→P specialization; do not infer all P-only/shared architectures fail."
+      ],
+      "evidence": [
+        {
+          "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+          "section": "P0-P9 table"
+        },
+        {
+          "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md",
+          "sections": [
+            "P1",
+            "P7",
+            "P9"
+          ]
+        },
+        {
+          "path": "docs/archive/historical/operations/1130clean/01_WEAVE_experiment_archaeology.md",
+          "section": "V34-V35"
+        },
+        {
+          "path": "docs/exp/data/experiment_index.json",
+          "pointer": "/topics/architecture_and_initialization/experiments/V35_DUAL_CORE_STARTPOINT"
+        },
+        {
+          "path": "docs/reproduction/ASSET_MANIFEST.md",
+          "lines": "29",
+          "level": "production checkpoint sha,size,step,param identity"
+        }
+      ],
+      "gaps": [
+        "P8 full per-target/LPIPS/CI values reside in archived V35 report/raw evaluation and are not duplicated here; inspect primary per-task JSON for any paper claim.",
+        "Some early A3/P8 selection used Test750, so it is a development set for this historical selection, not untouched confirmation."
+      ]
+    },
+    {
+      "experiment_id": "R6_1_P_OBJECTIVE_MATRIX",
+      "question": "训练Y16项、LR周期/长度和loss配方如何改变P目标质量及成本？",
+      "parent_control": "R6.1 P111 seed42 scratch baseline; 18 total E/P arms across the matrix",
+      "change": "P variants include P111 baseline, P2500/P5000 independent cosine horizons, Y16-off and micro-normalized-Y16 variants, and P LR changes; only specified controls are compared below.",
+      "status": "candidate",
+      "runs": [
+        {
+          "run_id": "R6.1 P111",
+          "seed": 42,
+          "status": "TRAINED",
+          "initialization": "random scratch",
+          "updates": 3500,
+          "effective_batch": 256,
+          "physical_micro": 128,
+          "lr": 0.0003,
+          "min_lr": 2e-05,
+          "warmup_steps": 200,
+          "ema_decay": 0.996,
+          "ema_tracks": [
+            "fixed_996",
+            "ramp_998"
+          ],
+          "swd_off": true,
+          "disable_y16": false,
+          "y16_full_batch_denominator": true,
+          "precision": "BF16",
+          "optimizer": "fused AdamW",
+          "compile_mode": "model",
+          "train_minutes": 38.99,
+          "stage_wall_minutes": 52.833,
+          "peak_vram_gib": 12.007,
+          "source_record": "docs/performance/data/r6_1_matrix_snapshot.json#/arms/0"
+        },
+        {
+          "run_id": "R6.1 P_lr050",
+          "seed": 42,
+          "status": "TRAINED",
+          "initialization": "random scratch",
+          "updates": 3500,
+          "effective_batch": 256,
+          "physical_micro": 128,
+          "lr": 0.00015,
+          "min_lr": 1e-05,
+          "warmup_steps": 200,
+          "ema_decay": 0.996,
+          "ema_tracks": [
+            "fixed_996",
+            "ramp_998"
+          ],
+          "swd_off": true,
+          "disable_y16": false,
+          "y16_full_batch_denominator": true,
+          "precision": "BF16",
+          "optimizer": "fused AdamW",
+          "compile_mode": "model",
+          "train_minutes": 38.57,
+          "stage_wall_minutes": 51.817,
+          "peak_vram_gib": 10.93,
+          "source_record": "docs/performance/data/r6_1_matrix_snapshot.json#/arms/1"
+        },
+        {
+          "run_id": "R6.1 P_y16_off",
+          "seed": 42,
+          "status": "TRAINED",
+          "initialization": "random scratch",
+          "updates": 3500,
+          "effective_batch": 256,
+          "physical_micro": 128,
+          "lr": 0.0003,
+          "min_lr": 2e-05,
+          "warmup_steps": 200,
+          "ema_decay": 0.996,
+          "ema_tracks": [
+            "fixed_996",
+            "ramp_998"
+          ],
+          "swd_off": true,
+          "disable_y16": true,
+          "y16_full_batch_denominator": true,
+          "precision": "BF16",
+          "optimizer": "fused AdamW",
+          "compile_mode": "model",
+          "train_minutes": 38.63,
+          "stage_wall_minutes": 52.0,
+          "peak_vram_gib": 10.93,
+          "source_record": "docs/performance/data/r6_1_matrix_snapshot.json#/arms/2"
+        },
+        {
+          "run_id": "R6.1 P_y16_micro",
+          "seed": 42,
+          "status": "TRAINED",
+          "initialization": "random scratch",
+          "updates": 3500,
+          "effective_batch": 256,
+          "physical_micro": 128,
+          "lr": 0.0003,
+          "min_lr": 2e-05,
+          "warmup_steps": 200,
+          "ema_decay": 0.996,
+          "ema_tracks": [
+            "fixed_996",
+            "ramp_998"
+          ],
+          "swd_off": true,
+          "disable_y16": false,
+          "y16_full_batch_denominator": false,
+          "precision": "BF16",
+          "optimizer": "fused AdamW",
+          "compile_mode": "model",
+          "train_minutes": 38.63,
+          "stage_wall_minutes": 51.883,
+          "peak_vram_gib": 10.93,
+          "source_record": "docs/performance/data/r6_1_matrix_snapshot.json#/arms/3"
+        },
+        {
+          "run_id": "R6.1 P2500",
+          "seed": 42,
+          "status": "TRAINED",
+          "initialization": "random scratch",
+          "updates": 2500,
+          "effective_batch": 256,
+          "physical_micro": 128,
+          "lr": 0.0003,
+          "min_lr": 2e-05,
+          "warmup_steps": 200,
+          "ema_decay": 0.996,
+          "ema_tracks": [
+            "fixed_996",
+            "ramp_998"
+          ],
+          "swd_off": true,
+          "disable_y16": false,
+          "y16_full_batch_denominator": true,
+          "precision": "BF16",
+          "optimizer": "fused AdamW",
+          "compile_mode": "model",
+          "train_minutes": 27.58,
+          "stage_wall_minutes": 40.983,
+          "peak_vram_gib": 10.93,
+          "source_record": "docs/performance/data/r6_1_matrix_snapshot.json#/arms/4"
+        },
+        {
+          "run_id": "R6.1 P5000",
+          "seed": 42,
+          "status": "TRAINED",
+          "initialization": "random scratch",
+          "updates": 5000,
+          "effective_batch": 256,
+          "physical_micro": 128,
+          "lr": 0.0003,
+          "min_lr": 2e-05,
+          "warmup_steps": 200,
+          "ema_decay": 0.996,
+          "ema_tracks": [
+            "fixed_996",
+            "ramp_998"
+          ],
+          "swd_off": true,
+          "disable_y16": false,
+          "y16_full_batch_denominator": true,
+          "precision": "BF16",
+          "optimizer": "fused AdamW",
+          "compile_mode": "model",
+          "train_minutes": 55.13,
+          "stage_wall_minutes": 68.367,
+          "peak_vram_gib": 10.93,
+          "source_record": "docs/performance/data/r6_1_matrix_snapshot.json#/arms/5"
+        }
+      ],
+      "checkpoints": [
+        {
+          "run_id": "R6.1 P111",
+          "step": 3500,
+          "weight_type": "EMA tracks fixed_996 and ramp_998",
+          "paths": {
+            "fixed_996": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P111/p/P111/fixed_996.pt",
+            "ramp_998": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P111/p/P111/ramp_998.pt"
+          },
+          "optimizer_resume": "separate run state; endpoint pt files are inference weights, not complete resume"
+        },
+        {
+          "run_id": "R6.1 P_lr050",
+          "step": 3500,
+          "weight_type": "EMA tracks fixed_996 and ramp_998",
+          "paths": {
+            "fixed_996": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_lr050/p/P_lr050/fixed_996.pt",
+            "ramp_998": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_lr050/p/P_lr050/ramp_998.pt"
+          },
+          "optimizer_resume": "separate run state; endpoint pt files are inference weights, not complete resume"
+        },
+        {
+          "run_id": "R6.1 P_y16_off",
+          "step": 3500,
+          "weight_type": "EMA tracks fixed_996 and ramp_998",
+          "paths": {
+            "fixed_996": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_y16_off/p/P_y16_off/fixed_996.pt",
+            "ramp_998": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_y16_off/p/P_y16_off/ramp_998.pt"
+          },
+          "optimizer_resume": "separate run state; endpoint pt files are inference weights, not complete resume"
+        },
+        {
+          "run_id": "R6.1 P_y16_micro",
+          "step": 3500,
+          "weight_type": "EMA tracks fixed_996 and ramp_998",
+          "paths": {
+            "fixed_996": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_y16_micro/p/P_y16_micro/fixed_996.pt",
+            "ramp_998": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_y16_micro/p/P_y16_micro/ramp_998.pt"
+          },
+          "optimizer_resume": "separate run state; endpoint pt files are inference weights, not complete resume"
+        },
+        {
+          "run_id": "R6.1 P2500",
+          "step": 2500,
+          "weight_type": "EMA tracks fixed_996 and ramp_998",
+          "paths": {
+            "fixed_996": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P2500/p/P2500/fixed_996.pt",
+            "ramp_998": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P2500/p/P2500/ramp_998.pt"
+          },
+          "optimizer_resume": "separate run state; endpoint pt files are inference weights, not complete resume"
+        },
+        {
+          "run_id": "R6.1 P5000",
+          "step": 5000,
+          "weight_type": "EMA tracks fixed_996 and ramp_998",
+          "paths": {
+            "fixed_996": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P5000/p/P5000/fixed_996.pt",
+            "ramp_998": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P5000/p/P5000/ramp_998.pt"
+          },
+          "optimizer_resume": "separate run state; endpoint pt files are inference weights, not complete resume"
+        },
+        {
+          "run_id": "R6.1 P111 dense curve",
+          "steps_evaluated": 25,
+          "schedule": "one trajectory, fixed_996 beta .996 every 100 updates",
+          "status": "incomplete; 25/35 checkpoint evaluations, 50/76 incremental full750 scores, missing complete step2200 point",
+          "weight_sha_scope": [
+            400,
+            800,
+            1200,
+            2000
+          ],
+          "early_stop": "offline observed-subset oracle only"
+        }
+      ],
+      "eval_points": [
+        {
+          "point_id": "R6.1_P111_all_endpoints",
+          "protocol": "Test750, N=750 (Cross600 + Same150); S10; seed42 single-seed development matrix; paired source-cluster bootstrap does not estimate training-seed variance",
+          "run_id": "R6.1 P111",
+          "checkpoint_tracks": [
+            "fixed_996",
+            "ramp_998"
+          ],
+          "rows": [
+            {
+              "ema": "fixed_996",
+              "strength": 0.6,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.7792547391851743,
+                "dino_s": 0.4661905368603766,
+                "q": 6.621661063780791,
+                "csd_top1": 0.37666666666666665,
+                "lpips": 0.47026090492804845
+              },
+              "same150": {
+                "dino_c": 0.887148027420044,
+                "csd_top1": 0.9933333333333333
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/0",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P111/evaluation/p/measured/P111_fixed_996_s060/eval.json",
+                "eval_sha256": "982c1b0a5c43680227fe5b6dfcfd6da0716e160da1625250989bb43346e692fe"
+              }
+            },
+            {
+              "ema": "fixed_996",
+              "strength": 1.0,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.556575964204967,
+                "dino_s": 0.5584954221049945,
+                "q": 5.50739221763408,
+                "csd_top1": 0.5666666666666667,
+                "lpips": 0.5918150239189466
+              },
+              "same150": {
+                "dino_c": 0.7080316752195358,
+                "csd_top1": 0.8733333333333333
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/2",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P111/evaluation/p/measured/P111_fixed_996_s100/eval.json",
+                "eval_sha256": "ec69728119e80bc8ec37e76963bc11219a11b576860381ccb32b4a9f8bf296e7"
+              }
+            },
+            {
+              "ema": "fixed_996",
+              "strength": 1.5,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.3916156600524361,
+                "dino_s": 0.591675490985314,
+                "q": 3.9091610124058067,
+                "csd_top1": 0.7133333333333334,
+                "lpips": 0.7063167750338714
+              },
+              "same150": {
+                "dino_c": 0.5383607036868732,
+                "csd_top1": 0.8133333333333334
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/3",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P111/evaluation/p/measured/P111_fixed_996_s150/eval.json",
+                "eval_sha256": "23a5e13cf60abda2af690a50a7eb5e723f8747265dc0f9c4e1b18aaea2534cd9"
+              }
+            },
+            {
+              "ema": "fixed_996",
+              "strength": 0.85,
+              "wrong_target": true,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.6499023902664582,
+                "dino_s": 0.4693263991673787,
+                "q": 6.040182168751923,
+                "csd_top1": 0.013333333333333334,
+                "lpips": 0.5468122479319573
+              },
+              "same150": {
+                "dino_c": 0.8146308553218842,
+                "csd_top1": 0.9266666666666666
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/1",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P111/evaluation/p/measured/P111_fixed_996_s085_wrong/eval.json",
+                "eval_sha256": "bf87c48c60a2f478212a27778b76875d8684024a4316540138a518b8efc376c1"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 0.6,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.7798075733582178,
+                "dino_s": 0.46603073840029535,
+                "q": 6.621714952648406,
+                "csd_top1": 0.38,
+                "lpips": 0.47006033251682916
+              },
+              "same150": {
+                "dino_c": 0.8883055351177851,
+                "csd_top1": 0.9933333333333333
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/4",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P111/evaluation/p/measured/P111_ramp_998_s060/eval.json",
+                "eval_sha256": "691217c7019c444d6d1fbbb79fc5ff897c063bbe98e5637c95e24e891bdcd8a0"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 1.0,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.5590457199513912,
+                "dino_s": 0.5593662120650212,
+                "q": 5.531426435798583,
+                "csd_top1": 0.5916666666666667,
+                "lpips": 0.5904866497218609
+              },
+              "same150": {
+                "dino_c": 0.7152943104505539,
+                "csd_top1": 0.8733333333333333
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/6",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P111/evaluation/p/measured/P111_ramp_998_s100/eval.json",
+                "eval_sha256": "be987d2f2d071e974a2249ea0fedc9fc5eb21aea0757c0d5f998e5c316743471"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 1.5,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.38812840185749037,
+                "dino_s": 0.5946016080925862,
+                "q": 3.8748165827299452,
+                "csd_top1": 0.7566666666666667,
+                "lpips": 0.706933471262455
+              },
+              "same150": {
+                "dino_c": 0.5434832840164503,
+                "csd_top1": 0.88
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/7",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P111/evaluation/p/measured/P111_ramp_998_s150/eval.json",
+                "eval_sha256": "032f333d1b1a14e30f5c03dd2422156d0a28aa0b0aa6994a9de8c264ba0d26ec"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 0.85,
+              "wrong_target": true,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.6516548692435026,
+                "dino_s": 0.46820197579761347,
+                "q": 6.044913595616907,
+                "csd_top1": 0.015,
+                "lpips": 0.5461091000090043
+              },
+              "same150": {
+                "dino_c": 0.8186501467227936,
+                "csd_top1": 0.94
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/5",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P111/evaluation/p/measured/P111_ramp_998_s085_wrong/eval.json",
+                "eval_sha256": "d2ae9100a7a5cd44a35cc0cece6d4d4b0c2ca923b9811c25ab7ef708d79ec06a"
+              }
+            }
+          ]
+        },
+        {
+          "point_id": "R6.1_P_lr050_all_endpoints",
+          "protocol": "Test750, N=750 (Cross600 + Same150); S10; seed42 single-seed development matrix; paired source-cluster bootstrap does not estimate training-seed variance",
+          "run_id": "R6.1 P_lr050",
+          "checkpoint_tracks": [
+            "fixed_996",
+            "ramp_998"
+          ],
+          "rows": [
+            {
+              "ema": "fixed_996",
+              "strength": 0.6,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.778701123893261,
+                "dino_s": 0.4666682186163962,
+                "q": 6.624870410111502,
+                "csd_top1": 0.38,
+                "lpips": 0.46958814370135465
+              },
+              "same150": {
+                "dino_c": 0.8883192412058513,
+                "csd_top1": 0.98
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/8",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_lr050/evaluation/p/measured/P_lr050_fixed_996_s060/eval.json",
+                "eval_sha256": "ed155d225547c8a9c0bcb8c20aaac023d81f4784612fc2a7b4ac20a42cf64af4"
+              }
+            },
+            {
+              "ema": "fixed_996",
+              "strength": 1.0,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.5464529975379506,
+                "dino_s": 0.5632374383757511,
+                "q": 5.415179520871576,
+                "csd_top1": 0.59,
+                "lpips": 0.5945175438622634
+              },
+              "same150": {
+                "dino_c": 0.6986685140927633,
+                "csd_top1": 0.8866666666666667
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/10",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_lr050/evaluation/p/measured/P_lr050_fixed_996_s100/eval.json",
+                "eval_sha256": "cc5544573773412408224a61b78a3a2b68b4771bdc459d260e00669bded763fd"
+              }
+            },
+            {
+              "ema": "fixed_996",
+              "strength": 1.5,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.35032658123721677,
+                "dino_s": 0.5954323047151168,
+                "q": 3.4988845141785636,
+                "csd_top1": 0.7683333333333333,
+                "lpips": 0.7158279028038184
+              },
+              "same150": {
+                "dino_c": 0.5161145292719205,
+                "csd_top1": 0.8533333333333334
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/11",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_lr050/evaluation/p/measured/P_lr050_fixed_996_s150/eval.json",
+                "eval_sha256": "029c78a18311e11c1219b15aae25a8c9ddd3b214d2f12198e67d471ca64dd9c6"
+              }
+            },
+            {
+              "ema": "fixed_996",
+              "strength": 0.85,
+              "wrong_target": true,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.6459249072521925,
+                "dino_s": 0.4711386352280776,
+                "q": 6.024528785978159,
+                "csd_top1": 0.016666666666666666,
+                "lpips": 0.5474059079090754
+              },
+              "same150": {
+                "dino_c": 0.8137653615077337,
+                "csd_top1": 0.9466666666666667
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/9",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_lr050/evaluation/p/measured/P_lr050_fixed_996_s085_wrong/eval.json",
+                "eval_sha256": "be25996108f77ad314087bb3590eac892c1e358f04aa26e65b53363379ec848a"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 0.6,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.7784156500299771,
+                "dino_s": 0.4666203713448097,
+                "q": 6.623483713487047,
+                "csd_top1": 0.375,
+                "lpips": 0.4699003923436006
+              },
+              "same150": {
+                "dino_c": 0.8884312764803568,
+                "csd_top1": 0.98
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/12",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_lr050/evaluation/p/measured/P_lr050_ramp_998_s060/eval.json",
+                "eval_sha256": "6495e87c37206a292f563e053241eaf5e9b808c93afda264668e3ccfd634f367"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 1.0,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.5447714450955391,
+                "dino_s": 0.5639871407548587,
+                "q": 5.399697313234538,
+                "csd_top1": 0.5866666666666667,
+                "lpips": 0.5955274190505345
+              },
+              "same150": {
+                "dino_c": 0.6983845130602518,
+                "csd_top1": 0.8933333333333333
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/14",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_lr050/evaluation/p/measured/P_lr050_ramp_998_s100/eval.json",
+                "eval_sha256": "b68bfe8130f70db8bc495845e94da006f9aabe0fb798c295ce3dc478679e164d"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 1.5,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.3458291717013344,
+                "dino_s": 0.5961170047024886,
+                "q": 3.4541454100254096,
+                "csd_top1": 0.755,
+                "lpips": 0.7210401012003422
+              },
+              "same150": {
+                "dino_c": 0.514577930867672,
+                "csd_top1": 0.8533333333333334
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/15",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_lr050/evaluation/p/measured/P_lr050_ramp_998_s150/eval.json",
+                "eval_sha256": "73e8cdcfa3fb916135c310dc79fe2f2cf7ff7524d712939ef3ef6fd236cbf7b5"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 0.85,
+              "wrong_target": true,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.645053346157074,
+                "dino_s": 0.4704674540708462,
+                "q": 6.015336275475499,
+                "csd_top1": 0.016666666666666666,
+                "lpips": 0.5479683185865482
+              },
+              "same150": {
+                "dino_c": 0.81491213341554,
+                "csd_top1": 0.94
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/13",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_lr050/evaluation/p/measured/P_lr050_ramp_998_s085_wrong/eval.json",
+                "eval_sha256": "585f05790114dd62a365814de431c3901dad334e038b6a3c4a80b4f2bc391f08"
+              }
+            }
+          ]
+        },
+        {
+          "point_id": "R6.1_P_y16_off_all_endpoints",
+          "protocol": "Test750, N=750 (Cross600 + Same150); S10; seed42 single-seed development matrix; paired source-cluster bootstrap does not estimate training-seed variance",
+          "run_id": "R6.1 P_y16_off",
+          "checkpoint_tracks": [
+            "fixed_996",
+            "ramp_998"
+          ],
+          "rows": [
+            {
+              "ema": "fixed_996",
+              "strength": 0.6,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.77857872625192,
+                "dino_s": 0.4667453165072948,
+                "q": 6.625281628564956,
+                "csd_top1": 0.37666666666666665,
+                "lpips": 0.47076240700980027
+              },
+              "same150": {
+                "dino_c": 0.886947665810585,
+                "csd_top1": 0.9933333333333333
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/16",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_y16_off/evaluation/p/measured/P_y16_off_fixed_996_s060/eval.json",
+                "eval_sha256": "0581c7cd2822c4515852da25245510aa37bd318fbe41ed22d2469221d0cc1568"
+              }
+            },
+            {
+              "ema": "fixed_996",
+              "strength": 1.0,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.5560854761054118,
+                "dino_s": 0.5572058465828498,
+                "q": 5.501663108155433,
+                "csd_top1": 0.5666666666666667,
+                "lpips": 0.5927857020497322
+              },
+              "same150": {
+                "dino_c": 0.708241449991862,
+                "csd_top1": 0.8666666666666667
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/18",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_y16_off/evaluation/p/measured/P_y16_off_fixed_996_s100/eval.json",
+                "eval_sha256": "ddcda88d47edd9bb4587a6eb72e39bd3116ade3eab0cc4034a73e4294ed7018a"
+              }
+            },
+            {
+              "ema": "fixed_996",
+              "strength": 1.5,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.3839383481706803,
+                "dino_s": 0.5875626269976298,
+                "q": 3.8324922367813676,
+                "csd_top1": 0.7216666666666667,
+                "lpips": 0.7063554651041826
+              },
+              "same150": {
+                "dino_c": 0.5373664637406667,
+                "csd_top1": 0.8466666666666667
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/19",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_y16_off/evaluation/p/measured/P_y16_off_fixed_996_s150/eval.json",
+                "eval_sha256": "906e1d817c90767370b123592a15caca30c6d4b318731a44323c0fe0a8accaf8"
+              }
+            },
+            {
+              "ema": "fixed_996",
+              "strength": 0.85,
+              "wrong_target": true,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.6493207540611426,
+                "dino_s": 0.46969868581742047,
+                "q": 6.038545977176301,
+                "csd_top1": 0.011666666666666667,
+                "lpips": 0.5474792155871788
+              },
+              "same150": {
+                "dino_c": 0.8125885808467865,
+                "csd_top1": 0.9266666666666666
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/17",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_y16_off/evaluation/p/measured/P_y16_off_fixed_996_s085_wrong/eval.json",
+                "eval_sha256": "846a303cb62952b3eb3c27a7269aba57d29e5dddb7d06a6bd95d51b0b789a2c5"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 0.6,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.7791933327416579,
+                "dino_s": 0.46650557103256385,
+                "q": 6.624727764555936,
+                "csd_top1": 0.38166666666666665,
+                "lpips": 0.47045090690255165
+              },
+              "same150": {
+                "dino_c": 0.8879565926392873,
+                "csd_top1": 0.9933333333333333
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/20",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_y16_off/evaluation/p/measured/P_y16_off_ramp_998_s060/eval.json",
+                "eval_sha256": "ed6915d0defc4f162f642360cc37c4866d3d4342ea3772d6228c8434d79158cb"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 1.0,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.5584155904004972,
+                "dino_s": 0.5586347870777051,
+                "q": 5.5248568508525455,
+                "csd_top1": 0.5883333333333334,
+                "lpips": 0.5916612554093202
+              },
+              "same150": {
+                "dino_c": 0.7148535497983297,
+                "csd_top1": 0.8933333333333333
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/22",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_y16_off/evaluation/p/measured/P_y16_off_ramp_998_s100/eval.json",
+                "eval_sha256": "d37591dfbd8b33bf738fa082c90fa2abe92ac03fb6acbb059dc8651626694015"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 1.5,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.3815202704848101,
+                "dino_s": 0.5904738201821844,
+                "q": 3.8087620602345518,
+                "csd_top1": 0.7583333333333333,
+                "lpips": 0.7073333133757115
+              },
+              "same150": {
+                "dino_c": 0.5415272503097852,
+                "csd_top1": 0.8933333333333333
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/23",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_y16_off/evaluation/p/measured/P_y16_off_ramp_998_s150/eval.json",
+                "eval_sha256": "59039bdbf6cbeb0755c256a89f1ad96cb82bdbf099f96a98305e9c829158006d"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 0.85,
+              "wrong_target": true,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.6506423296779394,
+                "dino_s": 0.4689095918089151,
+                "q": 6.042536320208403,
+                "csd_top1": 0.011666666666666667,
+                "lpips": 0.5468161093940338
+              },
+              "same150": {
+                "dino_c": 0.8167281730969747,
+                "csd_top1": 0.94
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/21",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_y16_off/evaluation/p/measured/P_y16_off_ramp_998_s085_wrong/eval.json",
+                "eval_sha256": "b279c5fa80825998c0a13f555b23b4a16f547c3a5f4190552f714539ad6b603c"
+              }
+            }
+          ]
+        },
+        {
+          "point_id": "R6.1_P_y16_micro_all_endpoints",
+          "protocol": "Test750, N=750 (Cross600 + Same150); S10; seed42 single-seed development matrix; paired source-cluster bootstrap does not estimate training-seed variance",
+          "run_id": "R6.1 P_y16_micro",
+          "checkpoint_tracks": [
+            "fixed_996",
+            "ramp_998"
+          ],
+          "rows": [
+            {
+              "ema": "fixed_996",
+              "strength": 0.6,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.779535482575496,
+                "dino_s": 0.4644751350209117,
+                "q": 6.604692781547992,
+                "csd_top1": 0.36833333333333335,
+                "lpips": 0.46942019773026306
+              },
+              "same150": {
+                "dino_c": 0.8882184664408366,
+                "csd_top1": 0.9933333333333333
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/24",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_y16_micro/evaluation/p/measured/P_y16_micro_fixed_996_s060/eval.json",
+                "eval_sha256": "46a28ca043881420780ab9eb8a6725d0ca2ee9e6e577ba7cdb5aa2d578e085a3"
+              }
+            },
+            {
+              "ema": "fixed_996",
+              "strength": 1.0,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.5611772803713878,
+                "dino_s": 0.5557655728856723,
+                "q": 5.54826747666419,
+                "csd_top1": 0.555,
+                "lpips": 0.5903767956296603
+              },
+              "same150": {
+                "dino_c": 0.7014759461085002,
+                "csd_top1": 0.8333333333333334
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/26",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_y16_micro/evaluation/p/measured/P_y16_micro_fixed_996_s100/eval.json",
+                "eval_sha256": "a776c5ae3d6eb929b3c9c53fbf16e251e4688da229f1f28ecb38dcd5f2987aac"
+              }
+            },
+            {
+              "ema": "fixed_996",
+              "strength": 1.5,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.38425228486768903,
+                "dino_s": 0.5820981227482359,
+                "q": 3.835021720910437,
+                "csd_top1": 0.6816666666666666,
+                "lpips": 0.7024891692399978
+              },
+              "same150": {
+                "dino_c": 0.5374355148275693,
+                "csd_top1": 0.8133333333333334
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/27",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_y16_micro/evaluation/p/measured/P_y16_micro_fixed_996_s150/eval.json",
+                "eval_sha256": "a5c32f8a6a8b7b66f4ff6c1cd2da7bfd9e5cebbdd08d1e9943cc096bd7ae56ec"
+              }
+            },
+            {
+              "ema": "fixed_996",
+              "strength": 0.85,
+              "wrong_target": true,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.6530029707650343,
+                "dino_s": 0.46999821058164043,
+                "q": 6.063435528718576,
+                "csd_top1": 0.011666666666666667,
+                "lpips": 0.5455721625685692
+              },
+              "same150": {
+                "dino_c": 0.8118528954188029,
+                "csd_top1": 0.9333333333333333
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/25",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_y16_micro/evaluation/p/measured/P_y16_micro_fixed_996_s085_wrong/eval.json",
+                "eval_sha256": "d39fe926689d90e794e70449b84b2d0bd7db8f347b2d4e11e888859fddb487bd"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 0.6,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.7799786442518234,
+                "dino_s": 0.4646458555292338,
+                "q": 6.60782198223527,
+                "csd_top1": 0.37333333333333335,
+                "lpips": 0.4694764515509208
+              },
+              "same150": {
+                "dino_c": 0.8890652851263682,
+                "csd_top1": 0.9933333333333333
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/28",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_y16_micro/evaluation/p/measured/P_y16_micro_ramp_998_s060/eval.json",
+                "eval_sha256": "592ddc685ac0a6f1fdda20fe547c8498fa504addeac8a625527850eaae5703d9"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 1.0,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.5636919345458349,
+                "dino_s": 0.5569643791764974,
+                "q": 5.572971698547747,
+                "csd_top1": 0.5683333333333334,
+                "lpips": 0.5897929981847604
+              },
+              "same150": {
+                "dino_c": 0.7082431350151698,
+                "csd_top1": 0.8866666666666667
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/30",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_y16_micro/evaluation/p/measured/P_y16_micro_ramp_998_s100/eval.json",
+                "eval_sha256": "ca43387bb6e59df9f397501a79cbe8360b45e5121af195c3423a388d1e93ddc5"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 1.5,
+              "wrong_target": false,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.37925320874278745,
+                "dino_s": 0.5859005731220047,
+                "q": 3.7857897564337617,
+                "csd_top1": 0.71,
+                "lpips": 0.7055847300589084
+              },
+              "same150": {
+                "dino_c": 0.5417786614596843,
+                "csd_top1": 0.8466666666666667
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/31",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_y16_micro/evaluation/p/measured/P_y16_micro_ramp_998_s150/eval.json",
+                "eval_sha256": "267ca202827dc841290ee87850091f00a7f69e53e5f8bbb14db8d71263c92d3b"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 0.85,
+              "wrong_target": true,
+              "step": 3500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.654683235536019,
+                "dino_s": 0.46945773158222437,
+                "q": 6.070877460789565,
+                "csd_top1": 0.011666666666666667,
+                "lpips": 0.545284580613176
+              },
+              "same150": {
+                "dino_c": 0.8158113463719686,
+                "csd_top1": 0.94
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/29",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P_y16_micro/evaluation/p/measured/P_y16_micro_ramp_998_s085_wrong/eval.json",
+                "eval_sha256": "bcb26ab8db1810ba31e26046cf6ddc31e423022033c104f796a86c08eb09b222"
+              }
+            }
+          ]
+        },
+        {
+          "point_id": "R6.1_P2500_all_endpoints",
+          "protocol": "Test750, N=750 (Cross600 + Same150); S10; seed42 single-seed development matrix; paired source-cluster bootstrap does not estimate training-seed variance",
+          "run_id": "R6.1 P2500",
+          "checkpoint_tracks": [
+            "fixed_996",
+            "ramp_998"
+          ],
+          "rows": [
+            {
+              "ema": "fixed_996",
+              "strength": 0.6,
+              "wrong_target": false,
+              "step": 2500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.7799639918903509,
+                "dino_s": 0.4654180600432058,
+                "q": 6.615829094565739,
+                "csd_top1": 0.39166666666666666,
+                "lpips": 0.47029869809746744
+              },
+              "same150": {
+                "dino_c": 0.8895039979616801,
+                "csd_top1": 0.9933333333333333
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/32",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P2500/evaluation/p/measured/P2500_fixed_996_s060/eval.json",
+                "eval_sha256": "fe4da5d7c23ecdaf281d7fdbf34832d33c162deec6a7e1f78728fcf5d0dcda8e"
+              }
+            },
+            {
+              "ema": "fixed_996",
+              "strength": 1.0,
+              "wrong_target": false,
+              "step": 2500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.5514271220006048,
+                "dino_s": 0.5631464538474877,
+                "q": 5.462399096889614,
+                "csd_top1": 0.6266666666666667,
+                "lpips": 0.5936622785528501
+              },
+              "same150": {
+                "dino_c": 0.717212312022845,
+                "csd_top1": 0.9133333333333333
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/34",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P2500/evaluation/p/measured/P2500_fixed_996_s100/eval.json",
+                "eval_sha256": "1ae72cdfc4a3615e125fc8c0a7f6136ede77ba2c88e82de07c258471fb7a9561"
+              }
+            },
+            {
+              "ema": "fixed_996",
+              "strength": 1.5,
+              "wrong_target": false,
+              "step": 2500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.3625402652968963,
+                "dino_s": 0.5969465806459388,
+                "q": 3.6205644703627664,
+                "csd_top1": 0.845,
+                "lpips": 0.7151105491816998
+              },
+              "same150": {
+                "dino_c": 0.5295769268274307,
+                "csd_top1": 0.92
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/35",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P2500/evaluation/p/measured/P2500_fixed_996_s150/eval.json",
+                "eval_sha256": "e310133fe3dbe8c0dc2d4f34c94390f219a528219d57976f614fb08d14f8760a"
+              }
+            },
+            {
+              "ema": "fixed_996",
+              "strength": 0.85,
+              "wrong_target": true,
+              "step": 2500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.6491054021318754,
+                "dino_s": 0.46556604238847893,
+                "q": 6.014114825714313,
+                "csd_top1": 0.018333333333333333,
+                "lpips": 0.5471023055662712
+              },
+              "same150": {
+                "dino_c": 0.8233499129613241,
+                "csd_top1": 0.94
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/33",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P2500/evaluation/p/measured/P2500_fixed_996_s085_wrong/eval.json",
+                "eval_sha256": "a3c9fba6a7e7014ce1de3cfae90ec8a3cc9b04d504fd30ce43bd20b7dbd4b180"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 0.6,
+              "wrong_target": false,
+              "step": 2500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.7792453611890475,
+                "dino_s": 0.46529789541227123,
+                "q": 6.612375498169369,
+                "csd_top1": 0.38666666666666666,
+                "lpips": 0.47055098190903666
+              },
+              "same150": {
+                "dino_c": 0.8896761999527614,
+                "csd_top1": 0.9866666666666667
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/36",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P2500/evaluation/p/measured/P2500_ramp_998_s060/eval.json",
+                "eval_sha256": "7518337de20b4e3979184d51e1374d80a8ee31af5709fc304ac2880053c35123"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 1.0,
+              "wrong_target": false,
+              "step": 2500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.5469531129983565,
+                "dino_s": 0.5637219601621231,
+                "q": 5.420289703764213,
+                "csd_top1": 0.62,
+                "lpips": 0.5949492599070072
+              },
+              "same150": {
+                "dino_c": 0.7167558960119883,
+                "csd_top1": 0.9266666666666666
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/38",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P2500/evaluation/p/measured/P2500_ramp_998_s100/eval.json",
+                "eval_sha256": "b78feaf52bb8533b8cf1f0274cfa205b26819a2808545fb1e5f2f4dff4f5b5ef"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 1.5,
+              "wrong_target": false,
+              "step": 2500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.3547898653941229,
+                "dino_s": 0.5981397423023979,
+                "q": 3.543499740631038,
+                "csd_top1": 0.84,
+                "lpips": 0.7223509922126929
+              },
+              "same150": {
+                "dino_c": 0.5278606205185254,
+                "csd_top1": 0.9266666666666666
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/39",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P2500/evaluation/p/measured/P2500_ramp_998_s150/eval.json",
+                "eval_sha256": "4648421f2854fa35aa1354662c3ccb0184ad978ca514be4160bbbc5c75b8aa50"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 0.85,
+              "wrong_target": true,
+              "step": 2500,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.6470275687426329,
+                "dino_s": 0.46491413595775766,
+                "q": 5.997494678723317,
+                "csd_top1": 0.016666666666666666,
+                "lpips": 0.5477190957466761
+              },
+              "same150": {
+                "dino_c": 0.8250308924913407,
+                "csd_top1": 0.94
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/37",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P2500/evaluation/p/measured/P2500_ramp_998_s085_wrong/eval.json",
+                "eval_sha256": "20d17777eb0d42b3548f414bfee2423399a2f81ae40e46695db4253489608d59"
+              }
+            }
+          ]
+        },
+        {
+          "point_id": "R6.1_P5000_all_endpoints",
+          "protocol": "Test750, N=750 (Cross600 + Same150); S10; seed42 single-seed development matrix; paired source-cluster bootstrap does not estimate training-seed variance",
+          "run_id": "R6.1 P5000",
+          "checkpoint_tracks": [
+            "fixed_996",
+            "ramp_998"
+          ],
+          "rows": [
+            {
+              "ema": "fixed_996",
+              "strength": 0.6,
+              "wrong_target": false,
+              "step": 5000,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.77128752425313,
+                "dino_s": 0.4654692649592956,
+                "q": 6.58897973286153,
+                "csd_top1": 0.385,
+                "lpips": 0.4747287114957968
+              },
+              "same150": {
+                "dino_c": 0.8735745280981064,
+                "csd_top1": 0.98
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/40",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P5000/evaluation/p/measured/P5000_fixed_996_s060/eval.json",
+                "eval_sha256": "904bbc935a58ce3ecaeefb8721bab4383f423f584b2118bcc48ac8e29cc80a6e"
+              }
+            },
+            {
+              "ema": "fixed_996",
+              "strength": 1.0,
+              "wrong_target": false,
+              "step": 5000,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.5400161943833033,
+                "dino_s": 0.5436123405893644,
+                "q": 5.338435636818901,
+                "csd_top1": 0.5333333333333333,
+                "lpips": 0.6038313990831375
+              },
+              "same150": {
+                "dino_c": 0.6466353591283163,
+                "csd_top1": 0.64
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/42",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P5000/evaluation/p/measured/P5000_fixed_996_s100/eval.json",
+                "eval_sha256": "6321aeef59cc5b0aec6c8ca29592a954e1639735dc264b62f0c83087929c1728"
+              }
+            },
+            {
+              "ema": "fixed_996",
+              "strength": 1.5,
+              "wrong_target": false,
+              "step": 5000,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.37729144673018405,
+                "dino_s": 0.559937817255656,
+                "q": 3.7631697417652057,
+                "csd_top1": 0.6083333333333333,
+                "lpips": 0.7044949588179589
+              },
+              "same150": {
+                "dino_c": 0.5108809603502353,
+                "csd_top1": 0.68
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/43",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P5000/evaluation/p/measured/P5000_fixed_996_s150/eval.json",
+                "eval_sha256": "a6086903688638a7b14dbb90ce90201864f5858a93c3787a49013ba3ceeab6eb"
+              }
+            },
+            {
+              "ema": "fixed_996",
+              "strength": 0.85,
+              "wrong_target": true,
+              "step": 5000,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.6273095021396875,
+                "dino_s": 0.47350058750559887,
+                "q": 5.911021193659463,
+                "csd_top1": 0.013333333333333334,
+                "lpips": 0.559093379676342
+              },
+              "same150": {
+                "dino_c": 0.7599400281906128,
+                "csd_top1": 0.8
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/41",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P5000/evaluation/p/measured/P5000_fixed_996_s085_wrong/eval.json",
+                "eval_sha256": "89e36e8e7096d029b892079ba361fb858f18ce63cb783433e050797a00d727ff"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 0.6,
+              "wrong_target": false,
+              "step": 5000,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.7725852006177107,
+                "dino_s": 0.46519168827682733,
+                "q": 6.590354748413977,
+                "csd_top1": 0.38,
+                "lpips": 0.47365948528051377
+              },
+              "same150": {
+                "dino_c": 0.8757363164424896,
+                "csd_top1": 0.9866666666666667
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/44",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P5000/evaluation/p/measured/P5000_ramp_998_s060/eval.json",
+                "eval_sha256": "f7f61bb3e617a6d3fa24e92b356117fd940cdc5b0e675427623d0d0f706cea02"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 1.0,
+              "wrong_target": false,
+              "step": 5000,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.5429891168822845,
+                "dino_s": 0.5446026823421319,
+                "q": 5.367268248126132,
+                "csd_top1": 0.5333333333333333,
+                "lpips": 0.6017879596849283
+              },
+              "same150": {
+                "dino_c": 0.6536745860179265,
+                "csd_top1": 0.64
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/46",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P5000/evaluation/p/measured/P5000_ramp_998_s100/eval.json",
+                "eval_sha256": "d3a72f1f6eec85069139003b212942bd7226a4264b1672dc8ff03f073e1f289a"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 1.5,
+              "wrong_target": false,
+              "step": 5000,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.3802949626278132,
+                "dino_s": 0.563944877833128,
+                "q": 3.793492209267754,
+                "csd_top1": 0.6183333333333333,
+                "lpips": 0.7043260503311952
+              },
+              "same150": {
+                "dino_c": 0.5188852464159329,
+                "csd_top1": 0.6866666666666666
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/47",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P5000/evaluation/p/measured/P5000_ramp_998_s150/eval.json",
+                "eval_sha256": "6863bec4e50a7d7e2125756370f5b8aa951d016f14649a5c0d406eaf919bc54c"
+              }
+            },
+            {
+              "ema": "ramp_998",
+              "strength": 0.85,
+              "wrong_target": true,
+              "step": 5000,
+              "n_total": 750,
+              "n_cross": 600,
+              "n_same": 150,
+              "cross600": {
+                "dino_c": 0.6314701206733783,
+                "dino_s": 0.47302431374788284,
+                "q": 5.937565644156784,
+                "csd_top1": 0.016666666666666666,
+                "lpips": 0.5565620902429025
+              },
+              "same150": {
+                "dino_c": 0.7665078304211299,
+                "csd_top1": 0.82
+              },
+              "evidence": {
+                "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+                "pointer": "/points/45",
+                "eval_path": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms/P5000/evaluation/p/measured/P5000_ramp_998_s085_wrong/eval.json",
+                "eval_sha256": "061861768037ab64ecee7a9abb70c48602fcf9494854592ef38f857fe06d40e5"
+              }
+            }
+          ]
+        },
+        {
+          "point_id": "P111_P2500_P5000_s100_summary",
+          "protocol": "Same R6.1 Test750 fixed_996 point at s=1.00; endpoint rows above carry individual SHA/source pointers",
+          "rows": [
+            {
+              "arm": "P111",
+              "top1": 0.5666666666666667,
+              "q": 5.50739221763408,
+              "dino_c": 0.556575964204967,
+              "dino_s": 0.5584954221049945,
+              "lpips": 0.5918150239189466,
+              "same150_top1": 0.8733333333333333
+            },
+            {
+              "arm": "P2500",
+              "top1": 0.6266666666666667,
+              "q": 5.462399096889614,
+              "dino_c": 0.5514271220006048,
+              "dino_s": 0.5631464538474877,
+              "lpips": 0.5936622785528501,
+              "same150_top1": 0.9133333333333333
+            },
+            {
+              "arm": "P5000",
+              "top1": 0.5333333333333333,
+              "q": 5.338435636818901,
+              "dino_c": 0.5400161943833033,
+              "dino_s": 0.5436123405893644,
+              "lpips": 0.6038313990831375,
+              "same150_top1": 0.64
+            }
+          ]
+        }
+      ],
+      "conclusions": [
+        "P2500 saved about11.4 training minutes and lifted Top-1 at high strength while lowering composite Q; P5000 had lower Q/Top1 and higher (worse) LPIPS than P111 at s=1. Thus no monotonic longer-training rule and no single point dominates all axes.",
+        "Y16-off nearly preserved s=1 Top1 but lowered Q; micro denominator raised Q only at selected s=1 and hurt other strengths. These are single-seed candidate comparisons, not robust recipe replacements.",
+        "2800 is a retrospective observed-subset oracle on one incomplete dense trajectory; it is not an online early stopper or whole-trajectory optimum."
+      ],
+      "evidence": [
+        {
+          "path": "docs/archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md",
+          "sections": [
+            "P matrix",
+            "dense curve",
+            "training costs"
+          ]
+        },
+        {
+          "path": "docs/exp/data/experiment_index.json",
+          "pointers": [
+            "/topics/training_objectives/experiments/R6_1_OBJECTIVE_MATRIX",
+            "/topics/training_dynamics/experiments/R6_1_EARLY_STOP"
+          ]
+        },
+        {
+          "path": "docs/performance/data/r6_1_p_checkpoint_curve_test750.json"
+        },
+        {
+          "path": "docs/performance/data/r6_1_matrix_snapshot.json",
+          "pointer": "/arms and /points",
+          "level": "manifest with six P arm configs, 64 fixed/ramp metric rows, eval path and file SHA"
+        }
+      ],
+      "gaps": [
+        "All six P arms have exact evaluated rows and eval SHA pointers in the machine-readable matrix snapshot. One report attributes micro=256 to the dense P111 trajectory while the matrix config row says micro=128; per-run distinction: matrix P111 endpoint recipe is 256/128, dense curve uses 256/256.",
+        "Fixed EMA and ramp EMA are distinct weight tracks from each same training run, not additional seeds or training runs.",
+        "The 18-arm matrix includes E arms; this P shard lists only its six P runs. Shared global row counts remain 18 total arms and 144 Test750 endpoints.",
+        "Training-task bootstrap intervals are image/source sampling intervals and do not estimate seed variance."
+      ]
+    },
+    {
+      "experiment_id": "R6_SWDOFF_PCORE",
+      "question": "关闭P训练时的高t image-space endpoint SWD能否节省成本且保持质量？",
+      "parent_control": "已有冻结V35 SWD-on P8 C2权重；No-SWD臂是scratch，不是同init paired seed",
+      "change": "独立3500-update P-Core从随机初始化关闭S10/VGG/ConvNeXt高t SWD；E-Core损失不变。",
+      "status": "candidate",
+      "runs": [
+        {
+          "run_id": "R6 No-SWD P-Core scratch",
+          "seed": null,
+          "updates": 3500,
+          "micro": "64x2 as reported; differs from base C2 captured runtime micro unknown",
+          "train_minutes": 29.56,
+          "peak_vram_gib": 12.046
+        }
+      ],
+      "checkpoints": [],
+      "eval_points": [
+        {
+          "point_id": "R6_SWDOFF_P_cross_sweep",
+          "protocol": "Test750 Cross600+Same150, five correct strengths plus wrong-target control; source-cluster paired bootstrap over150 sources, no seed variance",
+          "strengths": [
+            0.6,
+            0.85,
+            1.0,
+            1.25,
+            1.5
+          ],
+          "top1_delta_pp": [
+            0.17,
+            0.67,
+            1.83,
+            0.17,
+            -1.5
+          ],
+          "s150_dino_s_delta": -0.0038,
+          "s150_lpips_delta": -0.0127
+        }
+      ],
+      "conclusions": [
+        "No-SWD is a plausible training-cost candidate but shows strength-dependent tradeoffs and one No-SWD training seed compared with an existing on-SWD checkpoint; it does not establish a clean training causal effect or universal non-inferiority.",
+        "SWD is not used at inference, so this ablation offers no direct runtime inference speed benefit."
+      ],
+      "evidence": [
+        {
+          "path": "docs/performance/swd_ablation/README.md"
+        },
+        {
+          "path": "docs/performance/swd_ablation/results.json"
+        },
+        {
+          "path": "docs/performance/swd_ablation/analysis.json"
+        },
+        {
+          "path": "docs/exp/data/experiment_index.json",
+          "pointer": "/topics/training_objectives/experiments/R6_SWDOFF_PCORE"
+        }
+      ],
+      "gaps": [
+        "Run seed/endpoint checkpoint identity and all numeric intervals need the raw analysis JSON before normalizer promotion."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,548 @@
+{
+  "schema_version": 1,
+  "scope": "docs/architecture, docs/model, docs/e-core, docs/p-core, docs/conditioning, docs/decoder; targeted history and current direct-link census",
+  "status": "IMPLEMENTED_AND_LINK_TEST_PASSED",
+  "principle": "Keep one architecture/data-flow contract; preserve E/P/conditioning/decoder evidence pages with unique experiment numbers and caveats; remove only compatibility pointers after migrating any useful link facts.",
+  "current_scope_totals": {
+    "files": 14,
+    "bytes": 41583,
+    "markdown_lines": 0,
+    "note": "Bytes and files calculated from filesystem; line count intentionally omitted until map consumer chooses final boundary."
+  },
+  "sources": [
+    {
+      "path": "docs/architecture/README.md",
+      "bytes": 2518,
+      "category": "canonical_candidate",
+      "target": "docs/architecture/README.md",
+      "action": "retain_and_rewrite",
+      "unique_content": [
+        "Mermaid system diagram",
+        "component parameter accounting: E+P+S10B 66.33M, full component union 112.84M; warns union is not per-request active parameters",
+        "two-path distinction and discrete latent transition"
+      ],
+      "merge_from": [
+        "DATA_FLOW.md",
+        "COMPONENT_INTERFACES.md"
+      ],
+      "evidence_links": [
+        "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+        "icme2027/figures/fig3_prism_architecture.png",
+        "docs/exp/EVALUATION_PROTOCOL.md"
+      ],
+      "risk": "Architecture diagram and 112.84M union accounting are not preserved by system/README alone.",
+      "implementation": {
+        "action": "implemented_merged_2_sources",
+        "result_files": 1,
+        "result_bytes": 0,
+        "notes": "Merged DATA_FLOW tensor/range + NFE/protocol facts and COMPONENT_INTERFACES input/output/API facts; links consolidated into one architecture page."
+      }
+    },
+    {
+      "path": "docs/architecture/DATA_FLOW.md",
+      "bytes": 2582,
+      "category": "canonical_candidate_duplicate_detail",
+      "target": "docs/architecture/README.md",
+      "action": "merge_then_delete_source",
+      "unique_content": [
+        "RGB01 to [-1,1], posterior mean scaled latent contract",
+        "C64/Q32/Y16 and A3/P detailed shape flow",
+        "6 nominal P steps mean 7 four-branch calls, 28 single-condition equivalent P evaluations plus one E evaluation = 29 NFE; distinguishes s/lambda/tau0/solver steps",
+        "Cross600/Same150 protocol separation"
+      ],
+      "evidence_links": [
+        "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+        "docs/exp/EVALUATION_PROTOCOL.md"
+      ],
+      "external_links_count": 1,
+      "risk": "Move all unique 29 NFE and variable identity facts into canonical README before delete.",
+      "implementation": {
+        "action": "deleted_after_merge",
+        "result_bytes": null,
+        "notes": "All unique tensor/solver/protocol facts merged into architecture/README.md; root README stale inbound link owner notified."
+      }
+    },
+    {
+      "path": "docs/architecture/COMPONENT_INTERFACES.md",
+      "bytes": 2018,
+      "category": "canonical_candidate_duplicate_table",
+      "target": "docs/architecture/README.md",
+      "action": "merge_then_delete_source",
+      "unique_content": [
+        "A0/Q32/E/A3/P/S10B input-output signature table",
+        "runtime implementation file links and checkpoint names"
+      ],
+      "evidence_links": [
+        "src/utils/vae.py",
+        "src/model/conditioning.py",
+        "src/model/e_core.py",
+        "src/model/student.py",
+        "exp/v34_frontier/stage_a_startpoint.py",
+        "exp/v29_biglittle/pcore_model.py",
+        "src/eval/measure.py",
+        "src/eval/runner.py"
+      ],
+      "external_links_count": 0,
+      "risk": "Resolve source path validity and version scope before preserving implementation links.",
+      "implementation": {
+        "action": "deleted_after_merge",
+        "result_bytes": null,
+        "notes": "Component API table merged into architecture/README.md."
+      }
+    },
+    {
+      "path": "docs/model/README.md",
+      "bytes": 1798,
+      "category": "canonical_candidate",
+      "target": "docs/model/README.md",
+      "action": "retain_simplify",
+      "unique_content": [
+        "component identity and parameter totals",
+        "important boundary: E current forward zero-DINO vs V22 teacher ancestry; P final FM target not V22; A3 inference-only; S10 fixed-latent result not all-metric dominance"
+      ],
+      "merge_from": [
+        "docs/model/encoder/README.md"
+      ],
+      "evidence_links": [
+        "docs/system/final/01_E_CORE.md",
+        "docs/system/final/02_P_CORE.md",
+        "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+        "docs/reproduction/ASSET_MANIFEST.md"
+      ],
+      "risk": "This page is widely linked as the model component entry; keep stable.",
+      "implementation": {
+        "action": "implemented_merged_A0",
+        "result_bytes": null,
+        "notes": "Merged A0 encoding/scaling/asset/active-vs-training-cost facts; anchor #a0-encoder is canonical."
+      }
+    },
+    {
+      "path": "docs/model/encoder/README.md",
+      "bytes": 855,
+      "category": "component_contract_candidate",
+      "target": "docs/model/README.md#encoder-a0",
+      "action": "merge_then_delete_source",
+      "unique_content": [
+        "A0 mapping, scaling, active parameter count",
+        "frozen at inference; E/P training consumes pre-encoded latents; online encoder cost is not training-step cost"
+      ],
+      "evidence_links": [
+        "src/utils/vae.py",
+        "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+        "docs/reproduction/ASSET_MANIFEST.md"
+      ],
+      "risk": "Keep A0 lineage and online-vs-training cost distinction; do not confuse SD0 compatibility.",
+      "implementation": {
+        "action": "deleted_after_merge",
+        "result_bytes": null,
+        "notes": "Unique A0 contract merged into model/README.md."
+      }
+    },
+    {
+      "path": "docs/model/e-core/README.md",
+      "bytes": 394,
+      "category": "compatibility_pointer",
+      "target": "docs/e-core/README.md",
+      "action": "delete_after_link_audit",
+      "unique_content": [],
+      "evidence_links": [
+        "docs/e-core/README.md",
+        "docs/system/final/01_E_CORE.md",
+        "docs/architecture/README.md",
+        "docs/reproduction/ASSET_MANIFEST.md"
+      ],
+      "external_links_count": 0,
+      "implementation": {
+        "action": "deleted_compatibility_stub",
+        "result_bytes": null,
+        "notes": "Inbound active references were redirected; no unique factual content."
+      }
+    },
+    {
+      "path": "docs/model/p-core/README.md",
+      "bytes": 438,
+      "category": "compatibility_pointer",
+      "target": "docs/p-core/README.md",
+      "action": "delete_after_link_audit",
+      "unique_content": [],
+      "evidence_links": [
+        "docs/p-core/README.md",
+        "docs/system/final/02_P_CORE.md",
+        "docs/architecture/README.md",
+        "docs/reproduction/ASSET_MANIFEST.md"
+      ],
+      "external_links_count": 0,
+      "implementation": {
+        "action": "deleted_compatibility_stub",
+        "result_bytes": null,
+        "notes": "Inbound active references were redirected; no unique factual content."
+      }
+    },
+    {
+      "path": "docs/model/conditioning/README.md",
+      "bytes": 422,
+      "category": "compatibility_pointer",
+      "target": "docs/conditioning/README.md",
+      "action": "delete_after_link_audit",
+      "unique_content": [],
+      "evidence_links": [
+        "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+        "docs/architecture/DATA_FLOW.md",
+        "docs/method/STIEFEL_QUOTIENT.md",
+        "docs/conditioning/README.md"
+      ],
+      "external_links_count": 0,
+      "implementation": {
+        "action": "deleted_compatibility_stub",
+        "result_bytes": null,
+        "notes": "Inbound active references were redirected; no unique factual content."
+      }
+    },
+    {
+      "path": "docs/model/decoder/README.md",
+      "bytes": 440,
+      "category": "compatibility_pointer",
+      "target": "docs/decoder/README.md",
+      "action": "delete_after_link_audit",
+      "unique_content": [],
+      "evidence_links": [
+        "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+        "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+        "docs/decoder/README.md",
+        "docs/reproduction/ASSET_MANIFEST.md"
+      ],
+      "external_links_count": 0,
+      "implementation": {
+        "action": "deleted_compatibility_stub",
+        "result_bytes": null,
+        "notes": "Inbound active references were redirected; no unique factual content."
+      }
+    },
+    {
+      "path": "docs/e-core/README.md",
+      "bytes": 5560,
+      "category": "canonical_evidence_component",
+      "target": "docs/e-core/README.md",
+      "action": "retain_rewrite_for_nonduplicative_research_evidence",
+      "unique_content": [
+        "V28 single-step student target lineage: Pool A/B/old teacher/clean 2-tier/Adv1NFE values; joint nature prevents GAN attribution",
+        "V35 P7 native E strength measurements and explicit non-splice E vs E+A3 boundary",
+        "V35 P1 fixed-P E-draft/A3 vs source/chroma start controls, including source-lock and wrong-target 2x2 simple effects; warns changes move content workpoint",
+        "E/P transition latent RMSE .1935 and E's tested high-style limit; untested/closed routes"
+      ],
+      "merge_with_contract": {
+        "canonical_recipe": "docs/training/V35_PRODUCTION.md and docs/system/final/01_E_CORE.md; this page should focus scientific evidence, not duplicate full recipe"
+      },
+      "evidence_links": [
+        "docs/archive/historical/v28/PROGRESS.md",
+        "docs/archive/historical/v32/NODINO_REPORT.md",
+        "docs/archive/historical/v35/data/p1_ecore_report.json",
+        "docs/archive/historical/v35/data/p7_biglittle_report.json",
+        "docs/archive/historical/v35/data/p9_paper_audit_report.json",
+        "docs/ablation/metrics.md"
+      ],
+      "external_links_count": 0,
+      "risk": "Do not delete: several unique controls/numbers only live here in compact form."
+    },
+    {
+      "path": "docs/p-core/README.md",
+      "bytes": 5736,
+      "category": "canonical_evidence_component",
+      "target": "docs/p-core/README.md",
+      "action": "retain_rewrite_for_nonduplicative_research_evidence",
+      "unique_content": [
+        "Noise-to-data FM equation and production sampling/dropout/batch/micro/SWD profile",
+        "A3 fixed-P matched-workpoint deltas and caveat",
+        "capacity C0-C3, Pool C 0→15%, 3500→7000 resumed-rewarm negative result",
+        "P8/P9a Cross600 workpoints by strength and per-movement failures",
+        "D_merged bridge negative result and V33/V30/V31 branches",
+        "nominal 6 / actual 7 four-branch calls caveat"
+      ],
+      "merge_with_contract": {
+        "canonical_recipe": "docs/training/V35_PRODUCTION.md and docs/system/final/02_P_CORE.md; this page should focus evidence ladder/limitations"
+      },
+      "evidence_links": [
+        "docs/archive/historical/v34/V34_FRONTIER_REPORT.md",
+        "docs/archive/historical/v35/data/p1_pcore_report.json",
+        "docs/archive/historical/v35/data/p3_stiefel_poolc_report.json",
+        "docs/archive/historical/v35/data/p5_train_duration_report.json",
+        "docs/archive/historical/v35/data/p8_full750_report.json",
+        "docs/archive/historical/v35/data/p9_paper_audit_report.json",
+        "docs/ablation/metrics.md"
+      ],
+      "external_links_count": 0,
+      "risk": "P5 continuation is rewarm because original optimizer/online missing; it does not establish natural-trajectory optimum."
+    },
+    {
+      "path": "docs/conditioning/README.md",
+      "bytes": 4256,
+      "category": "canonical_evidence_component",
+      "target": "docs/conditioning/README.md",
+      "action": "retain_rewrite_for_nonduplicative_science",
+      "unique_content": [
+        "Stiefel polar-factor equation and Gram-vs-spatial probe 91.33/95.00/95.67→20.67% with caveat not all leakage disappears",
+        "P3/P4 two-seed Raw/PCA/whitening/Stiefel generation controls and equal-content results, including neutral negative endpoint",
+        "Q32 zero/shuffled semantic probe shows full semantic deletion collapses content",
+        "K1/K4/K8 and Core-kNN distinctions",
+        "V26 local Value, V33 Q64/Adapter, V34 mixed-reference negative evidence",
+        "critical DINO lineage boundary: online production current extractor is ConvNeXt while V20/K8/Pool C ancestry includes DINO"
+      ],
+      "merge_with_contract": {
+        "runtime_tensor_contract": "docs/architecture/README.md",
+        "method_derivation": "docs/method/STIEFEL_QUOTIENT.md",
+        "production assets": "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md"
+      },
+      "evidence_links": [
+        "docs/archive/historical/v35/data/p3_stiefel_poolc_report.json",
+        "docs/archive/historical/v35/data/p4_seed2_report.json",
+        "docs/archive/historical/v26/",
+        "docs/archive/historical/v33/V33_SEMANTIC_CONTROL_REPORT.md",
+        "docs/archive/historical/v34/V34_FRONTIER_REPORT.md",
+        "docs/exp/data/experiment_index.json"
+      ]
+    },
+    {
+      "path": "docs/decoder/README.md",
+      "bytes": 3782,
+      "category": "canonical_evidence_component",
+      "target": "docs/decoder/README.md",
+      "action": "retain_rewrite_for_nonduplicative_science",
+      "unique_content": [
+        "S10 old S10 and S10B share weights; not C1 response distillation",
+        "fixed latent P9b cross-arm D0/D1/D2 exact table and discrepancy to P8 acknowledged separately",
+        "C/S tradeoff and source/target error-following control",
+        "SD0 C0/C1 downsteam target Top-1 vs reconstruction metric opposite",
+        "P2 3.43x pure decode vs P8 full-chain timing not same timing boundary",
+        "3060 C0 old TRT data is not current final S10B measurement"
+      ],
+      "merge_with_contract": {
+        "runtime_decoder_contract": "docs/architecture/README.md",
+        "training_recipe": "docs/training/V35_PRODUCTION.md or decoder asset doc"
+      },
+      "evidence_links": [
+        "docs/archive/historical/v35/data/p9b_decoder_report.json",
+        "docs/archive/historical/vae/S10_READY_TO_USE.md",
+        "docs/archive/historical/v6/Q2A_ORACLE_DECODER_RANKING.md",
+        "docs/system/optimization/3060_PROFILE_OPTIMIZATION.md",
+        "docs/reproduction/ASSET_MANIFEST.md"
+      ],
+      "risk": "Keep paired P8 vs P9b discrepancy as independent source records; not all-metric dominance."
+    },
+    {
+      "path": "docs/system/final/README.md",
+      "bytes": 8091,
+      "category": "authority_context_not_duplicate_to_delete",
+      "target": "docs/system/final/README.md",
+      "action": "retain_as_report_index_simplify_links",
+      "unique_content": [
+        "Adopted paper model identity and chosen E/P weights",
+        "configuration/schedule boundary and reproduction sequencing",
+        "expert handoff context/critical lineages"
+      ],
+      "evidence_links": [
+        "docs/system/final/01_E_CORE.md",
+        "docs/system/final/02_P_CORE.md",
+        "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+        "docs/system/final/04_EVIDENCE_AND_TUNING.md"
+      ]
+    },
+    {
+      "path": "docs/system/final/01_E_CORE.md",
+      "bytes": 46023,
+      "category": "canonical_training_contract",
+      "target": "docs/system/final/01_E_CORE.md",
+      "action": "retain_for_exact_training_contract; shorten narrative duplication after cross-check",
+      "unique_content": [
+        "actual E loss formulas and weights, data/teacher ancestry, V28 vs V32 run distinctions, configs/source and assets gaps"
+      ],
+      "overlap": "docs/e-core/README.md duplicates high-level history/results not full exact contract",
+      "evidence_links": [
+        "configs/training/e_core_v35.json",
+        "exp/v32_nodino/",
+        "exp/v28_unified/"
+      ]
+    },
+    {
+      "path": "docs/system/final/02_P_CORE.md",
+      "bytes": 38536,
+      "category": "canonical_training_contract",
+      "target": "docs/system/final/02_P_CORE.md",
+      "action": "retain_for_exact_training_contract; shorten narrative duplication after cross-check",
+      "unique_content": [
+        "actual P loss/config/scheduler/sample contracts and optimizer/micro constraints",
+        "different step count/EMA evidence needed for recoverability"
+      ],
+      "overlap": "docs/p-core/README.md duplicates some model architecture and summary results, not exact complete contract",
+      "evidence_links": [
+        "configs/training/p_core_v35.json",
+        "exp/v34_frontier/",
+        "exp/v35_final/"
+      ]
+    },
+    {
+      "path": "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+      "bytes": 31987,
+      "category": "canonical_runtime_contract",
+      "target": "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+      "action": "retain_for_production_interface_and_assets; remove duplicate tables only after checking asset manifest",
+      "unique_content": [
+        "end-to-end exact pre/postprocessing, live API/model loader and assets, true runtime path, end-to-end source conditions"
+      ],
+      "overlap": "docs/architecture/README.md and DATA_FLOW.md duplicate some interface details",
+      "evidence_links": [
+        "docs/reproduction/ASSET_MANIFEST.md",
+        "exp/v35_final/common.py",
+        "src/eval/runner.py"
+      ]
+    },
+    {
+      "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+      "bytes": 50969,
+      "category": "canonical_synthesis_or_candidate_compact",
+      "target": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+      "action": "keep if it contains unique systematic evidence; audit pointers and flatten duplicated E/P workpoint tables into experiment ledger",
+      "unique_content": [
+        "19 current workpoints and historical evidence/to-decide maps",
+        "some selected reports may have changed"
+      ]
+    },
+    {
+      "path": "docs/archive/historical/early-research/Arch/README.md",
+      "category": "protected_unique_history",
+      "action": "do_not_edit_or_overwrite",
+      "unique_content": [
+        "source recovery incident and unique historical architecture text was reportedly restored as 16888 bytes but not visible in main current inventory? check exact tracked/untracked state"
+      ],
+      "evidence_links": [
+        "docs/AUDIT_REPORT.md",
+        "git log -- docs/archive/historical/early-research/Arch/README.md"
+      ],
+      "risk": "Case-only filesystem collision previously caused accidental overwrite. Readonly trace actual path before any action."
+    }
+  ],
+  "deletion_candidates": [
+    {
+      "paths": [
+        "docs/architecture/DATA_FLOW.md",
+        "docs/architecture/COMPONENT_INTERFACES.md"
+      ],
+      "after": "all nonduplicative content migrated to architecture/README and link audit confirms no external dependent paths",
+      "expected_shrink": {
+        "files": 2,
+        "bytes": 4600
+      }
+    },
+    {
+      "paths": [
+        "docs/model/e-core/README.md",
+        "docs/model/p-core/README.md",
+        "docs/model/conditioning/README.md",
+        "docs/model/decoder/README.md"
+      ],
+      "after": "source paths rewritten to canonical component docs; full repo markdown links pass",
+      "expected_shrink": {
+        "files": 4,
+        "bytes": 1694
+      }
+    }
+  ],
+  "not_delete": [
+    "docs/e-core/README.md",
+    "docs/p-core/README.md",
+    "docs/conditioning/README.md",
+    "docs/decoder/README.md",
+    "docs/model/README.md",
+    "docs/model/encoder/README.md",
+    "docs/system/final/*",
+    "docs/archive/historical/early-research/Arch/README.md"
+  ],
+  "historical_git": "docs/e-core, docs/p-core, docs/conditioning, docs/decoder became substantive component docs in 6fbc5692; short model/{e-core,p-core,conditioning,decoder} pointers were deliberately added 9135ed16/d14d3008. Only four pointer stubs are actual zero-unique-fact duplicates. Current `docs/e-core`, `docs/p-core`, etc are substantive, nonredundant experiment evidence pages; converting them to archive or deleting them loses data.",
+  "link_findings": "Direct links from docs/system/README.md, docs/system/OVERALL_REPORT.md, docs/README.md, exp/README.md, docs/one-shot/README.md, docs/system/optimization/training/HYPERPARAMETERS_AND_MUON.md and docs/engineering/PROJECT_CLOSURE.md exist; preserve canonical component page paths. After deletion, rerun tests/test_markdown_links.py.",
+  "risks": [
+    "System/final 01–04 reports are long and may duplicate component pages, but are canonical exact training/runtime contracts. A full deletion decision needs owner map for docs/training and evidence ledger; this task scope recommends content-focused rewrite, not remove.",
+    "Historical Arch path had a case-sensitive restore incident; do not re-save uppercase path without verifying actual filesystem path and git-tracked identity.",
+    "README root currently overstates/incorporates some older metrics. Component merge only moves content; scientific correctness review belongs to dedicated evidence shards and root agent.",
+    "Some evidence files are archive files or JSON; no target should be deleted until source citation/ledger mapping validated."
+  ],
+  "audit_counts": {
+    "audited_files": 14,
+    "audited_bytes": 41583,
+    "source_document_markdown_lines": "not computed",
+    "documented_counts_note": "Component scope totals cover six component directories only. Five docs/system/final files were read for contract comparison and reported separately.",
+    "scope_components": {
+      "docs_architecture": {
+        "files": 3,
+        "bytes": 7118
+      },
+      "docs_model": {
+        "files": 6,
+        "bytes": 4347
+      },
+      "docs_e_core": {
+        "files": 1,
+        "bytes": 5560
+      },
+      "docs_p_core": {
+        "files": 1,
+        "bytes": 5736
+      },
+      "docs_conditioning": {
+        "files": 1,
+        "bytes": 4256
+      },
+      "docs_decoder": {
+        "files": 1,
+        "bytes": 3782
+      },
+      "docs_system_final": {
+        "files": 5,
+        "bytes": 175615
+      }
+    },
+    "audited_component_files": 13,
+    "audited_component_bytes": 30799,
+    "supporting_system_final_files": 5,
+    "supporting_system_final_bytes": 175615
+  },
+  "unresolved": "This audit is an owner map only. No source docs were modified or deleted. Root task requires later independent evidence review, workspace-level measured before/after docs markdown count and bytes.",
+  "implemented_actions": {
+    "architecture_merge": [
+      "docs/architecture/DATA_FLOW.md",
+      "docs/architecture/COMPONENT_INTERFACES.md"
+    ],
+    "compatibility_stub_delete": [
+      "docs/model/e-core/README.md",
+      "docs/model/p-core/README.md",
+      "docs/model/conditioning/README.md",
+      "docs/model/decoder/README.md"
+    ],
+    "A0_merge_delete": [
+      "docs/model/encoder/README.md"
+    ],
+    "redirects": [
+      "docs/system/README.md",
+      "docs/model/README.md",
+      "docs/model/conditioning/README.md"
+    ],
+    "pending_other_owner_redirects": [
+      "docs/exp/_consolidation/docmap_method.json -> docs/architecture/DATA_FLOW.md (map-only target; coordinator notified)"
+    ]
+  },
+  "after_measurement": {
+    "component_markdown_files": 6,
+    "component_markdown_bytes": 27100,
+    "removed_files": 7,
+    "removed_bytes": 6294,
+    "notes": "Two architecture sources, four model pointer stubs, and A0 encoder page were deleted after content/link migration. Measurement covers six owned component roots only."
+  },
+  "pending_other_owner_redirects": [
+    "docs/exp/_consolidation/docmap_method.json must replace DATA_FLOW.md canonical target with docs/architecture/README.md",
+    "root README already redirected from DATA_FLOW.md to architecture/README.md"
+  ],
+  "validation": {
+    "command": "python -m pytest tests/test_markdown_links.py -q",
+    "status": "passed",
+    "result": "1 passed",
+    "note": "Earlier failure was two system links; another owner repaired those before final rerun."
+  }
+}

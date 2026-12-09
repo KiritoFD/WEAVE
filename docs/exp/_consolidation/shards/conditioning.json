@@ -1,0 +1,659 @@
+{
+  "topic": "conditioning_and_representation",
+  "write_owner": "conditioning_evidence",
+  "sources": [
+    {
+      "path": "docs/conditioning/README.md",
+      "role": "current conditioning summary",
+      "level": "secondary"
+    },
+    {
+      "path": "docs/system/final/02_P_CORE.md",
+      "role": "Q32/K8 implementation and P3/P4 evidence",
+      "level": "secondary"
+    },
+    {
+      "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+      "role": "causal boundaries, train seed and cost summaries",
+      "level": "secondary"
+    },
+    {
+      "path": "exp/v21/stiefel_ref_cache.py",
+      "role": "V21 polar quotient and heldout probe implementation",
+      "level": "code"
+    },
+    {
+      "path": "exp/v32_nodino/build_cnx_assets.py",
+      "role": "V32 ConvNeXt gray-Q32 and K8 asset build",
+      "level": "code"
+    },
+    {
+      "path": "exp/v35_final/common.py",
+      "role": "V35 Q32 whitening/PCA modes and train contract",
+      "level": "code"
+    },
+    {
+      "path": "exp/v35_final/p3_p4_retrain.py",
+      "role": "P3/P4 arm, seed and paired-evaluation contract",
+      "level": "code"
+    },
+    {
+      "path": "docs/ablation/data/A2_summary.json",
+      "role": "fixed-weight K/prototype-count Test750 interventions",
+      "level": "primary evaluation"
+    },
+    {
+      "path": "docs/ablation/data/A4_summary.json",
+      "role": "fixed-weight Q32/Y16/structure inference interventions",
+      "level": "primary evaluation"
+    },
+    {
+      "path": "docs/ablation/data/A5_summary.json",
+      "role": "correct/wrong draft and condition factorial",
+      "level": "primary evaluation"
+    },
+    {
+      "path": "docs/exp/WEAVE_EXPERIMENTS_20261209.csv",
+      "role": "read-only JSON source/pointer index; not a unique-run count",
+      "level": "source index"
+    },
+    {
+      "path": "docs/exp/WEAVE_RESEARCH_REGISTER_20261209.csv",
+      "role": "175106-row filesystem and JSON-pointer inventory; not unique runs",
+      "level": "source index"
+    },
+    {
+      "path": "docs/performance/MASTER_LEDGER.md",
+      "role": "V19-V21 historical pointer; contains stale superseded phrasing",
+      "level": "historical summary"
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "V21_STIEFEL_POLAR_PROBE",
+      "question": "Does polar normalization after a shared 32-D projection remove the measured channel-Gram style signal left by diagonal whitening?",
+      "parent_control": "V21 heldout probe on prior DINO-derived layout; raw/diagonal-whitened projected representation versus polar-normalized Q32.",
+      "change": "Center a train-only projected basis, project each spatial map, then use the SVD polar factor Q=16*U*Vh. This is distinct from later V32 grayscale-ConvNeXt Q32.",
+      "status": "completed_historical_probe_and_one_shot_model_family",
+      "runs": [
+        {
+          "run_id": "V21_CACHE_SEED_20261121",
+          "seed": 20261121,
+          "role": "feature/cache and one-shot reference construction, not a P3/P4 model-training seed",
+          "evidence": [
+            {
+              "path": "exp/v21/stiefel_ref_cache.py",
+              "pointer": "seed_all(20261121); build_or_load_v21_cache"
+            }
+          ]
+        }
+      ],
+      "checkpoints": [],
+      "eval_points": [
+        {
+          "eval_id": "V21_HELDOUT_GRAM_PROBE",
+          "protocol": "5-way train_4400/holdout_300 probe; representation accuracy, not generation or Test750",
+          "metrics": {
+            "raw_or_diagonal_whiten_gram_accuracy": 0.9233,
+            "stiefel_q32_gram_accuracy": 0.2,
+            "chance": 0.2,
+            "max_gram_identity_error": 0.0002206563949584961
+          },
+          "evidence": [
+            {
+              "path": "runs/v21/stiefel_gram_leak_audit.json",
+              "pointer": null,
+              "level": "primary remote JSON",
+              "note": "4090 source existed at read time; not copied or rehashed"
+            },
+            {
+              "path": "exp/v21/stiefel_ref_cache.py",
+              "pointer": "stiefel_polar_quotient; heldout audit"
+            }
+          ],
+          "limits": "Specific to V21 DINO features and the measured Gram statistic; does not show all style information is removed."
+        },
+        {
+          "eval_id": "V21_ONE_SHOT_EXACT_REFERENCE_HIS",
+          "protocol": "StyleGallery-matched five exact single-reference paintings; Cross600 readout; separate open-reference contract",
+          "metrics": {
+            "dino_c": 0.3970185,
+            "dino_s": 0.6005554,
+            "csd_top1": 0.5283333,
+            "lpips": 0.6780388
+          },
+          "evidence": [
+            {
+              "path": "runs/v21/measured/V21_1Shot_SG_exact_hiS/summary_arm.json",
+              "pointer": "/summary",
+              "level": "primary remote JSON"
+            }
+          ],
+          "limits": "Strong style score coexists with low content preservation; not a closed-set V35 comparison."
+        }
+      ],
+      "conclusions": [
+        "V21 supports the narrow measured claim: its Stiefel transform fixed the per-sample channel Gram and lowered the heldout 5-way Gram probe to chance.",
+        "Later V32 spatial-layout probe remains 76.33%, so this does not imply spatial style information is absent."
+      ],
+      "evidence": [
+        {
+          "path": "exp/v21/stiefel_ref_cache.py",
+          "pointer": "stiefel_polar_quotient; build_or_load_v21_cache"
+        }
+      ],
+      "gaps": [
+        "V21 uses DINO-derived layout and one-shot fiber, not the later V32 ConvNeXt gray Q32 active condition.",
+        "Its reference-task metrics must not be pooled with P3/P4 closed-set experiments."
+      ]
+    },
+    {
+      "experiment_id": "V22_FIXED_WEIGHT_K1_K4_K8",
+      "question": "Does a multimodal style bank outperform a class mean or merged prototype in the then-current frozen P system?",
+      "parent_control": "Frozen V22 weights; K1 class barycenter, K4 merged and K8 discrete bank, with random-instance comparison.",
+      "change": "Inference-side prototype intervention on a V22 checkpoint; not retraining and not the later V32 K8 bank.",
+      "status": "completed_historical_fixed_weight_intervention",
+      "runs": [
+        {
+          "run_id": "V22_FIXED_WEIGHTS",
+          "seed": null,
+          "role": "frozen checkpoint comparison",
+          "evidence": [
+            {
+              "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+              "pointer": "V22 row",
+              "level": "secondary"
+            }
+          ]
+        }
+      ],
+      "checkpoints": [
+        {
+          "path": "runs/v22/...",
+          "step": null,
+          "weight_type": "exact subpath unresolved in current accessible source; keep as a family pointer only"
+        }
+      ],
+      "eval_points": [
+        {
+          "eval_id": "V22_K_COUNT_FIXED_WEIGHTS",
+          "protocol": "historical V22 closed-set protocol; exact task count not recovered in this shard",
+          "metrics": {
+            "csd_top1_K1": 0.46,
+            "csd_top1_K4": 0.608,
+            "csd_top1_K8": 0.615,
+            "csd_top1_random_instance": 0.61
+          },
+          "evidence": [
+            {
+              "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+              "pointer": "V22 row",
+              "level": "secondary"
+            }
+          ],
+          "limits": "Old frozen model and style-bank semantics; not evidence K8 is universal or best for V35."
+        }
+      ],
+      "conclusions": [
+        "The reported V22 comparison supported multiple modes over its tested class mean and merged bank.",
+        "Do not carry this as a universal K8 result: newer fixed-weight V35 A2 tests find K1 can improve the style/content frontier for that specific checkpoint and protocol."
+      ],
+      "evidence": [
+        {
+          "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+          "pointer": "V22 row"
+        },
+        {
+          "path": "docs/system/final/02_P_CORE.md",
+          "pointer": "§5.2 K8"
+        }
+      ],
+      "gaps": [
+        "Exact V22 training run, seed, checkpoint path, protocol task count and raw JSON were not recovered from current accessible source in this shard."
+      ]
+    },
+    {
+      "experiment_id": "V32_CNX_GRAY_Q32_AND_K8_ASSET_BUILD",
+      "question": "Can the active student conditioning stack replace DINO-derived layout with a non-DINO active representation while retaining useful content structure and style conditions?",
+      "parent_control": "V21 DINO-derived layout/Q32 and V22 historical style bank.",
+      "change": "Build frozen ConvNeXt-Tiny Stage3 gray layout features, fit train-only Stiefel W(384x32), create Q32; separately create RGB/Oklab/Haar/ConvNeXt 417-D style descriptors and a K8 bank. Active student path can be Zero-DINO, but the V20 core-index ancestor and V22 clean E-target lineage have separate upstream dependencies.",
+      "status": "completed_asset_build_and_adopted_in_V35",
+      "runs": [
+        {
+          "run_id": "V32_CNX_ASSET_BUILD",
+          "seed": 20261132,
+          "updates": null,
+          "evidence": [
+            {
+              "path": "exp/v32_nodino/build_cnx_assets.py",
+              "pointer": "seed_all(SEED_V32); build_or_load_cnx_assets"
+            }
+          ]
+        },
+        {
+          "run_id": "V32_P_22M",
+          "seed": null,
+          "updates": 3500,
+          "parameters": 22290000,
+          "evidence": [
+            {
+              "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+              "pointer": "V32 row"
+            }
+          ],
+          "seed_basis": "P run seed not confirmed in source cited by this shard"
+        },
+        {
+          "run_id": "V32_E",
+          "seed": null,
+          "updates": 2800,
+          "initialization": "random",
+          "evidence": [
+            {
+              "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+              "pointer": "V32 row"
+            }
+          ]
+        }
+      ],
+      "checkpoints": [
+        {
+          "path": "runs/v32_nodino/ecore/ECore_NoDINO/ECore_NoDINO_final.pt",
+          "step": 2800,
+          "weight_type": "selected EMA per asset contract"
+        }
+      ],
+      "eval_points": [
+        {
+          "eval_id": "V32_CNX_GRAM_SPATIAL_PROBE",
+          "protocol": "train_4400 fit; holdout_300 5-way probe; representation probe only",
+          "metrics": {
+            "raw_cnx_gray_gram_5way": 0.9133,
+            "stiefel_q32_gram_5way": 0.2067,
+            "stiefel_q32_spatial_5way": 0.7633,
+            "max_gram_identity_error": 0.0001950264,
+            "cnx_stage3_parameters": 12348000,
+            "asset_build_wall_seconds": 86.62,
+            "4090_extractor_latency_ms_per_img": {
+              "batch1": 3.86,
+              "batch16": 0.386
+            }
+          },
+          "evidence": [
+            {
+              "path": "runs/v32_nodino/cnx_assets_summary.json",
+              "pointer": "/gram_leak_audit",
+              "level": "primary remote JSON"
+            },
+            {
+              "path": "exp/v32_nodino/build_cnx_assets.py",
+              "pointer": "Gram probe and asset-build code"
+            }
+          ]
+        },
+        {
+          "eval_id": "V32_GENERATION_BASELINE",
+          "protocol": "five closed-set styles; Test750=Cross600+Same150; S10; 22.29M P",
+          "metrics": {
+            "P_s100_cross600_top1": 0.7517,
+            "P_s150_cross600_top1": 0.8017,
+            "E_l100_cross600_top1": 0.6717
+          },
+          "evidence": [
+            {
+              "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+              "pointer": "V32 row"
+            }
+          ],
+          "limits": "Different capacity from the 44.54M V35 P; do not directly compare absolute numbers."
+        }
+      ],
+      "conclusions": [
+        "Q32 reduces the measured Gram probe to chance while retaining substantial spatial style predictability; the evidence supports removing one statistic, not all style content.",
+        "Describe Zero-DINO only for the active student condition/update/inference path; teacher labels can have DINO-conditioned ancestry.",
+        "Current V35 uses Q32 layout and a separate 417-D/K8 style branch."
+      ],
+      "evidence": [
+        {
+          "path": "exp/v32_nodino/build_cnx_assets.py",
+          "pointer": "train-only W fit and 417-D bank build"
+        },
+        {
+          "path": "exp/v32_nodino/cnx_layout.py",
+          "pointer": "extract_cnx_q32; match_cnx_k8_submode"
+        },
+        {
+          "path": "docs/system/final/02_P_CORE.md",
+          "pointer": "§5.1-5.2"
+        }
+      ],
+      "gaps": [
+        "Asset builder refers to V20 core_knn_bank; full upstream builder lineage is not all in the present checkout.",
+        "Historical V32 actual E RNG seed not established in this source slice."
+      ]
+    },
+    {
+      "experiment_id": "V35_P3_STIEFEL_WHITEN_PCA_POOLC",
+      "question": "At the 44.54M C2 recipe, does Stiefel outperform per-image channel whitening/raw PCA, and is the tested 15% Pool C contrast identifiable?",
+      "parent_control": "Q0 reuses V34 C2 checkpoint; Q1 whitening, Q2 PCA32 and Q3 Stiefel without Pool C are retrained controls.",
+      "change": "Same 44.54M P architecture and 3500 updates; content mode and Pool C mode vary; K8/A0 kept. Each endpoint is evaluated on the common V35 P test protocol with S10, correct/wrong target, five strengths and matched-C interpolation.",
+      "status": "completed",
+      "runs": [],
+      "checkpoints": [],
+      "eval_points": [
+        {
+          "eval_id": "V35_P3_REPRESENTATION_PROBES",
+          "protocol": "train_4400 features; holdout_300 five-way; representation probe, not generation/Test750; chance=20%",
+          "metrics": {
+            "raw_cnx384_gram_accuracy": 0.9133,
+            "pca32_gram_accuracy": 0.95,
+            "whiten32_gram_accuracy": 0.9567,
+            "stiefel_q32_gram_accuracy": 0.2067,
+            "pca32_spatial_accuracy": 0.82,
+            "whiten32_spatial_accuracy": 0.8133,
+            "stiefel_q32_spatial_accuracy": 0.7633
+          },
+          "evidence": [
+            {
+              "path": "runs/v35_final/p3_stiefel_poolc_report.json",
+              "pointer": "/probes"
+            },
+            {
+              "path": "exp/v35_final/p3_p4_retrain.py",
+              "pointer": "run_representation_probes"
+            }
+          ]
+        }
+      ],
+      "conclusions": [
+        "P3 representation probe: Stiefel drives the measured Gram classifier to chance, while a spatial-style classifier remains predictive; the manipulation removes the targeted statistic, not all style/layout information.",
+        "Unique P3 training-run/checkpoint/eval identity, Pool C contrasts, costs, and P3/P4 seed controls are owned by pcore.json entity V35_P3_P4_Q32_POOLC_FACTORIAL; this shard does not duplicate them."
+      ],
+      "evidence": [
+        {
+          "path": "exp/v35_final/p3_p4_retrain.py",
+          "pointer": "P3 arm_defs and paired evaluation"
+        },
+        {
+          "path": "exp/v35_final/common.py",
+          "pointer": "compute_whiten32; compute_pca32_raw; train_44m_ablation"
+        },
+        {
+          "path": "docs/exp/_consolidation/shards/pcore.json",
+          "pointer": "/experiments/V35_P3_P4_Q32_POOLC_FACTORIAL",
+          "level": "canonical cross-topic entity; P3/P4 runs and endpoint metrics"
+        }
+      ],
+      "gaps": [
+        "Probe calculation and numerical results are retained here; full probe split details and production implementation remain source-linked. See canonical pcore entity for P3/P4 run/eval mapping."
+      ]
+    },
+    {
+      "experiment_id": "V35_P4_STIEFEL_WHITEN_SECOND_SEED",
+      "question": "Does the Stiefel-over-whitening direction replicate under a shared second training seed?",
+      "parent_control": "P3 Q0/Q1; P4 trains both conditioning modes with equal Pool C and a second common seed.",
+      "change": "Only content_mode changes between Stiefel and whiten32; both use 44.54M, 3500 updates, 15% Pool C, seed_offset=999 => actual seed 20262134.",
+      "status": "completed_second_seed_pair",
+      "runs": [
+        {
+          "run_id": "V35_P4_R0_STIEFEL",
+          "core": "P",
+          "seed": 20262134,
+          "updates": 3500,
+          "parameters": 44540532,
+          "train_min": 41.52,
+          "peak_vram_gb": 18.951,
+          "checkpoint": "runs/v35_final/p4/P4_R0_stiefel_seed2/P4_R0_stiefel_seed2_final.pt"
+        },
+        {
+          "run_id": "V35_P4_R1_WHITEN",
+          "core": "P",
+          "seed": 20262134,
+          "updates": 3500,
+          "parameters": 44540532,
+          "train_min": 41.54,
+          "peak_vram_gb": 18.951,
+          "checkpoint": "runs/v35_final/p4/P4_R1_whiten_seed2/P4_R1_whiten_seed2_final.pt"
+        }
+      ],
+      "checkpoints": [
+        {
+          "path": "runs/v35_final/p4/P4_R0_stiefel_seed2/P4_R0_stiefel_seed2_final.pt",
+          "step": 3500,
+          "weight_type": "final"
+        },
+        {
+          "path": "runs/v35_final/p4/P4_R1_whiten_seed2/P4_R1_whiten_seed2_final.pt",
+          "step": 3500,
+          "weight_type": "final"
+        }
+      ],
+      "eval_points": [
+        {
+          "eval_id": "V35_P4_CROSS600_PAIR",
+          "protocol": "Test750=Cross600+Same150; S10; correct labels; source-paired bootstrap; P4 arms use same training seed",
+          "metrics": {
+            "s085_delta_stiefel_minus_whiten": {
+              "top1_pp": 2.33,
+              "ci95_pp": [
+                1,
+                3.67
+              ],
+              "dino_s": 0.0056,
+              "ci95_dino_s": [
+                0.0037,
+                0.0076
+              ],
+              "dino_c": -0.0141,
+              "lpips": 0.0066
+            },
+            "s100_delta": {
+              "top1_pp": 6.67,
+              "ci95_pp": [
+                4.5,
+                8.83
+              ],
+              "dino_s": 0.0159,
+              "ci95_dino_s": [
+                0.0124,
+                0.0198
+              ],
+              "dino_c": -0.0302,
+              "lpips": 0.0123
+            },
+            "s125_delta": {
+              "top1_pp": 5.17,
+              "ci95_pp": [
+                2.67,
+                7.83
+              ],
+              "dino_s": 0.0141,
+              "ci95_dino_s": [
+                0.0095,
+                0.0188
+              ],
+              "dino_c": -0.0433,
+              "lpips": 0.0156
+            },
+            "matched_c_mean_delta_s_vs_v32": {
+              "stiefel": 0.0144,
+              "whiten": 0.0117
+            }
+          },
+          "evidence": [
+            {
+              "path": "runs/v35_final/p4_seed2_report.json",
+              "pointer": "/trains,/arms,/paired_ci",
+              "level": "primary remote JSON"
+            },
+            {
+              "path": "exp/v35_final/p3_p4_retrain.py",
+              "pointer": "run_p4; seed_offset 999"
+            }
+          ],
+          "limits": "This is one additional training seed. It supports direction replication, not a reliable estimate of population seed variance; all points are part of Test750 model development."
+        }
+      ],
+      "conclusions": [
+        "P4 reproduces higher Cross600 style recognition and DINO-S for Stiefel than whitening at s=.85/1.00/1.25, with source bootstrap CIs excluding zero for the reported differences.",
+        "The gain is a tradeoff: at s=1, DINO-C is lower by .0302 and LPIPS higher by .0123.",
+        "Do not combine P3 and P4 CI as four independent seeds; there are only two conditioning-mode training seeds for this evidence, and P3 includes a reused old C2 arm."
+      ],
+      "evidence": [
+        {
+          "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+          "pointer": "P3/P4 rows"
+        },
+        {
+          "path": "docs/system/final/02_P_CORE.md",
+          "pointer": "P3/P4 cost/seed paragraph"
+        }
+      ],
+      "gaps": [
+        "No independent blind holdout conditioning comparison reported here."
+      ]
+    },
+    {
+      "experiment_id": "V35_FROZEN_WEIGHT_A2_A4_CONDITIONING_INTERVENTIONS",
+      "question": "How do K prototype count and Q32/Y16 structural conditioning interventions affect the fixed-weight V35 production/ablation P curve?",
+      "parent_control": "Frozen V35 E/P, A3 and S10; inference-only changes, not retraining.",
+      "change": "A2 deterministically reclusters saved FP16 normalized 417-D features under a shared core index for different K and routes; A4 toggles Q32/Y16/flags and CFG. Production K8 bank remains explicit comparator.",
+      "status": "completed_fixed_weight_inference_matrices",
+      "runs": [
+        {
+          "run_id": "V35_A2_FIXED_P",
+          "training_seed": null,
+          "role": "one frozen checkpoint; 55 inference arms/workpoints in summary, not 55 training runs"
+        },
+        {
+          "run_id": "V35_A4_FIXED_SYSTEM",
+          "training_seed": null,
+          "role": "one frozen system; 40 inference arms/workpoints, not training runs"
+        }
+      ],
+      "checkpoints": [
+        {
+          "path": "docs/exp/data/3060_v35_ablation_full.json",
+          "weight_type": "fixed 25-arm deployment checkpoint set; each arm has its own source identity and SHA metadata",
+          "identity_pointer": "summaries/e_no_q32_l075 and full_s100; exact arm checkpoints are embedded in the source manifest"
+        }
+      ],
+      "eval_points": [
+        {
+          "eval_id": "V35_A2_KCOUNT",
+          "protocol": "Test750=Cross600+Same150; Cross600 table; fixed weights; no training-seed contrast; 150 source clusters, 2000 paired bootstrap resamples, seed 20261207 as recorded in the A2/A4 summary/report; intervals do not include training-seed variance.",
+          "metrics": {
+            "s100_K1": {
+              "csd_top1": 0.7183,
+              "dino_c": 0.5482,
+              "dino_s": 0.5624,
+              "lpips": 0.5944
+            },
+            "s100_production_K8": {
+              "csd_top1": 0.6867,
+              "dino_c": 0.5555,
+              "dino_s": 0.5572,
+              "lpips": 0.5918
+            },
+            "s150_top1": {
+              "K1": 0.9717,
+              "K2": 0.9517,
+              "K4": 0.9183,
+              "K8": 0.9083,
+              "K16": 0.8967
+            },
+            "s150_K1_dino_s": 0.62,
+            "s150_K8_dino_s": 0.5924,
+            "s150_K1_dino_c": 0.323,
+            "s150_K8_dino_c": 0.3411
+          },
+          "evidence": [
+            {
+              "path": "docs/ablation/data/A2_summary.json",
+              "pointer": "/arms/a2_k1_s100,/arms/a2_k8_s100,/arms/a2_k1_s150,/arms/a2_k8_s150,/paired_vs_anchor"
+            },
+            {
+              "path": "docs/ablation/conclusions.md",
+              "pointer": "A2 K-count analysis"
+            }
+          ],
+          "limits": "K1 has higher classification/style similarity at strong fixed strength but lower content DINO-C and slightly higher LPIPS; do not claim blanket replacement or arbitrary-reference generalization."
+        },
+        {
+          "eval_id": "V35_A4_Q32_OFF_VS_PRODUCTION",
+          "protocol": "Test750 fixed P inference intervention; Cross600; same checkpoint and evaluator; no retraining; 150 source clusters, 2000 paired bootstrap resamples, seed 20261207 as recorded in the A2/A4 summary/report; intervals do not include training-seed variance.",
+          "metrics": {
+            "s100_full": {
+              "csd_top1": 0.685,
+              "dino_c": 0.5555,
+              "dino_s": 0.5572,
+              "lpips": 0.5918
+            },
+            "s100_q32_off": {
+              "csd_top1": 0.7967,
+              "dino_c": 0.4203,
+              "dino_s": 0.5497,
+              "lpips": 0.6373
+            },
+            "matched_c_050_q32_off_delta_top1_pp": -3.59,
+            "matched_c_050_ci95_pp": [
+              -6.3,
+              -1.02
+            ],
+            "joint_q32_y16_flags_off_matched_c061_delta_top1_pp": 2.58,
+            "joint_ci95_pp": [
+              0.37,
+              4.76
+            ]
+          },
+          "evidence": [
+            {
+              "path": "docs/ablation/data/A4_summary.json",
+              "pointer": "/arms/a4_no_q32_s100,/arms/a4_no_struct_s100,/paired_vs_anchor"
+            },
+            {
+              "path": "docs/ablation/impact_summary_20261208.md",
+              "pointer": "A4 matched-content results"
+            }
+          ],
+          "limits": "Fixed-strength Top-1 rises when Q32 is zeroed as DINO-C falls sharply; matched-content Q32-off does not show a Top-1 gain. Joint Q32/Y16/flags-off cannot attribute a single-component effect."
+        }
+      ],
+      "conclusions": [
+        "The old V22 fixed-weight bank result and the current A2 K1 result are distinct architectures/data/weight contracts; preserve both without claiming one is universal.",
+        "A4 is an inference intervention; it does not establish the necessity or dispensability of Q32 in training."
+      ],
+      "evidence": [
+        {
+          "path": "docs/ablation/data/A2_summary.json",
+          "pointer": "/arms; source-paired bootstrap"
+        },
+        {
+          "path": "docs/ablation/data/A4_summary.json",
+          "pointer": "/arms; source-paired bootstrap"
+        }
+      ],
+      "gaps": [
+        "A2/A4 bootstrap details are in their report/protocol files; they do not measure training-seed variance.",
+        "Exact trained model identity must be sourced from the 3060 V35 ablation snapshot metadata, not inferred from the arm label."
+      ]
+    }
+  ],
+  "coverage": {
+    "mapped_families": [
+      "V21 DINO-derived Stiefel one-shot conditioning",
+      "V22 frozen prototype-count comparison",
+      "V32 active ConvNeXt gray-Q32/K8 asset and probe",
+      "V35 P3/P4 re-trained normalization and Pool C controls",
+      "V35 A2/A4 fixed-weight conditioning interventions"
+    ],
+    "not_fully_mapped": [
+      "V19-V20 core-kNN/filter precursor family; belongs to earlier PRISM slice",
+      "V33/V34 Q64/adapter/continuous-417D experiments; belongs to P-Core architecture slice",
+      "exact V22 train seed/checkpoint/raw report",
+      "full per-target P3/P4 row arrays not copied; original remote report pointers retained",
+      "earlier PCA/whitening probes beyond V21/V32 not recovered in this conditioning slice"
+    ],
+    "warning": "Inventory source+JSON pointer rows and repeated eval/summary mirrors are not counts of independent experiments. Run, checkpoint/EMA, workpoint, bootstrap and protocol are separate entities. V21, V22, V32, V35 P3/P4, A2/A4 metrics cannot be pooled across protocols."
+  }
+}

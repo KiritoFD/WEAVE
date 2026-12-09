@@ -13,3 +13,5 @@ Haar-HH 观测中 S10B 相对原 decoder 低约 45–58%，WikiArt fine-tuning �
 ## 适用与接口
 
 S10B 被采用为当前研究评测/出图统一 decoder。项目 scaled latent 应通过 `src.utils.decode_s10`，该入口负责除以 0.18215 并恰好一次应用 checkpoint 内 `post_quant_conv`。重建结果显示 L1/LPIPS 相比原 decoder 略差，S10 不是无损压缩或所有指标支配。训练轨迹、数据清理、独立测试和 full SD-VAE 对照见[系统与复现合同](../system/final/03_SYSTEM_AND_REPRODUCTION.md)、[S10 原报告](../archive/cleanup_20261118/docs/v6/S10_FINAL_REPORT.md)及[论文固定 latent 审计](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)。
+
+独立重建口径中，S10 的 L1/PSNR/SSIM/LPIPS 较原decoder略差，而固定CLEAVE latent的P9b目标Top-1在若干端点提高。Haar-HH观察为原decoder .0125、WikiArt fine-tune .0037、S10B .0070；它与“纹理响应改变”的解释相容，但没有随机化单一频带。S10剪枝+真实图L1/LPIPS恢复同时改变整网，现有对照不识别Taylor选通道或某频带为因果中介。重建误差与生成latent的目标识别必须作为两个评价问题分开陈述。

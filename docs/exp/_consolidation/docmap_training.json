@@ -1,0 +1,280 @@
+{
+  "scope": "docs/training, docs/system, docs/reproduction, docs/engineering, configs/training, docs/exp/BEST_RECIPES.md",
+  "audited_at": "2026-12-09",
+  "canonical_recipe_source": {
+    "recipe": "docs/training/V35_PRODUCTION.md",
+    "asset_closure": "docs/training/ASSETS_AND_REBUILD.md + docs/reproduction/ASSET_MANIFEST.md",
+    "cli_and_resume": "docs/training/V35_PRODUCTION.md",
+    "evaluation": "docs/reproduction/EVALUATION.md and docs/exp/EVALUATION_PROTOCOL.md",
+    "why/adoption/evidence": "docs/system/final/04_EVIDENCE_AND_TUNING.md + docs/system/final/01_E_CORE.md + docs/system/final/02_P_CORE.md",
+    "status": "dispersed; these pages repeat significant recipe and state details and conflict on older snapshots; consolidate only after evidence shards validate; one operational contract should live under docs/training, other pages become narrow references/evidence",
+    "best_observed_and_recommended_next": "docs/training/V35_PRODUCTION.md; raw candidate details docs/archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md"
+  },
+  "production_vs_candidate": {
+    "production": {
+      "E": {
+        "checkpoint": "runs/v32_nodino/ecore/ECore_NoDINO/ECore_NoDINO_final.pt",
+        "step": 2800,
+        "params": 11131268,
+        "selected_ema": 0.994,
+        "recipe": "docs/training/V35_PRODUCTION.md; configs/training/e_core_v35.json is an example request, not frozen historical exact config"
+      },
+      "P": {
+        "checkpoint": "runs/v34_frontier/stage_c/C2_44m_q32/C2_44m_q32_final.pt",
+        "step": 3500,
+        "params": 44540532,
+        "selected_ema": 0.996,
+        "recipe": "docs/training/V35_PRODUCTION.md; configs/training/p_core_v35.json is parser-compatible example, not exact historical request"
+      },
+      "decoder": "deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt; scaled latent must go through decode_s10"
+    },
+    "best_observed": {
+      "status": "metric-specific candidate only; not adopted globally",
+      "source": "docs/exp/BEST_RECIPES.md and docs/archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md",
+      "training": {
+        "seed": 42,
+        "arms": 18,
+        "updates_total": 56700,
+        "endpoint_evals": 144,
+        "caveat": "single seed; E candidate matrix disables Patch-SWD, unlike Production E; tracks/workpoints metrics are incomparable across arm/strength; P111 dense curve is incomplete 25/35 checkpoints, 50/76 incremental evals, step 2200 interrupted; dense EMA != online"
+      },
+      "metric_examples": [
+        "E001 Q 6.41424, Top-1 39.67% at lambda=.75; E101 Top-1 45.83% but lower Q; different metric winner, not best global recipe",
+        "P_y16_micro Q 5.54827 at s=1; P2500 Top-1 62.67%; metric-specific candidate"
+      ],
+      "no_early_stop_claim": "R6.1 step 2800 subtrajectory minimax is retrospective oracle; R6.3 is planned/unverified, not a deployed stop policy"
+    },
+    "recommended_next": {
+      "status": "recommendation only; not executed or authorizing training",
+      "source": "docs/exp/BEST_RECIPES.md",
+      "recommendation": "if user later resumes research, multi-seed fixed 2800/3500 comparison on frozen E111/P variants and independent source-level holdout; distinguish compute time from stage wall time; no automatic production promotion"
+    }
+  },
+  "known_recipe_conflicts": [
+    {
+      "id": "v35_p_micro",
+      "docs": [
+        "docs/system/TRAINING_RECIPE.md",
+        "docs/training/V35_PRODUCTION.md",
+        "docs/exp/BEST_RECIPES.md",
+        "configs/training/p_core_v35.json"
+      ],
+      "evidence": "checkpoint report doesn't record actual P micro; later handoff says 4090 default 64x2, config example micro null; treat physical micro as unknown in historical Production, configs are example only"
+    },
+    {
+      "id": "r5_p_pool_fraction",
+      "docs": [
+        "docs/training/ADAPTATION_R5_P2A.md",
+        "configs/training/adapt_r5_p.json",
+        "configs/training/adapt_p2a_p.json"
+      ],
+      "evidence": "resolved run config explicitly pool_c_fraction=0.0; high-level adapted JSON shows pool_c_ratio 0.2, do not copy high-level request field as actual run. Legacy mainline config values alone not authoritative over resolved status SHA and resume metadata"
+    },
+    {
+      "id": "r5_domain_eval_status",
+      "docs": [
+        "docs/training/README.md",
+        "docs/training/ADAPTATION_R5_P2A.md",
+        "docs/ablation/ADAPT4090_CURRENT.md",
+        "docs/ablation/ADAPT4090_RESULTS_20261209.md"
+      ],
+      "evidence": "current operations file is explicitly 18:25 historical snapshot, old adaptation recipe text says P2A scoring still being produced; later final results summary reports nine arms scored and verified. Use results file; full image/features/checkpoint package still unreturned"
+    },
+    {
+      "id": "backup_scope",
+      "docs": [
+        "docs/training/BACKUP_PLAN_20261209.md",
+        "docs/exp/WEAVE_4090_STORAGE_AND_DELIVERY_PROGRESS_20261209.md"
+      ],
+      "evidence": "Workstation V35 payload is verified local backup. 3060 copy deferred; don't describe as three-machine verified backup"
+    },
+    {
+      "id": "V20_bank_vs_domain_K8",
+      "docs": [
+        "docs/training/ASSETS_AND_REBUILD.md",
+        "docs/training/BACKUP_PLAN_20261209.md"
+      ],
+      "evidence": "Production full upstream cache lineage needs historical V20 core KNN bank, absent locally. New-domain R5/P2A K8 bank must be built on own domain and used for its A3 priors; do not confuse the two contracts"
+    }
+  ],
+  "reproduction_contract": {
+    "canonical_cli": "python train.py --config <json>",
+    "non_destructive_checks": [
+      "python train.py --config configs/training/e_core_v35.json --check",
+      "python train.py --config configs/training/p_core_v35.json --check"
+    ],
+    "proves": "current parser, path and trainer contracts only; does not train, recreate original run source/config/seeds/resume, or prove full research closure",
+    "exact_resume_requires": [
+      "online parameters",
+      "EMA shadows",
+      "optimizer/scheduler",
+      "Python/NumPy/CPU/CUDA RNG",
+      "sampler cursor",
+      "step",
+      "source/config/asset fingerprints"
+    ],
+    "production_ema_checkpoints": "inference/init only, not exact continuation"
+  },
+  "asset_download_boundary": {
+    "public_feature_or_referee_assets": [
+      "ConvNeXt-Tiny pinned weight URL and SHA prefix 983f1562",
+      "VGG16 pinned weight URL and SHA prefix 397923af",
+      "CSD-ViT-L, DINOv2-small, CLIP-B/32 pinned HF revisions in ASSETS_AND_REBUILD.md; evaluation-only where documented"
+    ],
+    "not_reproducible_from_git_alone": [
+      "A0 and exact art-finetuned preprocessing lineage",
+      "V18/V32 cache contents and image identities",
+      "V22 teacher ancestry and Pool C upstream closure",
+      "curated R5/P2A source sets",
+      "V20 core KNN bank absent locally"
+    ],
+    "current_local_backup": "backups/training_v35_20261209 (verified, untracked; do not hash/copy again)"
+  },
+  "doc_map": [
+    {
+      "canonical_target": "docs/training/README.md",
+      "keep": "yes, rewrite shorter index and point to one recipe, asset closure, training CLI, eval contract and latest evidence",
+      "merge_or_delete_after_rewrite": [
+        "docs/system/TRAINING_RECIPE.md (merge unique lineage explanation into V35_PRODUCTION or ASSETS_AND_REBUILD, then delete duplicate operational page)",
+        "docs/reproduction/README.md (narrow pointer to ASSET_MANIFEST + TRAINING.md; remove redundant paraphrase)",
+        "docs/system/README.md (system architecture/evidence index belongs architecture/README; retain a short system landing pointer only if it owns production boundaries)"
+      ],
+      "archive": "do not move duplicate current docs wholesale"
+    },
+    {
+      "canonical_target": "docs/training/V35_PRODUCTION.md",
+      "keep": "yes, operational Production contract: exact adopted E/P, objective, resolved known hyperparameters, explicit unknowns, assets, example config vs exact historic config distinction, check-only command and source lineage",
+      "merge_or_delete_after_rewrite": [
+        "docs/exp/BEST_RECIPES.md production sections and repeated E/P config tables, replacing page with links/research candidate comparison or merge three states into V35 page; preserve full numeric candidate findings in research evidence page/index",
+        "docs/reproduction/TRAINING.md duplicate recipe identity and production tables, retain only CLI/resume/schema/repro steps",
+        "docs/system/TRAINING_RECIPE.md duplicate detailed recipe and provenance, consolidate unique chain once"
+      ],
+      "do_not_delete": "docs/system/final/01_E_CORE.md, 02_P_CORE.md, 04_EVIDENCE_AND_TUNING.md contain unique research detail and mechanisms; redirect from operational recipe rather than duplicate tables",
+      "implementation_status": "implemented_and_deduplicated",
+      "actual_actions": [
+        "Merged Production identity, metric-specific Best observed candidates, Recommended next, R6.1/R6.3 limits, canonical CLI/--check semantics, exact resume-state and micro=unknown boundary into V35_PRODUCTION.",
+        "Replaced docs/exp/BEST_RECIPES.md duplicated recipe content with a short compatibility/index pointer; full numeric candidate details remain in the R6.1 report and experiment ledger.",
+        "Deleted redundant docs/system/TRAINING_RECIPE.md and docs/reproduction/TRAINING.md after migrating unique lineage, matrix parser and resume contract; repaired system README and maintenance plan references to V35_PRODUCTION.",
+        "Moved the unique V18/V19/V20/V22/V32 asset lineage flow to ASSETS_AND_REBUILD.",
+        "Trimmed docs/training/README to navigation/state interpretation and removed stale duplicated machine status.",
+        "On parent request, deleted the temporary 662-byte system recipe pointer and 977-byte reproduction training pointer; all inbound links were updated or removed. Unique CLI/resume content remains in V35_PRODUCTION.",
+        "Parent requested removal of the two compatibility pointer pages; inbound links were revised and the pages deleted."
+      ]
+    },
+    {
+      "canonical_target": "docs/training/ADAPTATION_R5_P2A.md",
+      "keep": "yes, frozen V35-derived experiment facts/protocol deviations; label historical 18:25 status text and point completed values to ADAPT4090_RESULTS",
+      "delete_or_merge": "docs/training/README current facts duplicate; docs/exp/WEAVE_4090_STORAGE_AND_DELIVERY_PROGRESS includes summary but is task delivery log, not recipe; R5 adaptation JSON are configs not docs"
+    },
+    {
+      "canonical_target": "docs/training/ASSETS_AND_REBUILD.md plus docs/reproduction/ASSET_MANIFEST.md",
+      "keep": "ASSET_MANIFEST as actual workspace presence/hash/current gaps; ASSETS_AND_REBUILD as producer dependencies and public downloads, but remove duplicate static path/size tables by linking the manifest",
+      "duplicate_cold_receipts": "docs/training/BACKUP_PLAN_20261209.md and CLEANUP_AND_RETENTION_20261209.md concern Dec 9 operational event, not evergreen training recipe. Keep concise historical receipts linked from the task progress/cleanup register; later review if their no longer needed details have been merged into final cleanup manifest."
+    },
+    {
+      "canonical_target": "docs/reproduction/TRAINING.md",
+      "keep": "yes, actual JSON schema/CLI/check-only proof, R6 matrix safety caveat, resume-state requirements; remove duplicated Production parameter/eval narrative and link V35 recipe",
+      "non_equivalent": "docs/reproduction/EVALUATION.md contains eval protocol & noninferiority gates, keep distinct as evaluator contract",
+      "avoid_rewriting_evidence": "docs/reproduction/ASSET_MANIFEST.md unique inventory is dated and current worktree-specific; do not rewrite as reusable rebuild procedure",
+      "implementation_status": "deleted_after_content_migration",
+      "actual_actions": [
+        "Moved CLI schema, --check/run distinction, matrix parser limits, and exact-resume fields to V35_PRODUCTION; file deleted, no active links remain."
+      ]
+    },
+    {
+      "canonical_target": "docs/engineering/TRAINING_INFRA.md",
+      "keep": "short infra metrics/caveats only; distinguish production historical time and R6.1 candidate measured time, latency and host transfers",
+      "merge_candidates": [
+        "docs/engineering/README.md is section index, keep brief",
+        "docs/system/optimization/training/R5_TRAINING_COST.md is unique measurement study; retain as experiment evidence, not current recipe"
+      ],
+      "doc_count": "engineering pages include non-training deployment/protocol cleanup and don't count as training duplicates"
+    }
+  ],
+  "actions_not_taken": [
+    "No docs edits/deletions performed",
+    "No training/check CLI run (would check assets but local report exists; final maintainer can use existing evidence)",
+    "No remote/3060 operation, no backup transfer, no hashing",
+    "No code or config changed"
+  ],
+  "source_presence_warning": "configs/training/adapt_r5.json and adapt_p2a.json are high-level scaffold/example requests and differ from resolved adapt_*_p.json/e.json. The resolved request SHA and status history in ADAPTATION_R5_P2A.md are stronger than these files for actual historical runs.",
+  "corrections": [
+    {
+      "claim": "docs/training/ADAPTATION_R5_P2A.md states Pool-C fraction adapted to zero.",
+      "evidence": "configs/training/adapt_r5_p.json and adapt_p2a_p.json set pool_c_fraction=0.0; the same files disable S10 SWD and use micro16. The broader adapt_r5.json/adapt_p2a.json high-level scaffold has pool_c_ratio=0.2 and is not the resolved run request.",
+      "recommended": "Correct parent/adaptation table wording and explicitly label scaffold vs resolved run request."
+    },
+    {
+      "claim": "ADAPTATION_R5_P2A states P2A scoring remains in progress; train README says completion.",
+      "evidence": "docs/ablation/ADAPT4090_CURRENT.md title/body is an 18:25 snapshot explicitly historical; docs/ablation/ADAPT4090_RESULTS_20261209.md and docs/exp/WEAVE_4090_STORAGE_AND_DELIVERY_PROGRESS_20261209.md state all nine arms scored.",
+      "recommended": "Mark stale operational paragraph historical, link final results, state full PNG/features package still remote."
+    },
+    {
+      "claim": "Micro and schedule fields vary by source.",
+      "evidence": "V35 P historical physical micro unrecorded (configs example micro=null); do not borrow 24GB code default. R5/P2A actual micro16 by resolved configs. V35 P 3,500/E 2,800 updates retained.",
+      "recommended": "For historical Production write micro=unknown, for new domains report micro16."
+    },
+    {
+      "claim": "R5/P2A backup or successful state can be generalized from configs.",
+      "evidence": "Configs are execution inputs but status/request SHA and final result report are stronger run evidence; P2A E previous failed request is distinct from restart.",
+      "recommended": "Bind actual run to resolved SHA/name/status and separate TRAINED from TEST750 complete and full assets locally recovered."
+    }
+  ],
+  "doc_inventory_notes": {
+    "exact_source_doc_count": "Count via source inventory (still being written by agent). This audit did not compute a second census.",
+    "likely_redundant_markdown": "docs/system/TRAINING_RECIPE.md duplicates substantial V35 operational recipe; docs/exp/BEST_RECIPES.md duplicates Production recipe while adding unique candidates; docs/reproduction/README.md repeats scope/availability narrative; docs/training/README.md overlong status updates duplicate two results/operations reports; docs/training/BACKUP_PLAN_20261209.md and CLEANUP_AND_RETENTION_20261209.md hold event-specific machine status older than current progress.",
+    "must_not_delete": "docs/system/final/01_E_CORE.md, docs/system/final/02_P_CORE.md, docs/system/final/04_EVIDENCE_AND_TUNING.md, docs/reproduction/ASSET_MANIFEST.md, docs/reproduction/EVALUATION.md, docs/engineering/TRAINING_INFRA.md and R5_TRAINING_COST unique measurements, adaptation results/progress receipts.",
+    "needs_reconcile": "Check unique facts in candidate docs against evidence shards before deletion or moving. No actual changes/deletions were made.",
+    "implementation_reduction": {
+      "deleted_files": [
+        "docs/system/TRAINING_RECIPE.md",
+        "docs/reproduction/TRAINING.md"
+      ],
+      "deleted_source_bytes": 11222,
+      "replacement_best_recipe_index_bytes": 690,
+      "active_inbound_links_to_deleted_pages": 0
+    }
+  },
+  "implementation": {
+    "extra_pages": {
+      "docs/system/README.md": "updated to V35_PRODUCTION canonical recipe; removed old pointer link",
+      "docs/system/maintenance/PLAN.md": "updated completed historical R4 task to the canonical V35 recipe; retains date/snapshot status"
+    },
+    "scope_guard": {
+      "preserved": [
+        "docs/training/ADAPTATION_R5_P2A.md",
+        "docs/training/BACKUP_PLAN_20261209.md",
+        "docs/training/CLEANUP_AND_RETENTION_20261209.md",
+        "configs/**",
+        "backups/**",
+        "src/adapt/ops/collect.py"
+      ],
+      "engineering_scope_correction": "An initial edit exceeded assigned scope by briefly touching docs/engineering; these files were restored byte-for-byte and are not in final implementation."
+    },
+    "verification": {
+      "test": "python -m pytest tests/test_markdown_links.py -q",
+      "result": "python -m pytest tests/test_markdown_links.py -q: 1 passed; scoped git diff --check: passed; deleted-page inbound search: no remaining active references.",
+      "diff_check": "git diff --check passed",
+      "commit": "none"
+    },
+    "doc_reduction": {
+      "deleted": [
+        "docs/system/TRAINING_RECIPE.md",
+        "docs/reproduction/TRAINING.md"
+      ],
+      "replaced_with_pointer": [
+        "docs/exp/BEST_RECIPES.md"
+      ],
+      "moved_unique_content": [
+        "Production/observed/recommended state and CLI/resume contract to docs/training/V35_PRODUCTION.md",
+        "asset lineage to docs/training/ASSETS_AND_REBUILD.md"
+      ],
+      "preserved_source_evidence": [
+        "docs/system/final/01_E_CORE.md",
+        "docs/system/final/02_P_CORE.md",
+        "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+        "R6.1 full results"
+      ]
+    }
+  }
+}

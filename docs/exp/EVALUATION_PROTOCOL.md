@@ -1,6 +1,6 @@
 # 评价协议与证据边界
 
-本页定义闭集质量评价、部署门控和跨协议结果的汇报方式。逐实验数值放在[统一实验台账](EXPERIMENT_LEDGER.md)；模型配方与权重身份见[最佳配方](BEST_RECIPES.md)。生产和研究候选使用相同的核心 `test750` 任务定义，但不同报告还可能使用不同噪声、调度或模型，必须按实际运行合同核对。
+本页定义闭集质量评价、部署门控和跨协议结果的汇报方式。逐实验数值放在[统一实验台账](EXPERIMENT_LEDGER.md)；模型配方与权重身份见[配方索引](BEST_RECIPES.md)，对应采用的V35 Production合同及研究候选另行分栏。不同报告可能使用相同的 `test750` 任务但不同噪声、调度或模型，必须按实际运行合同核对。
 
 ## 1. 闭集 `test750`
 
@@ -56,7 +56,7 @@ python -m src.eval.measure --raw runs/<run>/raw/<arm> --out runs/<run>/measured/
 python -m src.eval.measure --raw runs/<run>/png/<arm> --out runs/<run>/measured/<arm> --device cuda --micro-batch 32
 ```
 
-消融证据审计与后续训练/推理实验优先级见 [CLEAVE 消融审计](CLEAVE_ABLATION_AUDIT_AND_PLAN.md)。
+消融证据审计与后续训练/推理实验优先级见 [CLEAVE 消融审计](../ablation/conclusions.md)。
 
 可以改用 `--device cpu` 做裁判推理，前提是机器内存和运行时间允许。`--no-png` 禁止另存 PNG；`--limit N` 是抽样诊断，不能通过完整评价门。运行前需确保评测特征依赖均能从本地 cache 离线载入。
 

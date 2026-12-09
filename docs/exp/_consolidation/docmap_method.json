@@ -1,0 +1,576 @@
+{
+  "schema_version": 1,
+  "owner": "docs_method_merge",
+  "scope": [
+    "docs/method/*.md",
+    "docs/theory/*.md",
+    "docs/conditioning/README.md",
+    "related_architecture_model_crosslinks"
+  ],
+  "write_policy": "Audit and migration map only. No source document was edited, moved, or deleted.",
+  "audit": {
+    "method_docs": {
+      "count": 8,
+      "bytes": 21025
+    },
+    "theory_docs": {
+      "count": 6,
+      "bytes": 10828
+    },
+    "conditioning_docs": {
+      "count": 1,
+      "bytes": 4256
+    },
+    "relative_links_checked": 83,
+    "broken_relative_links_in_scoped_docs": 0,
+    "evidence_note": "Byte counts are current local file sizes; all method/theory/conditioning source Markdown files are tracked at HEAD 9135ed16 except docs/theory/README.md last changed at bf421400.",
+    "current_links_test": "passed tests/test_markdown_links.py after deletion"
+  },
+  "canonical_responsibilities": {
+    "docs/method/STIEFEL_QUOTIENT.md": "Stiefel/Q32 operator definition, assumptions, representational scope and Gram/spatial probe evidence.",
+    "docs/theory/POSTERIOR_SOURCE_LOCK.md": "Conditional Flow Matching Bayes identity, assumptions, and why it does not prove source-lock in a finite learned model.",
+    "docs/method/DUAL_CORE_TRANSPORT.md": "E-only versus E-to-A3-to-P method, fixed-model startpoint/control evidence, and continuity/cost boundary.",
+    "docs/method/ANALYTIC_ANCHOR.md": "A3 algorithm, training-prior source, zero-parameter status and causal/holdout boundary.",
+    "docs/method/POOL_C.md": "Pool C sample tensor provenance, exact production fraction and evidence/seed limitation.",
+    "docs/method/INFERENCE_SCHEDULE.md": "lambda/s/tau distinctions, calibrated schedule and actual NFE accounting, all tagged to the V35 contract.",
+    "docs/method/SPECTRAL_DECODER.md": "S10B lineage, fixed-latent decoder effects, reconstruction tradeoff and scaled-latent/PQC loading contract.",
+    "docs/method/TRAINING_OBJECTIVES.md": "Training loss objective definitions and selected component ablation evidence; production detail links to the canonical training/system documents.",
+    "docs/theory/CONTENT_STYLE_TRADEOFF.md": "No standalone theory file after consolidation; metric algebra and protocol interpretation belong to docs/exp/EVALUATION_PROTOCOL.md; experimental Q/Top-1 examples belong to docs/exp/EXPERIMENT_LEDGER.md.",
+    "docs/theory/LATENT_SPECTRAL_PROPERTIES.md": "No standalone theory file after consolidation; decoder observations and limits belong to docs/method/SPECTRAL_DECODER.md.",
+    "docs/theory/SOURCE_STYLE_LEAKAGE.md": "No standalone theory file after consolidation; merge its formal scope/caution into docs/method/STIEFEL_QUOTIENT.md.",
+    "docs/theory/TRAINING_DYNAMICS.md": "No standalone theory file after consolidation; merge loss/EMA/run observations into docs/method/TRAINING_OBJECTIVES.md and experiment IDs into the ledger.",
+    "docs/conditioning/README.md": "Retain only as a concise component landing page; architecture/data-flow owns current tensor interfaces, system/final owns production asset contracts, and exp ledger owns historical conditioning ablations.",
+    "docs/method/README.md": "Retain as the method index, but remove extended claims if root/docs navigation becomes the single index; never copy full technical sections into it.",
+    "docs/theory/README.md": "Retain as a short map to the two surviving theory topics (posterior source-lock and metrics/representation assumptions), or merge its index into docs/method/README.md after crosslinks are fixed."
+  },
+  "documents": [
+    {
+      "path": "docs/method/STIEFEL_QUOTIENT.md",
+      "current_bytes": 3610,
+      "classification": "canonical_to_rewrite",
+      "canonical_target": "docs/method/STIEFEL_QUOTIENT.md",
+      "merge_from": [
+        "docs/theory/SOURCE_STYLE_LEAKAGE.md"
+      ],
+      "unique_material_to_preserve": [
+        "Input is the centered 384-D ConvNeXt Stage-3 representation projected to 32 channels; Q=sqrt(N)UV^T and QQ^T/N=I only for the stated full-row-rank/exact SVD conditions.",
+        "Rank-deficient polar completion is non-unique; cited paper singular-value floor is not used by exp/v21/stiefel_ref_cache.py.",
+        "Probe values Raw 91.33%, PCA32 95.00%, channel whiten 95.67%, Q32 20.67%, opportunity 20%; spatial probe remains 76.33%.",
+        "P3 Q0 reuses seed 20261334 while Q1/Q2/Q3 use 20261135; P4 R0/R1 share 20262134. Image-cluster CI is not training-seed uncertainty.",
+        "Q32 zero/shuffle ablations lower some content workpoints; filtering cannot be generalized to discarding all layout/content information.",
+        "Zero-DINO boundary and missing V32 feature-extraction/cache source closure; asset source is not recoverable from the Markdown claim alone."
+      ],
+      "delete_after_consolidation": [],
+      "evidence": [
+        {
+          "path": "docs/system/final/02_P_CORE.md",
+          "section": "5.1, 7, 10.2, and 11",
+          "role": "production formula and controlled P3/P4 evidence"
+        },
+        {
+          "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+          "section": "P3/P4, seed and SVD caveats",
+          "role": "audit-grade qualifications"
+        },
+        {
+          "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md",
+          "role": "historical reviewer evidence"
+        },
+        {
+          "path": "docs/conditioning/README.md",
+          "sections": "2-3",
+          "role": "duplicated probe summary and Q32 control"
+        }
+      ],
+      "links_to_retarget": [
+        "docs/theory/SOURCE_STYLE_LEAKAGE.md -> this document"
+      ]
+    },
+    {
+      "path": "docs/theory/SOURCE_STYLE_LEAKAGE.md",
+      "current_bytes": 2270,
+      "classification": "redundant_after_merge",
+      "canonical_target": "docs/method/STIEFEL_QUOTIENT.md",
+      "unique_material_to_preserve": [
+        "Raw/white/ Q32 Gram probe and spatial probe can simultaneously show selective statistical suppression and residual spatial style discriminability.",
+        "Q32 does not establish all higher-order statistics or class-conditional independence; zero-DINO does not erase teacher/asset DINO lineage.",
+        "Rank deficiency and unimplemented singular-value floor cautions."
+      ],
+      "delete_after_consolidation": [
+        "Only after all unique cautions above are present in STIEFEL_QUOTIENT, references from scoped/global docs point to STIEFEL_QUOTIENT, and full test_markdown_links passes."
+      ],
+      "evidence": [
+        "docs/conditioning/README.md: Q32 generation and P3/P4 probe details",
+        "docs/system/final/02_P_CORE.md: actual production implementation and controls"
+      ]
+    },
+    {
+      "path": "docs/method/DUAL_CORE_TRANSPORT.md",
+      "current_bytes": 2642,
+      "classification": "canonical_to_rewrite",
+      "canonical_target": "docs/method/DUAL_CORE_TRANSPORT.md",
+      "unique_material_to_preserve": [
+        "P1 fixed-P/noise/schedule startpoint controls: source 10.17%, chroma-match 17.17%, E draft 66.17%, E+A3 69.00%; wrong E draft versus wrong P condition separates draft and target label effects.",
+        "R3 capacity-by-startpoint interaction varies by intensity/metric; not a universal interaction law.",
+        "E-only bypasses P; redraw is E+A3+P. At lambda .60 cross-core latent RMSE .1935 vs within-P neighboring values .033-.088, so paths are discontinuous.",
+        "Six nominal steps, midpoint first update: seven P velocity batch calls, 28 single-condition equivalent evaluations plus one E. Distinguish batched calls, conditional forwards and solver steps.",
+        "22.29M-to-44.54M P improves the measured strong-style target score; 58.04M shared model differs in training objective, so it cannot prove shared models impossible."
+      ],
+      "merge_from": [
+        "docs/theory/POSTERIOR_SOURCE_LOCK.md: source startpoint experimental section only"
+      ],
+      "delete_after_consolidation": [],
+      "evidence": [
+        "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md",
+        "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+        "docs/system/final/04_EVIDENCE_AND_TUNING.md"
+      ]
+    },
+    {
+      "path": "docs/theory/POSTERIOR_SOURCE_LOCK.md",
+      "current_bytes": 2112,
+      "classification": "canonical_to_rewrite",
+      "canonical_target": "docs/theory/POSTERIOR_SOURCE_LOCK.md",
+      "unique_material_to_preserve": [
+        "For linear probability path z_t=(1-t)epsilon+t*z1 and squared loss, state the Bayes-optimal conditional vector field exactly and its t<1 domain.",
+        "It is not valid to infer that the nonempty target conditional includes source distribution; CFG label dropout trains an unconditional branch.",
+        "Pseudo-Huber changes the exact conditional statistic; finite capacity, pairing, numeric error and solver behavior are outside the identity.",
+        "Posterior source-lock is an experimentally motivated mechanism hypothesis, not an algebraic consequence/theorem."
+      ],
+      "remove_from_this_document_after_consolidation": [
+        "Duplicate P1 numeric table/effects; link to DUAL_CORE_TRANSPORT and R3 ledger instead."
+      ],
+      "delete_after_consolidation": [],
+      "evidence": [
+        "docs/theory/TRAINING_DYNAMICS.md: source-lock limits only as contrast",
+        "docs/exp/EXPERIMENT_LEDGER.md: earlier self-pair versus edit summary"
+      ]
+    },
+    {
+      "path": "docs/method/ANALYTIC_ANCHOR.md",
+      "current_bytes": 1693,
+      "classification": "canonical",
+      "canonical_target": "docs/method/ANALYTIC_ANCHOR.md",
+      "unique_material_to_preserve": [
+        "A3 decomposes brightness/chroma, adjusts low-frequency luminance mean/spatial scale and chroma channel mean/per-image scale, with alpha_y=alpha_c=1.",
+        "It is a zero-learnable-parameter inference transform, uses closed-set training-core priors, not current test reference data; E-only bypasses it.",
+        "P1 additions at s=.85/1.0 DINO-S +.0089/+.0086 and Top-1 +3.33/+2.83 pp, while the corresponding test750 had already influenced early A3 selection.",
+        "A3 does not make E/P continuous; P tau0=0 start is independent of E/A3."
+      ],
+      "merge_from": [
+        "No file merge; avoid duplication in DUAL_CORE_TRANSPORT and INFERENCE_SCHEDULE by linking here."
+      ],
+      "delete_after_consolidation": [],
+      "evidence": [
+        "docs/system/final/02_P_CORE.md: section 8",
+        "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md: section 3",
+        "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md"
+      ]
+    },
+    {
+      "path": "docs/method/POOL_C.md",
+      "current_bytes": 1611,
+      "classification": "canonical",
+      "canonical_target": "docs/method/POOL_C.md",
+      "unique_material_to_preserve": [
+        "19/128=14.84375% Pool C, Y16 from synthetic paired source while real target latent/Q32/K8 statistics are from the actual target; not fully pixel-corresponding pairs.",
+        "s=1.25 Top-1 78.17% versus 80.83%, paired image interval +.50 to +4.83 pp; s=1.50 88.83% versus 91.83%; same-style 94% versus 98%.",
+        "P3 Q0 reuses C2 seed 20261334, Q3 retrains seed 20261135, so the 0/15% contrast is seed-confounded; no adjacent 10/20% dose evidence.",
+        "P4 R0/R1 seed 20262134 supports whitening/Stiefel direction but does not remove P3 Pool C confounding."
+      ],
+      "merge_from": [],
+      "delete_after_consolidation": [],
+      "evidence": [
+        "docs/system/final/02_P_CORE.md: sections 2.2, 5, 7, 10.3",
+        "docs/system/final/04_EVIDENCE_AND_TUNING.md: P3/P4 caveats",
+        "exp/v35_final/p3_p4_retrain.py"
+      ]
+    },
+    {
+      "path": "docs/method/INFERENCE_SCHEDULE.md",
+      "current_bytes": 2574,
+      "classification": "canonical",
+      "canonical_target": "docs/method/INFERENCE_SCHEDULE.md",
+      "unique_material_to_preserve": [
+        "E lambda, P strength s and flow start time tau0 are distinct; schedule knobs co-vary across measured s points.",
+        "V35 six nominal DPM-2M with midpoint first update is seven batched four-branch P calls/28 conditional-equivalent evaluations plus E=29 model-condition evaluations, not 29 solver steps.",
+        "R6.1 report did not recount actual NFE: do not transfer V35 call count as its measurement.",
+        "Matched-content interpolation requires same protocol and measured endpoints bracketing shared content, and must be labeled interpolated."
+      ],
+      "merge_from": [],
+      "delete_after_consolidation": [],
+      "evidence": [
+        "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md: sections 4-5",
+        "docs/architecture/DATA_FLOW.md: solver interface",
+        "docs/exp/EVALUATION_PROTOCOL.md"
+      ]
+    },
+    {
+      "path": "docs/method/SPECTRAL_DECODER.md",
+      "current_bytes": 2101,
+      "classification": "canonical_to_rewrite",
+      "canonical_target": "docs/method/SPECTRAL_DECODER.md",
+      "merge_from": [
+        "docs/theory/LATENT_SPECTRAL_PROPERTIES.md"
+      ],
+      "unique_material_to_preserve": [
+        "S10 is a Taylor-structured 49.49M to 10.66M decoder pruning with real-image L1/LPIPS recovery, not teacher distillation; S10B packages the same weights and PQC.",
+        "P9b same-latent P8 control: P s=.85/1.00/1.50 Top-1 +7.33/+12.17/+8.33 pp; s=1 CI +9.33 to +15.17; E+A3 high-content point +9.17 pp; don't overwrite the independent P8 69.67% value with P9b 70.17%.",
+        "Independent P2 pure decoder time 74.84 to 21.82 ms (3.43x) differs from P8 full-chain timing.",
+        "Haar-HH and texture-retraction are mechanism-consistent observations, not identified causal mediation; decoder replacement changes all layers.",
+        "S10 reconstruction L1/LPIPS/PSNR/SSIM has cost while several generated fixed-latent endpoints improve style classification/content metrics differently. Keep metrics and protocols separate.",
+        "S10 latent scale and PQC contract: repository scaled latent uses decode_s10 exactly once; standalone interface differs and old full decoder only used in fixed latent control."
+      ],
+      "delete_after_consolidation": [],
+      "evidence": [
+        "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md: sections 6.1-6.3",
+        "docs/system/final/04_EVIDENCE_AND_TUNING.md: P9b/P2a fixed-latent results",
+        "docs/archive/cleanup_20261118/docs/v6/S10_FINAL_REPORT.md (currently present locally but not tracked by Git)"
+      ]
+    },
+    {
+      "path": "docs/theory/LATENT_SPECTRAL_PROPERTIES.md",
+      "current_bytes": 1511,
+      "classification": "redundant_after_merge",
+      "canonical_target": "docs/method/SPECTRAL_DECODER.md",
+      "unique_material_to_preserve": [
+        "Decoder reconstruction metrics and generated-output metrics answer different questions and must not be collapsed into one ranking.",
+        "S10B showed higher target classification on some generated fixed latent endpoints despite slightly poorer reconstruction metrics.",
+        "Does not prove natural-image decoders are universally harmful or isolate high-frequency causal mediation."
+      ],
+      "delete_after_consolidation": [
+        "After those three claims are present in SPECTRAL_DECODER and all references point to it; preserve the historical S10 report according to its untracked status."
+      ],
+      "evidence": [
+        "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md: 6.1-6.3",
+        "docs/system/final/04_EVIDENCE_AND_TUNING.md: decoder comparison"
+      ]
+    },
+    {
+      "path": "docs/method/TRAINING_OBJECTIVES.md",
+      "current_bytes": 4867,
+      "classification": "canonical_to_rewrite",
+      "canonical_target": "docs/method/TRAINING_OBJECTIVES.md",
+      "merge_from": [
+        "docs/theory/TRAINING_DYNAMICS.md"
+      ],
+      "unique_material_to_preserve": [
+        "V35 production E vs P objectives are distinct; R6.1 P SWD-off and E Patch-SWD-off variants must not be misattributed to production.",
+        "E111/E110/E001/E100/E010 Q and Top-1 tradeoffs, single seed and EMA/strength dependence.",
+        "P111/P2500/P5000 measured cross-strength conflict: s1 Top-1 +6 pp but Q -.04499 at 2500; 5000 worse Q/Top-1 and LPIPS .60383 vs .59182; no monotonic-duration law.",
+        "EMA track is not online; R6.1 dense trajectory is one seed, incomplete endpoints, fixed EMA.994/.996, no online-vs-EMA full-pair result.",
+        "Post-hoc 25/35 checkpoint minimax oracle at 2800 is not a prospective stopping rule; independent seeds, source holdout, prefix-only signal, quality margin and probe cost needed.",
+        "Oriented-HF replay belongs to another LL/HF shared trunk and is not an E/P production stop rule."
+      ],
+      "delete_after_consolidation": [],
+      "evidence": [
+        "docs/archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md",
+        "docs/performance/data/r6_1_early_stop_analysis_20261203.json",
+        "docs/exp/EVALUATION_PROTOCOL.md: R6.1 scope",
+        "docs/system/final/01_E_CORE.md",
+        "docs/system/final/02_P_CORE.md"
+      ]
+    },
+    {
+      "path": "docs/theory/TRAINING_DYNAMICS.md",
+      "current_bytes": 2481,
+      "classification": "redundant_after_merge",
+      "canonical_target": "docs/method/TRAINING_OBJECTIVES.md",
+      "unique_material_to_preserve": [
+        "Separate post-hoc checkpoint selection, prefix predictor, and actually validated online early-stop claims.",
+        "CPU probe and formal GPU eval use different draft/noise/CFG protocol, so not a matched prediction test.",
+        "Signal needs multiple seeds, independent source-level holdout, pre-registered returned-weight tolerance and net probe-cost accounting."
+      ],
+      "delete_after_consolidation": [
+        "After the unique stopping criteria and protocol mismatch are integrated in TRAINING_OBJECTIVES and all source links redirect."
+      ],
+      "evidence": [
+        "docs/archive/historical/experiments/r6_1/CLEAVE_R6.1_EARLY_STOP_PLAN_20261203.md",
+        "docs/performance/data/r6_1_early_stop_analysis_20261203.json",
+        "docs/archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md"
+      ]
+    },
+    {
+      "path": "docs/theory/CONTENT_STYLE_TRADEOFF.md",
+      "current_bytes": 1501,
+      "classification": "redundant_after_merge",
+      "canonical_target": "docs/exp/EVALUATION_PROTOCOL.md",
+      "unique_material_to_preserve": [
+        "Define Q exactly as -log(exp(-10 mean Cross600 DINO-C)+exp(-15 mean Cross600 DINO-S)); it excludes CSD Top-1.",
+        "Example P2500 vs P111 at s1: Top-1 +6 pp while Q -.04499; s1.5 Top-1 +13.17 pp while Q -.28860.",
+        "Same150 is identity control; All750 changes mixture weighting and cannot be called a separate generalization set.",
+        "Metrics cannot be substituted for human preference or instance-level fidelity."
+      ],
+      "delete_after_consolidation": [
+        "After formula, units, examples and protocol scope migrate to EVALUATION_PROTOCOL or exact R6.1 section of EXPERIMENT_LEDGER and links are retargeted."
+      ],
+      "evidence": [
+        "docs/archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md",
+        "docs/exp/EVALUATION_PROTOCOL.md",
+        "docs/exp/EXPERIMENT_LEDGER.md"
+      ]
+    },
+    {
+      "path": "docs/method/README.md",
+      "current_bytes": 1927,
+      "classification": "canonical_to_shorten",
+      "canonical_target": "docs/method/README.md",
+      "unique_material_to_preserve": [
+        "Seven method-topic links and boundary statements can shrink to a five-line index linking the surviving method pages and the evidence ledger."
+      ],
+      "delete_after_consolidation": [],
+      "evidence": [
+        "docs/README.md",
+        "README.md"
+      ]
+    },
+    {
+      "path": "docs/theory/README.md",
+      "current_bytes": 953,
+      "classification": "canonical_to_shorten",
+      "canonical_target": "docs/theory/README.md",
+      "unique_material_to_preserve": [
+        "Short theory scope/index for posterior-source-lock assumptions and representation/method links; no catalog of duplicated technical files."
+      ],
+      "delete_after_consolidation": [],
+      "evidence": [
+        "docs/method/README.md",
+        "docs/exp/EVALUATION_PROTOCOL.md"
+      ]
+    },
+    {
+      "path": "docs/conditioning/README.md",
+      "current_bytes": 4256,
+      "classification": "canonical_to_shorten",
+      "canonical_target": "docs/conditioning/README.md",
+      "unique_material_to_preserve": [
+        "Current A0/C64/Y16/Q32/K8/417-D interface pointers; copy exact tensor contracts to architecture/DATA_FLOW, production assets/lineage to system/final and reproduction manifest.",
+        "K8 keeps discrete submodes; historical K1/K4/K8 numbers and V26/V33/V34 negative results relocate to normalized experiments, not a persistent component definition.",
+        "ConvNeXt is pretrained, frozen, and is a visual model; Zero-DINO refers to DINO specifically and does not mean no pretrained visual models or teacher/data-lineage ever used DINO.",
+        "Current asset path requiring cache is part of reproducibility and must go to asset manifest, including current local/rebuildability status."
+      ],
+      "delete_after_consolidation": [],
+      "evidence": [
+        "docs/architecture/DATA_FLOW.md",
+        "docs/system/final/02_P_CORE.md: section 5",
+        "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md: conditioner and assets",
+        "docs/exp/EXPERIMENT_LEDGER.md"
+      ]
+    },
+    {
+      "path": "docs/model/conditioning/README.md",
+      "current_bytes": 422,
+      "classification": "compatibility_pointer",
+      "canonical_target": "docs/conditioning/README.md",
+      "unique_material_to_preserve": [
+        "No unique scientific content; maintain compatibility path until inbound links and old repository-relative links are searched."
+      ],
+      "delete_after_consolidation": [
+        "Only if repo reference search and inbound link census prove no compatibility reason remains."
+      ],
+      "evidence": [
+        "docs/conditioning/README.md",
+        "docs/model/README.md"
+      ]
+    },
+    {
+      "path": "docs/architecture/DATA_FLOW.md",
+      "current_bytes": 2582,
+      "classification": "canonical_keep_and_crosslink",
+      "canonical_target": "docs/architecture/DATA_FLOW.md",
+      "unique_material_to_preserve": [
+        "Actual tensor/shape/range contracts, latent scale, routing, solver call-count and protocol decomposition."
+      ],
+      "merge_from": [
+        "Only crosslink conditioning tensor semantics; no long experimental claims should be copied here."
+      ],
+      "evidence": [
+        "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+        "src/eval/measure.py",
+        "src/utils/vae.py"
+      ]
+    },
+    {
+      "path": "docs/archive/cleanup_20261118/docs/v6/S10_FINAL_REPORT.md",
+      "current_bytes": null,
+      "classification": "blocked_unique_source_untracked",
+      "canonical_target": "docs/method/SPECTRAL_DECODER.md and experiment ledger for recoverable claims",
+      "unique_material_to_preserve": [
+        "The path exists in the current filesystem but is not returned by git ls-files; it may be untracked/ignored archive-only original evidence. Do not delete, edit, or assume it is Git-recoverable until its exact tracking/restore source and unique content are checked."
+      ],
+      "delete_after_consolidation": [],
+      "evidence": [
+        "Current existence check True; git ls-files returned no entry. Other tracked S10 evidence exists in docs/system/final and R3 review, but not proof that every original report detail is reproduced."
+      ]
+    },
+    {
+      "path": "docs/archive/historical/early-research/Arch/README.md",
+      "current_bytes": null,
+      "classification": "historical_noncanonical_preserve",
+      "canonical_target": "No canonical target; current method index explicitly warns it is not a verified source for current claims.",
+      "unique_material_to_preserve": [
+        "Historical Arch discussion may retain context but does not supersede current component contract."
+      ],
+      "delete_after_consolidation": [],
+      "evidence": [
+        "docs/method/README.md explicitly describes portions as unverified and bars use as production/method evidence."
+      ]
+    }
+  ],
+  "proposed_consolidation": {
+    "merge_pairs": [
+      {
+        "source": "docs/theory/SOURCE_STYLE_LEAKAGE.md",
+        "target": "docs/method/STIEFEL_QUOTIENT.md"
+      },
+      {
+        "source": "docs/theory/LATENT_SPECTRAL_PROPERTIES.md",
+        "target": "docs/method/SPECTRAL_DECODER.md"
+      },
+      {
+        "source": "docs/theory/TRAINING_DYNAMICS.md",
+        "target": "docs/method/TRAINING_OBJECTIVES.md"
+      },
+      {
+        "source": "docs/theory/CONTENT_STYLE_TRADEOFF.md",
+        "target": "docs/exp/EVALUATION_PROTOCOL.md and docs/exp/EXPERIMENT_LEDGER.md"
+      },
+      {
+        "source": "docs/conditioning/README.md",
+        "target": "docs/architecture/DATA_FLOW.md, docs/system/final/02_P_CORE.md, docs/reproduction/ASSET_MANIFEST.md, normalized experiment index"
+      }
+    ],
+    "after_migration_remove": [
+      "docs/theory/SOURCE_STYLE_LEAKAGE.md",
+      "docs/theory/LATENT_SPECTRAL_PROPERTIES.md",
+      "docs/theory/TRAINING_DYNAMICS.md",
+      "docs/theory/CONTENT_STYLE_TRADEOFF.md"
+    ],
+    "expected_markdown_reduction": {
+      "files": 4,
+      "bytes_before_removal": 7762,
+      "notes": "Net docs bytes must be measured after rewrites. Reduction depends on avoiding duplicate paragraphs in targets rather than merely copying them verbatim."
+    },
+    "preserve_no_archive_copy": true,
+    "archive_rule": "Do not move source docs wholesale into archive. Git commit 9135ed16 tracks these four theory sources and can recover them. The separate S10_FINAL_REPORT path is not tracked and is not part of delete candidates.",
+    "inbound_link_retargeting": [
+      "README.md and docs/README.md method/theory links must resolve to surviving canonical pages.",
+      "docs/presentation/CLEAVE_TECHNICAL_REPORT_CN.md links to STIEFEL_QUOTIENT, DUAL_CORE_TRANSPORT, ANALYTIC_ANCHOR, SPECTRAL_DECODER and should remain valid.",
+      "docs/method/README.md links to removed theory pages must be replaced by links to their canonical targets before deletion.",
+      "docs/theory/README.md must be shortened and re-linked before deleting its four topic files."
+    ],
+    "action_status": "DONE",
+    "actual_result": {
+      "deleted_files": [
+        "docs/theory/CONTENT_STYLE_TRADEOFF.md",
+        "docs/theory/LATENT_SPECTRAL_PROPERTIES.md",
+        "docs/theory/SOURCE_STYLE_LEAKAGE.md",
+        "docs/theory/TRAINING_DYNAMICS.md"
+      ],
+      "deleted_count": 4,
+      "deleted_bytes": 7762,
+      "before_markdown": {
+        "theory": 6,
+        "method": 8,
+        "conditioning": 1,
+        "bytes": 36109,
+        "files": 15
+      },
+      "after_markdown": {
+        "theory": 2,
+        "method": 8,
+        "conditioning": 1,
+        "bytes": 28965,
+        "files": 11
+      },
+      "net_reduction": {
+        "files": 4,
+        "bytes": 7144
+      },
+      "validation": "tests/test_markdown_links.py passed; scoped relative links 83/83 passed before deletion; post-deletion repository-wide test passed."
+    }
+  },
+  "executed_doc_consolidations": [
+    {
+      "source": "docs/exp/CLEAVE_ABLATION_AUDIT_AND_PLAN.md",
+      "bytes": 18399,
+      "sha256": "a65d9139bd5270692cb402a24b8b78ff64415ff5cf4d77ffd635cf52e8030a27",
+      "canonical_replacement": "docs/exp/EXPERIMENT_LEDGER.md#补充部件证据与限制 + docs/ablation/conclusions.md",
+      "local_recovery_copy": ".work/weave_consolidation/CLEAVE_ABLATION_AUDIT_AND_PLAN.md",
+      "unique_content": "All 15 component rows migrated to the experiment ledger; P1/P8-P9c equal-content, B3 factorial, 3060 frozen 25-arm values, historical infra protocol and storage/microbatch boundary are in ablation conclusions. Remaining roadmap is dated 2026-12-07 and marked historical/superseded.",
+      "delete_reason": "redundant standalone audit/plan; active links retargeted to conclusions or ledger"
+    },
+    {
+      "source": "docs/exp/CLEAVE_ABLATION_AUDIT_AND_PLAN.md",
+      "bytes_deleted": 18399,
+      "sha256_before": "a65d9139bd5270692cb402a24b8b78ff64415ff5cf4d77ffd635cf52e8030a27",
+      "canonical_targets": [
+        "docs/ablation/conclusions.md",
+        "docs/exp/EXPERIMENT_LEDGER.md"
+      ],
+      "unique_material": "P1/P8-P9c equal-content bootstrap protocol, B3 eight-arm factorial and seed/range boundaries, C2 frozen 25-arm summary, legacy RawWriter/PNGWriter/referee-microbatch metrics and warning not to transfer old PNG deletion policy to current A queue, all 15 component evidence rows/limits, dated roadmap status caveat",
+      "preserved_exact_copy": "G:/WEAVE/.work/weave_consolidation/CLEAVE_ABLATION_AUDIT_AND_PLAN.txt",
+      "action": "deleted redundant active report after migration and direct-ref retarget; exact copy retained in task workspace",
+      "validation": "tests/test_markdown_links.py passed after move; git-diff check root-level; no source/remote paths read"
+    },
+    {
+      "source": "docs/exp/CLEAVE_ABLATION_AUDIT_AND_PLAN.md",
+      "action": "delete_after_unique_history_migrated_to_existing_canonical_pages",
+      "bytes_deleted": 18399,
+      "sha256_before": "a65d9139bd5270692cb402a24b8b78ff64415ff5cf4d77ffd635cf52e8030a27",
+      "survivors": [
+        "docs/ablation/conclusions.md",
+        "docs/exp/EXPERIMENT_LEDGER.md"
+      ],
+      "local_recovery_copy": ".work/weave_consolidation/CLEAVE_ABLATION_AUDIT_AND_PLAN.txt",
+      "preserved": [
+        "P1 4090 fixed-P startpoint and 2x2 correct/wrong-target results",
+        "3060 frozen P8/P9c equal-DINO-C bootstrap scope, source-cluster CI and differing checkpoint protocol",
+        "B3 eight-arm capacity by startpoint table and training-seed boundary",
+        "3060 frozen 25-arm six-startpoint metrics and C1 intervention interpretation",
+        "historical RawWriter/PNGWriter, referee microbatch and not-a-generation-speedup caveat",
+        "15 component rows including K8, Q32/Y16 bottleneck, CFG student, A0 TRT/enc20, GAN/Moments/GSS, P SWD-off and training-duration limits"
+      ],
+      "superseded_note": "2026-12-07 roadmap state is a historical snapshot; current queue state lives in docs/ablation/progress.md",
+      "verification": "active links retargeted; full test_markdown_links.py rerun after deletion"
+    },
+    {
+      "source": "docs/exp/CLEAVE_ABLATION_AUDIT_AND_PLAN.md",
+      "action": "delete_redundant_history_audit_after_migration",
+      "bytes": 18399,
+      "sha256_before": "a65d9139bd5270692cb402a24b8b78ff64415ff5cf4d77ffd635cf52e8030a27",
+      "canonical_targets": [
+        "docs/ablation/conclusions.md",
+        "docs/exp/EXPERIMENT_LEDGER.md"
+      ],
+      "recovery_copy": ".work/weave_consolidation/CLEAVE_ABLATION_AUDIT_AND_PLAN.txt",
+      "migrated_content": [
+        "P1 source/chroma/E/E+A3 and wrong-target evidence",
+        "25-arm chunk layout, frozen matrix C1-C4 scopes, retained-pixel coverage",
+        "P8/P9c equal-content anchors, 22 files, 2k bootstrap, source-cluster uncertainty",
+        "B3 eight-arm capacity by startpoint with seed/CI limits",
+        "15 component rows including all recorded metric boundaries",
+        "legacy RawWriter/PNG storage and referee microbatch timing non-generation speedup",
+        "training/control/metric seed gates and roadmap expiration"
+      ],
+      "reason": "No unique ongoing policy or unrecoverable unique evidence remains; historical values and protocol boundaries are retained in canonical conclusions/ledger; roadmap rows explicitly dated/superseded. Active links have been retargeted or removed."
+    },
+    {
+      "source": "docs/exp/CLEAVE_ABLATION_AUDIT_AND_PLAN.md",
+      "action": "delete_after_full_unique_content_migration",
+      "bytes_deleted": 18399,
+      "sha256_before": "a65d9139bd5270692cb402a24b8b78ff64415ff5cf4d77ffd635cf52e8030a27",
+      "canonical_targets": [
+        "docs/ablation/conclusions.md",
+        "docs/exp/EXPERIMENT_LEDGER.md"
+      ],
+      "recovery_copy": ".work/weave_consolidation/CLEAVE_ABLATION_AUDIT_AND_PLAN.txt",
+      "preserved": [
+        "P1 fixed-P startpoint/wrong-target; P8/P9c 22-workpoint equal-content DINO-C bootstrap; B3 factorial/capacity table; 3060 C2 6-startpoint + 25-arm chunk/PNG retention/infra records",
+        "all 15 component rows for K8/bottleneck/CFG/A0 TRT/enc20/GAN/Moments/GSS/P SWD/length/optimizer",
+        "fixed train/eval acceptance contract and old 2026-12-07 roadmap status marked superseded"
+      ],
+      "validation": "active links retargeted, test suite passed after removal, no source path dereferences"
+    }
+  ]
+}

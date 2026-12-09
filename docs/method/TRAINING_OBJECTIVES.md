@@ -1,5 +1,18 @@
 # 训练目标、损失消融与采纳边界
 
+## 损失项与机制名称索引
+
+| 路线/损失 | 当前算法或研究角色 | 实验证据入口 | 采纳边界 |
+|---|---|---|---|
+| E latent endpoint | 目标条件一步编辑，低强度较强内容保留，也可为P生成草稿；当前E从V22两档teacher池学习连续强度 | [E-Core训练权威说明](../system/final/01_E_CORE.md) §5–7；[训练谱系](../archive/historical/operations/1130clean/01_WEAVE_experiment_archaeology.md) | 学生活动前向不使用DINO ≠ teacher/pool血缘从未使用DINO |
+| P conditional Flow Matching | 以训练域真实latent为终点；结构用Y16/Q32，离散K8作风格原型 | [P-Core权威说明](../system/final/02_P_CORE.md) §2–5 | C2主配方不含E/A3 bridge终点 |
+| Haar high-frequency / bridge | E内的频带目标以及冻结S10解码的RGB/感知桥；公式、触发与microbatch见E权威页 | [E-Core §6.2–6.4](../system/final/01_E_CORE.md) | 高频L1不等于只约束频带能量；冻结decoder参与loss不代表decoder更新 |
+| Moments / GSS / GAN | R6.1 E 的单seed组件factorial；Moments为纹理统计、GSS为源Gram自相似、GAN为VGG/CNX投影判别器 | 下方表；[R6.1原始结果](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md) | R6.1候选关SWD及开关状态不得套到V35 Production E |
+| Y16 normalization / duration | R6.1 P的局部/全批Y16归一化及离散训练长度候选 | 下方表；[R6.1协议](../exp/EVALUATION_PROTOCOL.md#4-r61-研究候选的范围) | 单训练seed/强度互相冲突，未形成普适步数规则 |
+| high-t endpoint Patch-SWD | Production P每隔一步，从tau=.60–.95有效项中顺序取最多6个，与主损失比较梯度并截断权重 | [P-Core §3.1](../system/final/02_P_CORE.md) | 代码为`hi_idx[:6]`，受batch拼接次序影响；随机/分层抽样均为未测试的新干预 |
+
+R6.1报告中的对照数值只用于已评分工作点，不将不同EMA轨迹、seed、训练周期与推理点合并成同一次独立重复。指标Q和Cross/Same合同定义见[评价协议](../exp/EVALUATION_PROTOCOL.md)。
+
 ## E-Core 与 P-Core 解决不同的映射问题
 
 E-Core 学习目标条件的一步 latent 编辑。闭集 V32 E 的学生从随机初始化训练 2,800 步，部署为独立高内容路径或 P 的目标草稿。其监督来自 latent 端点回归、结构/频带项与通过冻结解码链计算的图像域目标；伪标签池继承自旧教师，因此学生活动前向不使用 DINO 不等于所有监督祖先都无 DINO 血缘。E 的当前生产配方及精确权重来源，以[模型配方审计](../system/final/01_E_CORE.md)为准；P-Core 配方见[02](../system/final/02_P_CORE.md)。
@@ -25,3 +38,5 @@ R6.1 矩阵保存多档 EMA，正式主表主要比较固定 EMA .994 或 .996�
 旧项目中的 oriented-HF gate 可以在历史日志重放中特定架构下重现一些选择步数，但其共享干线、LL/HF 梯度拆分与当前 SPADE/FiLM P 架构不同。没有证据证明旧门控规则真实省下训练更新，也没有跨 seed 的 R6 预测评估。内部量单调、能预测未来质量和干预该量导致更好的停止决策是三个不同命题。自动早停需独立训练 seed、预先确定 checkpoint 回传规则与质量目标、按净时间核算 probe，并在未参与阈值选择的 source-cluster holdout 验证。
 
 R6.1 的汇总、协议、运行状态与原始机读台账见[R6.1 报告](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md)、[矩阵快照](../performance/data/r6_1_matrix_snapshot.json)、[密集 P 曲线](../performance/data/r6_1_p_checkpoint_curve_test750.json)、[早停分析](../performance/data/r6_1_early_stop_analysis_20261203.json)。与现役权重、当前组件配方的区别见[E-Core](../system/final/01_E_CORE.md)和[P-Core](../system/final/02_P_CORE.md)。
+
+早停证据分三层：训练内部量随更新变化、在控制已知step/LR后预测未来质量、以及按信号停止能在独立轨迹省下净训练成本并满足质量界。现有R6.1探针没有完成后两项；CPU probe的草稿/噪声起点/CFG不同于正式GPU评价。早期oriented-HF重放属于共享LL/HF干线架构，不是当前P的部署停止器，也没有证实节省更新数。要证明在线早停需多训练seed、独立source-cluster holdout、仅训练前缀输入、预注册返回checkpoint与质量容差，并将probe耗时扣入净节省。

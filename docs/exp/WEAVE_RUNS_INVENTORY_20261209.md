@@ -6,30 +6,30 @@
 
 | 文件 | 内容 | 状态 |
 |---|---|---|
-| [全量研究总账CSV](WEAVE_RESEARCH_REGISTER_20261209.csv) | 175,106行：60,906个最终文件记录 + 114,200行JSON来源/指标记录；用`row_type`区分。文件行含路径、bytes、mtime、inode/link、类别和保留建议；JSON行含source path与pointer。SHA仅对指定审计/备份文件收集，详见manifest。总行数不是独立实验数。 | 已生成 |
+| [全量研究总账CSV](WEAVE_RESEARCH_REGISTER_20261209.csv) | 175,106行原始研究总账（60,906文件库存行 + 114,200个JSON来源/pointer证据行），存放在同目录的`WEAVE_RESEARCH_REGISTER_20261209.csv`。规范化的70个family bundles和run/checkpoint/eval引用见[研究索引](data/research_index.json)及[run](data/research_run_index.csv)、[checkpoint](data/research_checkpoint_index.csv)、[eval](data/research_eval_index.csv)、[evidence](data/research_evidence.csv)和[source coverage](data/research_source_coverage.csv)。这些引用仍不等于全部unique experiments/runs。 | 已生成 |
 | [实验指标/状态来源表](WEAVE_EXPERIMENTS_20261209.csv) · [R4/R5筛选表](WEAVE_R4_R5_METRICS_20261209.csv) | 前者来自6,541个JSON；后者筛出R4/R5的13,040行，便于候选权重比较。重复report摘要通过source路径区分，不可直接当唯一实验数相加。 | 已生成 |
 | [清理前全量 runs 文件账](WEAVE_RUNS_FILES_BEFORE_CLEANUP_20261209.csv) | 60,972 文件、355,605,860,747 B logical；原始扫描含相对路径、bytes、mtime、扩展名、实验目录、类别与初步处置建议；没有逐文件SHA。 | 清理前快照 |
-| [最终清理后全量 runs 文件账](WEAVE_RUNS_FILES_AFTER_CLEANUP_20261209.csv) | 60,906 文件、313,189,799,109 B logical；包含R5、R4周期resume、第二批R5 resume和R6.1重复smoke清理后的增量总账，字段有路径、大小、时间、inode/link、分类与建议，不含逐文件SHA。 | 初始清理后扫描为底表，按后续逐文件回执增量扣账 |
+| [最终 runs 文件增量账](WEAVE_RUNS_FILES_AFTER_CLEANUP_20261209.csv) | 60,906文件、313,189,799,109 B逻辑大小。首轮R5/R4完整inventory后，再按两个R5 final-resume与R6.1重复smoke回执扣减；不是最后一次完整远端扫描。无逐文件SHA列。 | 增量账，原始快照和逐项回执并存 |
 | [Checkpoint 文件类别/分组摘要](WEAVE_CHECKPOINT_FAMILIES_20261209.csv) | 按 runs 一级实验目录汇总文件数和逻辑字节。 | 来源为清理前全量台账；不能单独用它判断删除 |
 | [JSON 解析错误](WEAVE_RUNS_JSON_PARSE_ERRORS_20261209.json) | `v6/v2_diagnosis/cpu_bench.json` 是空文件，无法解析。 | 保留该异常，不推断其实验结果 |
 | [清理前后交付文件哈希](WEAVE_AUDIT_DELIVERY_MANIFEST_20261209.csv) | 本地CSV、收据和摘要文件的逐文件SHA256与字节数。 | 已生成 |
 | [Checkpoint 清理候选计划](WEAVE_CHECKPOINT_CLEANUP_CANDIDATES_20261209.csv) | 原始 R4 step200/400 候选清单。路径上的周期快照已删除；见最终清理 ledger/receipt。 | 历史计划，执行状态以 final cleanup ledger 为准 |
-| [最终清理逐文件台账](WEAVE_CHECKPOINT_CLEANUP_LEDGER_20261209.csv) | 首两批删除的34个路径、删除前SHA/bytes、替代checkpoint与验证依据。 | 已执行并核验 |
+| [第一二批清理账](WEAVE_CHECKPOINT_CLEANUP_LEDGER_20261209.csv) | 34个路径（R5普通重复resume、R4周期resume），含SHA/bytes和替代checkpoint。 | 已执行并核验 |
 | [第一批R5删除回执](WEAVE_CHECKPOINT_CLEANUP_R5_RECEIPT_20261209.json) / [R4删除回执](WEAVE_CHECKPOINT_CLEANUP_R4_RECEIPT_20261209.json) | 14个同step重复R5 resume和20个R4周期resume。第二批R5终态resume与R6.1旧smoke去重见下文回执。 | 已执行 |
 
 ## 总体数字
 
-全量总账为[研究总注册表](WEAVE_RESEARCH_REGISTER_20261209.csv)：175,106行，含60,906份最终文件记录与114,200行JSON证据。每行用`row_type`区分文件库存与JSON证据行。JSON摘要可能重复，不可把记录行数解释为独立实验数。若需按时间、状态或指标筛选，使用 [R4/R5指标子集](WEAVE_R4_R5_METRICS_20261209.csv) 并回到 source JSON 核验。
+[原始来源总账](WEAVE_RESEARCH_REGISTER_20261209.csv) 保留175,106行，其中60,906行为文件库存、114,200行为JSON source/pointer证据。`reported_metric`记录可能是同一report多层摘要/逐目标指标，不将其当独立评测点；machine coverage为6,541个JSON path、5420个含selected fields source、1121个无提取字段source；0 source-path mismatch、0 duplicate(source_json,json_pointer)。这说明来源路径coverage完整于该注册表的JSON inventory，并不等于每个历史研究实验/评测协议均已恢复。V35/R6等专题family、run refs、checkpoints与eval workpoints另看规范化索引，避免把raw行数当实验数。R4/R5候选筛选行要回到source JSON/报告理解重复层级。
 
-清理前原始 inventory 为60,972个文件、355,605,860,747 B；第一轮后扫描为60,947个文件、325,580,105,379 B。路径名Unicode规范化后，V19–V24的315个PNG前后数量和总字节一致，属于导出路径编码变化。第一轮删除34个checkpoint/resume、30,025,755,788 B；清理期间新增9个420 B标记文件，故该轮tree净减30,025,755,368 B。其后删除10个已结束R5终态resume、9,599,044,646 B，以及31个R6.1 smoke精确重复初始化权重、2,791,261,624 B。累计删除75个checkpoint/resume/重复初始化权重、42,416,062,058 B（约39.50 GiB）。按回执增量更新的最终runs账为60,906个文件、313,189,799,109 B logical；这是增量总账，不是最后一次完整远端重扫：
+清理前原始inventory 60,972个文件 / 355,605,860,747 B；第一批后重新扫描60,947 / 325,580,105,379 B。随后移除10个已结束的R5 scratch低优先级终态resume（9,599,044,646 B）和31个R6.1 smoke精确重复step0初始化文件（2,791,261,624 B）。连同首批34个R5/R4中间恢复点，累计删除75项逻辑体积42,416,062,058 B。第一批新增420 B的9个cleanup note仍在runs中，故初始与最终增量账相减为净少42,416,061,638 B。最终ledger为60,906文件 / 313,189,799,109 B，这是**按回执更新的增量账**，不是最后一次完整重扫；`df`净可用变化另记于历史progress报告。R5 scratch family因同时存在清理前、第一轮后两种清单和incremental deletion receipt而存在计数差异，不能做第二次机械扣减：
 
 - R5 seed42 all-SWD-off：6 个 P 与 8 个 E 臂的普通 `resume.pt` 与同一步 `*_final_resume.pt` 模型张量重复。仅比较 P `model/ema` 与 E `model/disc`；未比较 optimizer/RNG 或 E `ema_shadows`。保留 final resume、EMA/online、JSON、评分与图像。
 - R4.1：10 个已结束 P 臂的 step200/400 周期 resume 已被同臂 step500/600 `final_resume.pt` 取代。保留完整 final resume 状态、final/online/tail-SWA 权重、每臂四份 750 行评分、JSON、日志与报告。整体 R4 报告仍是 `PARTIAL_BLOCKED`。
 
-第一轮只覆盖34个有逐项验证的路径；第二批又按回执移除了10个已完成R5低优先级终态resume，并清除了31个旧R6.1完全重复smoke初始化权重；没有对 `runs/v35_final`、原始图像、raw 输出、metrics、report、缓存目录、DiT 或 ShanShui 运行目录做批量删除。R5其余模型/EMA轨迹、实验记录、图像、配置、日志、状态均保留；只冻结了四个完整resume作为复测代表。R4和其他旧实验中的唯一训练权重、数据缓存、结果输出没有批量清理；任何后续候选都须有同组评分、终态状态及SHA/替代关系证据。
+第一轮移除了34个逐项验证路径，之后移除10个已完成R5 scratch低优先级终态resume和31个旧R6.1完全重复smoke初始化权重；没有批删V35、图像、raw、metrics、report、cache、DiT或ShanShui运行目录。R5 scratch其余模型/EMA轨迹、实验记录、图像、配置、日志、状态均保留；只冻结了四个完整resume作为复测代表。R4和其他旧实验中的唯一训练权重、数据缓存、结果输出没有批量清理；任何后续候选都须有同组评分、终态状态及SHA/替代关系证据。
 
 建议阅读顺序：先看[实验总览](EXPERIMENT_OVERVIEW.md)，再看这份总账、[R4.1结果报告](../performance/protocol_comparison/r4_recipe_tuning_20261130/R4_RECIPE_TUNING_20261130.md)、[R5 scratch 分析](../performance/protocol_comparison/r5_scratch_search_20261201/R5_INTERIM_ANALYSIS.md)。checkpoint family 是大文件索引，不是删除名单；`checkpoint_cleanup_candidate_plan` 为清理前计划，已执行与未执行区分以最终 ledger 为准。
-- [首两批逐文件清理台账](WEAVE_CHECKPOINT_CLEANUP_LEDGER_20261209.csv)：34条R5同step及R4周期resume。其余40条R5终态resume/R6.1 smoke路径见相邻机器回执。
+- [首两轮逐文件清理台账](WEAVE_CHECKPOINT_CLEANUP_LEDGER_20261209.csv)：34条R5同step及R4周期resume；其余40条有独立批次回执。
 
 ## R5 终态 resume 精简
 
@@ -42,3 +42,15 @@
 - 清理范围限于 `runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42/arms/smoke_*/**/*_step0.pt`。31份待删文件逐一与保留副本SHA256、bytes相同；所有相关状态为`SMOKE`或`FAILED`，没有`RUNNING/STARTING/QUEUED` arm，且没有进程打开这些文件。
 - 四个重复组分别保留一份：P111初始化、两个E111初始化种子组、E000初始化，共删31份、释放2,791,261,624 B。正式P111 step0、完整resume、所有smoke输出权重/日志/status与各run目录均保留。
 - [逐文件R6.1去重回执](../../backups/retest_r5_20261209/older_r6_smoke_cleanup_receipt.json)记录删前SHA、bytes、保留副本和终态状态。
+
+
+## 清理范围附录
+
+- R5第二批删除receipt与R6.1旧smoke删除receipt保存在本机`backups/retest_r5_20261209/`并由清理进度页引用。四份保留R5完整resume本地副本和V35 payload属于已存在未跟踪备份；不加入Git，不重复传输。
+- R6.1 另一个正式P111 step0相同哈希smoke副本暂保留，因为正式arm历史`status.json`仍显示`RUNNING`；ShanShui两个4.35GB缓存同sha也因实际消费者不清而保留。不得由哈希相同推断可以删活动/冻结资产。
+
+
+## 旧资产清理补充账
+
+- 本轮未新增4090 checkpoint/数据集删除。历史累计75项42,416,062,058 B已在上文拆批记录。R6.1正式P111 step0及SMOKE共享同hash的一份副本仍被`status=RUNNING`冻结，不动。ShanShui两个4.35GB cache相同哈希但实际消费者未清，不动。
+- 新增唯一旧archive清理：清理前同SHA哈希`889a8daa56c1ba032748fa837df77a0b2b66d1823209c752b02059f907868faa`、每份2721 B，内容三处相同baseline feasibility template。保留`docs/archive/cleanup_20261118/docs/baseline/OmniStyle/README_REPRO.md`；删除无路径反向引用、nlink=1、非tracked的SMS和StyleSSP两份，共5442 B。逐项执行回执位于[docmap_archive.json](./_consolidation/docmap_archive.json)。此项小于许多候选；其余archive/外部/ignored/唯一记录未批量删除。

@@ -1,0 +1,1195 @@
+{
+  "topic": "decoder_vae_encoder_s10",
+  "sources": [
+    {
+      "path": "docs/decoder/README.md",
+      "pointer": null,
+      "lines": "all",
+      "commit": null,
+      "level": "canonical_summary"
+    },
+    {
+      "path": "docs/system/OVERALL_REPORT.md",
+      "pointer": null,
+      "lines": "177-187",
+      "commit": null,
+      "level": "canonical_summary"
+    },
+    {
+      "path": "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+      "pointer": null,
+      "lines": "118-133; 173-176; 196-201",
+      "commit": null,
+      "level": "implementation_contract"
+    },
+    {
+      "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+      "pointer": null,
+      "lines": "55-58; 100-116",
+      "commit": null,
+      "level": "reviewed_summary"
+    },
+    {
+      "path": "docs/reproduction/ASSET_MANIFEST.md",
+      "pointer": null,
+      "lines": "26-36",
+      "commit": null,
+      "level": "local_asset_manifest"
+    },
+    {
+      "path": "docs/archive/cleanup_20261118/docs/v6/S10_FINAL_REPORT.md",
+      "pointer": null,
+      "lines": "1-100; 254-265",
+      "commit": null,
+      "level": "historical_training_report"
+    },
+    {
+      "path": "docs/archive/cleanup_20261118/docs/v6/S10_SD0_ADAPT_REPORT.md",
+      "pointer": null,
+      "lines": "1-139",
+      "commit": null,
+      "level": "historical_compatibility_report"
+    },
+    {
+      "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/decoder_endpoint_ci.json",
+      "pointer": "/rows/*/paired_d2_minus_d0",
+      "lines": null,
+      "commit": null,
+      "level": "paired_summary_json"
+    },
+    {
+      "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/paper_results_r3.json",
+      "pointer": "/decoder_directional/data",
+      "lines": null,
+      "commit": null,
+      "level": "source_manifest_and_directional_results"
+    },
+    {
+      "path": "deliver/q2a_oracle_scores_baseline_protocol.json",
+      "pointer": "/new_decoders,/paired_bootstrap_vs_sdvae_cross600",
+      "lines": null,
+      "commit": null,
+      "level": "protocol_summary_json"
+    },
+    {
+      "path": "deliver/s10b_final_manifest.json",
+      "pointer": "/config,/requirements",
+      "lines": null,
+      "commit": null,
+      "level": "artifact_identity_manifest"
+    },
+    {
+      "path": "deliver/checkpoints/README_VAE_DECODERS.md",
+      "pointer": null,
+      "lines": "all",
+      "commit": null,
+      "level": "asset_pairing_warning"
+    },
+    {
+      "path": "tools/vae_suite/decoder_prune.py",
+      "pointer": null,
+      "lines": null,
+      "commit": null,
+      "level": "implementation"
+    },
+    {
+      "path": "deliver/checkpoints/s10b_standalone/decoder.py",
+      "pointer": null,
+      "lines": "all",
+      "commit": null,
+      "level": "standalone_loader_contract"
+    },
+    {
+      "path": "docs/archive/cleanup_20261118/docs/v6/S10_TRT_B8_SPEED.md",
+      "pointer": null,
+      "lines": "all",
+      "commit": null,
+      "level": "historical_3060_trt_profile"
+    },
+    {
+      "path": "docs/archive/cleanup_20261118/docs/v6/S10_FINAL_REPORT.md",
+      "pointer": null,
+      "lines": "38-43",
+      "commit": null,
+      "level": "historical_4090_bs1_profile"
+    },
+    {
+      "path": "docs/performance/data/3060_distillation_summary.json",
+      "pointer": "encoder_sensitivity_existing.json source 932854690bdd94cd8b200cc477897f3a7c695b328645d705768808bceb46abf3",
+      "lines": null,
+      "commit": null,
+      "level": "paired_summary_source"
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "S10_A0_decoder_prune_restore",
+      "question": "在A0冻结Encoder latent上缩小decoder后，真实图像恢复能否满足独立重建验收并改善decoder计算成本？",
+      "parent_control": "A0原始SD-VAE decoder；剪枝前Taylor-init是S10恢复训练起点。",
+      "change": "Taylor importance按mean Charbonnier RGB误差 + 0.5×三级RGB Haar HF误差的梯度敏感度选通道，widths_forward=[64,128,192,256]；PQC保留且随decoder训练。四段L1容量恢复、L1+LPIPS@512、扩展clean数据续训、低LR续训。无教师生成器蒸馏。",
+      "status": "trained_selected_production_decoder",
+      "runs": [
+        {
+          "run_id": "S10_Taylor_init",
+          "seed": null,
+          "updates": 0,
+          "data": "importance calibration used at most 16 examples from default helper despite 128-candidate pool; confirm actual historical invocation before reproducing",
+          "evidence": [
+            {
+              "path": "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+              "pointer": null,
+              "lines": "131-133",
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        },
+        {
+          "run_id": "S10_P1_L1_capacity_restore",
+          "seed": null,
+          "updates": 1000,
+          "budget_updates": 1200,
+          "data": "early 13k cache; contains 2640 leaked samples per historical audit",
+          "optimizer_state": "not fully mapped here",
+          "evidence": [
+            {
+              "path": "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+              "pointer": null,
+              "lines": "137-156",
+              "commit": null,
+              "level": "primary"
+            },
+            {
+              "path": "docs/archive/cleanup_20261118/docs/v6/S10_FINAL_REPORT.md",
+              "pointer": null,
+              "lines": "58-65",
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        },
+        {
+          "run_id": "S10_P0_L1_LPIPS512",
+          "seed": null,
+          "updates": 600,
+          "budget_updates": 600,
+          "data": "early 13k cache",
+          "loss": "L1 + 0.5×LPIPS at 512px",
+          "evidence": [
+            {
+              "path": "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+              "pointer": null,
+              "lines": "137-156",
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        },
+        {
+          "run_id": "S10_P2_L1_LPIPS512_clean",
+          "seed": null,
+          "updates": 1400,
+          "budget_updates": 8000,
+          "peak_lr": 3e-05,
+          "data": "78,661 clean training pool; holdout pool size 2048, online selection evaluated default n=200",
+          "loss": "L1 + 0.5×LPIPS at 512px",
+          "evidence": [
+            {
+              "path": "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+              "pointer": null,
+              "lines": "137-156",
+              "commit": null,
+              "level": "primary"
+            },
+            {
+              "path": "docs/archive/cleanup_20261118/docs/v6/S10_FINAL_REPORT.md",
+              "pointer": null,
+              "lines": "27-35; 60-70",
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        },
+        {
+          "run_id": "S10_P3_low_lr_continuation",
+          "seed": null,
+          "updates": 400,
+          "budget_updates": 1200,
+          "peak_lr": 1e-05,
+          "parent": "P2 online selected state",
+          "optimizer_restart": "historical final workflow restarts AdamW; not a natural continuous P2 optimizer trajectory",
+          "loss": "L1 + 0.5×LPIPS at 512px",
+          "selected_checkpoint": "s10_p5_lowlr online checkpoint",
+          "evidence": [
+            {
+              "path": "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+              "pointer": null,
+              "lines": "137-156",
+              "commit": null,
+              "level": "primary"
+            },
+            {
+              "path": "docs/archive/cleanup_20261118/docs/v6/S10_FINAL_REPORT.md",
+              "pointer": null,
+              "lines": "27-35",
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        }
+      ],
+      "checkpoints": [
+        {
+          "checkpoint_id": "S10_s10_p5_lowlr",
+          "path": "deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt",
+          "bytes": 42682134,
+          "sha256": "ac0bf25007d28b2234aa6afcfeab3dd35242f5aef69f9ed49194a9a2ba83a58d",
+          "params_body": 10657923,
+          "params_pqc": 20,
+          "params_total": 10657943,
+          "weights": "online selected; training EMA beta .999 existed but final holdout selector used online, not EMA",
+          "status": "production_selected",
+          "evidence": [
+            {
+              "path": "docs/reproduction/ASSET_MANIFEST.md",
+              "pointer": null,
+              "lines": "26-36",
+              "commit": null,
+              "level": "primary"
+            },
+            {
+              "path": "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+              "pointer": null,
+              "lines": "154-160",
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        }
+      ],
+      "eval_points": [
+        {
+          "eval_id": "S10_reconstruction_test256",
+          "protocol": "A0 Encoder fixed; 512px; independent in_train=false test set",
+          "n": 256,
+          "seed": null,
+          "metrics": {
+            "A0": {
+              "l1": 0.06456,
+              "psnr": 27.21,
+              "ssim": 0.766,
+              "lpips512": 0.0784,
+              "csd_keep": 0.9155,
+              "hf_corr_l0": 0.4504
+            },
+            "S10": {
+              "l1": 0.06727,
+              "psnr": 26.83,
+              "ssim": 0.7564,
+              "lpips512": 0.0926,
+              "csd_keep": 0.8535,
+              "hf_corr_l0": 0.4279
+            }
+          },
+          "interpretation": "2/3 predeclared goals passed; CSD Keep missed .90. Distinguish independent 256 test from 2048 selection pool.",
+          "evidence": [
+            {
+              "path": "docs/archive/cleanup_20261118/docs/v6/S10_FINAL_REPORT.md",
+              "pointer": null,
+              "lines": "8-23",
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        },
+        {
+          "eval_id": "S10_holdout_recovery_stages",
+          "protocol": "historical 2048 holdout pool; per-check online selection default sample n=200",
+          "n": 200,
+          "population_pool": 2048,
+          "metrics": {
+            "P2": {
+              "updates": 1400,
+              "l1": 0.06859,
+              "lpips512": 0.0862,
+              "csd_keep": 0.871
+            },
+            "P3": {
+              "updates": 400,
+              "l1": 0.06829,
+              "lpips512": 0.0851,
+              "csd_keep": 0.8713
+            }
+          },
+          "interpretation": "L1 improved, LPIPS largely recovered; CSD platform similar. Do not claim full 2048 scored per checkpoint unless specific eval artifact says so.",
+          "evidence": [
+            {
+              "path": "docs/archive/cleanup_20261118/docs/v6/S10_FINAL_REPORT.md",
+              "pointer": null,
+              "lines": "27-35; 60-70",
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        },
+        {
+          "eval_id": "S10_decoder_bs1_512_speed",
+          "protocol": "historical decoder-only batch1 512px; hardware detail not captured in cited report chunk; do not merge with 4090 P2 or 3060 TRT results",
+          "n": null,
+          "metrics": {
+            "A0_forward_ms": 44.61,
+            "S10_forward_ms": 15.57,
+            "speedup": 2.86,
+            "A0_forward_plus_input_grad_ms": 120.51,
+            "S10_forward_plus_input_grad_ms": 39.9,
+            "speedup_with_input_grad": 3.02,
+            "A0_peak_gb_forward_then_grad": [
+              11.29,
+              6.7
+            ],
+            "S10_peak_gb_forward_then_grad": [
+              6.36,
+              4.13
+            ]
+          },
+          "evidence": [
+            {
+              "path": "docs/archive/cleanup_20261118/docs/v6/S10_FINAL_REPORT.md",
+              "pointer": null,
+              "lines": "38-43",
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        },
+        {
+          "eval_id": "S10_gradient_proxy_alignment",
+          "protocol": "historical A0/S10 image loss gradient proxy, not a decoder-only quality protocol",
+          "n": null,
+          "metrics": {
+            "cosine_gradient_A0_S10": 0.1946,
+            "gradient_norm_A0": 0.003575,
+            "gradient_norm_S10": 0.002431
+          },
+          "interpretation": "Low alignment only supports caution as frozen image-gradient proxy; does not show that trained generator gradients through S10 are wrong.",
+          "evidence": [
+            {
+              "path": "docs/archive/cleanup_20261118/docs/v6/S10_FINAL_REPORT.md",
+              "pointer": null,
+              "lines": "45-52",
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        }
+      ],
+      "conclusions": [
+        {
+          "text": "S10 reduced decoder parameters 49.49M→10.657943M total (78.5%); standalone/module-only P2 4090 decoder time 74.84→21.82ms/img (3.43×).",
+          "scope": "different isolated timing scope from E/P full pipeline and 3060 TRT; do not combine.",
+          "adoption": "Production decoder under A0 encoder; fixed-latent and generation evidence below supports use in system."
+        },
+        {
+          "text": "Restoration training is data-anchored L1 + 0.5×LPIPS (512px), not generator-response distillation. The earlier train cache included 2640 leaked eval-split samples; final production decoder inherits this training ancestry despite later clean-pool finetuning.",
+          "scope": "disclose training ancestry; independent 256 test reported separately."
+        },
+        {
+          "text": "S10 is not an A0 gradient proxy for arbitrary image-domain objectives; cosine was .1946 on reported input/loss.",
+          "scope": "not applicable to WEAVE generator training where decoder forms the forward objective; no universal Jacobian claim."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/archive/cleanup_20261118/docs/v6/S10_FINAL_REPORT.md",
+          "pointer": null,
+          "lines": "all",
+          "commit": null,
+          "level": "primary"
+        },
+        {
+          "path": "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+          "pointer": null,
+          "lines": "128-167",
+          "commit": null,
+          "level": "primary"
+        },
+        {
+          "path": "docs/decoder/README.md",
+          "pointer": null,
+          "lines": "all",
+          "commit": null,
+          "level": "primary"
+        }
+      ],
+      "gaps": [
+        "Per-run S10 config and exact seed are not recovered in current targeted evidence; leave unknown.",
+        "Historical 01_S10_TRAINING_FULL.md and standalone 10_S10B_FINAL.md referenced by later docs were not found at those paths; legacy S10B duplicate stub is not original evidence.",
+        "No common-profile measured latency row identifying GPU for bs1 2.86× excerpt yet."
+      ]
+    },
+    {
+      "experiment_id": "P2_fixed_latent_decoder_swap",
+      "question": "在固定相同已编辑latent时，仅换A0/SDVAE decoder、WikiArt-FT decoder、S10 decoder，输出和闭集判别改变多少？",
+      "parent_control": "P2 fixed-latent group; encoded/generator latent held fixed across D0/D1/D2.",
+      "change": "D0→D1→D2 decoder substitution; group separately identified from later P9b group. Do not merge table values or add effects.",
+      "status": "completed_fixed_latent_control",
+      "runs": [
+        {
+          "run_id": "P2_decoder_fixed_latent",
+          "seed": null,
+          "trained_models": "S10 trained separately as above; D0 is original 49.49M SD-VAE; D1 is a different WikiArt fine-tuned decoder.",
+          "evidence": [
+            {
+              "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+              "pointer": null,
+              "lines": "55-58",
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        }
+      ],
+      "checkpoints": [
+        {
+          "checkpoint_id": "P2_D0_sdvae",
+          "status": "baseline_decoder",
+          "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md#P2"
+        },
+        {
+          "checkpoint_id": "P2_D1_wikiart_ft",
+          "status": "decoder_candidate",
+          "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md#P2"
+        },
+        {
+          "checkpoint_id": "P2_D2_S10",
+          "status": "same_as_s10_p5_lowlr",
+          "path": "deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt",
+          "canonical_checkpoint_id": "S10_s10_p5_lowlr",
+          "alias_relationship": "same bytes/SHA as the production S10 package with PQC; alias not a new checkpoint"
+        }
+      ],
+      "eval_points": [
+        {
+          "eval_id": "P2_E_s100_decoder_swap",
+          "protocol": "fixed-latent P2 decoder-only evaluation; older cohort, N/task raw pointer not recovered here; separate from P9b",
+          "n": null,
+          "metrics_top1_pct": {
+            "D0": 46.0,
+            "D1": 51.17,
+            "D2": 55.83
+          },
+          "difference_D2_minus_D0_pp": 9.83,
+          "evidence": [
+            {
+              "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+              "pointer": null,
+              "lines": "55-58",
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        },
+        {
+          "eval_id": "P2_P_s085_decoder_swap",
+          "protocol": "same P2 fixed-latent group",
+          "n": null,
+          "metrics_top1_pct": {
+            "D0": 49.17,
+            "D1": 51.5,
+            "D2": 54.83
+          },
+          "difference_D2_minus_D0_pp": 5.66,
+          "evidence": [
+            {
+              "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+              "pointer": null,
+              "lines": "55-58",
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        },
+        {
+          "eval_id": "P2_P_s150_decoder_swap",
+          "protocol": "same P2 fixed-latent group",
+          "n": null,
+          "metrics_top1_pct": {
+            "D0": 82.0,
+            "D1": 79.5,
+            "D2": 92.0
+          },
+          "difference_D2_minus_D0_pp": 10.0,
+          "evidence": [
+            {
+              "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+              "pointer": null,
+              "lines": "55-58",
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        },
+        {
+          "eval_id": "P2_decoder_only_timing",
+          "protocol": "4090 decoder module only; timing measured at batch/profile not reconciled with full system B16 profile",
+          "hardware": "RTX 4090 per report context",
+          "metrics": {
+            "D0_ms_per_img": 74.84,
+            "D2_ms_per_img": 21.82,
+            "speedup": 3.43
+          },
+          "evidence": [
+            {
+              "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+              "pointer": null,
+              "lines": "55-58",
+              "commit": null,
+              "level": "primary"
+            },
+            {
+              "path": "docs/decoder/README.md",
+              "pointer": null,
+              "lines": "38-42",
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        }
+      ],
+      "conclusions": [
+        {
+          "text": "Same-latent decoder replacement raised target-class Top-1 at these three sampled P2 points; no unreported C/S/LPIPS or CI should be inferred from this summary.",
+          "scope": "fixed latent prevents generator differences from explaining the comparison, but result identifies the whole S10 decoder package, not Taylor pruning alone."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+          "pointer": null,
+          "lines": "55-58",
+          "commit": null,
+          "level": "primary"
+        }
+      ],
+      "gaps": [
+        "Find canonical raw P2 decoder eval summary source and exact N/seed/task IDs in original ledger/source inventory; leave unknown if absent."
+      ]
+    },
+    {
+      "experiment_id": "P9b_P8_latent_decoder_swap",
+      "question": "在最终P8 checkpoint生成的统一正确/错误latent与Cross600任务上，decoder-only swap是否改变目标判别和内容指标？",
+      "parent_control": "P8 frozen latent; D0 original SD-VAE, D1 WikiArt-FT decoder, D2 S10B. Same source/target requests and latent are paired across decoders.",
+      "change": "Only decoder is exchanged for the P9b comparison. P8 production main-table results are a distinct evaluation, not overwritten by P9b.",
+      "status": "completed_fixed_latent_summary_and_task_rows_recovered_then_raw_task_rows_not_currently_in_checkout",
+      "runs": [
+        {
+          "run_id": "P9b_P8_latent_decoder_directional",
+          "seed": null,
+          "raw_task_run_ids": "listed by measured output directories; training seed is inherited from frozen P8 weights and not specified by the decoder bootstrap",
+          "evidence": [
+            {
+              "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/paper_results_r3.json",
+              "pointer": "/decoder_directional/data",
+              "lines": null,
+              "commit": null,
+              "level": "primary"
+            },
+            {
+              "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/decoder_endpoint_ci.json",
+              "pointer": "/rows",
+              "lines": null,
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        }
+      ],
+      "checkpoints": [
+        {
+          "checkpoint_id": "P9b_D0",
+          "decoder": "original 49.49M SD-VAE decoder",
+          "status": "fixed-latent control"
+        },
+        {
+          "checkpoint_id": "P9b_D1",
+          "decoder": "WikiArt-finetuned 49.49M decoder",
+          "status": "fixed-latent comparison"
+        },
+        {
+          "checkpoint_id": "P9b_D2",
+          "decoder": "S10B/S10 p5 low LR",
+          "status": "production-selected decoder",
+          "bytes": 42682134,
+          "sha256": "ac0bf25007d28b2234aa6afcfeab3dd35242f5aef69f9ed49194a9a2ba83a58d",
+          "canonical_checkpoint_id": "S10_s10_p5_lowlr",
+          "alias_relationship": "same bytes/SHA as the production S10 package with PQC; alias not a new checkpoint"
+        }
+      ],
+      "eval_points": [
+        {
+          "eval_id": "P9b_E_A3_l090",
+          "protocol": "P9b fixed P8 latent; test750 Cross600 paired; same150 not in decoder CI table; paired bootstrap 2000 draws/150 source clusters, seed20261129",
+          "n_cross": 600,
+          "metrics_top1_pct": {
+            "D0": 48.17,
+            "D1": 50.67,
+            "D2": 57.33
+          },
+          "D2_minus_D0_pp": 9.17,
+          "ci95_pp": [
+            6.5,
+            11.83
+          ],
+          "evidence": [
+            {
+              "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/decoder_endpoint_ci.json",
+              "pointer": "/rows[working_point=p8_l090,*]",
+              "lines": null,
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        },
+        {
+          "eval_id": "P9b_P_s085",
+          "protocol": "same as above",
+          "n_cross": 600,
+          "metrics_top1_pct": {
+            "D0": 50.5,
+            "D1": 53.67,
+            "D2": 57.83
+          },
+          "D2_minus_D0_pp": 7.33,
+          "ci95_pp": [
+            4.67,
+            10.17
+          ],
+          "dino_c_delta": -0.01477,
+          "dino_c_ci95": [
+            -0.01891,
+            -0.01078
+          ],
+          "dino_s_delta": 0.00786,
+          "dino_s_ci95": [
+            0.00523,
+            0.01061
+          ],
+          "lpips_delta": -0.00252,
+          "lpips_ci95": [
+            -0.00388,
+            -0.00119
+          ],
+          "evidence": [
+            {
+              "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/decoder_endpoint_ci.json",
+              "pointer": "/rows[working_point=p8_s085,decoder=D2_s10b]",
+              "lines": null,
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        },
+        {
+          "eval_id": "P9b_P_s100",
+          "protocol": "same as above; P8 main table separately reports 69.67%, P9b decoder-only point reports 70.17%, a .50pp discrepancy retained by run identity",
+          "n_cross": 600,
+          "metrics_top1_pct": {
+            "D0": 58.0,
+            "D1": 63.5,
+            "D2": 70.17
+          },
+          "D2_minus_D0_pp": 12.17,
+          "ci95_pp": [
+            9.33,
+            15.17
+          ],
+          "dino_c_delta": -0.01123,
+          "dino_c_ci95": [
+            -0.01515,
+            -0.00734
+          ],
+          "dino_s_delta": 0.00332,
+          "dino_s_ci95": [
+            0.00028,
+            0.0065
+          ],
+          "lpips_delta": -0.00149,
+          "lpips_ci95": [
+            -0.00268,
+            -0.00031
+          ],
+          "evidence": [
+            {
+              "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/decoder_endpoint_ci.json",
+              "pointer": "/rows[working_point=p8_s100,decoder=D2_s10b]",
+              "lines": null,
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        },
+        {
+          "eval_id": "P9b_P_s150",
+          "protocol": "same as above; CI DINO-S crosses zero",
+          "n_cross": 600,
+          "metrics_top1_pct": {
+            "D0": 82.83,
+            "D1": 80.33,
+            "D2": 91.17
+          },
+          "D2_minus_D0_pp": 8.33,
+          "ci95_pp": [
+            6.0,
+            10.83
+          ],
+          "dino_c_delta": 0.00749,
+          "dino_c_ci95": [
+            0.00451,
+            0.01051
+          ],
+          "dino_s_delta": 0.00165,
+          "dino_s_ci95": [
+            -0.00147,
+            0.00485
+          ],
+          "lpips_delta": 0.00125,
+          "lpips_ci95": [
+            0.0002,
+            0.00225
+          ],
+          "evidence": [
+            {
+              "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/decoder_endpoint_ci.json",
+              "pointer": "/rows[working_point=p8_s150,decoder=D2_s10b]",
+              "lines": null,
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        }
+      ],
+      "conclusions": [
+        {
+          "text": "For matched P8 latents, S10B increased Cross600 target Top-1 against D0 at s=.85/1.00/1.50 by +7.33/+12.17/+8.33pp, and increases have positive source-cluster CIs. DINO-C falls at .85/.100 but rises at 1.50; LPIPS differences are small and metric-dependent.",
+          "scope": "supports an output response of this decoder package on sampled fixed latents, not Taylor-pruning-only causality, not universal quality dominance, and not local Jacobian/derivative claims."
+        },
+        {
+          "text": "At s=1.00, same requested-target score for wrong-target P8 latent follow is 56.50% D0 vs 71.17% S10B, while correct-run target prediction false positive is 1.33% vs 1.50%; this argues the response is not merely fixed-class bias.",
+          "scope": "separate counterfactual target-follow metric; not the same as (correct score − wrong score) finite difference."
+        },
+        {
+          "text": "Do not infer source-style information is literally high-frequency energy. Haar-HH measurements are associated output-spectrum observations, not an isolated spectral-channel intervention."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/decoder_endpoint_ci.json",
+          "pointer": "/rows",
+          "lines": null,
+          "commit": null,
+          "level": "primary"
+        },
+        {
+          "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/decoder_endpoint_ci.json",
+          "pointer": "/protocol",
+          "lines": null,
+          "commit": null,
+          "level": "primary"
+        },
+        {
+          "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/paper_results_r3.json",
+          "pointer": "/decoder_directional/data/inputs",
+          "lines": null,
+          "commit": null,
+          "level": "primary"
+        },
+        {
+          "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/paper_results_r3.json",
+          "pointer": "/decoder_directional/data/contrasts",
+          "lines": null,
+          "commit": null,
+          "level": "primary"
+        }
+      ],
+      "gaps": [
+        "P9b raw task-level eval.json files referenced from canonical run outputs are not present at those paths in current source tree; source manifest embeds their path and pre-deletion SHA, and current published evidence file contains paired summary. Do not recreate raw rows.",
+        "paired summary file states raw task rows absent; exact source-cluster bootstrap can be cited but not re-run from this checkout."
+      ]
+    },
+    {
+      "experiment_id": "Q2A_Oracle1_decoder_protocol_v1",
+      "question": "在独立历史Q2A+Oracle1 paper_rgb_v1协议下，同一生成任务用不同VAE decoder有何跨任务质量变化？",
+      "parent_control": "A0/old S10 vs standard SDVAE D baseline under same Cross600 outputs/protocol; not P9b same-latent group.",
+      "change": "decoder comparison among sdvae, old_s10, C0, C1; C0/C1 are distinct training runs, not S10B alias.",
+      "status": "completed_protocol_separate_from_P9b",
+      "runs": [
+        {
+          "run_id": "Q2A_Oracle1_decoder_evaluation",
+          "seed": null,
+          "training_decoder_runs": "old_s10 s10_p5_lowlr; C0/C1 distinct SD0 decoder training/response runs",
+          "evidence": [
+            {
+              "path": "deliver/q2a_oracle_scores_baseline_protocol.json",
+              "pointer": "/protocol,/new_decoders,/paired_bootstrap_vs_sdvae_cross600",
+              "lines": null,
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        }
+      ],
+      "eval_points": [
+        {
+          "eval_id": "Q2A_Oracle1_decoder_Cross600",
+          "protocol": "paper_rgb_v1, Cross600; different from P8/P9b latent protocol; 32-method leaderboard; same corresponding task outputs paired",
+          "n_cross": 600,
+          "metrics": {
+            "D0_sdvae": {
+              "CSD_top1": 0.345,
+              "style_affinity": 0.55478,
+              "dino_c": 0.73617,
+              "dino_s": 0.42815,
+              "lpips": 0.51485
+            },
+            "old_S10": {
+              "CSD_top1": 0.37667,
+              "style_affinity": 0.56159,
+              "dino_c": 0.73362,
+              "dino_s": 0.44035,
+              "lpips": 0.50342
+            },
+            "C0": {
+              "CSD_top1": 0.36833,
+              "style_affinity": 0.55747,
+              "lpips": 0.50225
+            },
+            "C1": {
+              "CSD_top1": 0.36,
+              "style_affinity": 0.55765,
+              "lpips": 0.50152
+            }
+          },
+          "old_S10_minus_D0": {
+            "CSD_top1_pp": 3.167,
+            "style_affinity": 0.00681,
+            "dino_s": 0.01219,
+            "lpips": -0.01143,
+            "dino_c": -0.00255
+          },
+          "paired_ci": {
+            "CSD_top1_pp": [
+              0.667,
+              5.833
+            ],
+            "style_affinity": [
+              0.00508,
+              0.00846
+            ],
+            "dino_s": [
+              0.0096,
+              0.01496
+            ],
+            "lpips": [
+              -0.01389,
+              -0.00901
+            ],
+            "dino_c": [
+              -0.00616,
+              0.00095
+            ]
+          },
+          "evidence": [
+            {
+              "path": "deliver/q2a_oracle_scores_baseline_protocol.json",
+              "pointer": "/new_decoders,/paired_bootstrap_vs_sdvae_cross600",
+              "lines": null,
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        }
+      ],
+      "conclusions": [
+        {
+          "text": "The old S10 decoder output had higher CSD Top-1, affinity, DINO-S and lower LPIPS than SD-VAE on this protocol; DINO-C difference CI crosses zero. C0/C1 had lower CSD Top-1 and affinity than old S10 despite slightly lower LPIPS.",
+          "scope": "Separate leaderboard evaluation; not same-latent controlled P9b and not to be pooled with Cross600 P9b points."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "deliver/q2a_oracle_scores_baseline_protocol.json",
+          "pointer": "/protocol,/metric_definitions,/new_decoders,/paired_bootstrap_vs_sdvae_cross600",
+          "lines": null,
+          "commit": null,
+          "level": "primary"
+        }
+      ],
+      "gaps": [
+        "Metadata does not report task IDs, random seed, decoder latency or generation timing; do not infer from P9b or separate speed records.",
+        "C0/C1 exact artifact-specific run IDs are absent from this score file."
+      ]
+    },
+    {
+      "experiment_id": "S10B_SD0_encoder_compatibility",
+      "question": "Can old A0-trained S10 consume SD0 encoder latents without retraining, calibration, or adapter?",
+      "parent_control": "Old S10 s10_p5_lowlr plus its training A0 encoding pipeline (Q2A A reference is non-single-variable).",
+      "change": "Swap feeding encoder to stock SD0 and apply the A0 PQC bundled with S10 exactly once. S10 weights unchanged; standalone package makes decoder+PQC self-contained.",
+      "status": "completed_verified_identity_and_downstream_protocol_scores",
+      "runs": [
+        {
+          "run_id": "S10B_identity_export",
+          "training_run": "none; package/export only",
+          "seed": null,
+          "identity_check": "state_dict and PQC hashes match S10; independent load max abs diff 0 including real latent",
+          "evidence": [
+            {
+              "path": "deliver/s10b_final_manifest.json",
+              "pointer": "/requirements,/config",
+              "lines": null,
+              "commit": null,
+              "level": "primary"
+            },
+            {
+              "path": "deliver/checkpoints/s10b_standalone/config.json",
+              "pointer": "/*",
+              "lines": null,
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        }
+      ],
+      "checkpoints": [
+        {
+          "checkpoint_id": "S10B_same_state_as_S10",
+          "status": "packaged_inference_model_no_retraining",
+          "params_total": 10657943,
+          "weights_sha256": {
+            "origin": "ac0bf25007d28b2234aa6afcfeab3dd35242f5aef69f9ed49194a9a2ba83a58d",
+            "body": "f8edda08f3b51a9f19ab18ac96b30a00359d5f50077b162294feacce1d03ad5f",
+            "pqc_weight": "684d5fc23767b72cc54c3d00e5aec65f5b666f06d3b69161c9e7625cc1cc221e",
+            "pqc_bias": "e82ce4c5192022fa80c40265d8635aa501747e2fe106c6a655598d701a7a5987"
+          }
+        }
+      ],
+      "eval_points": [
+        {
+          "eval_id": "SD0_S10_compat_reconstruction256",
+          "protocol": "historical reconstruction P0 independent 256, unscaled posterior mean; A0 reference comparison is not decoder-only since encoders differ",
+          "n": 256,
+          "metrics": "S10 trained in A0 latent: prior test L1 .06727, CSD keep .8535. SD0 direct old-S10 B approach reportedly recovers DINO-C=.96783 vs A0 reference .9695 under interface audit but different encoder.",
+          "evidence": [
+            {
+              "path": "docs/archive/cleanup_20261118/docs/v6/S10_SD0_ADAPT_REPORT.md",
+              "pointer": null,
+              "lines": "9-60",
+              "commit": null,
+              "level": "primary"
+            },
+            {
+              "path": "deliver/s10b_final_manifest.json",
+              "pointer": "/requirements",
+              "lines": null,
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        }
+      ],
+      "conclusions": [
+        {
+          "text": "S10B is not a new model; the standalone decoder+PQC are byte-hash/elementwise verified identical to old S10. Feeding SD0 latents without retraining or closed-form calibration was selected over C and D approaches.",
+          "scope": "PQC model and input convention must match; do not pair A0-trained S10 with C_edit encoder decoder or claim encoder comparison isolates decoder."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "deliver/s10b_final_manifest.json",
+          "pointer": "/requirements",
+          "lines": null,
+          "commit": null,
+          "level": "primary"
+        },
+        {
+          "path": "docs/archive/cleanup_20261118/docs/v6/S10_SD0_ADAPT_REPORT.md",
+          "pointer": null,
+          "lines": "1-24; 100-139",
+          "commit": null,
+          "level": "primary"
+        },
+        {
+          "path": "deliver/checkpoints/s10b_standalone/config.json",
+          "pointer": "/*",
+          "lines": null,
+          "commit": null,
+          "level": "primary"
+        }
+      ],
+      "gaps": [
+        "S10B compatibility did not alter S10 state. Its standalone loader is decoder-only; full RGB→RGB still requires an encoder."
+      ]
+    },
+    {
+      "experiment_id": "SD0_C0_C1_response_reconstruction",
+      "question": "Can a different SD0 decoder trained for reconstruction or S10 output response improve over direct old-S10 compatibility?",
+      "parent_control": "Direct old S10 B compatibility; stock SD0 decoder D; separate C0 and C1 experimental outputs.",
+      "change": "C0 Haar restoration and C1 S10-response distillation are separate decoder weights. Their reconstruction LPIPS was better, but downstream closed-set leaderboard scores were not better than old S10.",
+      "status": "completed_negative_for_replacement",
+      "runs": [
+        {
+          "run_id": "SD0_C0_Haar_restore",
+          "updates": null,
+          "seed": null,
+          "checkpoint_id": "C0",
+          "evidence": [
+            {
+              "path": "deliver/q2a_oracle_scores_baseline_protocol.json",
+              "pointer": "/new_decoders/c0",
+              "lines": null,
+              "commit": null,
+              "level": "primary"
+            },
+            {
+              "path": "docs/archive/cleanup_20261118/docs/v6/S10_SD0_ADAPT_REPORT.md",
+              "pointer": null,
+              "lines": "102-112",
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        },
+        {
+          "run_id": "SD0_C1_response_distill",
+          "updates": null,
+          "seed": null,
+          "checkpoint_id": "C1",
+          "evidence": [
+            {
+              "path": "deliver/q2a_oracle_scores_baseline_protocol.json",
+              "pointer": "/new_decoders/c1",
+              "lines": null,
+              "commit": null,
+              "level": "primary"
+            },
+            {
+              "path": "docs/archive/cleanup_20261118/docs/v6/S10_SD0_ADAPT_REPORT.md",
+              "pointer": null,
+              "lines": "102-112",
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        }
+      ],
+      "checkpoints": [
+        {
+          "checkpoint_id": "C0_SD0_S10_Haar",
+          "status": "candidate_not_selected",
+          "training_params": 10657923
+        },
+        {
+          "checkpoint_id": "C1_SD0_S10_response",
+          "status": "candidate_not_selected",
+          "training_params": 10657923
+        }
+      ],
+      "eval_points": [
+        {
+          "eval_id": "Q2A_decoder_C0_C1_comparison",
+          "protocol": "paper_rgb_v1 Cross600 leaderboard; same task contract as corresponding Q2A scores, not P9b fixed P8 latent",
+          "n_cross": 600,
+          "metrics": {
+            "old_S10_CSD_top1": 0.37667,
+            "C0_CSD_top1": 0.36833,
+            "C1_CSD_top1": 0.36,
+            "old_S10_style_affinity": 0.56159,
+            "C0_style_affinity": 0.55747,
+            "C1_style_affinity": 0.55765,
+            "old_S10_lpips": 0.50342,
+            "C0_lpips": 0.50225,
+            "C1_lpips": 0.50152,
+            "reconstruction_holdout_lpips_S10_C0_C1": [
+              0.0934,
+              0.08588,
+              0.08504
+            ]
+          },
+          "evidence": [
+            {
+              "path": "deliver/q2a_oracle_scores_baseline_protocol.json",
+              "pointer": "/new_decoders/old_s10,c0,c1",
+              "lines": null,
+              "commit": null,
+              "level": "primary"
+            },
+            {
+              "path": "docs/archive/cleanup_20261118/docs/v6/S10_SD0_ADAPT_REPORT.md",
+              "pointer": null,
+              "lines": "102-112",
+              "commit": null,
+              "level": "primary"
+            }
+          ]
+        }
+      ],
+      "conclusions": [
+        {
+          "text": "C0/C1 bettered the reported reconstruction LPIPS relative to old S10 in their distinct evaluation, but both had lower CSD Top-1/Style Affinity than old S10 on the Q2A Oracle leaderboard. Reconstruction metric and downstream decoder response must remain separate."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "deliver/q2a_oracle_scores_baseline_protocol.json",
+          "pointer": "/new_decoders",
+          "lines": null,
+          "commit": null,
+          "level": "primary"
+        },
+        {
+          "path": "docs/archive/cleanup_20261118/docs/v6/S10_SD0_ADAPT_REPORT.md",
+          "pointer": null,
+          "lines": "102-112",
+          "commit": null,
+          "level": "primary"
+        }
+      ],
+      "gaps": [
+        "Exact C0/C1 update counts, seeds and per-run hashes are not in the cited summary JSON; must not infer/guess."
+      ]
+    }
+  ],
+  "coverage": {
+    "main_questions": [
+      "A0 vs S10 reconstruction/cost",
+      "S10 training data/loss lineage",
+      "P2 fixed-latent decoder response",
+      "P9b fixed-latent same-P8 response",
+      "Q2A Oracle decoder leaderboard under separate protocol",
+      "S10B exact identity/SD0 compatibility",
+      "C0/C1 reconstruction-vs-downstream tradeoff",
+      "runtime decoder latency"
+    ],
+    "limits": [
+      "No all-family encoder A0/A1/A2 details reconstructed: current targeted report is a dedup stub and detailed unique evidence source remains unresolved; must avoid claiming full VAE/encoder sensitivity lineage.",
+      "Historical exact seeds/config/SW code for S10 train runs unresolved in target reports; unknown stays null.",
+      "P2 exact N/seed/paired protocol unresolved; aggregate-only numeric data preserved as such.",
+      "P9b raw outputs referenced in manifests are not currently present in local source paths; current R3 artifact has paired summary and embedded SHA provenance.",
+      "Q2A distinct from P2/P9b; tasks/seeds not present in summary.",
+      "Decoder latency 4090 P2 module-only and historical batch1 profile differ in batch/hardware/profile; do not combine.",
+      "SD0 B reconstruction compares different encoders and is not a single-variable decoder test."
+    ]
+  },
+  "reproducibility": {
+    "production_decoder_path": "deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt",
+    "sha256": "ac0bf25007d28b2234aa6afcfeab3dd35242f5aef69f9ed49194a9a2ba83a58d",
+    "param_count_total_including_pqc": 10657943,
+    "repo_input": "A0 posterior mean × 0.18215; use src.utils.decode_s10 so it unscales once and applies embedded PQC once",
+    "standalone_input": "SD0 posterior mean unscaled; standalone wrapper applies embedded PQC once",
+    "A0_encoder_dependency": "Required for full RGB->RGB production path; not a decoder-only runtime weight dependency when a compatible latent is already present",
+    "s10b": "Identical model/package to S10, no new training; decoder+PQC self-contained"
+  },
+  "status_notes": [
+    "Preserve all provenance differences among S10/P2/P9b/Q2A/SD0 compatibility and C0/C1 runs.",
+    "No current remote or checkpoint mutation performed; frozen assets unchanged."
+  ]
+}

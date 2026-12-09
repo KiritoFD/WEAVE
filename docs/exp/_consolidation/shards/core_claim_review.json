@@ -1,0 +1,62 @@
+{
+  "topic": "core_claim_review",
+  "role": "independent_read_only_review_of_candidate_root_README_claims",
+  "status": "review_complete",
+  "sources": [
+    {"path":"docs/system/final/04_EVIDENCE_AND_TUNING.md","lines":"P1,P3,P4,P7,P8,P9a,P9b,P9e","level":"canonical_summary"},
+    {"path":"docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md","lines":"82-129,179,239","level":"audit_evidence_ledger"},
+    {"path":"docs/system/README.md","lines":"34-75","level":"measured_system_and_speed_summary"},
+    {"path":"docs/exp/_consolidation/shards/doublecore.json","pointer":"/experiments/V35-P1-FROZENP-STARTPOINT-2X2; /experiments/V35-P7-BIGLITTLE-SYSTEM-NECESSITY; /experiments/V35-P3-P4-POOLC-STIEFEL-FACTORIAL; /experiments/V35-P9-HIGHCONTENT-AND-SHARED-BACKBONE","level":"structured_reviewed_evidence"},
+    {"path":"docs/exp/_consolidation/shards/conditioning.json","pointer":"/experiments/V21_STIEFEL_POLAR_PROBE; /experiments/V32_CNX_GRAY_Q32_AND_K8_ASSET_BUILD","level":"structured_reviewed_evidence"},
+    {"path":"docs/exp/_consolidation/shards/decoder.json","pointer":"/experiments/P9b_P8_latent_decoder_swap","level":"structured_reviewed_evidence"},
+    {"path":"docs/exp/_consolidation/shards/efficiency.json","pointer":"/experiments/EFF_3060_FINALV2_COMPILE_PS_RGB_E2E; /experiments/EFF_3060_PYTORCH_OPTIMIZATION_CASCADE; /experiments/EFF_3060_FIXED_V35_STEP_COUNT; /experiments/EFF_3060_S10_TRT_DECODER_ONLY","level":"structured_reviewed_evidence"}
+  ],
+  "findings": [
+    {
+      "id":"CORE_DUAL_ASYMMETRIC_ROUTES",
+      "safe_claim":"The adopted closed-set system uses asymmetric routes: one E-Core call for high-content edits, or E draft → analytic A3 → P-Core flow redraw for stronger style change; both end with S10B.",
+      "strongest_quantitative_control":"Fixed P1 inference intervention at s=1.00, same 750 ordered tasks (Cross600+Same150), E draft vs source-chroma start: Cross CSD Top-1 66.17% vs 17.17% (+49.00pp; source-cluster CI +45.50 to +52.33pp), while DINO-C 0.5522 vs 0.7555 (-0.2033) and LPIPS .5744 vs .3837 (+.1907). Adding A3 to E draft yields +2.83pp Top-1 (CI +.67 to +5.00) and DINO-S +.0086, but does not erase the content/perceptual cost.",
+      "protocol":"V35 P1 frozen-P Test750; Cross600 is classifier-primary, Same150 control; same P checkpoint/schedule/noise/task IDs; inference-only, not a new training run.",
+      "caveats":["The large Top-1 effect changes content; do not call it matched-content dominance or add it to other stage effects.","P1 E checkpoint identity is inherited from P8 evidence but not persisted in every extracted row.","A3 is a smaller local correction to the E-draft startpoint, not a universal independent gain."],
+      "headline_rank":"1"
+    },
+    {
+      "id":"Q32_SELECTIVE_SECOND_ORDER_FILTER",
+      "safe_claim":"Stiefel Q32 suppresses the measured five-way Gram-style probe to chance on the specified ConvNeXt features, while measurable spatial/style information remains.",
+      "strongest_quantitative_control":"V32 train_4400/holdout_300 representation probe: raw gray ConvNeXt Gram 91.33%, Q32 Gram 20.67% vs 20% chance; Q32 spatial probe 76.33%.",
+      "protocol":"Representation probe only; not Test750 generation quality. V21 is a separate DINO-feature one-shot representation contract (92.33%→20.00%) and must not be pooled with V32.",
+      "caveats":["Do not claim all style information is removed.","P3 Stiefel vs whitening has seed confounding; P4 same-seed direction repeat supports selected strength effects but content costs remain.","P3 seed assignment includes Q0 reuse of C2; Q0 versus new-run arms is not a clean same-seed causal set."],
+      "headline_rank":"2"
+    },
+    {
+      "id":"S10B_FIXED_LATENT_DECODER_EFFECT",
+      "safe_claim":"Swapping in compact S10B on identical P8 latents changed decoder outputs and increased target-style classification at measured strengths, with metric-specific tradeoffs; the decoder is about 78.5% smaller than the 49.49M SD-VAE decoder.",
+      "strongest_quantitative_control":"P9b same latent, same tasks, Cross600 n=600, source-cluster paired comparison: CSD Top-1 delta at s=.85/1.00/1.50 is +7.33/+12.17/+8.33pp; at s=1.00 CI +9.33 to +15.17pp, DINO-C delta -.01123 (CI -.01515 to -.00734), DINO-S +.00332 (CI +.00028 to +.00650), LPIPS -.00149 (CI -.00268 to -.00031). Decoder-only P2 timing 74.843→21.820ms (3.43x), not end-to-end RGB speed.",
+      "protocol":"P9b fixed-latent same-P8 decoder swap, five-style Cross600, 150 source clusters/2000 bootstrap as report states; not the separate Q2A decoder leaderboard.",
+      "caveats":["Do not call this a new decoder training run or teacher distillation; S10B packages the same S10 weights.","Do not imply all quality axes improve; DINO-C falls at s=1.00.","3.43x is module timing, not RGB-to-RGB system latency; pruning is not isolated as the only causal mechanism."],
+      "headline_rank":"3"
+    },
+    {
+      "id":"DUAL_CORE_SPECIALIZATION_FRONTIER",
+      "safe_claim":"Matched-task P9e evidence supports the selected E/P specialized system over the tested Unified58M self-draft single-flow candidate at the measured comparison points; this does not prove all shared-backbone methods inferior.",
+      "strongest_quantitative_control":"At Test750 s=1 fixed point, same tasks, 150-source cluster paired comparison: E+P minus Unified58M has Top-1 +12.17pp (95% CI +8.83 to +15.67), DINO-C +.0827 and LPIPS -.0902, but DINO-S -.0185. Unified model is 58.04M vs E+P 55.67M active generative params.",
+      "protocol":"P9e same task suite Cross600; distinct from P1 startpoint intervention and P9a matched-C interpolation. Shared model uses self-draft and lacks E's specialized one-NFE training target.",
+      "caveats":["Not an equal-supervision test and not evidence against every shared multi-task backbone.","At s=1.5 the dual-core Top-1 is higher but Unified58M DINO-S can be higher; retain axis tradeoff.","Do not claim global strict Pareto dominance from this one fixed point."],
+      "headline_rank":"4"
+    },
+    {
+      "id":"MEASURED_RUNTIME_EFFICIENCY",
+      "safe_claim":"The current 3060 final_v2 compiled route has accepted warm resident RGB-to-RGB quality/speed points only for E λ=.75 and P s=.72; 4090 legacy numbers are historical loaded paths, not comparable cold-start claims.",
+      "strongest_quantitative_control":"RTX3060 final_v2 compile_ps warm B1: E λ=.75 P50 112.44ms/img vs reference 169.72ms (1.51x) and P s=.72 227.83ms vs 357.08ms (1.57x); both have full Test750 paired non-inferiority gates (150-source/2000 bootstrap). B4 per-image speedups 1.48x/1.54x.",
+      "protocol":"Different RTX3060 deployment release, warm resident RGB endpoints; compile/load excluded. Historical RTX4090 E B16=30.20ms, P8 RGB B16=69.82ms has synchronization caveat and not same release/timer boundary.",
+      "caveats":["If root README prioritizes 4090 evidence, describe historical E/P B16 numbers and caveat; don't combine with 3060 compiled speedup.","Do not extrapolate quality acceptance across untested strengths.","Decoder TRT 2.71x is decoder-only; 45.8ms total is spliced estimate, not measured end-to-end."],
+      "headline_rank":"5"
+    }
+  ],
+  "not_recommended_as_headline": [
+    {"claim":"Pool C universally adds a fixed independent gain","reason":"P3 Q0 and Q1-Q3 differ in seed provenance; P4 only repeats Stiefel vs whitening with a second shared seed; Pool C is multifactor and no broad universal delta."},
+    {"claim":"Q32 deletes all style","reason":"The spatial probe remains 76.33% and tested Gram statistic is only one representation channel."},
+    {"claim":"CLEAVE is strictly faster than StyleGallery by 435-1000x","reason":"The historical methods are not same-device/backend matched; their reported latency contracts differ."},
+    {"claim":"S10B causally improves every decoder-frequency/style dimension","reason":"Fixed latent swap supports an overall output effect and target Top-1; specific high-frequency causal mechanism is not isolated and DINO-C cost remains."}
+  ]
+}

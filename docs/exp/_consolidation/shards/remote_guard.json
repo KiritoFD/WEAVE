@@ -1,0 +1,297 @@
+{
+  "topic": "remote_guard",
+  "observed_utc": "2026-12-09T23:22:50.367516+08:00",
+  "hostname": "7a9405e8fb76",
+  "read_only": true,
+  "evidence_file": ".work/weave_consolidation/remote_guard.json",
+  "scope": "single lightweight SSH snapshot: mount df/findmnt, tmux session/panes, matching /proc command/cwd and open paths, GPU query and listening sockets; no tree scan, hash, weight content read, inference, restart or remote write",
+  "mounts": {
+    "workspace_df": "Filesystem         1B-blocks          Used        Avail Use% Mounted on\n/dev/nvme1n1p1 3779302944768 3261116166144 326132207616  91% /root/Workspace\noverlay        1888578551808 1729737236480  62831218688  97% /",
+    "workspace_findmnt": "/root/Workspace /dev/nvme1n1p1[/Test/Gpz] ext4   rw,relatime,stripe=32",
+    "root_df": "Filesystem         1B-blocks          Used        Avail Use% Mounted on\n/dev/nvme1n1p1 3779302944768 3261116166144 326132207616  91% /root/Workspace\noverlay        1888578551808 1729737236480  62831218688  97% /",
+    "root_findmnt": "/      overlay overlay"
+  },
+  "services": {
+    "tmux_sessions": "adapt4090_delivery_2_1796817379\nadapt4090_main_2_1796787745\nbeszel_agent_4090_1_1796826099\nbeszel_tunnel_1_1796825816\ncpolar_1_1794716258\ndit_s4_cf_1_1796650395\ndit_s4_serve_1_1796699768",
+    "tmux_panes": "adapt4090_delivery:0.0_2478105_bash_/root/Workspace/WEAVE_ADAPT_R5_0\nadapt4090_delivery:1.0_2484876_bash_/root/Workspace/WEAVE_ADAPT_R5_0\nadapt4090_main:1.0_2441204_bash_/root/Workspace/WEAVE_ADAPT_R5/runs/adapt_r5/ops_0\nadapt4090_main:3.0_2444374_bash_/root/Workspace/WEAVE_ADAPT_R5/runs/adapt_r5/ops_0\nbeszel_agent_4090:0.0_2607336_./beszel-agent_/root/beszel-agent_0\nbeszel_tunnel:0.0_2553299_sh_/root_0\ncpolar:0.0_1343885_bash_/root/Workspace/xy/DiT/bundlecheck/dist/inference_s5_0\ndit_s4_cf:0.0_2368906_bash_/root_0\ndit_s4_serve:0.0_2395247_bash_/root/Workspace/DiT_0",
+    "gpu": "GPU-479cbf27-7957-1ecf-37ed-b31fd8efa3ab, NVIDIA GeForce RTX 4090, 0 %, 2619 MiB, 24564 MiB",
+    "gpu_processes": "129240, [Not Found], 2596 MiB",
+    "listening_sockets": "State    Recv-Q    Send-Q        Local Address:Port        Peer Address:Port                                                                                    \nLISTEN   0         128               127.0.0.1:18090            0.0.0.0:*        users:((\"ssh\",pid=2553305,fd=4))                                               \nLISTEN   0         4096              127.0.0.1:20242            0.0.0.0:*        users:((\"cloudflared\",pid=2368908,fd=9))                                       \nLISTEN   0         4096              127.0.0.1:20241            0.0.0.0:*        users:((\"cloudflared\",pid=27135,fd=11))                                        \nLISTEN   0         128                 0.0.0.0:22               0.0.0.0:*        users:((\"sshd\",pid=1,fd=3))                                                    \nLISTEN   0         2048                0.0.0.0:7860             0.0.0.0:*        users:((\"python\",pid=2395249,fd=60))                                           \nLISTEN   0         4096              127.0.0.1:6060             0.0.0.0:*        users:((\"cpolar\",pid=1343892,fd=3))                                            \nLISTEN   0         4096              127.0.0.1:4040             0.0.0.0:*        users:((\"cpolar\",pid=1343892,fd=7))                                            \nLISTEN   0         128                    [::]:22                  [::]:*        users:((\"sshd\",pid=1,fd=4))",
+    "health": [
+      {
+        "url": "http://127.0.0.1:7860/config",
+        "method": "GET",
+        "status": 200,
+        "bytes_read": 34863,
+        "json_object": true,
+        "title": "书法生成 · 句幅",
+        "version": "6.31.0",
+        "generation_called": false
+      }
+    ],
+    "relevant_processes": [
+      {
+        "pid": 2395249,
+        "exe": "python",
+        "args": [
+          "/opt/conda/envs/cu121/bin/python",
+          "-u",
+          "tools/gradio_ui/app_s4.py",
+          "--ckpt",
+          "assets/flux-full/runs/S4_top8_flux_full_100k/checkpoints/0100000.pt,assets/flux-full/runs/S4_top8_flux_full_posttrain_1206_hz_qwen_area_matched_mix50/checkpoints/0115000.pt,assets/flux-full/runs/S4_top8_flux_full_posttrain_1205_std_envelope_pair/checkpoints/0110000.pt",
+          "--device",
+          "cuda",
+          "--no-gate",
+          "--port",
+          "7860"
+        ],
+        "cwd": "/root/Workspace/DiT",
+        "state": [
+          "State:\tS (sleeping)",
+          "PPid:\t2395247"
+        ],
+        "open_dependency_paths": [],
+        "open_dependency_paths_total": 0
+      },
+      {
+        "pid": 2441204,
+        "exe": "bash",
+        "args": [
+          "bash",
+          "/root/Workspace/WEAVE_ADAPT_R5/runs/adapt_r5/ops/retrieval.sh"
+        ],
+        "cwd": "/root/Workspace/WEAVE_ADAPT_R5/runs/adapt_r5/ops",
+        "state": [
+          "State:\tS (sleeping)",
+          "PPid:\t1342636"
+        ],
+        "open_dependency_paths": [
+          "/root/Workspace/WEAVE_ADAPT_R5/runs/adapt_r5/ops/retrieval.sh"
+        ],
+        "open_dependency_paths_total": 1
+      },
+      {
+        "pid": 2444374,
+        "exe": "bash",
+        "args": [
+          "bash",
+          "/root/Workspace/WEAVE_ADAPT_R5/runs/adapt_r5/ops/retrieve_p2a_e_controller.sh"
+        ],
+        "cwd": "/root/Workspace/WEAVE_ADAPT_R5/runs/adapt_r5/ops",
+        "state": [
+          "State:\tS (sleeping)",
+          "PPid:\t1342636"
+        ],
+        "open_dependency_paths": [
+          "/root/Workspace/WEAVE_ADAPT_R5/runs/adapt_r5/ops/retrieve_p2a_e_controller.log",
+          "/root/Workspace/WEAVE_ADAPT_R5/runs/adapt_r5/ops/retrieve_p2a_e_controller.sh"
+        ],
+        "open_dependency_paths_total": 2
+      }
+    ]
+  },
+  "protected_roots": [
+    "WEAVE_ADAPT_R5",
+    "WEAVE_ADAPT_P2A",
+    "ShanShui",
+    "runs/r5_scratch_search",
+    "runs/v35_final",
+    "backups",
+    "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42/arms/P111",
+    "DiT",
+    "xy/DiT"
+  ],
+  "protected_asset_metadata": [
+    {
+      "path": "/root/Workspace/WEAVE/runs/v32_nodino/ecore/ECore_NoDINO/ECore_NoDINO_final.pt",
+      "realpath": "/root/Workspace/WEAVE/runs/v32_nodino/ecore/ECore_NoDINO/ECore_NoDINO_final.pt",
+      "bytes": 44586942,
+      "device": 66309,
+      "inode": 51399920,
+      "nlink": 1,
+      "mtime_ns": 1795605851251201679,
+      "is_dir": false,
+      "is_symlink": false,
+      "content_read": false
+    },
+    {
+      "path": "/root/Workspace/WEAVE/runs/v34_frontier/stage_c/C2_44m_q32/C2_44m_q32_final.pt",
+      "realpath": "/root/Workspace/WEAVE/runs/v34_frontier/stage_c/C2_44m_q32/C2_44m_q32_final.pt",
+      "bytes": 178204478,
+      "device": 66309,
+      "inode": 51404285,
+      "nlink": 1,
+      "mtime_ns": 1795675612698268514,
+      "is_dir": false,
+      "is_symlink": false,
+      "content_read": false
+    },
+    {
+      "path": "/root/Workspace/WEAVE/runs/a0/a0_encoder_only.pt",
+      "realpath": "/root/Workspace/WEAVE/runs/a0/a0_encoder_only.pt",
+      "bytes": 136691814,
+      "device": 66309,
+      "inode": 50238692,
+      "nlink": 1,
+      "mtime_ns": 1795150029706638847,
+      "is_dir": false,
+      "is_symlink": false,
+      "content_read": false
+    },
+    {
+      "path": "/root/Workspace/WEAVE/deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt",
+      "realpath": "/root/Workspace/WEAVE/deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt",
+      "bytes": 42682134,
+      "device": 66309,
+      "inode": 49830943,
+      "nlink": 1,
+      "mtime_ns": 1794317190000000000,
+      "is_dir": false,
+      "is_symlink": false,
+      "content_read": false
+    },
+    {
+      "path": "/root/Workspace/WEAVE/runs/v18/cache/ccf_pool_cache.pt",
+      "realpath": "/root/Workspace/WEAVE/runs/v18/cache/ccf_pool_cache.pt",
+      "bytes": 1426688822,
+      "device": 66309,
+      "inode": 49831099,
+      "nlink": 1,
+      "mtime_ns": 1794936819884643538,
+      "is_dir": false,
+      "is_symlink": false,
+      "content_read": false
+    },
+    {
+      "path": "/root/Workspace/WEAVE/runs/v18/cache/test750_struct_cache.pt",
+      "realpath": "/root/Workspace/WEAVE/runs/v18/cache/test750_struct_cache.pt",
+      "bytes": 172033574,
+      "device": 66309,
+      "inode": 49831100,
+      "nlink": 1,
+      "mtime_ns": 1794936820097655266,
+      "is_dir": false,
+      "is_symlink": false,
+      "content_read": false
+    },
+    {
+      "path": "/root/Workspace/WEAVE/runs/v32_nodino/cache/cnx_stiefel_cache.pt",
+      "realpath": "/root/Workspace/WEAVE/runs/v32_nodino/cache/cnx_stiefel_cache.pt",
+      "bytes": 1101876204,
+      "device": 66309,
+      "inode": 51399911,
+      "nlink": 1,
+      "mtime_ns": 1795604072740932559,
+      "is_dir": false,
+      "is_symlink": false,
+      "content_read": false
+    },
+    {
+      "path": "/root/Workspace/WEAVE/runs/v32_nodino/cache/k8_cnx417_bank.pt",
+      "realpath": "/root/Workspace/WEAVE/runs/v32_nodino/cache/k8_cnx417_bank.pt",
+      "bytes": 5552862,
+      "device": 66309,
+      "inode": 51399912,
+      "nlink": 1,
+      "mtime_ns": 1795604073345962167,
+      "is_dir": false,
+      "is_symlink": false,
+      "content_read": false
+    },
+    {
+      "path": "/root/Workspace/WEAVE/runs/v32_nodino/cache/ecore_raw_stats_cnx417.pt",
+      "realpath": "/root/Workspace/WEAVE/runs/v32_nodino/cache/ecore_raw_stats_cnx417.pt",
+      "bytes": 9703,
+      "device": 66309,
+      "inode": 51399913,
+      "nlink": 1,
+      "mtime_ns": 1795604073347962265,
+      "is_dir": false,
+      "is_symlink": false,
+      "content_read": false
+    },
+    {
+      "path": "/root/Workspace/WEAVE/runs/v28_unified/pools/pool_V22_clean.pt",
+      "realpath": "/root/Workspace/WEAVE/runs/v28_unified/pools/pool_V22_clean.pt",
+      "bytes": 491649830,
+      "device": 66309,
+      "inode": 51388804,
+      "nlink": 1,
+      "mtime_ns": 1795487825878247401,
+      "is_dir": false,
+      "is_symlink": false,
+      "content_read": false
+    },
+    {
+      "path": "/root/Workspace/WEAVE/runs/v28_unified/pools/pool_C.pt",
+      "realpath": "/root/Workspace/WEAVE/runs/v28_unified/pools/pool_C.pt",
+      "bytes": 463970065,
+      "device": 66309,
+      "inode": 51386176,
+      "nlink": 1,
+      "mtime_ns": 1795459989195992488,
+      "is_dir": false,
+      "is_symlink": false,
+      "content_read": false
+    },
+    {
+      "path": "/root/Workspace/WEAVE/runs/v34_frontier/cache/v34_analytic_priors.pt",
+      "realpath": "/root/Workspace/WEAVE/runs/v34_frontier/cache/v34_analytic_priors.pt",
+      "bytes": 3208,
+      "device": 66309,
+      "inode": 51402942,
+      "nlink": 1,
+      "mtime_ns": 1795659830079350865,
+      "is_dir": false,
+      "is_symlink": false,
+      "content_read": false
+    },
+    {
+      "path": "/root/Workspace/WEAVE/runs/v35_final/cache/v35_tiny_tensors.pt",
+      "realpath": "/root/Workspace/WEAVE/runs/v35_final/cache/v35_tiny_tensors.pt",
+      "bytes": 51117,
+      "device": 66309,
+      "inode": 51380501,
+      "nlink": 1,
+      "mtime_ns": 1795762181000000000,
+      "is_dir": false,
+      "is_symlink": false,
+      "content_read": false
+    },
+    {
+      "path": "/root/.cache/torch/hub/checkpoints/convnext_tiny-983f1562.pth",
+      "realpath": "/root/.cache/torch/hub/checkpoints/convnext_tiny-983f1562.pth",
+      "bytes": 114419221,
+      "device": 51,
+      "inode": 60583146,
+      "nlink": 1,
+      "mtime_ns": 1791829264114034503,
+      "is_dir": false,
+      "is_symlink": false,
+      "content_read": false
+    },
+    {
+      "path": "/root/.cache/torch/hub/checkpoints/vgg16-397923af.pth",
+      "realpath": "/root/.cache/torch/hub/checkpoints/vgg16-397923af.pth",
+      "bytes": 553433881,
+      "device": 51,
+      "inode": 60564242,
+      "nlink": 1,
+      "mtime_ns": 1790583830937794073,
+      "is_dir": false,
+      "is_symlink": false,
+      "content_read": false
+    }
+  ],
+  "cautions": [
+    "R5 retrieval controller and retrieval script were active in tmux/process snapshot; preserve R5/P2A trees.",
+    "Existing DiT service: PID 2395249, cwd /root/Workspace/DiT, port 7860 listening; GET /config returned HTTP 200 and generation was not invoked. Protect service, model assets, dependencies and tunnels; these are outside WEAVE cleanup.",
+    "Cloudflare and cpolar tunnel processes/listeners active; preserve service and configuration.",
+    "R6.1 formal P111 status remains unresolved/RUNNING in existing evidence. Keep entire P111 path frozen; this snapshot does not resolve terminal status.",
+    "V35 selected E/P, A0/S10, training caches, Pool V22/Pool C, A3 priors, feature backbones and v35 tiny tensor cache were verified by path metadata only; no contents or hashes reread."
+  ],
+  "limitations": [
+    "No established TCP peer/session inventory captured; listening sockets and service health endpoint were sufficient for read-only boundary.",
+    "No remote du/full inventory/inode crawl/hash conducted."
+  ]
+}

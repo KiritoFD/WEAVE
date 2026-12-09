@@ -1,0 +1,759 @@
+{
+  "topic": "inference_training_efficiency",
+  "sources": [
+    {
+      "path": "docs/engineering/INFERENCE_OPTIMIZATION.md",
+      "pointer": "steps and accepted timing",
+      "level": "call-count contract and final deploy summary"
+    },
+    {
+      "path": "docs/system/optimization/3060_DEPLOYMENT_RESULT.md",
+      "pointer": "speed, profile, acceptance",
+      "level": "paired final_v2 RGB endpoint"
+    },
+    {
+      "path": "docs/performance/data/3060_deploy_summary.json",
+      "pointer": "$.baseline, $.candidate, $.protocol",
+      "level": "machine-readable timing/counter/contract"
+    },
+    {
+      "path": "docs/system/optimization/RESULTS.md",
+      "pointer": "sections 1-3, 9",
+      "level": "3060 cascade, paired gates, compile cold costs"
+    },
+    {
+      "path": "docs/system/optimization/PROFILE.md",
+      "pointer": "sections 1-3",
+      "level": "3060 P0 profile and observed bottlenecks"
+    },
+    {
+      "path": "docs/system/optimization/OPTIMIZATION.md",
+      "pointer": "cascade table, sections 2.1-2.4",
+      "level": "prototype timing/parity; not all full750 accepted"
+    },
+    {
+      "path": "docs/system/optimization/3060_SIMPLIFICATION_RESULTS.md",
+      "pointer": "paired step results and timing",
+      "level": "independent fixed-weight schedule quality and speed"
+    },
+    {
+      "path": "docs/performance/r6_latent/paired_inference_results.json",
+      "pointer": "$.strengths",
+      "level": "step count quality and actual NFE"
+    },
+    {
+      "path": "docs/performance/r6_latent/inference_timing.json",
+      "pointer": "$.six_step_b4_p50_ms, $.five_step_b4_p50_ms_at_1_25",
+      "level": "3060 steady RGB timing"
+    },
+    {
+      "path": "docs/performance/r6_latent/five_step_fallback.json",
+      "pointer": "$.cross600, $.same150, $.gate, $.timing, $.actual_forward_counts",
+      "level": "five-step 1.25 paired fallback"
+    },
+    {
+      "path": "docs/archive/cleanup_20261118/docs/v6/S10_TRT_B8_SPEED.md",
+      "pointer": "results and limitations",
+      "level": "decoder-only TRT and explicit splice estimate"
+    },
+    {
+      "path": "docs/archive/cleanup_20261118/docs/v6/INFERENCE_SPEED_BASELINE.md",
+      "pointer": "sections 1-3",
+      "level": "cross backend/batch boundary audit"
+    },
+    {
+      "path": "docs/system/README.md",
+      "pointer": "4090 historic timing paragraph",
+      "level": "legacy E/P host timing note"
+    },
+    {
+      "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md",
+      "pointer": "line 179",
+      "level": "legacy 4090 timing/cold caveat"
+    },
+    {
+      "path": "docs/performance/metrics.csv",
+      "pointer": "V19/V20/V21 arm rows",
+      "level": "historical measured points; no timing metadata"
+    },
+    {
+      "path": "docs/performance/GENERAL_MODEL_STYLE_GAP.md",
+      "pointer": "efficiency table and footnote",
+      "level": "V19 and baseline mixed timing caveat"
+    },
+    {
+      "path": "docs/system/optimization/training/R5_TRAINING_COST.md",
+      "pointer": "time table and cost caveats",
+      "level": "historical 4090 R5 scratch costs"
+    },
+    {
+      "path": "docs/performance/r6_latent/factorial_training.json",
+      "pointer": "$.arms",
+      "level": "four 3060 training duration/peak records"
+    },
+    {
+      "path": "docs/engineering/README.md",
+      "pointer": "R6.1 caveat",
+      "level": "zero-copy config not H2D trace"
+    },
+    {
+      "path": "docs/engineering/TRAINING_INFRA.md",
+      "pointer": "precision/optimization",
+      "level": "config does not prove isolated speedup"
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "EFF_V35_NFE_CONTRACT_S10_MIDPOINT_6STEP",
+      "question": "What is actual forward count for six nominal redraw steps?",
+      "parent_control": "V35 E or E-A3-P, S10, four-branch CFG, midpoint start.",
+      "change": "Runtime model-call counter.",
+      "status": "adopted_runtime_contract",
+      "runs": [
+        {
+          "run_id": "final_v2 model call counter; no training",
+          "device": "RTX 3060; same step schedule used by production runtime"
+        }
+      ],
+      "checkpoints": [
+        {
+          "run_id": "V35 production E/P/S10",
+          "weight_type": "production inference weights",
+          "status": "retained"
+        }
+      ],
+      "eval_points": [
+        {
+          "point_id": "E_ONLY",
+          "n": 750,
+          "protocol": "RGB-to-RGB, E-only",
+          "batch_calls": {
+            "E": 1,
+            "P": 0
+          },
+          "nfe": 1
+        },
+        {
+          "point_id": "E_A3_P",
+          "n": 750,
+          "protocol": "RGB-to-RGB, 4-way CFG, midpoint",
+          "batch_calls": {
+            "E": 1,
+            "P_batch": 7,
+            "P_cfg": 4
+          },
+          "nfe": 29
+        }
+      ],
+      "conclusions": [
+        "Six nominal P steps execute 7 batched four-branch P calls = 28 single-condition equivalent evaluations, plus E = 29 total; this is instrumented runtime count, not inferred from step label."
+      ],
+      "evidence": [
+        {
+          "path": "docs/performance/data/3060_deploy_summary.json",
+          "pointer": "$.baseline/candidate.*.stats_per_call"
+        },
+        {
+          "path": "docs/engineering/INFERENCE_OPTIMIZATION.md",
+          "pointer": "Midpoint paragraph"
+        }
+      ],
+      "gaps": [
+        "Counter directly measured on 3060 frozen runtime; not a timing or quality comparison."
+      ]
+    },
+    {
+      "experiment_id": "EFF_3060_FINALV2_COMPILE_PS_RGB_E2E",
+      "question": "Does compiling P and S10 improve RGB endpoint speed while preserving tested quality?",
+      "parent_control": "Same final_v2 source, weights, FP16, preprocess, midpoint-six, CFG4, S10; S3 reference versus compile_ps.",
+      "change": "Compile only P-Core and S10; warm resident host RGB→host RGB, H2D/D2H included, file IO/load/first compile excluded.",
+      "status": "passed_two_fixed_quality_points_only",
+      "runs": [
+        {
+          "run_id": "final_v2",
+          "device": "RTX 3060 12GB WSL2",
+          "environment": "torch 2.11.0+cu128 CUDA 12.8",
+          "training": "none; frozen V35 model"
+        }
+      ],
+      "checkpoints": [
+        {
+          "run_id": "final_v2",
+          "weight_type": "frozen inference bundle",
+          "status": "retained at deployment run path; not present as local binary"
+        }
+      ],
+      "eval_points": [
+        {
+          "point_id": "E_L075_B1",
+          "protocol": "Test750 (Cross600+Same150); 150-source paired bootstrap; warm compile_ps",
+          "batch": 1,
+          "strength": "lambda .75",
+          "quality": {
+            "n": 750,
+            "dino_c": 0.7295965,
+            "dino_s": 0.4633262,
+            "cross_top1_pct": 43.1667,
+            "lpips": 0.4620709,
+            "same_top1_pct": 98.0
+          },
+          "p50_ms_img": {
+            "reference": 169.72,
+            "compile_ps": 112.44
+          },
+          "p95_ms_img": {
+            "reference": 170.66,
+            "compile_ps": 116.98
+          },
+          "speedup": 1.51,
+          "quality_gate": "5 paired non-inferiority gates passed"
+        },
+        {
+          "point_id": "P_S072_B1",
+          "protocol": "same protocol/runtime contract",
+          "batch": 1,
+          "strength": "s .72",
+          "quality": {
+            "n": 750,
+            "dino_c": 0.721255,
+            "dino_s": 0.49594,
+            "cross_top1_pct": 50.3333,
+            "lpips": 0.505148,
+            "same_top1_pct": 97.3333
+          },
+          "p50_ms_img": {
+            "reference": 357.08,
+            "compile_ps": 227.83
+          },
+          "p95_ms_img": {
+            "reference": 360.67,
+            "compile_ps": 229.09
+          },
+          "speedup": 1.57,
+          "quality_gate": "5 paired non-inferiority gates passed"
+        },
+        {
+          "point_id": "E_L075_B4",
+          "protocol": "same resident model; throughput latency not new quality arm",
+          "batch": 4,
+          "p50_ms_img": {
+            "reference": 160.95,
+            "compile_ps": 108.44
+          },
+          "p95_ms_img": {
+            "reference": 161.5,
+            "compile_ps": 109.1
+          },
+          "speedup": 1.48
+        },
+        {
+          "point_id": "P_S072_B4",
+          "protocol": "same resident model; throughput latency not new quality arm",
+          "batch": 4,
+          "p50_ms_img": {
+            "reference": 327.15,
+            "compile_ps": 211.82
+          },
+          "p95_ms_img": {
+            "reference": 327.75,
+            "compile_ps": 213.01
+          },
+          "speedup": 1.54
+        }
+      ],
+      "conclusions": [
+        "Only E lambda .75 and P s .72 have full Test750 paired non-inferiority acceptance, 150-source bootstrap 2000 replicates; bounds DINO-C/S lower CI >= -.005, Cross/Same top1 lower CI >= -2pp, LPIPS upper CI <= +.005.",
+        "Steady resident B1 speed improved 1.51x/1.57x; B4 throughput per-image 1.48x/1.54x. Not process-cold and not extrapolated across strengths."
+      ],
+      "evidence": [
+        {
+          "path": "docs/system/optimization/3060_DEPLOYMENT_RESULT.md",
+          "pointer": "final speed, full750 acceptance, reproduction"
+        },
+        {
+          "path": "docs/performance/data/3060_deploy_summary.json",
+          "pointer": "$.baseline, $.candidate, $.protocol"
+        },
+        {
+          "path": "docs/engineering/INFERENCE_OPTIMIZATION.md",
+          "pointer": "compile_ps"
+        }
+      ],
+      "gaps": [
+        "Acceptance artifacts reference run paths; no fresh remote access was done. First compile/model load is excluded."
+      ]
+    },
+    {
+      "experiment_id": "EFF_3060_PYTORCH_OPTIMIZATION_CASCADE",
+      "question": "What inference changes helped or regressed on 3060?",
+      "parent_control": "RTX 3060 Windows native staged prototype, 16 stratified parity samples; not final_v2 package run.",
+      "change": "P1 host-grid, eager layout/dtype, P2 eager algebra/SDPA/conditioner, P2b compile; Euler candidates.",
+      "status": "mixed_limited_parity_not_all_final750",
+      "runs": [
+        {
+          "run_id": "P0→P2 prototype cascade",
+          "device": "RTX 3060 12GB native",
+          "environment": "torch2.11+cu128 Triton3.7.1",
+          "training": "none"
+        }
+      ],
+      "checkpoints": [
+        {
+          "run_id": "reference V35 weights",
+          "status": "prototype comparison; 16-sample parity only"
+        }
+      ],
+      "eval_points": [
+        {
+          "point_id": "P0_B1",
+          "protocol": "host RGB→host RGB P50; 16 parity samples",
+          "batch": 1,
+          "ms_img": {
+            "e_ref": 144.91,
+            "e_p2a": 123.11,
+            "e_p2b": 111.88,
+            "p_ref": 372.73,
+            "p_p2a": 305.43,
+            "p_p2b": 219.38
+          }
+        },
+        {
+          "point_id": "P0_B4",
+          "protocol": "same prototype cascade",
+          "batch": 4,
+          "ms_img": {
+            "e_ref": 144.41,
+            "e_p2a": 138.96,
+            "e_p2b": 82.37,
+            "p_ref": 322.1,
+            "p_p2a": 301.94,
+            "p_p2b": 181.18
+          }
+        },
+        {
+          "point_id": "EAGER_CHANNELS_LAST",
+          "protocol": "same sample/timing contract",
+          "batch": 1,
+          "ms_img": {
+            "e_ref": 144.91,
+            "e_channels_last": 236.47,
+            "p_ref": 372.73,
+            "p_channels_last": 439.96
+          }
+        },
+        {
+          "point_id": "P0_PROCESS_COLD_B1",
+          "protocol": "RTX 3060 native P0 Reference; three separate processes, median of model load and first inference; distinct from warm resident P50 and includes neither a new run nor current deployment compile capture",
+          "batch": 1,
+          "cold_ms": {
+            "e_only_model_load": 2634.4,
+            "e_only_first_inference": 3888.8,
+            "e_only_total": 6840.6,
+            "e_to_p_model_load": 2529.8,
+            "e_to_p_first_inference": 3181.2,
+            "e_to_p_total": 5933.4
+          }
+        }
+      ],
+      "conclusions": [
+        "Cumulative P2b cascade B1 reached 1.29x E and 1.70x P; B4 1.75x E and 1.78x P versus P0. This does not isolate individual components.",
+        "Global channels-last in eager mode regressed; compiled S10-only channels-last is different.",
+        "Fast-5 B4 reported 153.55ms/image (2.10x P0), but separate quality gate correction matters; production remains midpoint six-step.",
+        "Cold process and warm resident timings are separate: P0 cold E-only B1 median total 6.841s (2.634s load + 3.889s first inference), E→P 5.933s (2.530s load +3.181s first inference). These are native eager P0 values, not compile_ps first-capture timing; compiled P2b capture was separately reported around E 50.2s/P 63.0s."
+      ],
+      "evidence": [
+        {
+          "path": "docs/system/optimization/OPTIMIZATION.md",
+          "pointer": "cascade table; 2.1-2.4"
+        },
+        {
+          "path": "docs/system/optimization/PROFILE.md",
+          "pointer": "sections 2-3"
+        },
+        {
+          "path": "docs/system/optimization/RESULTS.md",
+          "pointer": "sections 1-3"
+        }
+      ],
+      "gaps": [
+        "P2b cascade is not itself a full Test750 independent quality arm; component attributions are cumulative."
+      ]
+    },
+    {
+      "experiment_id": "EFF_3060_FIXED_V35_STEP_COUNT",
+      "question": "Can solver steps decrease at fixed V35 weights?",
+      "parent_control": "Same V35 E/P, Core K8, midpoint, CFG4, S10, strengths/tasks; 150-source paired bootstrap 2000, seed 20261202.",
+      "change": "Four versus six steps; separate five-step fallback at strength 1.25.",
+      "status": "4_STEP_5_OF_6_PASS; FIVE_STEP_1P25_PASS; DEFAULT_RETAINS_SIX",
+      "runs": [
+        {
+          "run_id": "fixed checkpoint schedule sweep",
+          "device": "RTX 3060 12GB WSL2",
+          "training": "none"
+        }
+      ],
+      "checkpoints": [
+        {
+          "run_id": "V35 fixed production checkpoint",
+          "weight_type": "fixed",
+          "status": "retained"
+        }
+      ],
+      "eval_points": [
+        {
+          "point_id": "P125_4V6",
+          "strength": "1.25",
+          "protocol": "Test750, RGB endpoint, paired source bootstrap",
+          "n": 750,
+          "nfe": {
+            "six": 29,
+            "four": 21
+          },
+          "six_step_b4_p50": 213.28,
+          "four_step_b4_p50": null,
+          "delta_four_minus_six": {
+            "cross_top1_pp": 1.33,
+            "same_top1_ci_pp": [
+              -2.67,
+              1.33
+            ],
+            "dino_c": -0.00302,
+            "dino_s": -0.00214
+          },
+          "gate": "fail: Same lower CI -2.67pp"
+        },
+        {
+          "point_id": "P125_5V6",
+          "strength": "1.25",
+          "n": 750,
+          "nfe": {
+            "six": 29,
+            "five": 21
+          },
+          "b4_p50_ms_img": {
+            "six": 213.28,
+            "five": 193.06
+          },
+          "quality_delta": {
+            "cross_top1_pp": 0.67,
+            "cross_top1_ci_pp": [
+              -0.5,
+              2
+            ],
+            "same_top1_pp": -0.67,
+            "same_top1_ci_pp": [
+              -2,
+              0
+            ],
+            "dino_c": -0.002172,
+            "dino_s": -0.001133,
+            "lpips": 0.000357
+          },
+          "gate": "pass"
+        }
+      ],
+      "conclusions": [
+        "Four steps pass only five of six tested strengths; four-step 1.25 fails predeclared Same150 lower CI despite point estimate.",
+        "Separate five-step fallback at 1.25 passes, 193.06 versus 213.28 ms/img B4 (~1.105x); production default remains six steps."
+      ],
+      "evidence": [
+        {
+          "path": "docs/system/optimization/3060_SIMPLIFICATION_RESULTS.md",
+          "pointer": "paired results and timing"
+        },
+        {
+          "path": "docs/performance/r6_latent/paired_inference_results.json",
+          "pointer": "$.strengths"
+        },
+        {
+          "path": "docs/performance/r6_latent/five_step_fallback.json",
+          "pointer": "$.cross600, $.same150, $.timing, $.actual_forward_counts"
+        }
+      ],
+      "gaps": [
+        "Only this checkpoint/workpoint/solver/task contract."
+      ]
+    },
+    {
+      "experiment_id": "EFF_3060_S10_TRT_DECODER_ONLY",
+      "question": "Does S10 reduce decoder-stage TensorRT time?",
+      "parent_control": "Same RTX3060 WSL, TensorRT11.4 FP16, 2GiB workspace, 512px B8, warm CUDA events 10+50; decoder-only.",
+      "change": "Measure S10 C0 against existing official decoder engine.",
+      "status": "decoder_only_measured_e2e_is_spliced_estimate",
+      "runs": [
+        {
+          "run_id": "S10 TRT B8 decoder benchmark",
+          "device": "RTX3060 12GB WSL",
+          "training": "none"
+        }
+      ],
+      "checkpoints": [
+        {
+          "run_id": "S10 C0 decoder",
+          "weight_type": "10.66M decoder",
+          "status": "retained"
+        }
+      ],
+      "eval_points": [
+        {
+          "point_id": "TRT_B8_DECODER",
+          "batch": 8,
+          "protocol": "decoder-only; not RGB endpoint",
+          "ms_img": {
+            "official_49.49M": 73.34,
+            "s10_10.66M": 27.08
+          },
+          "throughput_img_s": {
+            "official": 13.6,
+            "s10": 36.9
+          },
+          "speedup": 2.71
+        }
+      ],
+      "conclusions": [
+        "The measured decoder segment is 2.71x faster. 45.8ms E2E is explicitly a splice of an older 18.7ms encoder+WEAVE segment plus measured 27.08ms decoder, not an end-to-end measurement."
+      ],
+      "evidence": [
+        {
+          "path": "docs/archive/cleanup_20261118/docs/v6/S10_TRT_B8_SPEED.md",
+          "pointer": "results and limits"
+        },
+        {
+          "path": "docs/archive/cleanup_20261118/docs/v6/INFERENCE_SPEED_BASELINE.md",
+          "pointer": "section 1-3"
+        }
+      ],
+      "gaps": [
+        "4090 decoder-only PyTorch 44.61→15.57ms uses another device/backend/batch. No cross-division allowed."
+      ]
+    },
+    {
+      "experiment_id": "EFF_HISTORICAL_SPEED_POINTS",
+      "question": "Which historical latency points are measurable and comparable?",
+      "parent_control": "No common timing contract across V19 single step, V20 flow, V21 reference, P8 RGB, decoder-only and 3060 compile.",
+      "change": "Recover existing measured workpoints; no re-benchmark.",
+      "status": "historical_protocols_mixed",
+      "runs": [
+        {
+          "run_id": "V19.S2_prism1_v2",
+          "device": "RTX4090 reported; full timing boundary unknown"
+        },
+        {
+          "run_id": "V20.D1_core_slf_hiS",
+          "device": "RTX4090 reported; full timing boundary unknown"
+        },
+        {
+          "run_id": "V21.1Shot_SG_exact_hiS",
+          "device": "RTX4090 reported; full timing boundary unknown"
+        },
+        {
+          "run_id": "P8 legacy",
+          "device": "RTX4090 historical RGB→RGB loaded run"
+        }
+      ],
+      "checkpoints": [
+        {
+          "run_id": "V19.S2_prism1_v2",
+          "weight_type": "PRISM-1 1.50M active params"
+        },
+        {
+          "run_id": "V20.D1_core_slf_hiS",
+          "weight_type": "closed-set KNN core flow"
+        },
+        {
+          "run_id": "V21.1Shot_SG_exact_hiS",
+          "weight_type": "one-shot exact reference"
+        }
+      ],
+      "eval_points": [
+        {
+          "point_id": "V19_PRISM1",
+          "n": 600,
+          "protocol": "q2a_oracle_cross600; S10; full timing metadata unavailable",
+          "ms_img": 17.04,
+          "img_s": 58.69,
+          "quality": {
+            "dino_c": 0.74399,
+            "dino_s": 0.4431,
+            "top1_pct": 44.33,
+            "lpips": 0.50571
+          }
+        },
+        {
+          "point_id": "V20_D1_HIS",
+          "n": 600,
+          "protocol": "q2a_oracle_cross600; S10; timing metadata unavailable",
+          "ms_img": 134.08,
+          "img_s": 7.46,
+          "quality": {
+            "dino_c": 0.5005,
+            "dino_s": 0.57895,
+            "top1_pct": 64,
+            "lpips": 0.62212
+          }
+        },
+        {
+          "point_id": "V21_ONE_SHOT_HI",
+          "n": 600,
+          "protocol": "q2a_oracle_cross600; same 5 reference images as StyleGallery; full timing metadata unavailable",
+          "ms_img": 135.37,
+          "img_s": 7.39,
+          "quality": {
+            "dino_c": 0.39702,
+            "dino_s": 0.60056,
+            "top1_pct": 52.83,
+            "lpips": 0.67804
+          }
+        },
+        {
+          "point_id": "P8_LEGACY",
+          "protocol": "historical loaded RGB→RGB; B1/B16; not process-cold",
+          "b1_ms_img": 108.7,
+          "b16_ms_img": 69.82,
+          "b16_img_s": 14.3,
+          "nfe_correction": "6 nominal steps = 7 P batch calls x4 + E = 29; older ledger undercounted"
+        },
+        {
+          "point_id": "V32_E_LEGACY",
+          "protocol": "loaded RGB→RGB; exact timer window unknown",
+          "b1_ms_img": 41.68,
+          "b16_ms_img": 30.2
+        }
+      ],
+      "conclusions": [
+        "Historical metrics.csv includes ms/img but often omits hardware/batch/cache/backend. PRISM 17.04ms and P8 69.82ms are different contracts; do not claim speedup from direct division.",
+        "No comparable 4070 Laptop timing artifact found among targeted sources; do not assert an absolute 4070 figure.",
+        "Cross-method StyleGallery and commercial latency figures are not same-hardware/backend paired evidence."
+      ],
+      "evidence": [
+        {
+          "path": "docs/performance/metrics.csv",
+          "pointer": "rows arm=V19.S2_prism1_v2,V20.D1_core_slf_hiS,V21.1Shot_SG_exact_hiS"
+        },
+        {
+          "path": "docs/system/README.md",
+          "pointer": "historical 4090 timing paragraph"
+        },
+        {
+          "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md",
+          "pointer": "line 179"
+        },
+        {
+          "path": "docs/performance/GENERAL_MODEL_STYLE_GAP.md",
+          "pointer": "efficiency table"
+        }
+      ],
+      "gaps": [
+        "Run-specific original timer manifests for legacy points are not in the scoped evidence set."
+      ]
+    },
+    {
+      "experiment_id": "EFF_4090_R5_TRAINING_COST",
+      "question": "What did R5 scratch SWD-off cost on 4090?",
+      "parent_control": "Historical R5 scratch seed42 all-SWD-off arms; distinct from R5-WikiArt/P2A.",
+      "change": "P effective batch384 (64x6), E192 (32x6); updates differ by arm.",
+      "status": "historical_measurements_not_current_activity",
+      "runs": [
+        {
+          "run_id": "r5_scratch_seed42_all_swd_off",
+          "device": "RTX4090",
+          "training": "P3500 87.67-87.71min, arm wall100.79-101.30min, peak13.15GiB; E2800 41.66-41.86min, wall51.55-51.78, peak12.15-15.36GiB; P5000 125.24min/138.36min wall; E4000 60.09min"
+        }
+      ],
+      "checkpoints": [
+        {
+          "run_id": "R5 scratch arms",
+          "weight_type": "full resume/EMA tracks historically; some terminal resumes deleted in 2026-12 cleanup"
+        }
+      ],
+      "eval_points": [],
+      "conclusions": [
+        "Training time is not evaluation latency. P SWD-off historical 3500 step 29.56min was micro64x2 effective batch128; current 64x6 effective384 takes 87.7min. The ~2.97x duration is consistent with 3x samples/update, not an isolated SWD effect.",
+        "Sample throughput estimates ~253 vs255 items/s compare different trainer versions, not causal SWD speedup. E SWD-off disables Patch-SWD but retains RGB perceptual/moments/GSS/GAN portions described in source."
+      ],
+      "evidence": [
+        {
+          "path": "docs/system/optimization/training/R5_TRAINING_COST.md",
+          "pointer": "timing table, SWD scope, cost caveats"
+        },
+        {
+          "path": "docs/performance/swd_ablation/README.md",
+          "pointer": "timing paragraph and batch caveat"
+        }
+      ],
+      "gaps": [
+        "Dated snapshot is not current process state; no kernel H2D/D2H timeline or GPU counter; do not derive ms per kernel."
+      ]
+    },
+    {
+      "experiment_id": "EFF_R6_LATENT_TRAINING_COST",
+      "question": "What was measured for R6 latent-only E training?",
+      "parent_control": "Four-arm Huber/Haar factorial, separate from fixed-checkpoint step schedule experiment.",
+      "change": "Four arms L00/L10/L01/L11, 2800 updates, micro16, BF16, fused AdamW, contiguous; no compile or RGB decode.",
+      "status": "historical_measured_training_cost",
+      "runs": [
+        {
+          "run_id": "R6 latent L00/L10/L01/L11",
+          "device": "RTX3060",
+          "updates": 2800,
+          "training_wall_seconds": [
+            2392.8,
+            2382.7,
+            2376.0,
+            2377.1
+          ],
+          "allocated_peak_GiB": 3.113
+        }
+      ],
+      "checkpoints": [],
+      "eval_points": [],
+      "conclusions": [
+        "These values are training wall costs, not per-image inference speed or independent system speed comparison."
+      ],
+      "evidence": [
+        {
+          "path": "docs/performance/r6_latent/factorial_training.json",
+          "pointer": "$.arms"
+        },
+        {
+          "path": "docs/system/optimization/3060_R6_LATENT_RESULTS.md",
+          "pointer": "section 1"
+        }
+      ],
+      "gaps": [
+        "Exact machine environment absent from compact JSON; no GPU-counter timing profile."
+      ]
+    },
+    {
+      "experiment_id": "EFF_R6_ZERO_COPY_EVIDENCE_LIMIT",
+      "question": "Does r6_zero_copy establish measured transfer elimination?",
+      "parent_control": "No matched H2D/D2H trace.",
+      "change": "The flag/config expresses intent, not measurement.",
+      "status": "not_demonstrated",
+      "runs": [
+        {
+          "run_id": "R6.1 runtime config",
+          "device": "varies by historical run"
+        }
+      ],
+      "checkpoints": [],
+      "eval_points": [],
+      "conclusions": [
+        "No; current evidence lacks full H2D/D2H trace and GPU counters. Do not claim measured zero-copy or isolated throughput gains for compile/fused settings based only on config."
+      ],
+      "evidence": [
+        {
+          "path": "docs/engineering/README.md",
+          "pointer": "R6.1 caveat"
+        },
+        {
+          "path": "docs/engineering/TRAINING_INFRA.md",
+          "pointer": "precision/optimization"
+        }
+      ],
+      "gaps": [
+        "No transfer trace/profile available."
+      ]
+    }
+  ]
+}

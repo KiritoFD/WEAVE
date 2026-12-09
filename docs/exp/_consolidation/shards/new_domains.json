@@ -1,0 +1,1038 @@
+{
+  "topic": "new_domains",
+  "evidence_scope": "Read-only consolidation of existing committed documents, the existing 2026-12-09 research register/source inventory, and source content read before the owner was instructed to stop accessing frozen run paths. No remote status check, file transfer, image re-hash, inference, or run-path re-read was performed for this shard.",
+  "sources": [
+    {
+      "path": "docs/ablation/ADAPT4090_RESULTS_20261209.md",
+      "lines": "1-77",
+      "level": "report_summary",
+      "note": "R5-WikiArt/P2A training settings, all 18 reported Cross600 arms, Same150 controls, strongest per-target results, protocol boundaries, blockers, archive status."
+    },
+    {
+      "path": "docs/training/ADAPTATION_R5_P2A.md",
+      "lines": "1-59",
+      "level": "recipe_and_run_manifest_summary",
+      "note": "V35 inheritance, actual dataset counts, seeds, request hashes, run names, checkpoints, costs and domain deltas."
+    },
+    {
+      "path": "docs/ablation/ADAPT4090_CURRENT.md",
+      "lines": "1-67",
+      "level": "historical_operations_record",
+      "note": "18:25 operation snapshot; later completion and missing full local package are explicitly distinguished."
+    },
+    {
+      "path": "docs/exp/SHANSHUI_BASELINE_COMPARISON.md",
+      "lines": "1-7",
+      "level": "curated_visual_comparison_protocol",
+      "note": "10 selected showcase rows, model/reference protocol and seed/decoder/strength."
+    },
+    {
+      "path": "docs/exp/data/shanshui_showcase10_manifest.json",
+      "pointer": "/selection",
+      "level": "per_asset_manifest",
+      "note": "10 selected from 36 presets, category counts; manifest records terminal exit and per-file SHA for input/reference/output files."
+    },
+    {
+      "path": "README.md",
+      "lines": "52-56",
+      "level": "high_level_report",
+      "note": "Claims three-style 450-item result, P/E parameter counts and 73.56/85.11/90.22% CSD Top-1; these are checked against source aggregates where available."
+    },
+    {
+      "path": "docs/ablation/128plan.md",
+      "lines": "1-237",
+      "level": "historical_plan_and_interpretation",
+      "note": "Contains duplicated advisory prose and planned validations; treated as a plan, not training or evaluation evidence."
+    },
+    {
+      "path": "docs/ablation/main_training_flow.md",
+      "lines": "45-68",
+      "level": "method_boundary",
+      "note": "States ShanShui uses a separate trainer/data ancestry and does not reproduce the main V22 teacher pipeline."
+    },
+    {
+      "path": "docs/exp/data/research_source_coverage.csv",
+      "lines": "1318-1337",
+      "level": "source_index",
+      "note": "ShanShui JSON inventory matches and extraction coverage, including reports and eval JSONs whose metrics were not selected into register columns."
+    },
+    {
+      "path": "docs/exp/data/research_source_coverage.csv",
+      "lines": "19-24",
+      "level": "coverage_index",
+      "note": "Separates file counts from extracted rows and candidate counts; zero extracted eval candidates is not proof that the source JSON is empty."
+    },
+    {
+      "path": "docs/exp/data/research_source_coverage.csv",
+      "lines": "1318-1337",
+      "level": "source_coverage",
+      "note": "ShanShui JSON source list, inventory match and extraction-line mappings."
+    },
+    {
+      "path": "docs/exp/data/source_inventory.csv",
+      "lines": "63-68",
+      "level": "working_tree_source_inventory",
+      "note": "ShanShui recipe configs exist in working tree but are not present at recorded HEAD; config evidence is not fixed-commit reproducibility."
+    },
+    {
+      "path": "docs/exp/WEAVE_RESEARCH_REGISTER_20261209.csv",
+      "lines": "75688-75713",
+      "level": "registered_source_pointer",
+      "note": "Training report scalar summaries and v3 per-style evaluation pointers. This register's metric extractor did not capture overall v1/v3 aggregates or the preview eval JSON values."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "R5_WIKIA_ART_V35_SCRATCH_ADAPTATION_20261208",
+      "question": "Can V35 E/P model families and objectives be adapted to the R5-WikiArt five-style domain with a new cache and self-distilled teacher?",
+      "parent_control": "V35 Production recipe (not a paired re-training control); R5 is a separate scratch adaptation and is unrelated to the older R5 scratch-search experiment family.",
+      "change": "Fresh step-zero E and P runs on R5-WikiArt-specific A0/S10 caches. P retains Flow Matching/Pseudo-Huber/Y16 but disables S10 endpoint SWD and sets Pool C fraction to zero. E uses a P-generated domain teacher, disables Patch-SWD/GSS/GAN and retains Moments/LCN.",
+      "status": "trained_and_scored_per_committed_report; full PNG/features/checkpoint delivery not recovered locally",
+      "runs": [
+        {
+          "run_id": "adapt_r5_p",
+          "core": "P",
+          "seed": 20261208,
+          "initialization": "fresh step0",
+          "request_sha256": "bca5b6c71843c8de7b334134844727cec68ec076ea2bc200a0dc7b25e29ae640",
+          "updates": 3500,
+          "optimizer": "AdamW 3e-4",
+          "effective_batch": 128,
+          "micro": 16,
+          "warmup": 200,
+          "train_min": 26.67,
+          "peak_vram_gib": 4.626,
+          "status": "TRAINED per recipe/run-status summary"
+        },
+        {
+          "run_id": "adapt_r5_e",
+          "core": "E",
+          "seed": 20261208,
+          "initialization": "fresh step0",
+          "request_sha256": "f16cf8a62e0862953e52ae109974cd7379f0669f58b3cc741531234bffcd459f",
+          "updates": 2800,
+          "optimizer": "AdamW 4.5e-4",
+          "effective_batch": 96,
+          "micro": 16,
+          "pixel_micro": 4,
+          "warmup": 150,
+          "train_min": 20.45,
+          "peak_vram_gib": 12.696,
+          "status": "TRAINED per recipe/run-status summary"
+        }
+      ],
+      "checkpoints": [
+        {
+          "core": "P",
+          "selected_weight_type": "fixed_996",
+          "remote_path": "WEAVE_ADAPT_R5/runs/adapt_r5/adapt_r5_p/p/adapt_r5_p/fixed_996.pt",
+          "note": "Six fixed/ramp tracks recorded; selected for results."
+        },
+        {
+          "core": "E",
+          "selected_weight_type": "fixed_994",
+          "remote_path": "WEAVE_ADAPT_R5/runs/adapt_r5/adapt_r5_e/e/ecore/adapt_r5_e/fixed_994.pt",
+          "note": "Six fixed/ramp tracks recorded; selected for results."
+        }
+      ],
+      "eval_points": [
+        {
+          "point_id": "R5_E_l050",
+          "run_id": "adapt_r5_e",
+          "n_cross": 600,
+          "n_same": 150,
+          "csd_top1_cross": 0.0867,
+          "dino_s_cross": 0.4768,
+          "dino_c_cross": 0.8703,
+          "lpips_cross": 0.2072,
+          "clip_s_cross": 0.7456,
+          "csd_top1_same": 0.7467
+        },
+        {
+          "point_id": "R5_E_l075",
+          "run_id": "adapt_r5_e",
+          "n_cross": 600,
+          "n_same": 150,
+          "csd_top1_cross": 0.1017,
+          "dino_s_cross": 0.4871,
+          "dino_c_cross": 0.8536,
+          "lpips_cross": 0.2074,
+          "clip_s_cross": 0.751,
+          "csd_top1_same": 0.7467
+        },
+        {
+          "point_id": "R5_E_l090",
+          "run_id": "adapt_r5_e",
+          "n_cross": 600,
+          "n_same": 150,
+          "csd_top1_cross": 0.1133,
+          "dino_s_cross": 0.4916,
+          "dino_c_cross": 0.8332,
+          "lpips_cross": 0.2289,
+          "clip_s_cross": 0.7551,
+          "csd_top1_same": 0.74
+        },
+        {
+          "point_id": "R5_E_l100",
+          "run_id": "adapt_r5_e",
+          "n_cross": 600,
+          "n_same": 150,
+          "csd_top1_cross": 0.265,
+          "dino_s_cross": 0.5085,
+          "dino_c_cross": 0.7013,
+          "lpips_cross": 0.4604,
+          "clip_s_cross": 0.7808,
+          "csd_top1_same": 0.7867
+        },
+        {
+          "point_id": "R5_P_s060",
+          "run_id": "adapt_r5_p",
+          "n_cross": 600,
+          "n_same": 150,
+          "csd_top1_cross": 0.1383,
+          "dino_s_cross": 0.4986,
+          "dino_c_cross": 0.8491,
+          "lpips_cross": 0.3157,
+          "clip_s_cross": 0.7503,
+          "csd_top1_same": 0.7133
+        },
+        {
+          "point_id": "R5_P_s085",
+          "run_id": "adapt_r5_p",
+          "n_cross": 600,
+          "n_same": 150,
+          "csd_top1_cross": 0.195,
+          "dino_s_cross": 0.5285,
+          "dino_c_cross": 0.7886,
+          "lpips_cross": 0.3711,
+          "clip_s_cross": 0.7668,
+          "csd_top1_same": 0.7133
+        },
+        {
+          "point_id": "R5_P_s100",
+          "run_id": "adapt_r5_p",
+          "n_cross": 600,
+          "n_same": 150,
+          "csd_top1_cross": 0.2817,
+          "dino_s_cross": 0.5573,
+          "dino_c_cross": 0.6808,
+          "lpips_cross": 0.4439,
+          "clip_s_cross": 0.7893,
+          "csd_top1_same": 0.7067
+        },
+        {
+          "point_id": "R5_P_s125",
+          "run_id": "adapt_r5_p",
+          "n_cross": 600,
+          "n_same": 150,
+          "csd_top1_cross": 0.485,
+          "dino_s_cross": 0.5686,
+          "dino_c_cross": 0.5314,
+          "lpips_cross": 0.5523,
+          "clip_s_cross": 0.8171,
+          "csd_top1_same": 0.74
+        },
+        {
+          "point_id": "R5_P_s150",
+          "run_id": "adapt_r5_p",
+          "n_cross": 600,
+          "n_same": 150,
+          "csd_top1_cross": 0.6917,
+          "dino_s_cross": 0.5679,
+          "dino_c_cross": 0.3933,
+          "lpips_cross": 0.6434,
+          "clip_s_cross": 0.8265,
+          "csd_top1_same": 0.8
+        }
+      ],
+      "conclusions": [
+        {
+          "claim": "Stronger P intensity raises style classification sharply but reduces content retention and increases LPIPS.",
+          "evidence": "P s=.60 to 1.50: CSD Top-1 13.83% to 69.17%; DINO-C .8491 to .3933; LPIPS .3157 to .6434.",
+          "scope": "one seed; this fixed Test750 contract only"
+        },
+        {
+          "claim": "E-only adaptation has weak style control on this domain over the reported lambda range.",
+          "evidence": "Cross600 CSD Top-1 8.67%-26.50%; Same150 top1 74.0%-78.67%.",
+          "scope": "not an independent training-seed estimate"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/ablation/ADAPT4090_RESULTS_20261209.md",
+          "lines": "15-37,63-67,73-77",
+          "level": "reported_aggregate",
+          "note": "All nine arms, metric semantics and conclusions."
+        },
+        {
+          "path": "docs/training/ADAPTATION_R5_P2A.md",
+          "lines": "18-33,41-53",
+          "level": "recipe_and_run_status_summary",
+          "note": "Data split, seed, cost, selected checkpoints and resolved requests."
+        }
+      ],
+      "gaps": [
+        "All results are reported as fixed task Test750 = Cross600 + Same150; one training seed per model family.",
+        "The report mentions source-cluster bootstrap intervals in a JSON artifact, but exact intervals were not transcribed into this source. Do not invent them.",
+        "No complete local 6750-image per dataset/arm package was recovered; the remote package is frozen. Baselines are asset-blocked and absent.",
+        "P2A uses a protocol variant; this record is not an apples-to-apples comparison with the canonical WikiArt V35 Test750 frontier."
+      ]
+    },
+    {
+      "experiment_id": "P2A256_V35_SCRATCH_ADAPTATION_20261208",
+      "question": "Can the V35-derived E/P recipe adapt to a five-class 256px-origin P2A dataset?",
+      "parent_control": "V35 Production recipe; distinct domain, fresh initialization and self-generated teacher, not a V35 checkpoint continuation.",
+      "change": "Fresh E/P step-zero runs on a domain-specific 512px A0/S10 cache. P uses Flow Matching/Pseudo-Huber/Y16 but disables endpoint SWD and Pool C; E is trained from a newly self-distilled P teacher with Patch-SWD/GSS/GAN off and Moments/LCN on.",
+      "status": "trained_and_scored_per_committed_report; full PNG/features/checkpoint delivery not recovered locally",
+      "runs": [
+        {
+          "run_id": "adapt_p2a_p",
+          "core": "P",
+          "seed": 20261208,
+          "initialization": "fresh step0",
+          "request_sha256": "8c48d6226a1bcec2686752dfc93fefe6cea274a056ec2526973da07154e9584a",
+          "updates": 3500,
+          "optimizer": "AdamW 3e-4",
+          "effective_batch": 128,
+          "micro": 16,
+          "warmup": 200,
+          "train_min": 26.59,
+          "peak_vram_gib": 4.626,
+          "status": "TRAINED per recipe/run-status summary"
+        },
+        {
+          "run_id": "adapt_p2a_e_restart_20261209",
+          "core": "E",
+          "seed": 20261208,
+          "initialization": "fresh step0",
+          "request_sha256": "d7ece6b5ca90e3bc077596fffdb02526fa1545ce89352bf94922468112342eca",
+          "updates": 2800,
+          "optimizer": "AdamW 4.5e-4",
+          "effective_batch": 96,
+          "micro": 16,
+          "pixel_micro": 4,
+          "warmup": 150,
+          "train_min": 20.53,
+          "peak_vram_gib": 12.696,
+          "status": "TRAINED per recipe/run-status summary"
+        },
+        {
+          "run_id": "adapt_p2a_e",
+          "core": "E",
+          "seed": 20261208,
+          "request_sha256": "ae6db64e2ac7877109ff6227e15df825cd7cf4dc4e66365f8ec8b882a540be61",
+          "status": "FAILED",
+          "note": "Separate failed original attempt; not the checkpoint used for evaluation."
+        }
+      ],
+      "checkpoints": [
+        {
+          "core": "P",
+          "selected_weight_type": "fixed_996",
+          "remote_path": "WEAVE_ADAPT_P2A/runs/adapt_p2a/adapt_p2a_p/p/adapt_p2a_p/fixed_996.pt"
+        },
+        {
+          "core": "E",
+          "selected_weight_type": "fixed_994",
+          "remote_path": "WEAVE_ADAPT_P2A/runs/adapt_p2a/adapt_p2a_e_restart_20261209/e/ecore/adapt_p2a_e_restart_20261209/fixed_994.pt"
+        }
+      ],
+      "eval_points": [
+        {
+          "point_id": "P2A_E_l050",
+          "run_id": "adapt_p2a_e_restart_20261209",
+          "n_cross": 600,
+          "n_same": 150,
+          "csd_top1_cross": 0.19,
+          "dino_s_cross": 0.4213,
+          "dino_c_cross": 0.8557,
+          "lpips_cross": 0.3401,
+          "clip_s_cross": 0.6824,
+          "csd_top1_same": 0.9467
+        },
+        {
+          "point_id": "P2A_E_l075",
+          "run_id": "adapt_p2a_e_restart_20261209",
+          "n_cross": 600,
+          "n_same": 150,
+          "csd_top1_cross": 0.3433,
+          "dino_s_cross": 0.4714,
+          "dino_c_cross": 0.7609,
+          "lpips_cross": 0.3789,
+          "clip_s_cross": 0.7141,
+          "csd_top1_same": 0.94
+        },
+        {
+          "point_id": "P2A_E_l090",
+          "run_id": "adapt_p2a_e_restart_20261209",
+          "n_cross": 600,
+          "n_same": 150,
+          "csd_top1_cross": 0.43,
+          "dino_s_cross": 0.4829,
+          "dino_c_cross": 0.7028,
+          "lpips_cross": 0.4179,
+          "clip_s_cross": 0.7245,
+          "csd_top1_same": 0.9467
+        },
+        {
+          "point_id": "P2A_E_l100",
+          "run_id": "adapt_p2a_e_restart_20261209",
+          "n_cross": 600,
+          "n_same": 150,
+          "csd_top1_cross": 0.6517,
+          "dino_s_cross": 0.5047,
+          "dino_c_cross": 0.6104,
+          "lpips_cross": 0.5097,
+          "clip_s_cross": 0.7402,
+          "csd_top1_same": 0.9867
+        },
+        {
+          "point_id": "P2A_P_s060",
+          "run_id": "adapt_p2a_p",
+          "n_cross": 600,
+          "n_same": 150,
+          "csd_top1_cross": 0.2217,
+          "dino_s_cross": 0.4454,
+          "dino_c_cross": 0.8436,
+          "lpips_cross": 0.3285,
+          "clip_s_cross": 0.6941,
+          "csd_top1_same": 0.96
+        },
+        {
+          "point_id": "P2A_P_s085",
+          "run_id": "adapt_p2a_p",
+          "n_cross": 600,
+          "n_same": 150,
+          "csd_top1_cross": 0.5267,
+          "dino_s_cross": 0.513,
+          "dino_c_cross": 0.6991,
+          "lpips_cross": 0.4197,
+          "clip_s_cross": 0.7426,
+          "csd_top1_same": 0.9733
+        },
+        {
+          "point_id": "P2A_P_s100",
+          "run_id": "adapt_p2a_p",
+          "n_cross": 600,
+          "n_same": 150,
+          "csd_top1_cross": 0.6917,
+          "dino_s_cross": 0.546,
+          "dino_c_cross": 0.5802,
+          "lpips_cross": 0.486,
+          "clip_s_cross": 0.7729,
+          "csd_top1_same": 0.96
+        },
+        {
+          "point_id": "P2A_P_s125",
+          "run_id": "adapt_p2a_p",
+          "n_cross": 600,
+          "n_same": 150,
+          "csd_top1_cross": 0.91,
+          "dino_s_cross": 0.5789,
+          "dino_c_cross": 0.4676,
+          "lpips_cross": 0.5645,
+          "clip_s_cross": 0.8036,
+          "csd_top1_same": 1.0
+        },
+        {
+          "point_id": "P2A_P_s150",
+          "run_id": "adapt_p2a_p",
+          "n_cross": 600,
+          "n_same": 150,
+          "csd_top1_cross": 0.9883,
+          "dino_s_cross": 0.5955,
+          "dino_c_cross": 0.3472,
+          "lpips_cross": 0.642,
+          "clip_s_cross": 0.8262,
+          "csd_top1_same": 1.0
+        }
+      ],
+      "conclusions": [
+        {
+          "claim": "The strongest P setting obtains very high class-recognition score while having poor content similarity and high perceptual change.",
+          "evidence": "P s=1.50: CSD Top-1 98.83%, DINO-C .3472, LPIPS .6420; Same150 CSD Top-1 100% is a preservation control failure signal, not a content-quality score.",
+          "scope": "P2A protocol and one training seed"
+        },
+        {
+          "claim": "P2A class imbalance and evaluation-path difference confound direct ranking against canonical V35 Test750.",
+          "evidence": "Cache 9357 train/300 holdout; source 256px resized to 512px; y16 evaluation differs from released mainline latent luminance projection.",
+          "scope": "cannot pool into V35 WikiArt frontier"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/ablation/ADAPT4090_RESULTS_20261209.md",
+          "lines": "5-10,39-62,63-77",
+          "level": "reported_aggregate",
+          "note": "All nine arms, metrics, P2A protocol mismatch and baseline limitation."
+        },
+        {
+          "path": "docs/training/ADAPTATION_R5_P2A.md",
+          "lines": "18-27,29-53",
+          "level": "recipe_and_run_status_summary",
+          "note": "Class counts, request SHA, selected restart and failed run distinction."
+        }
+      ],
+      "gaps": [
+        "P2A is not native 256px training/evaluation; task input is 512px.",
+        "Class counts are highly imbalanced (including 5597 photo train rows).",
+        "P2A y16 evaluator is not byte-for-byte the released V35 evaluator.",
+        "Summary reports each arm's 750-task counts but per-task/image/feature/checkpoint bundle remains remote/frozen. No baseline was run on the same task/reference contract.",
+        "One seed only; published row-level CIs were not independently transcribed."
+      ]
+    },
+    {
+      "experiment_id": "SHANSHUI_P0_3STYLES_V1_VS_V3_CURATED_CLEANING",
+      "question": "Does the V1-to-V3 curated/synthetic data revision improve three-substyle landscape style classification at selected E and E→P workpoints?",
+      "parent_control": "V1 vs V3 aggregate contrast in the frozen register source. The V1 and V3 working-tree configs were read before the explicit freeze reminder and differed only in run/data/output paths; both declared seed 20261203 and matching P/E budgets/settings.",
+      "change": "Switches curated data root from datasets/shanshui_p0_curated to datasets/shanshui_p0_curated_v3; README attributes data curation to duplicate-filtered/Qwen-classified/ink-stamp-preserving yellow-removal pipeline. Model/training config is same single-seed setting; the exact underlying raw dataset change manifest is not part of this shard.",
+      "status": "both train reports and aggregate v1/v3 evaluation were present in the frozen register at inventory time; current local run paths later became absent; do not re-open or reconstruct missing assets",
+      "runs": [
+        {
+          "run_id": "shanshui_p0_3styles_v1/P",
+          "core": "P",
+          "seed": 20261203,
+          "initialization": "from_scratch=true in working-tree recipe",
+          "updates": 5000,
+          "effective_batch": 192,
+          "micro": 96,
+          "lr": 0.0003,
+          "pool_c_ratio_config": 0.2,
+          "disable_s10_swd": true,
+          "train_min": 39.63,
+          "peak_vram_gib": 12.155,
+          "status": "final report logs reach step 5000; trained per log at time read; config not at recorded HEAD"
+        },
+        {
+          "run_id": "shanshui_p0_3styles_v1/E",
+          "core": "E",
+          "seed": 20261203,
+          "initialization": "from_scratch=true in working-tree recipe; recipe also declares a V32 E basis dependency, whose execution role is not audited here",
+          "updates": 3600,
+          "effective_batch": 128,
+          "micro": 64,
+          "pixel_micro": 6,
+          "lr": 0.00045,
+          "patch_swd_disabled": true,
+          "train_min": 39.99,
+          "peak_vram_gib": 20.034,
+          "status": "final report logs reach step 3600; trained per log at time read; config not at recorded HEAD"
+        },
+        {
+          "run_id": "shanshui_p0_3styles_v3/P",
+          "core": "P",
+          "seed": 20261203,
+          "initialization": "from_scratch=true in working-tree recipe",
+          "updates": 5000,
+          "effective_batch": 192,
+          "micro": 96,
+          "lr": 0.0003,
+          "pool_c_ratio_config": 0.2,
+          "disable_s10_swd": true,
+          "train_min": 39.59,
+          "peak_vram_gib": 12.155,
+          "status": "final report present in register snapshot; current path absent after freeze instruction; do not assert current status"
+        },
+        {
+          "run_id": "shanshui_p0_3styles_v3/E",
+          "core": "E",
+          "seed": 20261203,
+          "initialization": "from_scratch=true in working-tree recipe; V32 E basis dependency declared",
+          "updates": 3600,
+          "effective_batch": 128,
+          "micro": 64,
+          "pixel_micro": 6,
+          "lr": 0.00045,
+          "patch_swd_disabled": true,
+          "train_min": 39.92,
+          "peak_vram_gib": 20.035,
+          "status": "final report present in register snapshot; current path absent after freeze instruction; do not assert current status"
+        }
+      ],
+      "checkpoints": [
+        {
+          "run_id": "shanshui_p0_3styles_v1/P",
+          "path": "runs/shanshui_p0_3styles/pcore/pcore_substyles_final.pt",
+          "source": "historical run report/log and file inventory before freeze",
+          "semantic_model_hash": null
+        },
+        {
+          "run_id": "shanshui_p0_3styles_v1/E",
+          "path": "runs/shanshui_p0_3styles/ecore/ecore_substyles_final.pt",
+          "source": "historical run report/log and file inventory before freeze",
+          "semantic_model_hash": null
+        },
+        {
+          "run_id": "shanshui_p0_3styles_v3/P",
+          "path": "runs/shanshui_p0_3styles_v3/pcore/pcore_substyles_final.pt",
+          "source": "file inventory at HEAD snapshot",
+          "semantic_model_hash": null
+        },
+        {
+          "run_id": "shanshui_p0_3styles_v3/E",
+          "path": "runs/shanshui_p0_3styles_v3/ecore/ecore_substyles_final.pt",
+          "source": "file inventory at HEAD snapshot",
+          "semantic_model_hash": null
+        }
+      ],
+      "eval_points": [
+        {
+          "point_id": "SHAN_V1_E_l075",
+          "run_id": "shanshui_p0_3styles_v1/E",
+          "protocol": "three substyle CSD aggregate; N=450 inferred from 3x3 confusion matrix (150 per target), not Test750",
+          "csd_top1": 0.5889,
+          "dino_c": 0.5931,
+          "dino_s": 0.6304,
+          "clip_s": 0.7791,
+          "lpips": 0.4249
+        },
+        {
+          "point_id": "SHAN_V3_E_l075",
+          "run_id": "shanshui_p0_3styles_v3/E",
+          "protocol": "same named three-substyle aggregate; N=450 inferred from confusion matrix, not task rows",
+          "csd_top1": 0.7356,
+          "dino_c": 0.6058,
+          "dino_s": 0.6098,
+          "clip_s": 0.7782,
+          "lpips": 0.4367
+        },
+        {
+          "point_id": "SHAN_V1_EP_s085",
+          "run_id": "shanshui_p0_3styles_v1/P",
+          "protocol": "three substyle CSD aggregate; N=450 inferred from confusion matrix",
+          "csd_top1": 0.7133,
+          "dino_c": 0.4973,
+          "dino_s": 0.6685,
+          "clip_s": 0.7956,
+          "lpips": 0.4709
+        },
+        {
+          "point_id": "SHAN_V3_EP_s085",
+          "run_id": "shanshui_p0_3styles_v3/P",
+          "protocol": "same named three-substyle aggregate; N=450 inferred from confusion matrix",
+          "csd_top1": 0.8511,
+          "dino_c": 0.4921,
+          "dino_s": 0.6577,
+          "clip_s": 0.8007,
+          "lpips": 0.4839
+        },
+        {
+          "point_id": "SHAN_V1_EP_s100",
+          "run_id": "shanshui_p0_3styles_v1/P",
+          "protocol": "three substyle CSD aggregate; N=450 inferred from confusion matrix",
+          "csd_top1": 0.7622,
+          "dino_c": 0.3924,
+          "dino_s": 0.6982,
+          "clip_s": 0.8197,
+          "lpips": 0.5124
+        },
+        {
+          "point_id": "SHAN_V3_EP_s100",
+          "run_id": "shanshui_p0_3styles_v3/P",
+          "protocol": "same named three-substyle aggregate; N=450 inferred from confusion matrix",
+          "csd_top1": 0.9022,
+          "dino_c": 0.3898,
+          "dino_s": 0.692,
+          "clip_s": 0.8198,
+          "lpips": 0.5285
+        }
+      ],
+      "conclusions": [
+        {
+          "claim": "The V3 data revision is associated with higher aggregate three-way CSD Top-1 at the reported selected points: E λ=.75 +14.67pp; E→P s=.85 +13.78pp; E→P s=1.00 +14.00pp.",
+          "evidence": "v1_vs_v3_clean_csd.json overall aggregates; the raw register retained per-style pointers only, while README repeats the V3 73.56/85.11/90.22% values.",
+          "scope": "single recipe seed; aggregate only; N inferred from confusion matrices; no task-level paired confidence interval."
+        },
+        {
+          "claim": "The stronger P point pays a content/perceptual cost: at s=1.00 V3 vs V1 DINO-C changes .3924→.3898 and LPIPS .5124→.5285 while CSD Top-1 rises .7622→.9022.",
+          "scope": "three-style aggregate, not comparable to five-way Cross600/Test750."
+        },
+        {
+          "claim": "This is cross-domain evidence from dedicated ShanShui data/teacher, not a V35 WikiArt zero-shot evaluation.",
+          "evidence": "docs/ablation/main_training_flow.md states independent prepare/trainer and self-distilled P teacher; recipe uses ShanShui-specific train data."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "runs/shanshui_p0_3styles_v3/eval/v1_vs_v3_clean_csd.json",
+          "pointer": "/v1/E_l075/overall, /v3/E_l075/overall, /v1/EP_s085/overall, /v3/EP_s085/overall, /v1/EP_s100/overall, /v3/EP_s100/overall",
+          "level": "aggregate_source_read_before_protection_reminder",
+          "note": "Direct aggregate and confusion matrix were read before the parent froze run path access; current run files are now off-limits. Source index at docs/exp/data/research_source_coverage.csv:1326; per-style metric rows are register lines 75691-75708."
+        },
+        {
+          "path": "runs/shanshui_p0_3styles/pcore/pcore_report.json",
+          "pointer": "",
+          "level": "aggregate_source_read_before_protection_reminder",
+          "note": "P train_min 39.63, peak 12.155 GiB; detailed log reached 5000 updates. Register line 75689."
+        },
+        {
+          "path": "runs/shanshui_p0_3styles/ecore/ecore_report.json",
+          "pointer": "",
+          "level": "aggregate_source_read_before_protection_reminder",
+          "note": "E train_min 39.99, peak 20.034 GiB; detailed log reached 3600 updates. Register line 75688."
+        },
+        {
+          "path": "runs/shanshui_p0_3styles_v3/pcore/pcore_report.json",
+          "pointer": "",
+          "level": "registered_run_report_scalar",
+          "note": "train_min 39.59, peak 12.155 GiB. Register line 75709; no per-update log recited in current evidence."
+        },
+        {
+          "path": "runs/shanshui_p0_3styles_v3/ecore/ecore_report.json",
+          "pointer": "",
+          "level": "registered_run_report_scalar",
+          "note": "train_min 39.92, peak 20.035 GiB. Register line 75690."
+        },
+        {
+          "path": "configs/training/shanshui_p0_3styles.json",
+          "level": "working_tree_config_not_at_HEAD",
+          "note": "Current census marked tracked but absent at recorded HEAD; contents were read before freeze and v1/v3 config diff was only data_root, run_name, output_dir."
+        },
+        {
+          "path": "configs/training/shanshui_p0_3styles_v3.json",
+          "level": "working_tree_config_not_at_HEAD",
+          "note": "Declares seed 20261203, P=5000 and E=3600 updates, scratch flags, custom teacher and Patch-SWD disabled; not a fixed-HEAD reproduction artifact."
+        },
+        {
+          "path": "README.md",
+          "lines": "52-56",
+          "level": "high_level_summary",
+          "note": "Says 450 unseen photos x3 styles, P/E 22.3M/11.1M and Top-1 73.56/85.11/90.22%; underlying row-level task manifest and source disjointness not verified in shard."
+        }
+      ],
+      "gaps": [
+        "The v1/v3 metrics file has overall values/confusion matrices but no task-row source IDs or bootstrap/seed variance; N=450 is inferred by summing a 3x3 confusion matrix with 150 examples per target. Unique source count and source disjointness remain unknown.",
+        "README calls the 450-photo source set unseen/zero-intersection; this shard did not verify source hashes or training/test disjointness, so do not repeat that as established fact.",
+        "At the historical read, config v1 and v3 matched except data/output/run name and both used seed 20261203; but full resolved data manifests and teacher/cache SHA pairing were not captured in the public docs. Data-cleaning effect is a single-seed aggregate comparison, not multi-seed causal certainty.",
+        "V3 report summary did not reveal per-target deltas for seed variance; DINO-C and LPIPS are content tradeoffs. No full Test750 or All750 mapping; do not mix with R5/P2A five-style 750-task scores.",
+        "Full V1/V3 PNGs, cache manifests and checkpoints are frozen ShanShui run assets and not delivered/re-accessed by this shard. Register inventory says 19 files/5 JSON sources for V3 and 19/4 for V1; V3 eval_summary exists in the inventory but contributes zero extracted metric rows, so coverage is not complete at the arm-level."
+      ]
+    },
+    {
+      "experiment_id": "SHANSHUI_V35_SCRATCH_VS_PREVIEW_RUNS",
+      "question": "Does adaptation of the V35 model family to photo-to-ShanShui data improve preservation/style metrics compared with frozen V35?",
+      "parent_control": "Frozen V35 C2 and reports under runs/shanshui_v35; a separate `shanshui_v35_scratch` recipe declares fresh P/E training. Do not equate them with the specialized P0 three-class trainer or with R5/P2A.",
+      "change": "A V35-derived ShanShui recipe uses local landscape/photo caches, custom teacher and scratch P/E; another `shanshui_v35` output includes a 200-photo preview over 327 held-out references. The preview does not establish a full independent Test750 or zero-overlap contract.",
+      "status": "training_report_scalars_registered; preview aggregates documented; exact checkpoint↔evaluation run linkage not independently reconstructed",
+      "runs": [
+        {
+          "run_id": "shanshui_v35_scratch_v1/P",
+          "core": "P",
+          "seed": 20261202,
+          "config_recipe_updates": 4000,
+          "from_scratch": true,
+          "lr": 0.0003,
+          "pool_c_ratio": 0.2,
+          "s10_swd_disabled": true,
+          "train_min": 31.8,
+          "peak_vram_gib": 12.155,
+          "status": "report scalar present in register; no full run-state/evaluation pairing in extracted source"
+        },
+        {
+          "run_id": "shanshui_v35_scratch_v1/E",
+          "core": "E",
+          "seed": 20261202,
+          "config_recipe_updates": 2800,
+          "from_scratch": true,
+          "basis_dependency_declared": "runs/v32_nodino/ecore/ECore_NoDINO/ECore_NoDINO_final.pt",
+          "train_min": 31.12,
+          "peak_vram_gib": 20.033,
+          "status": "report scalar present in register; initialization/basis semantics require code/manifests"
+        },
+        {
+          "run_id": "shanshui_v35_preview/P",
+          "core": "P",
+          "seed": null,
+          "training_updates_from_report": null,
+          "train_min": 38.51,
+          "peak_vram_gib": 17.603,
+          "status": "run report registered; exact config/run mapping not authenticated"
+        },
+        {
+          "run_id": "shanshui_v35_preview/E",
+          "core": "E",
+          "seed": null,
+          "training_updates_from_report": null,
+          "train_min": 26.71,
+          "peak_vram_gib": 20.036,
+          "status": "run report registered; exact config/run mapping not authenticated"
+        }
+      ],
+      "checkpoints": [
+        {
+          "run_id": "shanshui_v35_preview/P",
+          "path": "runs/shanshui_v35/pcore/pcore_step_2500.pt",
+          "weight_type": "intermediate step",
+          "semantic selected EMA": null
+        },
+        {
+          "run_id": "shanshui_v35_preview/E",
+          "path": null,
+          "note": "evaluation summary includes E workpoints; exact E checkpoint file not mapped here"
+        }
+      ],
+      "eval_points": [
+        {
+          "point_id": "SHAN_V35_C2_FROZEN_t55",
+          "run_id": "shanshui_v35_preview/P",
+          "protocol": "200 photos; 327 held-out style references; preview, not Test750",
+          "n_photos": 200,
+          "n_references": 327,
+          "dino_c": 0.2896,
+          "dino_s": 0.7079,
+          "clip_s": 0.8101,
+          "lpips": 0.5931
+        },
+        {
+          "point_id": "SHAN_V35_E_l075",
+          "run_id": "shanshui_v35_preview/E",
+          "protocol": "200 photos; 327 held-out style references; preview, not Test750",
+          "n_photos": 200,
+          "n_references": 327,
+          "dino_c": 0.6146,
+          "dino_s": 0.646,
+          "clip_s": 0.8003,
+          "lpips": 0.5395
+        },
+        {
+          "point_id": "SHAN_V35_EP_s065",
+          "run_id": "shanshui_v35_preview/P",
+          "protocol": "200 photos; 327 held-out style references; preview, not Test750",
+          "n_photos": 200,
+          "n_references": 327,
+          "dino_c": 0.6661,
+          "dino_s": 0.6111,
+          "clip_s": 0.774,
+          "lpips": 0.524
+        },
+        {
+          "point_id": "SHAN_V35_EP_s085",
+          "run_id": "shanshui_v35_preview/P",
+          "protocol": "200 photos; 327 held-out style references; preview, not Test750",
+          "n_photos": 200,
+          "n_references": 327,
+          "dino_c": 0.4829,
+          "dino_s": 0.6884,
+          "clip_s": 0.8152,
+          "lpips": 0.5818
+        },
+        {
+          "point_id": "SHAN_V35_EP_s100",
+          "run_id": "shanshui_v35_preview/P",
+          "protocol": "200 photos; 327 held-out style references; preview, not Test750",
+          "n_photos": 200,
+          "n_references": 327,
+          "dino_c": 0.391,
+          "dino_s": 0.7189,
+          "clip_s": 0.8332,
+          "lpips": 0.6095
+        },
+        {
+          "point_id": "SHAN_V35_EP_s125",
+          "run_id": "shanshui_v35_preview/P",
+          "protocol": "200 photos; 327 held-out style references; preview, not Test750",
+          "n_photos": 200,
+          "n_references": 327,
+          "dino_c": 0.3308,
+          "dino_s": 0.7316,
+          "clip_s": 0.8431,
+          "lpips": 0.632
+        },
+        {
+          "point_id": "SHAN_V35_P_only_s085",
+          "run_id": "shanshui_v35_preview/P",
+          "protocol": "200 photos; 327 held-out style references; preview, not Test750",
+          "n_photos": 200,
+          "n_references": 327,
+          "dino_c": 0.4412,
+          "dino_s": 0.6957,
+          "clip_s": 0.8072,
+          "lpips": 0.5635
+        }
+      ],
+      "conclusions": [
+        {
+          "claim": "The preview showed large content-preservation improvement over the frozen V35 result, while style similarity peaked at the strong P setting and LPIPS rose.",
+          "evidence": "E λ=.75 C=.6146 vs frozen C=.2896; P s=1.25 C=.3308, DINO-S=.7316, LPIPS=.6320.",
+          "scope": "preview N=200, 327 held-out references; not matched Test750 and no inference about unseen-source intersection."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/exp/WEAVE_RESEARCH_REGISTER_20261209.csv",
+          "lines": "75710-75713",
+          "level": "training_report_scalar",
+          "note": "shanshui_v35 and shanshui_v35_scratch P/E train minutes and peak VRAM."
+        },
+        {
+          "path": "runs/shanshui_v35/eval/eval_summary.json",
+          "level": "aggregate_preview_read_before_freeze_reminder",
+          "note": "200 photos, 327 held-out refs, including frozen C2 vs P/E workpoints; exact source currently protected."
+        },
+        {
+          "path": "runs/shanshui_v35/preview_eval/metrics.json",
+          "level": "aggregate_preview_read_before_freeze_reminder",
+          "note": "Preview P/E metrics recorded in this shard; register classified file but did not extract its fields."
+        },
+        {
+          "path": "configs/training/shanshui_v35_scratch.json",
+          "level": "working_tree_config_not_at_HEAD",
+          "note": "Fresh P/E recipe, seed20261202, P4000/E2800, C2 baseline and teacher parameters; config not fixed at recorded HEAD."
+        }
+      ],
+      "gaps": [
+        "preview candidate run reports exist, but current config/resolved request/checkpoint provenance was not matched to the eval_summary here.",
+        "No per-source task rows/CI or independent source-holdout overlap audit; 200-photo preview must remain separate from 450 3-way and Test750 metrics.",
+        "A V35 clean warm-start config and two P checkpoints (step500/1000) appear in the register, but no E completed report, selected terminal status or evaluation record is available in extracted ledger; classify as partial/incomplete, not a failed model.",
+        "The `shanshui_v35_clean` output is not the same experiment as `shanshui_p0_3styles_v3` cleaned synthetic data. Do not conflate names or lineage.",
+        "Frozen run paths cannot be revisited within this scope; mapping remains report/source-index based."
+      ]
+    },
+    {
+      "experiment_id": "SHANSHUI_P0_V2_INCOMPLETE_RECORD",
+      "question": "Follow-up ShanShui P0 configuration variation; specific change/result unresolved.",
+      "parent_control": "shanshui_p0_3styles_v1 candidate; only config and one P checkpoint appear in path inventory.",
+      "change": "Not recoverable from available committed docs/register; no run report or evaluation record was extracted.",
+      "status": "incomplete_unknown",
+      "runs": [],
+      "checkpoints": [
+        {
+          "run_id": null,
+          "path": "runs/shanshui_p0_3styles_v2/pcore/pcore_step_1000.pt",
+          "weight_type": "unverified checkpoint-like file per register candidate listing"
+        }
+      ],
+      "eval_points": [],
+      "conclusions": [],
+      "evidence": [
+        {
+          "path": "docs/exp/data/research_source_coverage.csv",
+          "lines": "20",
+          "level": "coverage",
+          "note": "Four files, one JSON inventory/source, zero extracted metric/eval records; this does not imply no local source existed."
+        },
+        {
+          "path": "docs/exp/data/research_checkpoint_index.csv",
+          "lines": "225",
+          "level": "inventory_candidate",
+          "note": "A P step1000 checkpoint-like asset, semantic identity unverified."
+        }
+      ],
+      "gaps": [
+        "The v2 config exists in the census but not at recorded HEAD; its experiment change and result must be read from a frozen external/source copy, not inferred from filename."
+      ]
+    },
+    {
+      "experiment_id": "SHANSHUI_PRESETS10_CURATED_SHOWCASE_20261206",
+      "question": "Prepare a compact paired visual comparison of the production ShanShui model with three reference-based baselines.",
+      "parent_control": "Same row source and style reference are shared across StyTr2, AesPA, StyleGallery; CLEAVE gets target-style label. This is a curated presentation sample, not an unbiased benchmark.",
+      "change": "Select 10 images from 36 service presets after visually inspecting CLEAVE outputs; style mix is ink wash 4, blue-green 3, light-crimson 3.",
+      "status": "terminal_exit_0_and_asset_manifest_present; curated demonstration only",
+      "runs": [
+        {
+          "run_id": "runs/shanshui_presets10_20261206",
+          "seed": 42,
+          "gpu": "RTX 3060 per asset manifest",
+          "method": "CLEAVE ShanShui V3 with S10B, s=1.00, nominal 6-step integrator",
+          "training": false
+        }
+      ],
+      "checkpoints": [
+        {
+          "run_id": "runs/shanshui_presets10_20261206",
+          "path": "service asset ShanShui V3 + S10B; exact checkpoint SHA is not contained in the summary citation"
+        }
+      ],
+      "eval_points": [],
+      "conclusions": [
+        {
+          "claim": "The manifest binds ten selected source/reference/output image sets and their hashes; it proves asset identity, not metric quality or unbiased selection.",
+          "scope": "curated visual showcase, 10/36 selected, not a formal Test750 or quantitative baseline."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/exp/SHANSHUI_BASELINE_COMPARISON.md",
+          "lines": "1-7",
+          "level": "showcase_protocol"
+        },
+        {
+          "path": "docs/exp/data/shanshui_showcase10_manifest.json",
+          "pointer": "/terminal_exit, /selection, /rows",
+          "level": "asset_manifest",
+          "note": "Per-source, reference and four-method outputs have file SHA values."
+        },
+        {
+          "path": "docs/presentation/README.md",
+          "lines": "5-19",
+          "level": "presentation_navigation",
+          "note": "Two comparison panels and the Chinese technical report reuse this showcase."
+        }
+      ],
+      "gaps": [
+        "No per-image quality metric or random sampling; report states visual curation of the ten examples.",
+        "Baseline timing/weight provenance is not part of this source; do not rank methods from the showcase."
+      ]
+    }
+  ],
+  "source_coverage": [
+    {
+      "family": "shanshui_p0_3styles",
+      "inventory_files": 19,
+      "json_sources": 4,
+      "parsed_evidence_rows": 2,
+      "eval_candidate_files": 0,
+      "checkpoint_like_files": 9
+    },
+    {
+      "family": "shanshui_p0_3styles_v2",
+      "inventory_files": 4,
+      "json_sources": 1,
+      "parsed_evidence_rows": 0,
+      "eval_candidate_files": 0,
+      "checkpoint_like_files": 1
+    },
+    {
+      "family": "shanshui_p0_3styles_v3",
+      "inventory_files": 19,
+      "json_sources": 5,
+      "parsed_evidence_rows": 20,
+      "eval_candidate_files": 1,
+      "checkpoint_like_files": 9
+    },
+    {
+      "family": "shanshui_v35",
+      "inventory_files": 58,
+      "json_sources": 5,
+      "parsed_evidence_rows": 2,
+      "eval_candidate_files": 0,
+      "checkpoint_like_files": 11
+    },
+    {
+      "family": "shanshui_v35_clean",
+      "inventory_files": 6,
+      "json_sources": 1,
+      "parsed_evidence_rows": 0,
+      "eval_candidate_files": 0,
+      "checkpoint_like_files": 2
+    },
+    {
+      "family": "shanshui_v35_scratch",
+      "inventory_files": 22,
+      "json_sources": 4,
+      "parsed_evidence_rows": 2,
+      "eval_candidate_files": 0,
+      "checkpoint_like_files": 14
+    }
+  ],
+  "entity_count_notes": [
+    "R5-WikiArt and P2A-256 account for four successful mainline core-training runs (P and E per domain), plus one failed P2A E request attempt. The self-distilled teacher pool is supervision data, not another trained E/P core.",
+    "Each new domain has nine reported inference/evaluation arms: four E lambdas and five E-to-A3-to-P strengths. Across both domains, that is 18 evaluation arms, 13,500 reported generated images, and 18 arm-level 750-task scores; these are not 18 training runs.",
+    "ShanShui P0 V1/V3 has four core training runs (P/E for each data version), one seed (20261203) and six reported selected aggregate workpoints. The V2 checkpoint-like item is not a confirmed completed run. ShanShui V35 scratch and preview each have two core report scalars, but no complete unique run/request/checkpoint/evaluation mapping was recovered. The curated 10-image comparison is one presentation event, not ten independent evaluations."
+  ],
+  "cross_topic_notes": [
+    "R5 scratch-search runs under `runs/r5_scratch_search` are not R5-WikiArt domain runs. The different families, configs, datasets and question IDs must remain separate.",
+    "ShanShui P0 three-way classification, ShanShui V35 200-photo preview, R5/P2A five-style Test750, curated ten-image showcase, and canonical WikiArt Test750 are distinct datasets/contracts; no joint leaderboard or scalar ranking.",
+    "All ShanShui run/checkpoint/cache prefixes are frozen. The full outputs are not locally repulled or cleaned in this shard."
+  ]
+}

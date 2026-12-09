@@ -1,0 +1,1278 @@
+{
+  "topic": "oneshot_reference_generalization",
+  "sources": [
+    {
+      "path": "docs/one-shot/V36_CLEAVE_ONE_REPORT.md",
+      "pointer": "§1–§8",
+      "level": "contemporaneous_report; full per-workpoint raw JSON also present"
+    },
+    {
+      "path": "runs/v36_art_foundation/measured/v36_main_p2_I2_tau_sweep.json",
+      "pointer": "array entries, arms v36_main_p2_I2_t00/t35/t50/t65/t80",
+      "level": "raw per-workpoint aggregate; N metadata lives in report"
+    },
+    {
+      "path": "runs/v36_art_foundation/measured/v36_main_ablate_I0_t50_report.json",
+      "pointer": "report object",
+      "level": "raw aggregate"
+    },
+    {
+      "path": "runs/v36_art_foundation/measured/v36_main_ablate_I1_t50_report.json",
+      "pointer": "report object",
+      "level": "raw aggregate"
+    },
+    {
+      "path": "runs/v36_art_foundation/measured/v36_ecore_full_report.json",
+      "pointer": "standalone[] and dual[]",
+      "level": "raw per-arm aggregate"
+    },
+    {
+      "path": "runs/v36_art_foundation/measured/v36_diag_d1_oracle.json",
+      "pointer": "rows[]",
+      "level": "diagnostic; do not promote to One-shot result"
+    },
+    {
+      "path": "docs/one-shot/V37_RESULTS.md",
+      "pointer": "§1–§5",
+      "level": "final report with complete 750/150 and OOD metrics"
+    },
+    {
+      "path": "runs/v37_editing/manifest.json",
+      "pointer": "initial_sha256, source_hashes, v37_source_hashes, deadline",
+      "level": "run manifest; identifies E0/E1 parent but contains a stale started status field"
+    },
+    {
+      "path": "runs/v37_editing/completion.json",
+      "pointer": "status, finished, deadline",
+      "level": "terminal completion"
+    },
+    {
+      "path": "runs/v37_editing/E0_state.json",
+      "pointer": "route, step, status, additional_exposure, history",
+      "level": "terminal state/diagnostic; EMA/RNG contents omitted from summary representation"
+    },
+    {
+      "path": "runs/v37_editing/E1_state.json",
+      "pointer": "route, step, status, additional_exposure, history",
+      "level": "terminal state/diagnostic; EMA/RNG contents omitted from summary representation"
+    },
+    {
+      "path": "runs/v37_editing/official_core750.json",
+      "pointer": "records keyed by arm",
+      "level": "raw ordered core 750 summaries"
+    },
+    {
+      "path": "runs/v37_editing/final_report.json",
+      "pointer": "manifest, p4_decision, official_core750",
+      "level": "frozen final aggregate and decision"
+    },
+    {
+      "path": "runs/v37_editing/matched_content_ci.json",
+      "pointer": "route/content rows",
+      "level": "paired source-cluster bootstrap; fixed checkpoint uncertainty"
+    },
+    {
+      "path": "runs/v37_editing/holdout_matched_ci.json",
+      "pointer": "split/route rows",
+      "level": "paired source-cluster bootstrap under separate instance-reference contract"
+    },
+    {
+      "path": "runs/v37_editing/p4_decision.json",
+      "pointer": "decision, E1_gain_over_P_A3, reason",
+      "level": "predeclared development-set gate decision"
+    },
+    {
+      "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/f1_final_report.json",
+      "pointer": "scope, spec, coverage, quality.*, matched_content.*, queue_status",
+      "level": "complete fresh rebuilt Artist-Holdout evidence; not same exact spec as historical agreement"
+    },
+    {
+      "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+      "pointer": "V10.1–V14 rows",
+      "level": "canonical secondary evidence synthesis; reports retain detailed raw context"
+    },
+    {
+      "path": "docs/performance/MASTER_LEDGER.md",
+      "pointer": "§ V10–V14 laws",
+      "level": "secondary historical summary; do not use its broad causal labels without scoped rows"
+    },
+    {
+      "path": "docs/archive/historical/early-research/1111/weave/03_v7_to_v11_distribution_routes.md",
+      "pointer": "W22–W26, subsequent corrections",
+      "level": "historical route ledger; protocol-specific"
+    },
+    {
+      "path": "docs/archive/historical/early-research/1111/weave/05_archaeology_and_unexecuted_routes.md",
+      "pointer": "unexecuted/incomplete route table",
+      "level": "negative/incomplete boundary"
+    },
+    {
+      "path": "docs/archive/v10/V10_SUITE40_STAGE_REPORT.md",
+      "pointer": "top correction notice, six-group report",
+      "level": "historical correction; actual 6/40 complete, two planned routes unimplemented"
+    },
+    {
+      "path": "docs/archive/v11/V11_P1_RESULTS.md",
+      "pointer": "four-arm summary and gradient-ratio audit",
+      "level": "corrected 1000-step Quick200 comparison"
+    },
+    {
+      "path": "docs/archive/v11/V11_P2_EDM_CONTROL.md",
+      "pointer": "kappa controls and interpretation",
+      "level": "Quick200, same checkpoint pure inference control"
+    },
+    {
+      "path": "docs/exp/negative-results/NEGATIVE_RESULTS.md",
+      "pointer": "V10/V11 & One-shot rows; unexecuted table",
+      "level": "canonical negative status map"
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "V10_DISTRIBUTION_SUITE40_REPRESENTATIVE",
+      "question": "在五风格共享模型中，密度/局部检索/在线桥等是否给出有用目标风格方向？",
+      "parent_control": "V10组01 baseline under same Quick200/limited shared architecture; each variant is its own training/eval arm",
+      "change": "Implemented 38/40 planned arms, including baseline/patch/batch/bridge/distribution/online and OT branches; exp13 covariance EDM and exp36 route consistency not implemented. V10 report's first grouping labels later diverged; rely on corrected stage report for exp24/exp27 mapping.",
+      "status": "incomplete_with_measured_failures",
+      "runs": [
+        {
+          "run_id": "V10_04L",
+          "core": "shared latent DiT 7.58M; not current E/P",
+          "architecture": "width256 depth6 heads4; SD-VAE latent 4x64x64",
+          "data": "15,545-image 5-style union; target distribution unbalanced (Impressionism 57.8%)",
+          "seed": null,
+          "init": "shared per-arm initialization per recipe; exact seed unknown in retained report",
+          "actual_steps": 6000,
+          "optimizer": null,
+          "effective_batch": null,
+          "micro": null,
+          "training_time_seconds": null,
+          "peak_memory": null,
+          "resume_state": "UNKNOWN",
+          "config_source": "docs/archive/v10/V10_FIRST_RESULTS.md; docs/archive/v10/V10_IMPLEMENTATION.md",
+          "protocol": "Quick200: 200 cross-style tasks; not Test750",
+          "terminal_status": "completed; six representative full comparisons completed out of 40 suite design"
+        }
+      ],
+      "checkpoints": [
+        {
+          "checkpoint_id": "V10_04L_FINAL",
+          "run_id": "V10_04L",
+          "step": 6000,
+          "weight_type": "long-training checkpoint as described; EMA beta UNKNOWN",
+          "path": "historical report only; raw checkpoint not current source evidence",
+          "preservation": "historical cited report; exact file unavailable in current source inventory"
+        }
+      ],
+      "eval_points": [
+        {
+          "eval_id": "V10_04L_QUICK200",
+          "checkpoint_id": "V10_04L_FINAL",
+          "protocol": "Quick200, 200 cross tasks, five target styles; no Same150 claim",
+          "seed": "training seed unknown; eval task list/protocol details are report-specific",
+          "strength": "configuration's bidirectional edit; tau/workpoint not fully specified in long-train summary",
+          "decoder": "SD-VAE latent path, not current unified S10",
+          "judge": "historical CSD plus DINO-C/LPIPS; exact evaluator hash unknown",
+          "metrics": {
+            "top1": {
+              "04_short": 0.07,
+              "04L_6000": 0.11
+            },
+            "margin_04L": -0.1246,
+            "delta_target_04L": -0.0347,
+            "delta_source_04L": -0.3898,
+            "lpips": 0.6983,
+            "dino_c": 0.6852,
+            "impressionism_share": 0.578,
+            "rococo_top1": 0.025,
+            "ukiyoe_top1": 0.0,
+            "early_renaissance_top1": 0.075
+          },
+          "cost": {
+            "updates": 6000,
+            "seconds_per_update": null,
+            "training_seconds": null
+          },
+          "evidence": [
+            {
+              "path": "docs/archive/v10/V10_FIRST_RESULTS.md",
+              "pointer": "§2 04L long training Quick200 table and per-style table",
+              "level": "contemporaneous report"
+            }
+          ]
+        }
+      ],
+      "conclusions": [
+        "Longer budget raised Quick200 Top-1 from 7% to 11%, but mean target cosine delta remained negative; only Impressionism directions generally improved in this unbalanced recipe.",
+        "This supports a majority-style shortcut under the measured five-style loss/sample contract; it does not establish a universal data-imbalance law."
+      ],
+      "evidence": [
+        {
+          "path": "docs/archive/v10/V10_FIRST_RESULTS.md",
+          "pointer": "§2–§4",
+          "level": "primary stage report"
+        },
+        {
+          "path": "docs/archive/v10/V10_SUITE40_STAGE_REPORT.md",
+          "pointer": "correction notice, completed groups",
+          "level": "corrected status and implementation boundary"
+        }
+      ],
+      "gaps": [
+        "Only six representative full comparisons, not 38 complete equal-budget results.",
+        "No seed/config/checkpoint hashes or full current raw eval rows attached to this checkout.",
+        "Do not merge Quick200 results with V36/V37 Test750 or fresh F1."
+      ]
+    },
+    {
+      "experiment_id": "V10_1_CONTENT_CONDITIONED_RETRIEVAL_TARGET",
+      "question": "内容近邻检索供体能否构成正确的局部风格目标方向？",
+      "parent_control": "V10 R1/content-recovery gradient, V10 KDE gradient; mechanism diagnostic, not same as end-to-end V36 open-reference training",
+      "change": "Compare content-neighbor donor match (q Top-1/Top-8/soft; v-matching variants) to KDE-derived style distribution direction in restoration-direction cosine probes.",
+      "status": "rejected_specific_retrieval_target_forms",
+      "runs": [
+        {
+          "run_id": "V10_1_RETRIEVAL_DIAGNOSTIC",
+          "core": "non-generative feature-space direction probe",
+          "data": "historical validation directions; N/seed not recoverable from active docs",
+          "seed": null,
+          "steps": null,
+          "checkpoint": "not a trained generative run",
+          "protocol": "direction cosine diagnostic only",
+          "terminal_status": "completed; recovered via canonical secondary report"
+        }
+      ],
+      "checkpoints": [],
+      "eval_points": [
+        {
+          "eval_id": "V10_1_DIRECTION_COSINE",
+          "checkpoint_id": null,
+          "protocol": "recovery-direction cosine; not image generation/Test750",
+          "seed": null,
+          "metrics": {
+            "q_top1": -0.2535,
+            "q_top8": -0.3023,
+            "q_soft": -0.5244,
+            "v_match_approx": -0.04,
+            "kde": 0.3022
+          },
+          "cost": {
+            "updates": null,
+            "training_seconds": null
+          },
+          "evidence": [
+            {
+              "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+              "pointer": "V10.1 row",
+              "level": "canonical summary"
+            }
+          ],
+          "not_an_end_to_end_quality_score": true
+        }
+      ],
+      "conclusions": [
+        "The tested nearest-donor target direction was not aligned with the measured recovery direction; these retrieval target forms were not adopted. This does not refute arbitrary image-reference methods or all retrieval systems."
+      ],
+      "evidence": [
+        {
+          "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+          "pointer": "V10.1 row",
+          "level": "secondary summarized number; underlying detailed V10.1 report unavailable in this checkout"
+        }
+      ],
+      "gaps": [
+        "Detailed V10.1 raw probe file/run identity/count/seed not present in source census; state UNKNOWN.",
+        "Do not describe cosine values as end-to-end Top-1 or conclusive causal intervention on current model."
+      ]
+    },
+    {
+      "experiment_id": "V10_2_RECOVERY_SPECIFICITY",
+      "question": "统计风格恢复方向在多大程度上是movement-specific，而非通用恢复偏置？",
+      "parent_control": "target-movement KDE vs mixed-movement KDE and v-weighted vs unweighted-mean probe variants",
+      "change": "Probe recovery alignment separately from movement specificity; replace target-only distribution direction with mixed-style control.",
+      "status": "rejected_specificity_claim_for_measured_latent_statistics",
+      "runs": [
+        {
+          "run_id": "V10_2_RECOVERY_PROBE",
+          "core": "non-generative latent-statistics score probe",
+          "data": "historical validation set; N/seed unavailable",
+          "seed": null,
+          "training": "not a trained model comparison",
+          "protocol": "proxy direction/alignment ratio; not Test750",
+          "terminal_status": "completed per secondary report",
+          "activity_type": "measurement_only_no_model_training"
+        }
+      ],
+      "checkpoints": [],
+      "eval_points": [
+        {
+          "eval_id": "V10_2_MIXED_STYLE_SPECIFICITY",
+          "checkpoint_id": null,
+          "protocol": "target KDE alignment proxy normalized by mixed-movement KDE; no image output rating",
+          "metrics": {
+            "mixed_style_recovery_alignment_fraction": 0.95,
+            "estimated_specific_component_fraction": 0.05,
+            "unweighted_mean_control_specificity_fraction": 0.009
+          },
+          "cost": {
+            "training_time": null
+          },
+          "evidence": [
+            {
+              "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+              "pointer": "V10.2 row",
+              "level": "canonical summary"
+            }
+          ],
+          "note": "These percentages describe the measured proxy/statistical setup, not the fraction of all visual style information in a trained system."
+        }
+      ],
+      "conclusions": [
+        "Most measured latent-statistic recovery alignment was reproducible with a mixed-style control; this specific low-dimensional Score proxy was mainly generic recovery, with a small estimated movement-specific residual."
+      ],
+      "evidence": [
+        {
+          "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+          "pointer": "V10.2 row",
+          "level": "secondary summarized number; detailed raw V10.2 report not located in checkout"
+        }
+      ],
+      "gaps": [
+        "Exact N, seed, pair construction and uncertainty interval are not available locally; no causal claim beyond the summarized probe.",
+        "Not evidence that all Recovery Alignment or all style-sensitive representations are nonspecific."
+      ]
+    },
+    {
+      "experiment_id": "V11_V13_LOCAL_FREQUENCY_AND_QUERY_ROUTES",
+      "question": "修正实现后的分布目标、内容Query门控或局部小波token能否提供可靠风格方向？",
+      "parent_control": "V10 Quick200 baseline and historically named LD4 in V12/V13-specific report; protocols differ among routes",
+      "change": "V11 fixes broken SWD gradient for a four-arm local comparison; V12 adds Query gate; V13 tests DWT token movement discrimination. Treat each distinct route as sub-experiment, not one run.",
+      "status": "mixed_local_results_and_incomplete_routes",
+      "runs": [
+        {
+          "run_id": "V11_P1_FOUR_ARM",
+          "core": "historical latent transport model",
+          "data": "five-style historical task collection",
+          "seed": null,
+          "updates": "forked from equivalent step3000 and continued 1000; exact actual updates per arm given report",
+          "protocol": "Quick200, 200 tasks; not Test750",
+          "terminal_status": "four arms completed"
+        },
+        {
+          "run_id": "V11_P2_KAPPA",
+          "core": "same checkpoint inference-control family",
+          "data": "five-style historical task collection",
+          "seed": null,
+          "updates": 0,
+          "protocol": "Quick200; pure inference residual scale control",
+          "terminal_status": "completed"
+        },
+        {
+          "run_id": "V11_P3_PIVOT",
+          "core": "shared conditional Gaussian-pivot model",
+          "data": "100 generated samples per style, total 500",
+          "seed": null,
+          "updates": 4000,
+          "protocol": "Heun4; generated style classification, not cross-edit Test750",
+          "terminal_status": "completed"
+        },
+        {
+          "run_id": "V12_QUERY_GATE",
+          "core": "historical editing branch",
+          "data": "five arms; detailed run identity hidden in archived route report",
+          "seed": null,
+          "updates": null,
+          "protocol": "compare against LD4; task count/protocol not same as current Test750",
+          "terminal_status": "completed per synthesis; raw arm mapping incomplete"
+        },
+        {
+          "run_id": "V13_DWT_TOKEN",
+          "core": "local DWT token probe/ablation",
+          "data": "historical painting-direction classification",
+          "seed": null,
+          "updates": null,
+          "protocol": "probe, not current production style editing evaluator",
+          "terminal_status": "completed per synthesis"
+        }
+      ],
+      "checkpoints": [],
+      "eval_points": [
+        {
+          "eval_id": "V11_P1_QUICK200",
+          "checkpoint_id": null,
+          "protocol": "Quick200",
+          "seed": null,
+          "metrics": {
+            "target_top1": {
+              "baseline": 0.1,
+              "d1_learned_swd": 0.11,
+              "d2_fixed_swd": 0.1,
+              "e1_sde4": 0.045,
+              "e2_ode4": 0.13
+            },
+            "margin": {
+              "baseline": -0.1307,
+              "d1": -0.1252,
+              "d2": -0.1257,
+              "e1": -0.2037,
+              "e2": -0.1152
+            },
+            "delta_target": {
+              "baseline": -0.0351,
+              "d1": -0.034,
+              "d2": -0.0384,
+              "e1": -0.0573,
+              "e2": -0.0289
+            },
+            "dino_c": {
+              "baseline": 0.6974,
+              "d1": 0.6857,
+              "d2": 0.6859,
+              "e1": 0.7723,
+              "e2": 0.6457
+            },
+            "lpips": {
+              "baseline": 0.6863,
+              "d1": 0.6968,
+              "d2": 0.7033,
+              "e1": 0.5738,
+              "e2": 0.7289
+            },
+            "learned_swd_gradient_ratio": 0.0249,
+            "fixed_swd_gradient_ratio": 0.802
+          },
+          "evidence": [
+            {
+              "path": "docs/archive/v11/V11_P1_RESULTS.md",
+              "pointer": "four-arm summary and § gradient audit",
+              "level": "corrected primary report"
+            }
+          ],
+          "boundary": "d1 learned SWD gradient too weak to judge mechanism; d2 stronger latent-space SWD optimized but CSD-space distribution metric did not improve; e1 conservative, e2 some Top-1 but negative delta target and content cost"
+        },
+        {
+          "eval_id": "V11_P2_KAPPA_QUICK200",
+          "checkpoint_id": null,
+          "protocol": "Quick200, same checkpoint pure inference control",
+          "metrics": {
+            "target_top1": {
+              "kappa0": 0.055,
+              "kappa05": 0.06,
+              "kappa1": 0.1
+            },
+            "delta_target": {
+              "kappa0": -0.0404,
+              "kappa1": -0.0351
+            },
+            "dino_c": {
+              "kappa0": 0.7626,
+              "kappa1": 0.6974
+            },
+            "lpips": {
+              "kappa0": 0.6236,
+              "kappa1": 0.6863
+            }
+          },
+          "evidence": [
+            {
+              "path": "docs/archive/v11/V11_P2_EDM_CONTROL.md",
+              "pointer": "§ results and §5.1",
+              "level": "primary controlled comparison"
+            }
+          ],
+          "boundary": "No residual correction already recreates source-style erasure; this experiment-specific result does not prove exact bridge matching is impossible."
+        },
+        {
+          "eval_id": "V11_P3_PIVOT_500",
+          "checkpoint_id": null,
+          "protocol": "500 generated samples, 100 per style; Heun4; not editing Test750",
+          "metrics": {
+            "target_top1": 0.216,
+            "per_style": {
+              "Early_Renaissance": 0,
+              "Impressionism": 0.41,
+              "Minimalism": 0.67,
+              "Rococo": 0,
+              "Ukiyo_e": 0
+            }
+          },
+          "evidence": [
+            {
+              "path": "docs/archive/v11/V11_P3_RESULTS.md",
+              "pointer": "overall results table",
+              "level": "primary result"
+            }
+          ]
+        },
+        {
+          "eval_id": "V12_QUERY_GATE",
+          "checkpoint_id": null,
+          "protocol": "five-arm comparison vs LD4; original evaluation contract differs from Quick200/Test750; N UNKNOWN",
+          "metrics": {
+            "top1_drop_vs_LD4_pp_range": [
+              -2,
+              -1
+            ],
+            "style_direction_query_gradient_cosine_range": [
+              0.09,
+              0.15
+            ]
+          },
+          "evidence": [
+            {
+              "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+              "pointer": "V12 row",
+              "level": "secondary synthesis"
+            }
+          ]
+        },
+        {
+          "eval_id": "V13_DWT_MOVEMENT_PROBE",
+          "checkpoint_id": null,
+          "protocol": "DWT token painting-direction probe, separate from V13 image-generation outcome",
+          "metrics": {
+            "painting_accuracy": 0.425,
+            "margin": -0.0028
+          },
+          "evidence": [
+            {
+              "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+              "pointer": "V11b–V13 row",
+              "level": "secondary synthesis"
+            }
+          ],
+          "gap": "Do not conflate V14 DWT 64px patch painting accuracy=.544, a later probe, with V13 token result=.425."
+        }
+      ],
+      "conclusions": [
+        "V11 does not globally refute distribution supervision: learned SWD branch gradient was only 2.49% of bridge, while fixed raw-latent branch gradient ratio was .802 and it optimized the latent loss without improving a CSD-space distribution metric; mechanism spaces differ.",
+        "The exact bridge-matching estimand and low-order EDM controls show that source erasure can occur without target establishment in this Quick200 setup.",
+        "The V12 Query gate was not binding in the measured configuration (style direction/query gradient cosine .09–.15); not evidence that all content/style interactions are near-orthogonal.",
+        "V13 local DWT token probe=.425 and margin −.0028 was weak; the later V14 DWT patch .544 vs DINO patch .793 belongs to a separate probe and version."
+      ],
+      "evidence": [
+        {
+          "path": "docs/archive/historical/early-research/1111/weave/03_v7_to_v11_distribution_routes.md",
+          "pointer": "W22-W26 and correction addendum",
+          "level": "historical cross-route synthesis"
+        },
+        {
+          "path": "docs/archive/v10/V10_SUITE40_STAGE_REPORT.md",
+          "pointer": "correction notice, implementation matrix and six-group metrics",
+          "level": "corrected primary report"
+        },
+        {
+          "path": "docs/archive/v11/V11_P1_RESULTS.md",
+          "pointer": "summary/gradient audit",
+          "level": "primary result"
+        },
+        {
+          "path": "docs/archive/v11/V11_P2_EDM_CONTROL.md",
+          "pointer": "kappa rows and bounded interpretation",
+          "level": "primary result"
+        },
+        {
+          "path": "docs/archive/v11/V11_P3_RESULTS.md",
+          "pointer": "style pivot result",
+          "level": "primary result"
+        },
+        {
+          "path": "docs/system/final/04_EVIDENCE_AND_TUNING.md",
+          "pointer": "V12/V13 rows",
+          "level": "secondary summary; underlying standalone V12/V13 pages not located"
+        }
+      ],
+      "gaps": [
+        "No standalone V10.1/V10.2/V12/V13 detailed source pages located; only canonical condensed numeric results exist for V10.1/2 and V12/V13.",
+        "Historical archive/README has no V10.1/V10.2/V12/V13 direct entries; do not invent paths. General historical link closure audit flags more missing originals.",
+        "Seeds, exact run/checkpoint files, and training compute for many old branches are unavailable in this checkout; mark UNKNOWN.",
+        "V10 suite's six groups have different exposures and implementation corrections; not a complete 40-arm equal-budget sweep."
+      ]
+    },
+    {
+      "experiment_id": "V36_OPEN_CORE5_SINGLE_REFERENCE_P_PLUS_A3",
+      "question": "Zero-DINO模型能否对训练与拟合均未见的Core-5五个movement执行开放域单图参考编辑？",
+      "parent_control": "Same V36 P2 checkpoint, same target guide weights/6-step solver; I0 raw source start, I1 chroma-only A3, I2 full photometric/chroma Reference-A3; wrong-reference control",
+      "change": "Train 45,217,140-parameter Foundation P-Core from random initialization on 76,319 Seen-Train images from131 other movements (fit_n=76,229); separately train 935,730-param 1561→512→256 style MLP. Exclude Core-5 from training, PCA/Stiefel and normalization. Use one test reference image at inference; no target sid and Zero-DINO training/data/condition path. Fixed S10 10.66M decoder; I2 uses wj3.8,wc1.6,6 solver steps.",
+      "status": "candidate_formal_oneshot_baseline",
+      "runs": [
+        {
+          "run_id": "V36_P1_FOUNDATION",
+          "core": "P",
+          "parameters": 45217140,
+          "init": "random initialization",
+          "data": "76,319 Seen-Train/131 movements; Core-5 holdout strict",
+          "seed": null,
+          "steps": "stage P1 final training checkpoint: 42,000 steps in report table",
+          "task_training": "Zero-DINO; target reference examples from Seen-Train",
+          "optimizer": null,
+          "lr_schedule": null,
+          "elapsed_time": null,
+          "peak_memory_gib": [
+            18.2,
+            19.6
+          ],
+          "throughput": "390.5 samples/s optimized training loader (not wall-clock job total)",
+          "resume": "UNKNOWN locally",
+          "checkpoint_path": "runs/v36_art_foundation/checkpoints/v36_main_p2_final.pt (referred by contemporaneous report/measurement JSON; exact checkpoint not in current runs tree)",
+          "config_and_code": "exp/v36_art_foundation/* present in current source census, but copied source hashes aren't captured in current report JSON"
+        },
+        {
+          "run_id": "V36_P2_FOUNDATION",
+          "core": "P",
+          "parameters": 45217140,
+          "init": "P1 42k warm start implied by staged P1/P2 report; exact initialization SHA UNKNOWN",
+          "data": "Seen-Train; same Core-5 holdout",
+          "seed": null,
+          "steps": 8000,
+          "recipe": "P2 stage; report table has 2.5k, 5k, 7.5k, 8k diagnostics",
+          "checkpoint": "v36_main_p2_final.pt, one fixed checkpoint for reported I0/I1/I2/τ sweeps",
+          "checkpoint_present": "true",
+          "checkpoint_identity": "no local checkpoint SHA/manifest in runs subtree",
+          "checkpoint_path": "runs/v36_art_foundation/checkpoints/v36_main_p2_final.pt",
+          "checkpoint_bytes": 184663002
+        }
+      ],
+      "checkpoints": [
+        {
+          "checkpoint_id": "V36_MAIN_P2_FINAL",
+          "run_id": "V36_P2_FOUNDATION",
+          "path": "runs\\v36_art_foundation\\checkpoints\\v36_main_p2_final.pt",
+          "step": 8000,
+          "weight_type": "final P-Core; EMA type not given in report",
+          "sha256": null,
+          "status": "present locally in current inventory",
+          "bytes": 184663002
+        },
+        {
+          "checkpoint_id": "V36_ECORE_FINAL_4500",
+          "run_id": "V36_ECORE_SHORT",
+          "path": null,
+          "step": 4500,
+          "weight_type": "final E-Core; init4500 random; EMA type UNKNOWN",
+          "sha256": null,
+          "status": "not present in current tree; external run path referenced by raw report",
+          "unresolved_path_claim": "runs/v36_art_foundation/checkpoints/v36_ecore_final.pt (referenced, absent)",
+          "identity_status": "report_only_unlocated",
+          "note": "Path prose is not a resolved file path; original phrase retained as unresolved_path_claim."
+        }
+      ],
+      "eval_points": [
+        {
+          "eval_id": "V36_I2_TAU_SWEEP",
+          "checkpoint_id": "V36_MAIN_P2_FINAL",
+          "protocol": "Core-5 strict unseen movement test750: 150 source images×5 target movements=600 Cross + 150 Same, five target classes N=120; source/target one-reference task IDs, fixed test reference set; full Test750 without bypass; CSD/DINO/CLIP/LPIPS; S10 decoder.",
+          "data_isolation": "Core-5 Early Renaissance, Impressionism, Minimalism, Rococo, Ukiyo-e excluded from training, PCA/Stiefel and normalization; Seen-Train 76,319 images, 131 movements; Seen-Dev1,000 used to choose I2 and wj (test sweep points are measurements, not declared generalization optimum).",
+          "reference_contract": "one externally selected reference painting at test time; reference instance identity/artist similarity is not a separate exact-instance score in this bank CSD Top-1 report",
+          "solver": {
+            "tau0": [
+              0,
+              0.35,
+              0.5,
+              0.65,
+              0.8
+            ],
+            "wj": 3.8,
+            "wc": 1.6,
+            "nominal_steps": 6,
+            "implementation": "V36 Euler first step + AB2, 6 P calls; not V35 midpoint/NFE semantics"
+          },
+          "metrics_by_tau": {
+            "0.00": {
+              "top1": 0.5617,
+              "dino_c": 0.5166,
+              "dino_s": 0.5016,
+              "lpips": 0.6569,
+              "wrong_top1": 0.0417,
+              "net_correct_minus_wrong_pp": 52,
+              "same_top1": 0.8267
+            },
+            "0.35": {
+              "top1": 0.5483,
+              "dino_c": 0.5624,
+              "dino_s": 0.5047,
+              "lpips": 0.6323,
+              "wrong_top1": 0.0417,
+              "net_correct_minus_wrong_pp": 50.67,
+              "same_top1": 0.8667
+            },
+            "0.50": {
+              "top1": 0.4383,
+              "dino_c": 0.6399,
+              "dino_s": 0.4836,
+              "lpips": 0.5756,
+              "wrong_top1": 0.0433,
+              "net_correct_minus_wrong_pp": 39.5,
+              "same_top1": 0.9
+            },
+            "0.65": {
+              "top1": 0.2633,
+              "dino_c": 0.7535,
+              "dino_s": 0.4541,
+              "lpips": 0.5072,
+              "wrong_top1": 0.0383,
+              "net_correct_minus_wrong_pp": 22.5,
+              "same_top1": 0.9333
+            },
+            "0.80": {
+              "top1": 0.1417,
+              "dino_c": 0.8492,
+              "dino_s": 0.4156,
+              "lpips": 0.447,
+              "wrong_top1": 0.025,
+              "net_correct_minus_wrong_pp": 11.67,
+              "same_top1": 0.96
+            }
+          },
+          "cost": {
+            "4090_rgb_to_rgb_cold_ms_per_image_batch1": 127.51,
+            "throughput_b1": 7.84,
+            "batch8_ms_per_image": 71.17,
+            "throughput_b8": 14.05,
+            "batch16_ms_per_image": 74.09,
+            "throughput_b16": 13.5,
+            "model_load_included": "cold start metric includes VAE encoders, ConvNeXt condition, P solver and S10 decode per report",
+            "train_compute_per_update_or_wall_clock": null
+          },
+          "evidence": [
+            {
+              "path": "runs/v36_art_foundation/measured/v36_main_p2_I2_tau_sweep.json",
+              "pointer": "array entries for five I2 tau arms",
+              "level": "raw aggregate N=600/150 report identity, no per-task rows"
+            },
+            {
+              "path": "runs/v36_art_foundation/measured/v36_main_ablate_I0_t50_report.json",
+              "pointer": "arm report",
+              "level": "raw aggregate"
+            },
+            {
+              "path": "runs/v36_art_foundation/measured/v36_main_ablate_I1_t50_report.json",
+              "pointer": "arm report",
+              "level": "raw aggregate"
+            },
+            {
+              "path": "docs/one-shot/V36_CLEAVE_ONE_REPORT.md",
+              "pointer": "§1-§7",
+              "level": "detailed contemporaneous report"
+            }
+          ]
+        },
+        {
+          "eval_id": "V36_REFERENCE_A3_START_ABLATION_T50",
+          "checkpoint_id": "V36_MAIN_P2_FINAL",
+          "protocol": "Same fixed V36 checkpoint, same tau0=.50,wj=3.8, DINO-C/DINO-S/CSD-Cross600; vary only start-mode I0/raw source, I1/chroma A3, I2/full Reference-A3 (low-frequency luminance+chroma)",
+          "metrics": {
+            "I0": {
+              "top1": 0.1433,
+              "dino_c": 0.7087,
+              "dino_s": 0.4645,
+              "lpips": 0.3342,
+              "wrong_top1": 0.0517,
+              "net_correct_minus_wrong_pp": 9.17
+            },
+            "I1": {
+              "top1": 0.2433,
+              "dino_c": 0.6707,
+              "dino_s": 0.4662,
+              "lpips": 0.4832,
+              "wrong_top1": 0.0733,
+              "net_correct_minus_wrong_pp": 17
+            },
+            "I2": {
+              "top1": 0.4383,
+              "dino_c": 0.6399,
+              "dino_s": 0.4836,
+              "lpips": 0.5756,
+              "wrong_top1": 0.0433,
+              "net_correct_minus_wrong_pp": 39.5
+            },
+            "I2_minus_I0_pp": 29.5
+          },
+          "evidence": [
+            {
+              "path": "runs/v36_art_foundation/measured/v36_main_ablate_I0_t50_report.json",
+              "pointer": "whole report object",
+              "level": "same-checkpoint start-mode causal control"
+            },
+            {
+              "path": "runs/v36_art_foundation/measured/v36_main_ablate_I1_t50_report.json",
+              "pointer": "whole report object",
+              "level": "same-checkpoint partial A3 control"
+            }
+          ]
+        },
+        {
+          "eval_id": "V36_ECORE_PILOT",
+          "checkpoint_id": "V36_ECORE_FINAL_4500",
+          "protocol": "Core-5 test750/600cross+150same; 9 correct-reference arms and 7 wrong-reference controls; S10 decoder. E standalone λ=.4/.6/.75/1; E+P (E λ=1) tau=.5/.65/.75 plus variants. This is a short random-init feasibility run, not enough evidence to conclude structure globally ineffective.",
+          "metrics": {
+            "E_standalone_lambda1": {
+              "top1": 0.13,
+              "dino_c": 0.8154,
+              "dino_s": 0.3871,
+              "lpips": 0.5175,
+              "same150_top1": 0.9867,
+              "wrong_top1": 0.0183,
+              "net_correct_minus_wrong_pp": 11.17
+            },
+            "EplusP_lambda1_tau0.5": {
+              "top1": 0.5267,
+              "dino_c": 0.5783,
+              "dino_s": 0.4733,
+              "lpips": 0.6625,
+              "wrong_top1": 0.0433,
+              "net_correct_minus_wrong_pp": 48.33
+            },
+            "EplusP_lambda1_tau0.65": {
+              "top1": 0.4017,
+              "dino_c": 0.6748,
+              "dino_s": 0.4485,
+              "lpips": 0.6083,
+              "wrong_top1": 0.035,
+              "net_correct_minus_wrong_pp": 36.67
+            }
+          },
+          "training": {
+            "E_init": "random",
+            "E_steps": 4500,
+            "E_params": 12669741,
+            "E_source_exposures_total": 63000,
+            "effective_source_draws_over_training_pool": 0.826,
+            "interpretation": "total draws/pool size, with replacement; not unique image coverage",
+            "dev32": 5000
+          },
+          "evidence": [
+            {
+              "path": "runs/v36_art_foundation/measured/v36_ecore_full_report.json",
+              "pointer": "standalone[]/dual[]",
+              "level": "summary raw"
+            },
+            {
+              "path": "runs/v36_art_foundation/measured/v36_ecore_training_diag.json",
+              "pointer": "steps 500-4500",
+              "level": "raw curve"
+            }
+          ],
+          "gaps": [
+            "There is no saved 1500/3000/4500 downstream holdout comparison and no A3-only initialization arm.",
+            "The 4500-step cosine LR ends at 2.4e-5, so no convergence plateau is established.",
+            "Referenced V36 weights are absent from current run checkpoint directory; exact checkpoint hashes unavailable.",
+            "Artist/Movement OOD was not independently scored for this V36 report."
+          ]
+        },
+        {
+          "eval_id": "V36_D1_CLOSED_CORE_ORACLE",
+          "checkpoint_id": "V36_MAIN_P2_FINAL",
+          "protocol": "Closed Core-5 E-draft Oracle injected into frozen V36 P; τ=.75 diagnostic, not test-time open reference",
+          "metrics": {
+            "top1": 0.645,
+            "dino_c": 0.611748,
+            "dino_s": 0.517914
+          },
+          "evidence": [
+            {
+              "path": "runs/v36_art_foundation/measured/v36_diag_d1_oracle.json",
+              "pointer": "rows[] filtered D1 raw ecore100",
+              "level": "closed-set diagnostic only"
+            }
+          ]
+        }
+      ],
+      "conclusions": [
+        "V36 I2 P+A3 is the formal open one-shot baseline; at tau0=.35 it scores Cross600 CSD Top-1 54.83% with DINO-C .5624/DINO-S .5047 and 150-source wrong-reference control 4.17% (+50.67 pp net). This is strong unseen-movement reference response, not exact-instance texture superiority.",
+        "Reference-A3 start reset is a same-checkpoint causal intervention: tau=.50 changes Top-1 I0 14.33→I1 24.33→I2 43.83; full I2 vs I0 +29.50 pp and correct-minus-wrong control +9.17→+39.50 pp, while DINO-C falls .7087→.6399 and LPIPS increases .3342→.5756. Stronger target recognition costs content/perceptual distance.",
+        "V36 did not establish higher high-content frontier than closed V35 P; report says tau>=.65 style weak and high-content points close to E-Core; no broad dominance claim.",
+        "P1/P2 run identity is reported as 42k + 8k stage, but exact config/seed, raw checkpoint hash and optimizer trajectory are not present locally. Do not infer.",
+        "The fresh later F1 exact-instance holdout demonstrates a distinct weakness: at equal movement content anchor (DINO-C .6994), One vs StyleGallery movement-bank deltas −.05384 DINO-S/−9.36pp Top-1 and exact-instance deltas −.08863 Inst-DINO-S [−.09898,−.07813], −.09662 Inst-CSD [−.10723,−.08546]; fixed task source bootstrap, not training seed variance."
+      ],
+      "evidence": [
+        {
+          "path": "docs/one-shot/V36_CLEAVE_ONE_REPORT.md",
+          "pointer": "§1-8",
+          "level": "primary report"
+        },
+        {
+          "path": "docs/one-shot/ONE_SHOT_VS_STYLEGALLERY_SUMMARY.md",
+          "pointer": "§1-7",
+          "level": "secondary comparison, has cold-time caveat correction"
+        },
+        {
+          "path": "docs/system/final/03_SYSTEM_AND_REPRODUCTION.md",
+          "pointer": "open-reference contract",
+          "level": "canonical API contract"
+        }
+      ],
+      "gaps": [
+        "V36 source run manifest/raw per-task eval rows not in current checkout; report points at old /root/WEAVE_v36 paths.",
+        "Primary V36 checkpoint is not present under runs/v36_art_foundation/checkpoints; evaluation aggregate is present but it lacks seed and checkpoint SHA.",
+        "V36 train wall-clock, optimizer/batch details not all recovered here; do not fabricate.",
+        "Full image delivery for One-shot visual grids in docs is present as references but binaries are not in Git HEAD; current availability separate from exact remote run."
+      ]
+    },
+    {
+      "experiment_id": "V37_REFERENCE_E0_E1_OPEN_REFERENCE_FINITE_BUDGET",
+      "question": "Could a reference-conditioned E-Core (original cross-reference E0 or inverse proxy-pair E1) replace V36 P+A3 in open Core-5 reference editing?",
+      "parent_control": "Both start from same V36 random-initialized E initial4500 checkpoint SHA; frozen V36 P1 42k or P2 50k used in separate diagnostics; formal acceptance compares same 12,902-step exposure against P+A3, no test-selected checkpoint",
+      "change": "Two matched E routes: E0 keeps original cross-reference objective; E1 changes only B inverse proxy→true-image paired endpoint on 10,000 fixed Seen-Train source works, reextracting proxy Q32 for B. A task retained historical target-Q32 shortcut in both routes, so E1 cannot isolate all conditions at once. E2/P4 gate was skipped after preregistered Seen-Dev criterion failed.",
+      "status": "rejected_specific_two_referenceE_continuations; V36 baseline retained",
+      "runs": [
+        {
+          "run_id": "V37_E0",
+          "core": "open-reference E",
+          "parameters": 12669741,
+          "init": "shared initial4500 checkpoint, SHA 1b71bd631adc7ad0e8e0d179b513431339014fea357cab07a70b336af1a4caab",
+          "data": "Seen-Train; Core-5 held out; update included A/B/C source exposures 50,412/33,608/33,608. E0 B unique works 27,143; C 27,052; A 36,879.",
+          "additional_steps": 8402,
+          "terminal_step": 12902,
+          "seed": "not reported in current manifest/state; UNKNOWN",
+          "elapsed_seconds": null,
+          "peak_allocated_gib": 17.2132,
+          "source_code": "runs/v37_editing/manifest.json source hashes; e0 terminal state; paths exp/v37_editing/*",
+          "terminal_status": "complete by terminal state and completion.json",
+          "checkpoint_path": "runs/v37_editing/checkpoints/E0_step12902.pt",
+          "checkpoint_sha256": "47cdad0f3c8ca4ebcce121acc0a6ffed0fe576152288504f3c537c933fc797eb",
+          "checkpoint_status": "present locally; terminal hash verified in this shard"
+        },
+        {
+          "run_id": "V37_E1",
+          "core": "open-reference E paired inverse target",
+          "parameters": 12669741,
+          "init": "same 4500-step initial checkpoint SHA as E0",
+          "data": "Seen-Train; 10,000 proxy→true image B source works; B target from real work; A/C same E0 recipe and A retains target-Q32 shortcut. A/B/C source exposures 50,412/33,608/33,608; E1 B unique works 10,000; C 27,052.",
+          "additional_steps": 8402,
+          "terminal_step": 12902,
+          "seed": "UNKNOWN; not in manifest/state",
+          "elapsed_seconds": null,
+          "peak_allocated_gib": 14.1184,
+          "source_code": "manifest source hashes; E1 terminal state",
+          "terminal_status": "complete by terminal state and completion.json",
+          "checkpoint_path": "runs/v37_editing/checkpoints/E1_step12902.pt",
+          "checkpoint_sha256": "b8ef9e80472fce1aebdb9941da2192e3decf18b0b142dd12aea4334e6764458",
+          "checkpoint_status": "present locally; terminal hash verified in this shard"
+        }
+      ],
+      "checkpoints": [
+        {
+          "checkpoint_id": "V37_INITIAL4500_SHARED",
+          "run_id": "V37_E0/V37_E1",
+          "path": "runs/v37_editing/checkpoints/initial4500.pt (file inventory says exists)",
+          "step": 4500,
+          "weight_type": "full resume with optimizer/RNG/EMA per runbook",
+          "sha256": "1b71bd631adc7ad0e8e0d179b513431339014fea357cab07a70b336af1a4caab",
+          "status": "retained shared fork ancestor"
+        },
+        {
+          "checkpoint_id": "V37_E0_FINAL_12902",
+          "run_id": "V37_E0",
+          "step": 12902,
+          "path": "runs/v37_editing/checkpoints/E0_step12902.pt",
+          "weight_type": "final status saved full state per runbook, EMA details unresolved",
+          "status": "present locally; hash computed in this shard audit",
+          "sha256": "47cdad0f3c8ca4ebcce121acc0a6ffed0fe576152288504f3c537c933fc797eb"
+        },
+        {
+          "checkpoint_id": "V37_E1_FINAL_12902",
+          "run_id": "V37_E1",
+          "step": 12902,
+          "path": "runs/v37_editing/checkpoints/E1_step12902.pt",
+          "weight_type": "final resume saved per runbook, EMA details unresolved",
+          "status": "present locally; hash computed in this shard audit",
+          "sha256": "b8ef9e80472fce1aebdb9941da2192e3decf18b0b142dd12aea4334e6764458"
+        }
+      ],
+      "eval_points": [
+        {
+          "eval_id": "V37_CORE750_14_ARMS",
+          "checkpoint_id": "V37_E0_FINAL_12902/V37_E1_FINAL_12902",
+          "protocol": "Core-5 strict unseen test750, 600 Cross +150 Same, fixed same source/target task set; 14 arms all 750 tasks. S10; rows summarized in runs/v37_editing/official_core750.json. Bank-class CSD Top-1 distinct from exact instance score.",
+          "seed": "evaluation sources fixed; training seed UNKNOWN",
+          "metrics": {
+            "E0_standalone_lambda1": {
+              "dino_c": 0.5756,
+              "dino_s": 0.4649,
+              "top1": 0.3933,
+              "lpips": 0.6719
+            },
+            "E0P_tau035": {
+              "dino_c": 0.4688,
+              "dino_s": 0.5309,
+              "top1": 0.6117,
+              "lpips": 0.7212
+            },
+            "E0P_tau080": {
+              "dino_c": 0.5645,
+              "dino_s": 0.5007,
+              "top1": 0.4183,
+              "lpips": 0.6831
+            },
+            "E1_standalone_lambda1": {
+              "dino_c": 0.899,
+              "dino_s": 0.3829,
+              "top1": 0.0367,
+              "lpips": 0.2986
+            },
+            "E1P_tau035": {
+              "dino_c": 0.5833,
+              "dino_s": 0.4923,
+              "top1": 0.4133,
+              "lpips": 0.5167
+            },
+            "E1P_tau050": {
+              "dino_c": 0.6433,
+              "dino_s": 0.4769,
+              "top1": 0.3,
+              "lpips": 0.4643
+            },
+            "E1P_tau065": {
+              "dino_c": 0.7433,
+              "dino_s": 0.4517,
+              "top1": 0.1983,
+              "lpips": 0.4011
+            },
+            "E1P_tau080": {
+              "dino_c": 0.848,
+              "dino_s": 0.4134,
+              "top1": 0.1,
+              "lpips": 0.3387
+            }
+          },
+          "evidence": [
+            {
+              "path": "runs/v37_editing/official_core750.json",
+              "pointer": "arm keys and cross600/same150",
+              "level": "raw per-arm aggregate; each 750 rows"
+            },
+            {
+              "path": "docs/one-shot/V37_RESULTS.md",
+              "pointer": "§1",
+              "level": "full result table"
+            }
+          ]
+        },
+        {
+          "eval_id": "V37_MATCHED_CONTENT_CORE750",
+          "checkpoint_id": "V37_E1_FINAL_12902",
+          "protocol": "Linear interpolation for DINO-C matching against P+A3 baseline; paired bootstrap by 150 source clusters, 2000 draws; fixed checkpoint sampling CI, not training-seed variance; no extrapolation.",
+          "metrics": {
+            "E1_delta_DINO_S_at_C060_C065_C070_C075": [
+              -0.0065,
+              -0.0058,
+              -0.0054,
+              -0.0057
+            ],
+            "E1_delta_top1_pp_at_C060_C065_C070_C075": [
+              -11.32,
+              -12.96,
+              -10.34,
+              -7.66
+            ],
+            "DINO_S_CI_C060": [
+              -0.011475,
+              -0.001227
+            ],
+            "Top1_CI_pp_C060": [
+              -14.46,
+              -8.32
+            ]
+          },
+          "evidence": [
+            {
+              "path": "runs/v37_editing/matched_content_ci.json",
+              "pointer": "route=E1 rows",
+              "level": "primary paired bootstrap"
+            }
+          ],
+          "boundary": "E0 C .60–.75 outside observed bracket; only post-hoc C .53–.56 overlap metrics are descriptive; do not extrapolate"
+        },
+        {
+          "eval_id": "V37_ARTIST_OOD_HOLDOUT",
+          "checkpoint_id": "V37_E0_FINAL_12902/V37_E1_FINAL_12902",
+          "protocol": "Instance-reference 2-way, not Core-5 5-way Top-1; N=1000 Artist-OOD and N=500 Movement-OOD; paired bootstrap vs V36 P+A3 by source clusters.",
+          "metrics": {
+            "E0_artist_ood_C070_delta_dino_s": -0.0227,
+            "E0_artist_ood_C070_delta_2way_pp": -3.02,
+            "E1_artist_ood_C075_delta_dino_s": -0.0075,
+            "E1_artist_ood_C075_delta_2way_pp": -10.32,
+            "E1_movement_ood_C070_delta_dino_s": -0.0117,
+            "E1_movement_ood_C070_delta_2way_pp": -10.38,
+            "E1_movement_ood_C075_delta_dino_s": -0.012,
+            "E1_movement_ood_C075_delta_2way_pp": -11.64
+          },
+          "evidence": [
+            {
+              "path": "runs/v37_editing/holdout_matched_ci.json",
+              "pointer": "split/route rows",
+              "level": "primary paired bootstrap"
+            }
+          ],
+          "boundary": "2-way instance-reference scores must not be relabeled 5-way Core bank top1"
+        }
+      ],
+      "conclusions": [
+        "Neither 12,902-step E0 nor E1 improves the prespecified equal-content frontier; E1 is significantly below V36 P+A3 on DINO-S and Top1 at C=.60-.75.",
+        "E0's VGG follow proxy rises from 71.88% at 5k to 93.75% at 12.5k while gray-content L1 rises .03617→.05942; this is content cost, not closure of frontier gap.",
+        "E1 inverse proxy supervision gives very high content but only 3.67% standalone target Top-1 at lambda1; paired training may learn conservative image repair because its P1 teacher response was weak.",
+        "P4 is skipped on predeclared Seen-Dev gate, not an unrun unknown checkpoint: two points require +.005 and standalone E progress; E1 deltas −.00645/−.00872, zero points pass; no P architecture modification.",
+        "Holdout instance 2-way results are separate from bank 5-way Core Top-1 and do not establish universal failure of open reference E."
+      ],
+      "evidence": [
+        {
+          "path": "runs/v37_editing/manifest.json",
+          "pointer": "initial sha, source hashes, initial step and fixed deadline",
+          "level": "run manifest"
+        },
+        {
+          "path": "runs/v37_editing/completion.json",
+          "pointer": "status,finished",
+          "level": "terminal completion"
+        },
+        {
+          "path": "runs/v37_editing/E0_state.json",
+          "pointer": "step/status/exposure/history",
+          "level": "terminal E0 state"
+        },
+        {
+          "path": "runs/v37_editing/E1_state.json",
+          "pointer": "step/status/exposure/history",
+          "level": "terminal E1 state"
+        },
+        {
+          "path": "runs/v37_editing/p4_decision.json",
+          "pointer": "decision/gains",
+          "level": "gate record"
+        },
+        {
+          "path": "docs/one-shot/V37_RESULTS.md",
+          "pointer": "§1–§5",
+          "level": "final result report"
+        }
+      ],
+      "gaps": [
+        "Training seed absent in manifest/state/report excerpt; mark UNKNOWN.",
+        "Exact terminal E0/E1 checkpoint file names and EMA selection not confidently mapped from current machine register; don't infer from status or report weight type.",
+        "Actual training wall-time totals not reported; capped execution window and update counts are known, not compute cost.",
+        "The initial checkpoint path refers to /root/WEAVE_v36; current inventory lists local path but need not assert file contents copied bytewise except SHA specified in manifest.",
+        "Selected early results use V36 P+A3 as formal comparator; D1/V35 are closed-set oracle controls only."
+      ]
+    },
+    {
+      "experiment_id": "F1_FRESH_ARTIST_HOLDOUT_REBUILT",
+      "question": "在fresh artist-holdout评测合同下，闭集P、E与One-shot对StyleGallery等基线如何？",
+      "parent_control": "Same rebuilt F1 750 ordered tasks / 150 sources / 38 artists across 15 arms; separate fixed-point results and per-branch matched-content interpolation; not bytewise reproduction of historical spec",
+      "change": "Rebuilt F1 source/artist holdout tasks and evaluator pipeline, ran 15 measured CLEAVE/baseline arms and prescribed followthrough; distinguish bank movement CSD metrics from exact reference instance metrics.",
+      "status": "completed_independent_review_contract_not_history_reproduction",
+      "runs": [
+        {
+          "run_id": "R3_F1_REBUILT_EVIDENCE_PIPELINE",
+          "core": "15 eval-arm pipeline, candidate models pretrained elsewhere/frozen for evaluation; this report establishes scoring/recovery, not training new checkpoint",
+          "init": "not applicable; separate model ancestry per arm",
+          "training_seed": null,
+          "source_checkpoint_mapping": "raw package path absent in current inventory; per-arm checkpoint SHAs are not present in final summary",
+          "data": "fresh rebuilt F1: 750 Cross tasks/150 source images/38 source artists, exact holdout agreement different from historical; evaluate fixed references",
+          "protocol": "F1 instance and movement holdout evaluator; separate metrics and bootstrap source clusters",
+          "status": "complete, all required stages complete, missing_gates=[]",
+          "compute": "evaluation stage status complete; total compute wall clock not extracted in summary"
+        }
+      ],
+      "checkpoints": [],
+      "eval_points": [
+        {
+          "eval_id": "F1_FRESH_750_FIXED_ARMS",
+          "protocol": "750 same ordered Cross-task suite, 150 sources/38 source artists, 15 arms; separate StyleGallery, StyTr2 and AesPA baselines. Contains bank movement metrics and instance metrics `inst_dino_s/inst_csd`; use appropriate axis.",
+          "dataset_spec": {
+            "path": "run-external /mnt/i/Latent_Style/WEAVE/runs/paper_evidence_r3/f1/rebuilt_v1/artist_holdout_750_spec.pt; locally only report SHA retained",
+            "sha256": "fba7759f419357254c03180279f66ef9ff9c6429f8b2f6bbb0d678514a1ea71f"
+          },
+          "evaluator_sha256": "dc5c3d23a46dce20cd5428af0255c915c698014696c6a41e248523e2e43368ec",
+          "metrics": {
+            "V36_one_t50": {
+              "dino_c": 0.51814,
+              "dino_s": 0.51822,
+              "top1": 0.56933,
+              "lpips": 0.59226,
+              "instance_dino_s": 0.3511,
+              "instance_csd": 0.29264
+            },
+            "StyleGallery": {
+              "dino_c": 0.69938,
+              "dino_s": 0.55275,
+              "top1": 0.53467,
+              "lpips": 0.50778,
+              "instance_dino_s": 0.40967,
+              "instance_csd": 0.36153
+            }
+          },
+          "matched_content_delta_for_one_vs_stylegallery": {
+            "matched_dino_c": 0.699379,
+            "dino_s_delta": -0.05384,
+            "dino_s_ci95": [
+              -0.06497,
+              -0.04334
+            ],
+            "bank_top1_delta_pp": -9.36,
+            "top1_ci95_pp": [
+              -12.83,
+              -5.89
+            ],
+            "lpips_delta": -0.00757,
+            "lpips_ci95": [
+              -0.01742,
+              0.00278
+            ],
+            "instance_dino_s_delta": -0.08863,
+            "instance_dino_s_ci95": [
+              -0.09898,
+              -0.07813
+            ],
+            "instance_csd_delta": -0.09662,
+            "instance_csd_ci95": [
+              -0.10723,
+              -0.08546
+            ],
+            "source_cluster_draws": 2000,
+            "valid_instance_draws": 1989,
+            "branch_interpolation": "V36 one baseline bracketed by t50/t65; no cross-branch interpolation"
+          },
+          "completed_arms": 15,
+          "required_stages_complete": true,
+          "wrong_control_metrics_in_report": true,
+          "evidence": [
+            {
+              "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/f1_final_report.json",
+              "pointer": "scope/spec/coverage/quality/matched_content/queue_status",
+              "level": "primary final provenance report"
+            },
+            {
+              "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md",
+              "pointer": "F1 evidence row and protocol correction",
+              "level": "secondary audited summary"
+            }
+          ],
+          "cost": {
+            "image_generation_training": null,
+            "baseline_elapsed_times": null
+          },
+          "boundary": "The V36 fresh F1 whole-set winner label Top-1 is not an instance-reference score. At same movement content anchor the bank Top-1 rises, while exact-instance scores remain significantly below StyleGallery."
+        }
+      ],
+      "conclusions": [
+        "The new F1 contract is independently rebuilt and cannot be represented as historical-spec bytewise reproduction.",
+        "At content C=.6994, V36 One t50-vs-t65 interpolation is .05384 lower in DINO-S and 9.36pp lower bank Top-1, with LPIPS .00757 lower but CI spans zero; exact instance DINO-S/CSD also lag by .08863/.09662 and both 95% CIs exclude zero.",
+        "Report confirms all 15 arms / required stages complete; do not count the 15 arms as trained runs or training seeds. They are evaluation arms.",
+        "Two-way/exact-reference measures are not the Core-5 bank 5-way score; separate axes only."
+      ],
+      "evidence": [
+        {
+          "path": "docs/archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/f1_final_report.json",
+          "pointer": "whole report schema sections including spec SHA and coverage",
+          "level": "primary final report"
+        }
+      ],
+      "gaps": [
+        "Underlying F1 per-task scores/checkpoints are on remote 3060 path and not present; no transfer due no-3060 and no-copy directive.",
+        "Historical prior One-shot agreement/spec isn't locally present, so no bytewise replication claim.",
+        "No model checkpoint hash mapping is included in F1 summary, no new training occurs in this experiment."
+      ]
+    }
+  ]
+}

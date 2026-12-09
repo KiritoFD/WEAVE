@@ -2,6 +2,8 @@
 
 This page distinguishes update-time assets from upstream build dependencies. A missing upstream source can block rebuilding a cache even when the existing cache is sufficient to train.
 
+The adopted operational parameters and training/resume contract are maintained in [V35 Production](V35_PRODUCTION.md). This page owns asset dependency and rebuild provenance.
+
 ## Asset classes
 
 | Asset | Needed to train from existing caches? | Needed to rebuild from source data? | Rebuild/source status |
@@ -22,6 +24,22 @@ This page distinguishes update-time assets from upstream build dependencies. A m
 | CLIP ViT-B/32 referee | Not required for optimization | Required for the CLIP report metrics | Hugging Face repo [`openai/clip-vit-base-patch32`](https://huggingface.co/openai/clip-vit-base-patch32/tree/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268), pinned to revision `3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268`. Loader uses `local_files_only=True`; preserve processor/tokenizer metadata. |
 | R5 images | New-data E/P input | Already source images | 4090 shared source `/root/Workspace/WEAVE/datasets/r5/{train,test}/<style>/`. No repository-verified public URL for this exact curated set; copy actual five-style source directories and split identities. |
 | P2A-256 images | New-data E/P input | Already source images | 4090 shared source `/root/Workspace/WEAVE/datasets/legacy256/images/{train,test}/<style>/`. Preserve original filenames, dimensions and source manifest. No repository-verified public URL for this exact subset. |
+
+## Production build lineage
+
+The sequence below describes asset ancestry, not a command to execute during documentation work. Concrete update-time closures are in [V35 Production](V35_PRODUCTION.md); current local path/hash presence is in the dated [asset manifest](../reproduction/ASSET_MANIFEST.md).
+
+```text
+identity-filtered five-style RGB + frozen Test750 identities
+  -> A0 posterior-mean scaled latent; S10 decode for feature construction
+  -> V18 balanced train_4400 / holdout_300 / Test750 C64,Y64 caches
+  -> V19 fiber/analytic statistics and V20 historical KNN core lineage
+  -> V22 teacher endpoints (7,500 E pairs) and Pool C real-target candidates
+  -> V32 ConvNeXt/Stiefel Q32, K8 417-D bank, E raw stats
+  -> P C2 3,500 updates; E 2,800 updates; S10B evaluation decode
+```
+
+V18, V22, Pool C and V32 outputs can be consumed from their current verified copies. A fresh clone cannot regenerate the entire historical chain from this repository alone: the V20 `core_knn_bank.pt`, portions of teacher/index provenance and exact upstream manifests are unavailable. The new-domain K8/A3 rule is separate: build each domain's K8 bank from its own CNX features and use those indices for that same cache's A3 priors; do not substitute the missing Production V20 bank or another domain's indices.
 
 ## Download commands for public model assets
 

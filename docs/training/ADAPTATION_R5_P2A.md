@@ -7,7 +7,7 @@ These are adaptations of the adopted V35 recipe to two new five-style domains. T
 | Recipe component | V35 parent | R5-WikiArt / P2A-256 adaptation | Status |
 |---|---|---|---|
 | Trainer/model lineage | Mainline V35 E-Core and P-Core C2 through the `src/train/train.py` JSON dispatcher | Same V35 trainer functions and model families, with isolated per-domain caches, outputs and resume state | Inherited |
-| P objective | Flow Matching, Pseudo-Huber δ=.05, Y16 coefficient .10 and Q32 conditioning | Same objective/conditioning; 3,500 updates; Pool C fraction changed from .15 to 0; endpoint S10 Patch-SWD disabled with `first6` policy | Objective inherited; target mixture and SWD are adapted |
+| P objective | Flow Matching, Pseudo-Huber δ=.05, Y16 coefficient .10 and Q32 conditioning | Same model/objective family; 3,500 updates; the resolved P run config sets `pool_c_fraction=0.0` and disables S10 endpoint SWD with `first6` policy | Objective family inherited; target mixture and SWD are adapted. `adapt_r5.json` / `adapt_p2a.json` scaffold files show `pool_c_ratio=0.2` but are not the resolved P execution requests. |
 | E objective | V35 teacher endpoint, pixel bridge, Moments, GSS, LCN, Patch-SWD and GAN framework | Same E trainer/framework; 2,800 updates; dataset-specific self-distilled P teacher; Patch-SWD, GSS and GAN disabled; Moments and LCN retained | Framework inherited; supervision and loss gates adapted |
 | Optimizer/runtime | P AdamW 3e-4, effective batch 128, warmup 200; E AdamW 4.5e-4, effective batch 96, warmup 150, pixel micro 4; BF16 | Same optimizer, effective batch, warmup and LR; microbatch changed to 16 on 4090 | Hyperparameters inherited; microbatch is hardware adaptation |
 | Selected EMA | P fixed .996; E fixed .994 | Same selected tracks; six fixed/ramp tracks are also saved | Inherited |
@@ -47,7 +47,7 @@ Resolved request SHA values recorded in the 4090 run statuses: R5 P `bca5b6c7184
 
 P2A P uses the same V35-derived adaptation switches and seed as R5 P, but it has its own resolved config SHA above. E teacher-pair selection uses fraction 1.0 and seed 20261130. Each dataset's A3 priors are recomputed using that dataset's own cache and K8 `core_idx_per_style`; the historical V20 core bank is not reused.
 
-## Run locations and current results
+## Run locations and recorded results
 
 4090 release roots: `/root/Workspace/WEAVE_ADAPT_R5` and `/root/Workspace/WEAVE_ADAPT_P2A`. Selected model outputs:
 
@@ -56,4 +56,4 @@ P2A P uses the same V35-derived adaptation switches and seed as R5 P, but it has
 - P2A P: `runs/adapt_p2a/adapt_p2a_p/p/adapt_p2a_p/fixed_996.pt`
 - P2A E: `runs/adapt_p2a/adapt_p2a_e_restart_20261209/e/ecore/adapt_p2a_e_restart_20261209/fixed_994.pt`
 
-Queue status and raw log names are in [operations record](../ablation/ADAPT4090_CURRENT.md). At the latest live check on 2026-12-09, `tmux adapt4090_main` remained active with its recovery supervisor; the GPU was idle during inspection, while retrieval/verification panes and the P2A scoring script remained in the session. R5 `eval.json` files existed for nine arms; P2A scores were still being produced. This is not completion acceptance: verify each arm has exactly 750 ordered tasks, Cross600/Same150 aggregates and a matching image manifest before declaring evaluation complete or packaging it.
+The 2026-12-09 18:25 operations note is a **historical snapshot**, not a live queue status; use [recorded results](../ablation/ADAPT4090_RESULTS_20261209.md) for the final nine-arm summaries. The reports state that all arms were scored on 750 ordered tasks, Cross600/Same150; the full PNG/features/checkpoint delivery package is still not locally verified. Current process/service status must be checked before any future operational action, without touching the frozen R5/P2A queue or assets.
