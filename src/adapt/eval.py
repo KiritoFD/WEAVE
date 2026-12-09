@@ -15,6 +15,7 @@ import time
 
 import numpy as np
 import torch
+import torch.nn.functional as F
 from PIL import Image
 
 from src.adapt.scoring import score
@@ -40,7 +41,7 @@ def _to_pil(rgb: torch.Tensor) -> Image.Image:
 @torch.no_grad()
 def generate(release: Path, tasks_path: Path, data_root: Path, styles: list[str], ecore: Path,
              pcore: Path, out: Path, device: str, batch: int = 8, arms: tuple[str, ...] = ("E", "P")) -> dict:
-    from src.model.blocks import project_latent_y16_lcn
+    from src.model.blocks import coarse_y16_lcn
     from exp.v25.r14_e2e_benchmark import load_a0_encoder
     from exp.v32_nodino.cnx_layout import ConvNeXtTinyStage3Extractor, extract_cnx_q32, match_cnx_k8_submode
     from exp.v33_semantic_control.models import integrate_v33_trajectory
@@ -57,7 +58,6 @@ def generate(release: Path, tasks_path: Path, data_root: Path, styles: list[str]
     priors = {k: v.float().to(device) for k, v in
               torch.load(release / "runs/deploy_bundle_v35/a3_priors.pt", map_location="cpu",
                          weights_only=False).items()}
-    v18 = torch.load(release / "runs/v18/cache/ccf_pool_cache.pt", map_location="cpu", weights_only=False)
     w_stiefel = stiefel["W_stiefel_cnx"].to(device)
 
     e_ck = torch.load(ecore, map_location="cpu", weights_only=False)
@@ -87,11 +87,12 @@ def generate(release: Path, tasks_path: Path, data_root: Path, styles: list[str]
         chunk = tasks[st:st + batch]
         rgb = torch.stack([_load_rgb(data_root / t["source"], 512) for t in chunk]).to(device)
         z_src = (a0.encode(rgb.half() * 2.0 - 1.0).latent_dist.mean * 0.18215).float()
-        from exp.v18.structure import rgb_to_structure_64
+        from exp.v18.structure import rgb_to_gray, rgb_to_structure_64
         c64 = rgb_to_structure_64(rgb)
         gray = cnx.extract_gray_layout(rgb)
         q32 = extract_cnx_q32(gray, w_stiefel).float()
-        y16 = project_latent_y16_lcn(z_src, v18["luma_proj"]["w"], v18["luma_proj"]["b"])
+        y64 = F.avg_pool2d(rgb_to_gray(rgb), kernel_size=8, stride=8)
+        y16 = coarse_y16_lcn(y64)
         tid = torch.tensor([styles.index(t["target_style"]) for t in chunk], device=device, dtype=torch.long)
         eps = eps_all[st:st + len(chunk)].to(device).float()
         u_style = match_cnx_k8_submode(gray, tid, bank)
