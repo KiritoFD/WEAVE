@@ -1,6 +1,6 @@
 # CLEAVE：贡献归因总账与最终消融闭环（V34-Audit）
 
-> 2026-11-26｜审计基点：main@64097f6842e142a8c60e7b99b49d4c18cd0a5ece｜论文：[paper.tex](paper.tex)｜生产基线：V32 ConvNeXt Zero-DINO P/E-Core + S10B。  
+> 2026-11-26｜审计基点：main@64097f6842e142a8c60e7b99b49d4c18cd0a5ece｜论文：[paper.tex](../../icme2027/paper.tex)｜生产基线：V32 ConvNeXt Zero-DINO P/E-Core + S10B。  
 > **决策：暂停性能冲刺，先完成贡献归因。** V33 已经花费约 3.8 GPU·h 证明更强内容控制不自动提升质量前沿。下一轮不是寻找冠军 checkpoint，而是回答「CLEAVE 为什么有效、每项贡献究竟有多少、哪些结论可以进入论文」。  
 > 本文为审计与预注册执行方案，不是新实验结果。保留所有原始报告，不覆盖历史数据。
 
@@ -32,23 +32,23 @@ CLEAVE 的科学故事应当继续进攻：**More capacity can preserve the wron
 | 机制 / 来源 | 实测贡献 | 证据 | 当前地位 |
 | --- | --- | --- | --- |
 | 自配对 Flow 扩容（[V15–V21 总台账](../performance/MASTER_LEDGER.md)） | 0.13M→34.2M：纯噪声生成 20.0→49.3%，固定 tau=.7 编辑 10.67→6.67% | C：历史规模实验 | 病理证据，不是所有网络扩容无效的证明 |
-| Stiefel Q32（[V21](../next1118/V21_RESULTS.md)、[V32](../v32/NODINO_REPORT.md)） | 对角白化 DINO Gram 92.33→20.00%；ConvNeXt Gram 91.33→20.67%；正交误差 1.95e-4 | A（表征属性），C（生成贡献） | 核心方法；待最终生成消融 |
-| 正确 Q32（[V32 §1](../v32/NODINO_REPORT.md)；使用 V29 权重） | tau=.75：相对置零 +.0625 C、+.0028 S（S 不显著）；相对打乱 +.0742 C。tau=0：相对置零 +.0853 C、+.0877 S；相对打乱 +.0526 C、+.0325 S | A：同权重干预，C/S 主要差值 CI 见报告 | 内容条件确实有用；尚不是 Stiefel 相对其它归一化的贡献 |
-| 目标风格草稿（[V22 §3](../v22/V22_P1_RESULTS.md)） | 冻结 V20：源图锚 20.50%、纯噪声 35.50%、T4 锚 55.80%、PRISM-1 锚 57.17% Top-1；固定锚/条件反事实贡献分别 +20.5pp/+35.3pp（按报告定义） | A：历史权重与工作点 | E→P 设计的重要动机；须在 V32 重做 |
-| 多模态条件（[V22 §3](../v22/V22_P1_RESULTS.md)） | K1 46.0%、K4 60.8%、K8 61.5%、K8+Core-kNN 61.5%、随机实例 61.0% | A：历史冻结权重 | 真正有效的是保留多模态，不是 K=8 或 Core-kNN 本身 |
-| CFG / dropout（[V22](../v22/V22_P1_RESULTS.md)、[V25](../v25/ABLATION_LEDGER.md)） | 去掉纯风格分支 −6.3pp；30% content dropout 对比旧配方 +1.00pp [+.17,+2.00]pp（D6H），D5 +3.17pp 但非劣性未完全通过 | A：历史特定 CFG | 训练与采样配方；不宣传四分支在所有区间必需 |
-| 固定布局训练与早停（[V22 §4–5](../v22/V22_P1_RESULTS.md)） | Peak1500 对 T0：+.0013 C、+.0155 S、+8.33pp（CI [5.83,11.00]pp）；T4 vs T1 同预算 Top-1 69.0 vs 61.0%，但 C 降低 | B（Peak1500）；A（布局设置） | 历史配方收益，不把整个提升归因于固定布局 |
-| 中尺度结构与 Anchor-Bridge（[V23](../v23/V23_RESULTS.md)） | AB1 在 PRISM-1 锚上约 +.007 C、+.005 S，Uki +11–16pp；联合方案在 C≈.63 时相对 V20 D5 +.0116 S、+3.66pp | A/B：历史训练配方 | 当前不是核心模块，保留科学证据 |
-| 一致教师与连续双档训练（[V28 §3–6](../v28/PROGRESS.md)） | 异构 Pool A 70.7% 离线、学生 40.17%；逐图优化 Pool B 学生 14.67%；旧单教师 51.33%；V22 clean 单教师+连续双档 58.67% | B：不同教师及训练配方 | 单步 E-Core 的关键历史经验 |
-| 连续强度覆盖（[V28 §6](../v28/PROGRESS.md)） | 3tier 在未覆盖 lambda=.60 处 Top-1 约 1%、C≈.958；2tier 连续覆盖消除恒等断层 | A/B：多臂重复出现，修复后恢复 | E-Core 必须保留连续训练和恒等参数化 |
-| Adv1NFE 后训练（[V28 §8](../v28/PROGRESS.md)） | 58.67→66.83%（+8.17pp，CI [5.50,10.83]）；S +.0287 [+.0240,+.0336]；C +.0087 [+.0011,+.0163]；LPIPS −.0313；Uki 10→30/120；仍 1-NFE | B：GAN、L1 释放、结构约束和续训一起改变 | 确认整个配方有效；GAN 独立贡献待测 |
-| 反向真画配对（[V28 §6](../v28/PROGRESS.md)） | 历史 E 学生 P4_T_rev 的 Uki 16/120，对同源教师终点 7–8/120、同类乱配 0–2/120 | A：历史双对照 | P-Core 的 15% Pool C 仍需独立消融 |
-| One-shot 跨风格监督（[V25 E5](../v25/ABLATION_LEDGER.md)、[V23](../v23/V23_RESULTS.md)） | 同构 O3 去跨风格对 35.33→12.33%；历史跨配对比例/桥联合方案 19.67→28.50→31.83→38.0% | A（O3）；B（演进） | 确认监督的重要性；不代表未见画派泛化 |
-| S10 剪枝+恢复（[固定 SD0 Encoder 的 Q2a 对照](../v6/Q2A_ORACLE_DECODER_RANKING.md)、[现稿 Table II](paper.tex)） | 49.49M→10.66M（参数 −78.5%）；Q2a Top-1 +3.17pp [+.67,+5.83]，LPIPS −.0114，DINO-C/S 约 −.010；论文另一组 53.50/55.83→60.33%，相对 WikiArt-FT +4.49pp、LPIPS .666→.602，历史 3060 B8 解码 3.15× | A（固定 latent 换 Decoder）；B（剪枝与恢复联合） | 核心贡献；最终两核复核，不能说所有指标皆胜 |
-| ConvNeXt 替代 DINO（[V32](../v32/NODINO_REPORT.md)） | s=1.0/1.25 S +.0023/−.0015（CI 含 0）；同档 C −.023～−.032；s=1.5 S .6379→.6054 | B：不同骨干、路由及重训 | 无 DINO 依赖与效率明确；质量并非完全等价 |
-| P/E 非对称系统（[V32 §3–4](../v32/NODINO_REPORT.md)） | E 1-NFE 高内容，P 6 步重绘；RTX4090 B16 未缓存 RGB→RGB 33.1/18.2 img/s；B1 24.0/9.3 img/s | B：系统实测 | 已证部署价值；未证任何单一网络无法替代 |
+| Stiefel Q32（V21（原路径 `../next1118/V21_RESULTS.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）、V32（原路径 `../v32/NODINO_REPORT.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）） | 对角白化 DINO Gram 92.33→20.00%；ConvNeXt Gram 91.33→20.67%；正交误差 1.95e-4 | A（表征属性），C（生成贡献） | 核心方法；待最终生成消融 |
+| 正确 Q32（V32 §1（原路径 `../v32/NODINO_REPORT.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）；使用 V29 权重） | tau=.75：相对置零 +.0625 C、+.0028 S（S 不显著）；相对打乱 +.0742 C。tau=0：相对置零 +.0853 C、+.0877 S；相对打乱 +.0526 C、+.0325 S | A：同权重干预，C/S 主要差值 CI 见报告 | 内容条件确实有用；尚不是 Stiefel 相对其它归一化的贡献 |
+| 目标风格草稿（V22 §3（原路径 `../v22/V22_P1_RESULTS.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）） | 冻结 V20：源图锚 20.50%、纯噪声 35.50%、T4 锚 55.80%、PRISM-1 锚 57.17% Top-1；固定锚/条件反事实贡献分别 +20.5pp/+35.3pp（按报告定义） | A：历史权重与工作点 | E→P 设计的重要动机；须在 V32 重做 |
+| 多模态条件（V22 §3（原路径 `../v22/V22_P1_RESULTS.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）） | K1 46.0%、K4 60.8%、K8 61.5%、K8+Core-kNN 61.5%、随机实例 61.0% | A：历史冻结权重 | 真正有效的是保留多模态，不是 K=8 或 Core-kNN 本身 |
+| CFG / dropout（V22（原路径 `../v22/V22_P1_RESULTS.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）、V25（原路径 `../v25/ABLATION_LEDGER.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）） | 去掉纯风格分支 −6.3pp；30% content dropout 对比旧配方 +1.00pp [+.17,+2.00]pp（D6H），D5 +3.17pp 但非劣性未完全通过 | A：历史特定 CFG | 训练与采样配方；不宣传四分支在所有区间必需 |
+| 固定布局训练与早停（V22 §4–5（原路径 `../v22/V22_P1_RESULTS.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）） | Peak1500 对 T0：+.0013 C、+.0155 S、+8.33pp（CI [5.83,11.00]pp）；T4 vs T1 同预算 Top-1 69.0 vs 61.0%，但 C 降低 | B（Peak1500）；A（布局设置） | 历史配方收益，不把整个提升归因于固定布局 |
+| 中尺度结构与 Anchor-Bridge（V23（原路径 `../v23/V23_RESULTS.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）） | AB1 在 PRISM-1 锚上约 +.007 C、+.005 S，Uki +11–16pp；联合方案在 C≈.63 时相对 V20 D5 +.0116 S、+3.66pp | A/B：历史训练配方 | 当前不是核心模块，保留科学证据 |
+| 一致教师与连续双档训练（V28 §3–6（原路径 `../v28/PROGRESS.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）） | 异构 Pool A 70.7% 离线、学生 40.17%；逐图优化 Pool B 学生 14.67%；旧单教师 51.33%；V22 clean 单教师+连续双档 58.67% | B：不同教师及训练配方 | 单步 E-Core 的关键历史经验 |
+| 连续强度覆盖（V28 §6（原路径 `../v28/PROGRESS.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）） | 3tier 在未覆盖 lambda=.60 处 Top-1 约 1%、C≈.958；2tier 连续覆盖消除恒等断层 | A/B：多臂重复出现，修复后恢复 | E-Core 必须保留连续训练和恒等参数化 |
+| Adv1NFE 后训练（V28 §8（原路径 `../v28/PROGRESS.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）） | 58.67→66.83%（+8.17pp，CI [5.50,10.83]）；S +.0287 [+.0240,+.0336]；C +.0087 [+.0011,+.0163]；LPIPS −.0313；Uki 10→30/120；仍 1-NFE | B：GAN、L1 释放、结构约束和续训一起改变 | 确认整个配方有效；GAN 独立贡献待测 |
+| 反向真画配对（V28 §6（原路径 `../v28/PROGRESS.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）） | 历史 E 学生 P4_T_rev 的 Uki 16/120，对同源教师终点 7–8/120、同类乱配 0–2/120 | A：历史双对照 | P-Core 的 15% Pool C 仍需独立消融 |
+| One-shot 跨风格监督（V25 E5（原路径 `../v25/ABLATION_LEDGER.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）、V23（原路径 `../v23/V23_RESULTS.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）） | 同构 O3 去跨风格对 35.33→12.33%；历史跨配对比例/桥联合方案 19.67→28.50→31.83→38.0% | A（O3）；B（演进） | 确认监督的重要性；不代表未见画派泛化 |
+| S10 剪枝+恢复（固定 SD0 Encoder 的 Q2a 对照（原路径 `../v6/Q2A_ORACLE_DECODER_RANKING.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）、[现稿 Table II](../../icme2027/paper.tex)） | 49.49M→10.66M（参数 −78.5%）；Q2a Top-1 +3.17pp [+.67,+5.83]，LPIPS −.0114，DINO-C/S 约 −.010；论文另一组 53.50/55.83→60.33%，相对 WikiArt-FT +4.49pp、LPIPS .666→.602，历史 3060 B8 解码 3.15× | A（固定 latent 换 Decoder）；B（剪枝与恢复联合） | 核心贡献；最终两核复核，不能说所有指标皆胜 |
+| ConvNeXt 替代 DINO（V32（原路径 `../v32/NODINO_REPORT.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）） | s=1.0/1.25 S +.0023/−.0015（CI 含 0）；同档 C −.023～−.032；s=1.5 S .6379→.6054 | B：不同骨干、路由及重训 | 无 DINO 依赖与效率明确；质量并非完全等价 |
+| P/E 非对称系统（V32 §3–4（原路径 `../v32/NODINO_REPORT.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）） | E 1-NFE 高内容，P 6 步重绘；RTX4090 B16 未缓存 RGB→RGB 33.1/18.2 img/s；B1 24.0/9.3 img/s | B：系统实测 | 已证部署价值；未证任何单一网络无法替代 |
 
-**数字核对说明：** 历史 Q2a 有两个同名 DINO 指标口径。[Baseline 排名](../v6/Q2A_ORACLE_BASELINE_RANKING.md) 在其协议下报告 S +.0122、C −.0025；[固定 SD0 Encoder 的配对报告](../v6/Q2A_ORACLE_DECODER_RANKING.md) 及 [AGENTS](../../AGENTS.md) 记载 C/S 略降。不能把前者的 DINO、后者的 Top-1 和第三组计时混成一条统一全胜记录。本文以 AGENTS 指定的严格配对口径为主，另保留原始出处。历史 3.15× 是特定 GPU/batch 的解码段倍率，不是端到端倍率；78.5% 是参数减量，不是已经数过的通道比例。当前 Table II 的 +4.49pp 作为论文记录，须由最终模型固定 latent 复验并补齐原始数据 provenance。
+**数字核对说明：** 历史 Q2a 有两个同名 DINO 指标口径。Baseline 排名（原路径 `../v6/Q2A_ORACLE_BASELINE_RANKING.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)） 在其协议下报告 S +.0122、C −.0025；固定 SD0 Encoder 的配对报告（原路径 `../v6/Q2A_ORACLE_DECODER_RANKING.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)） 及 [AGENTS](../../AGENTS.md) 记载 C/S 略降。不能把前者的 DINO、后者的 Top-1 和第三组计时混成一条统一全胜记录。本文以 AGENTS 指定的严格配对口径为主，另保留原始出处。历史 3.15× 是特定 GPU/batch 的解码段倍率，不是端到端倍率；78.5% 是参数减量，不是已经数过的通道比例。当前 Table II 的 +4.49pp 作为论文记录，须由最终模型固定 latent 复验并补齐原始数据 provenance。
 
 ## 3. 为什么 work：统一的直觉与数学边界
 
@@ -58,7 +58,7 @@ CLEAVE 的科学故事应当继续进攻：**More capacity can preserve the wron
 
 V29 的 Q32 六臂结果说明正确语义同时帮助目标画法的生成。纯噪声下去 Q32，Rococo S 从 .639 到 .371：人物服饰、建筑装饰、线描组织依赖对象，目标风格不是在任意位置无差别添加纹理。正确的关系是 p(画法|对象,目标风格)，而非仅 p(画法|目标风格)。
 
-V33 Q64+ 保持 Gram 恒定却没有质量收益；部分白化泄漏 95.33%；高分辨率 Adapter 固定起点 C +.077 但同 C 下 S 未改善。这证明**可增加的结构信息与可提升的风格生成质量是两个问题**，而不是证明所有更丰富的语义条件无用。[V33](../v33/V33_SEMANTIC_CONTROL_REPORT.md)
+V33 Q64+ 保持 Gram 恒定却没有质量收益；部分白化泄漏 95.33%；高分辨率 Adapter 固定起点 C +.077 但同 C 下 S 未改善。这证明**可增加的结构信息与可提升的风格生成质量是两个问题**，而不是证明所有更丰富的语义条件无用。V33（原路径 `../v33/V33_SEMANTIC_CONTROL_REPORT.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）
 
 ### 3.2 传输：错误任务上的扩容强化错误恢复
 
@@ -78,7 +78,7 @@ E-Core 先执行高保真定向编辑，P-Core 在目标风格草稿与噪声的
 
 固定 z 比较 D_full(z) 与 D_S10(z)，即可排除生成器变化。同一编辑 latent 出现不同目标特异性、LPIPS 与速度，说明解码器本身就是风格迁移的一个决定因素。较大解码器可能把离开训练重建流形的扰动解释成需要修正的纹理变化；剪枝后的响应可能更有利于传递目标画法。这是 Texture Retraction 假说，而非已经定位到某组通道、频带的因果定理。
 
-历史 [Decoder ABC](../vae/11_DECODER_ABC_DIAGNOSIS.md) 还观察到只看真实图高频相关性无法解释感知与风格损失。S10 主要是 Taylor 剪枝+感知恢复，不是 C1 响应蒸馏；[S10B](../vae/10_S10B_FINAL.md) 与旧 S10 字节级同一权重。
+历史 Decoder ABC（原路径 `../vae/11_DECODER_ABC_DIAGNOSIS.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)） 还观察到只看真实图高频相关性无法解释感知与风格损失。S10 主要是 Taylor 剪枝+感知恢复，不是 C1 响应蒸馏；S10B（原路径 `../vae/10_S10B_FINAL.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)） 与旧 S10 字节级同一权重。
 
 ## 4. 已经不需要重复的实验
 
@@ -87,8 +87,8 @@ E-Core 先执行高保真定向编辑，P-Core 在目标风格草稿与噪声的
 | 检索最近参考、直接加性 V、UOT/Bary-SWD | V26 中移除 V：C +.050；RCSM matched vs global S +.0003（V31）。否定当前注入/监督配方，不否定所有局部性 |
 | 异构教师/逐图 TTO、四步高噪桥 | V28 下单步教师传递差；Bridge4 残留噪点与低 Same150；不再重试 |
 | 区域 SWD/内部松绑（V30） | 四臂均未通过固定 C 的突破门槛；报告中的 delta 改动与 V29 比较需单独控制，不作普适结论 |
-| 五画派 Pool C 扩池、EditFlow（[V31](../v31/PROGRESS.md)） | 35% 五派池不提升现役前沿；EditFlow 28.17% Top-1、NeutralBridge C .5069。不能据此否定原 15% ER/Uki Pool C |
-| K8 路由、Y16 门控、Q64+、高分辨语义 Adapter（[V33](../v33/V33_SEMANTIC_CONTROL_REPORT.md)） | CSLS Rococo +.0229 S、全局持平；Y16 关闭 Min S 变化很小；Q64+ 相对同参对照 +.0007 C/+ .0003 S；32×32 固定起点 C +.077、同 C 无 S 提升 |
+| 五画派 Pool C 扩池、EditFlow（V31（原路径 `../v31/PROGRESS.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）） | 35% 五派池不提升现役前沿；EditFlow 28.17% Top-1、NeutralBridge C .5069。不能据此否定原 15% ER/Uki Pool C |
+| K8 路由、Y16 门控、Q64+、高分辨语义 Adapter（V33（原路径 `../v33/V33_SEMANTIC_CONTROL_REPORT.md`；该历史报告未随当前工作树分发，逐项状态见[历史链接收束登记](../engineering/data/historical_link_closure_20261208.json)）） | CSLS Rococo +.0229 S、全局持平；Y16 关闭 Min S 变化很小；Q64+ 相对同参对照 +.0007 C/+ .0003 S；32×32 固定起点 C +.077、同 C 无 S 提升 |
 | 更多求解步数 | V33 6/8/12 步差约 .002，暂不再扫 |
 | One-shot 开放域、扩容、P→E 蒸馏 | 单独研究问题。此次审计不启动，不以新性能纪录作为完成条件 |
 
