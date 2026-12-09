@@ -45,7 +45,7 @@ The resumable queue lives in `src/adapt/ops/qwen_turbo_queue.sh`, status in `run
 
 | Dataset | Generated / 750 | Scored / 750 | PNGs recovered locally | Status |
 |---|---:|---:|---:|---|
-| P2A | 79 | 0 | 2 smoke PNGs | Generating in tmux; full queue is resumable |
+| P2A | 84 | 0 | 2 smoke PNGs | Generating in tmux; full queue is resumable |
 | R5 | 0 | 0 | 0 | Queued after P2A scoring and packaging |
 
 Update this table only from verified manifests and scorer output. The comparison report and artifacts belong in this dedicated baseline area; the main status and results documents are outside this work's write scope.
