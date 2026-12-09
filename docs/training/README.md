@@ -15,9 +15,9 @@ This directory records the adopted V35 training recipe and its adaptations to th
 - V35 Final is the parent recipe: E-Core 2,800 updates / selected fixed EMA .994 and P-Core C2 3,500 updates / selected fixed EMA .996. R5-WikiArt and P2A-256 preserve those model families, objectives and update budgets, then declare their new-domain input and supervision changes.
 - R5 and P2A P/E training completed on the 4090 through the mainline `src/train` dispatcher. R5 E and P2A E consume their own new-data P self-distillation pools. The earlier P2A E `FAILED` run remains separate from `adapt_p2a_e_restart_20261209` (`TRAINED`).
 - The persistent `adapt4090_main` tmux queue remains active for Test750 generation/scoring. Preserve its session, processes and shared GPU lock until the queue reports completion.
-- Comprehensive storage audit is in progress on 4090 and 3060. Early 4090 audit found 274 GB free on the workspace NVMe but only 60 GB on the 97%-full root overlay; several release trees symlink to the canonical WEAVE root, so backup selection must resolve targets without recursively duplicating them.
+- Storage audit found 274 GB free on 4090 Workspace NVMe but only 60 GB on its 97%-full root overlay; multiple release trees link back to canonical WEAVE, so whole-release recursive copies are unsafe.
 - The P2A release-local `pool_V22_clean.pt` currently hashes identically to its P2A self-distilled teacher pool, while the canonical V35 V22 teacher has a different hash. Preserve both source copies and verify provenance before using that release-local filename for any other purpose.
-- No backup copy has been made yet. The next phase produces an exact, hash-verified source manifest and checks destination capacity before copying.
+- A local V35 payload and file-level manifest are verified on the workstation. 3060 backup is deferred because the host is unstable; a temporary target was removed after catching an incorrect P-checkpoint-to-Pool-C path mapping. 4090's current summary CSVs and cleanup receipts are saved locally; only the two verified checkpoint groups were deleted, with all data/JSON/log/score outputs retained.
 
 ## Rules for interpreting state
 

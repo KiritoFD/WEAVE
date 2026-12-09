@@ -9,6 +9,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SKIP_PREFIXES = (
     "docs/archive/",
     "archives/",
+    "backups/",  # Local binary/data backup packages contain frozen documentation copies.
     "_tmp/",
     "tmp/",
     "_ref/",
