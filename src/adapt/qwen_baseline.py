@@ -280,14 +280,20 @@ def main() -> None:
     scoring.add_argument("--release", type=Path, required=True)
     scoring.add_argument("--data-root", type=Path, required=True)
     scoring.add_argument("--run-root", type=Path, required=True)
+    package_parser = subparsers.add_parser("package")
+    package_parser.add_argument("--dataset", choices=("p2a", "r5"), required=True)
+    package_parser.add_argument("--run-root", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "prepare":
         prepare(args.dataset, args.release, args.data_root, args.refs_out)
     elif args.command == "generate":
         generate(args.dataset, args.release, args.data_root, args.references,
                  args.run_root, args.model, args.base_components, args.limit)
-    else:
+    elif args.command == "score":
         score_run(args.dataset, args.release, args.data_root, args.run_root)
+    else:
+        from src.adapt.qwen_delivery import package
+        package(args.dataset, args.run_root)
 
 
 if __name__ == "__main__":

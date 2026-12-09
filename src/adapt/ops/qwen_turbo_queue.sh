@@ -44,6 +44,8 @@ run_stage p2a_generate "$OPS/p2a_generate.log" "$PY" -u src/adapt/qwen_baseline.
 run_stage p2a_score "$OPS/p2a_score.log" "$PY" -u src/adapt/qwen_baseline.py score \
   --dataset p2a --release "$P2A_RELEASE" --data-root "$DATA_ROOT/p2a" \
   --run-root "$RUN_ROOT/qwen_p2a"
+run_stage p2a_package "$OPS/p2a_package.log" "$PY" -u src/adapt/qwen_baseline.py package \
+  --dataset p2a --run-root "$RUN_ROOT/qwen_p2a"
 run_stage r5_generate "$OPS/r5_generate.log" "$PY" -u src/adapt/qwen_baseline.py generate \
   --dataset r5 --release "$R5_RELEASE" --data-root "$DATA_ROOT/r5" \
   --references "$OPS/r5_refs.json" --run-root "$RUN_ROOT/qwen_r5" \
@@ -51,4 +53,6 @@ run_stage r5_generate "$OPS/r5_generate.log" "$PY" -u src/adapt/qwen_baseline.py
 run_stage r5_score "$OPS/r5_score.log" "$PY" -u src/adapt/qwen_baseline.py score \
   --dataset r5 --release "$R5_RELEASE" --data-root "$DATA_ROOT/r5" \
   --run-root "$RUN_ROOT/qwen_r5"
+run_stage r5_package "$OPS/r5_package.log" "$PY" -u src/adapt/qwen_baseline.py package \
+  --dataset r5 --run-root "$RUN_ROOT/qwen_r5"
 write_status COMPLETE all

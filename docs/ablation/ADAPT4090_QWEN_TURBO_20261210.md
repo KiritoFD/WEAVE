@@ -31,6 +31,7 @@ CPU audit results:
 
 - P2A references: `Hayao/717.jpg`, `cezanne/00105_flip.jpg`, `monet/00038.jpg`, `photo/2015-08-14 06_13_19.jpg`, `vangogh/00331.jpg`.
 - R5 references: `Cubism/pablo-picasso_nude-bust-1907.jpg`, `Expressionism/chaim-soutine_landscape.jpg`, `Pop_Art/allan-d'arcangelo_landscape-i-1965.jpg`, `Romanticism/richard-parkes-bonington_paris-quai-du-louvre-1828.jpg`, `Symbolism/konstantin-somov_fireworks-display-1922.jpg`.
+- Both frozen manifests are committed as [`p2a_qwen_train_refs.json`](adapt_baseline_evidence_20261210/p2a_qwen_train_refs.json) and [`r5_qwen_train_refs.json`](adapt_baseline_evidence_20261210/r5_qwen_train_refs.json). Each stores per-reference source path, dimensions, training count, byte SHA256, and decoded RGB pixel SHA256.
 - All ten fixed references have zero path, byte-SHA, or RGB-pixel-SHA overlap with their respective Test750 banks.
 - R5's 4,400 training images have no path/byte/pixel duplicates against its 150 test sources. P2A's 9,357 training images contain 53 byte- and pixel-identical copies of test sources under different paths. None of the five selected P2A references are among those duplicates. This P2A split limitation must accompany any comparison claim.
 
@@ -38,13 +39,13 @@ CPU audit results:
 
 All inference and referee scoring run under remote `tmux`, serially on the 4090. The separate `WEAVE_24H_20261210` DAG failed before its first score because its artifact verifier looked under a duplicated nested run path; its own status and failure evidence are preserved. Its controller and shared GPU UUID lock exited, then two spaced checks showed only the known 2.6 GiB / 0% idle DiT service footprint. The Qwen smoke and queue now own that lock only while using the GPU; the DiT service remains untouched.
 
-The resumable queue lives in `src/adapt/ops/qwen_turbo_queue.sh`, status in `runs/adapt_r5/ops/qwen_refs_20261210/queue.status`, and the task journal is flushed after each image. It runs P2A generation, P2A scoring, R5 generation, then R5 scoring while acquiring the shared 4090 GPU lock separately for every stage. The two smoke outputs were copied into the P2A journal before full generation. At the latest check, P2A was generating in tmux with 18/750 task records and 18 PNGs; one image takes about 40 seconds after model load, so each full dataset needs roughly nine hours of generation plus scoring. Scoring uses `src.adapt.scoring` and the corresponding frozen Test750 bank.
+The resumable queue lives in `src/adapt/ops/qwen_turbo_queue.sh`, status in `runs/adapt_r5/ops/qwen_refs_20261210/queue.status`, and the task journal is flushed after each image. It runs P2A generation, P2A scoring and packaging, then R5 generation, scoring and packaging, acquiring the shared 4090 GPU lock separately for every stage. Each delivery tar contains only 750 verified 512×512 PNGs, the task journal, `eval.json`, and generation metadata; it excludes raw inputs, model weights, and referee features. The two smoke outputs were copied into the P2A journal before full generation. At the latest check, P2A was generating in tmux with 35/750 task records and 35 PNGs; generation is steady at roughly 40 seconds per image, so each full dataset needs about nine hours plus scoring. Scoring uses `src.adapt.scoring` and the corresponding frozen Test750 bank.
 
 ## Completion record
 
 | Dataset | Generated / 750 | Scored / 750 | PNGs recovered locally | Status |
 |---|---:|---:|---:|---|
-| P2A | 22 | 0 | 2 smoke PNGs | Generating in tmux; full queue is resumable |
+| P2A | 35 | 0 | 2 smoke PNGs | Generating in tmux; full queue is resumable |
 | R5 | 0 | 0 | 0 | Waiting for the active 4090 GPU DAG |
 
 Update this table only from verified manifests and scorer output. The comparison report and artifacts belong in this dedicated baseline area; the main status and results documents are outside this work's write scope.
