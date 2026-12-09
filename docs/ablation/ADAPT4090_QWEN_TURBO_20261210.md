@@ -39,13 +39,13 @@ CPU audit results:
 
 All inference and referee scoring run under remote `tmux`, serially on the 4090. The separate `WEAVE_24H_20261210` DAG failed before its first score because its artifact verifier looked under a duplicated nested run path; its own status and failure evidence are preserved. Its controller and shared GPU UUID lock exited, then two spaced checks showed only the known 2.6 GiB / 0% idle DiT service footprint. The Qwen smoke and queue now own that lock only while using the GPU; the DiT service remains untouched.
 
-The resumable queue lives in `src/adapt/ops/qwen_turbo_queue.sh`, status in `runs/adapt_r5/ops/qwen_refs_20261210/queue.status`, and the task journal is flushed after each image. It runs P2A generation, P2A scoring and packaging, then R5 generation, scoring and packaging, acquiring the shared 4090 GPU lock separately for every stage. Each delivery tar contains only 750 verified 512×512 PNGs, the task journal, `eval.json`, and generation metadata; it excludes raw inputs, model weights, and referee features. The two smoke outputs were copied into the P2A journal before full generation. At the latest check, P2A was generating in tmux with 38/750 task records and 38 PNGs; generation is steady at roughly 40 seconds per image, so each full dataset needs about nine hours plus scoring. Scoring uses `src.adapt.scoring` and the corresponding frozen Test750 bank.
+The resumable queue lives in `src/adapt/ops/qwen_turbo_queue.sh`, status in `runs/adapt_r5/ops/qwen_refs_20261210/queue.status`, and the task journal is flushed after each image. It runs P2A generation, P2A scoring and packaging, then R5 generation, scoring and packaging, acquiring the shared 4090 GPU lock separately for every stage. Each delivery tar contains only 750 verified 512×512 PNGs, the task journal, `eval.json`, and generation metadata; it excludes raw inputs, model weights, and referee features. The two smoke outputs were copied into the P2A journal before full generation. At 06:28 China time P2A had generated 40/750 tasks in tmux; generation is steady at roughly 40 seconds per image, so each full dataset needs about nine hours plus scoring. Scoring uses `src.adapt.scoring` and the corresponding frozen Test750 bank.
 
 ## Completion record
 
 | Dataset | Generated / 750 | Scored / 750 | PNGs recovered locally | Status |
 |---|---:|---:|---:|---|
-| P2A | 38 | 0 | 2 smoke PNGs | Generating in tmux; full queue is resumable |
+| P2A | 40 | 0 | 2 smoke PNGs | Generating in tmux; full queue is resumable |
 | R5 | 0 | 0 | 0 | Waiting for the active 4090 GPU DAG |
 
 Update this table only from verified manifests and scorer output. The comparison report and artifacts belong in this dedicated baseline area; the main status and results documents are outside this work's write scope.
