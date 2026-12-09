@@ -1,6 +1,6 @@
 # WEAVE研究收尾进度与验收
 
-更新时间：2026-12-10（北京）。唯一执行计划和owner登记见[PLAN.md](./_consolidation/PLAN.md)与[PROGRESS.md](./_consolidation/PROGRESS.md)。本页取代过时的12-09 storage报告“当前状态”措辞；历史磁盘快照和75项既有删除回执保留原日期/单位。本轮没有新增4090资产删除；此前75项历史清理另附在12-09回执。3060仅清理经审核的pyc派生缓存。本机新增删除为旧archive同SHA副本2份/5,442 B，以及SHA一致的重复source CSV 24,845,742 B；3060另删除pyc缓存37项/849,592 B。完整本机跟踪文档路径净减14项，Markdown净减13项；进度页和manifest保留详细计数。
+更新时间：2026-12-10（北京）。唯一执行计划和owner登记见[PLAN.md](./_consolidation/PLAN.md)与[PROGRESS.md](./_consolidation/PROGRESS.md)。本页取代过时的12-09 storage报告“当前状态”措辞；历史磁盘快照和75项既有删除回执保留原日期/单位。本轮没有新增4090资产删除；此前75项历史清理另附在12-09回执。3060仅清理经审核的pyc派生缓存。本机tracked与ignored archive去重合计保留分项回执：同SHA文本2份/5,442 B，以及重复source CSV 24,845,742 B；3060另删除pyc缓存37项/849,592 B。完整本机跟踪文档路径净减14项，Markdown净减13项；进度页和manifest保留详细计数。
 
 ## 研究索引与范围
 
@@ -27,7 +27,7 @@ P0单次文件metadata census及来源覆盖为[清单](data/source_inventory.cs
 
 `README.md`已改成77行，凝练6项科学发现并链接权威证据；docs/README仍为全局职责导航。架构/模型文档合并7份重复页，源字节减6,294；方法/理论合并4份重复页，净减7,144字节；训练V35单一配方已并入commands/resume/Production vs candidate并删除`system/TRAINING_RECIPE.md`和`reproduction/TRAINING.md`两份正文，`BEST_RECIPES.md`缩为配方索引。方法、模型、训练入口、实验总览/台账均删除重复职责，不搬archive树。
 
-基准HEAD为`a4baa0b9ce0c923c80d1a8d4ec8ffdf04cb2306f`：tracked docs 837文件/511,354,987 B，Markdown 158份/1,708,897 B；活跃Markdown128份/1,390,940 B，archive Markdown30份/317,957 B。本任务路径集合（排除并行baseline-comparison）为tracked docs 820文件/487,976,349 B，Markdown142份/1,664,190 B，活跃Markdown112份/1,343,991 B，archive Markdown30份/320,199 B。对照HEAD净少17个docs路径/23,378,638 B、16份Markdown/44,707 B、16份active Markdown/46,949 B。并行baseline-comparison新增12项（1 MD+11附件，2,721,515 B），共同树audit snapshot另列于`.work/weave_consolidation/git_scope_audit.json`。其间一份重复tracked source CSV（24,845,742 B）与保留source表SHA完全相同，114,200 source/pointer行原样保留；因HEAD历史版源CSV另有行数/字节漂移，cleaning贡献按迁移回执单列，不能同Markdown净减相加。旧archive工作镜像1119/8,117,684→1117/8,112,242 B，另列。
+HEAD tracked docs为837文件/511,354,987 B、Markdown158份/1,708,897 B。本任务范围（排除并行baseline-comparison12项）为820文件/487,976,349 B、Markdown142份/1,664,190 B、active Markdown112份/1,343,991 B；相对HEAD少17个docs路径/23,378,638 B、16份Markdown/44,707 B、16份active Markdown/46,949 B。当前Git共享快照为832文件/490,697,864 B、143份Markdown/1,672,197 B，含并行comparison12项/2,721,515 B。结构化索引、分片和迁移记录均已精确列入本任务范围；其他线程代码、备份和未跟踪工作不纳入。tracked Markdown删除13页41,252 B、正文修改净增17,759 B；精确重复CSV删除24,845,742 B，保留同SHA版本和114,200 source/pointer行。Ignored旧archive另由1,119/8,117,684 B降至1,117/8,112,242 B（-5,442 B）。
 
 ignored archive不在Git HEAD：初始工作树inventory 1,119份/8,117,684 B，当前1,117份/8,112,242 B（净减2份/5,442 B），其中约1,087份/7,792,043 B仍为ignored/local-only。删除的是旧cleanup mirror里SHA相同、nlink=1、无路径引用的baseline feasibility template副本，保留一份。完整archive最初19个SHA重复簇（20份excess、158,205 B理论上限）；其余外部scope、node_modules和unique历史材料保留。tracked docs所有文件字节因新增结构化证据/coverage表增加；因此文档瘦身按tracked Markdown数与字节及ignored archive单独报告，不以丢弃source evidence强行压低整棵docs字节。
 
