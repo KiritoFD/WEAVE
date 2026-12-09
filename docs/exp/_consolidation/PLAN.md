@@ -25,8 +25,8 @@
 
 **未关闭的科研完整性门槛**：V4–V11一手记录仍缺；大量运行只有报告级身份，unique training run总数未知；189个JSON源pointer有source path但尚未直接解析，且本任务已停止跨路径解析以保护冻结/远端资产；旧experiment raw lineage仍不完整。详见progress，不以文件库存行或候选资产数补足。
 
-**Git交付边界**：共享工作树有12项baseline-comparison并行新增、17个非本任务修改代码路径及2049项未跟踪路径。本任务未stage/commit/push或改变共享索引。按本地[`git_scope_audit.json`](../../../.work/weave_consolidation/git_scope_audit.json)核对：当前共享docs snapshot 832/490,697,864 B，其中并行新增12项/2,721,515 B；从范围比较剔除该集合后，本任务docs路径820/487,976,349 B、Markdown142/1,664,190 B。项目owner可按该审计和本计划选精确路径提交，本任务未擅自提交任何共享/他人内容。
+**Git交付边界**：共享工作树有12项baseline-comparison并行新增、17个非本任务修改代码路径及2049项未跟踪路径。本任务已做精确路径暂存，并于`bafeba21`创建本地提交（未push）。按本地[`git_scope_audit.json`](../../../.work/weave_consolidation/git_scope_audit.json)核对：当前共享docs snapshot 832/490,697,864 B，其中并行新增12项/2,721,515 B；从范围比较剔除该集合后，本任务docs路径820/487,976,349 B、Markdown142/1,664,190 B。项目owner可按该审计和本计划选精确路径提交，本任务未擅自提交任何共享/他人内容。
 
 ## 完成判定
 
-研究证据、文档整合、获准的安全清理和3060物理备份均执行并留存回执。已知原始证据/训练身份/189 JSON pointer缺口和审计边界事件明确记录。共享工作树保持未提交，提交时须按git scope审计排除并行/其他线程内容。不得为了凑清理量触碰无安全删除证据资产。
+研究证据、文档整合、获准的安全清理和3060物理备份均执行并留存回执。已知原始证据/训练身份/189 JSON pointer缺口和审计边界事件明确记录。任务scope提交已建立于`bafeba21`；不push。共享工作树中的并行和其他线程差异仍未提交，也未改变。不得为了凑清理量触碰无安全删除证据资产。
