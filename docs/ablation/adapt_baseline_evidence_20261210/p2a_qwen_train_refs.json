@@ -1,0 +1,59 @@
+{
+  "protocol": "qwen_turbo_fixed_train_reference_v1",
+  "dataset": "p2a",
+  "seed": 42,
+  "cache_sha256": "f86ec52ee6baa1a2a0974ca9d340d27d83baf817cf39b020b905140d93781c3a",
+  "tasks_sha256": "7fb072dbadaf1b404b61d9931f6d90c1c2c2679e5148af11f4d088c7451d47c1",
+  "tasks": 750,
+  "test_sources": 150,
+  "styles": [
+    "Hayao",
+    "cezanne",
+    "monet",
+    "photo",
+    "vangogh"
+  ],
+  "references": {
+    "Hayao": {
+      "path": "curated/train/Hayao/717.jpg",
+      "train_count": 1581,
+      "width": 256,
+      "height": 256,
+      "sha256": "f17a3b51717c5d319c2a80cbe3d00dac5087f39c2cfbd3620f4221c1d98fcdf8",
+      "rgb_sha256": "e5d6616779b729018042b0749a078d2de4a822b84705ba5cb1836f76c2bbdbcd"
+    },
+    "cezanne": {
+      "path": "curated/train/cezanne/00105_flip.jpg",
+      "train_count": 770,
+      "width": 256,
+      "height": 256,
+      "sha256": "ee728c1da532719dd4d0350b94724ad92ac1f83d4d7c5fa15215571e133bfae2",
+      "rgb_sha256": "2ff23577cffdb008046994f807169f93e5cd0e25498f8b94011bbdb0a7f81769"
+    },
+    "monet": {
+      "path": "curated/train/monet/00038.jpg",
+      "train_count": 869,
+      "width": 256,
+      "height": 256,
+      "sha256": "41e139ddad9ec1ea5f7766f02d251f1b5505d105e320332419f43750d8a11a50",
+      "rgb_sha256": "1b1b938eb4ab3c88b45344b90718ba5923234914233a29924760f1225aa93152"
+    },
+    "photo": {
+      "path": "curated/train/photo/2015-08-14 06_13_19.jpg",
+      "train_count": 5597,
+      "width": 256,
+      "height": 256,
+      "sha256": "1f853e5358f58535aacb45bb570e2efb49c513eaa72ea5ca2da803ac8ff40e0d",
+      "rgb_sha256": "9e9452ca441e0e42d4a6737539ed0bf616cd24e285bdd06a39d40b93c273ce3c"
+    },
+    "vangogh": {
+      "path": "curated/train/vangogh/00331.jpg",
+      "train_count": 540,
+      "width": 256,
+      "height": 256,
+      "sha256": "dcb5d1b92939540db1655d66046ec91e6f0a018f7d497bac0e9e2aec58e6f0e6",
+      "rgb_sha256": "3a4e7f0c644d80b3ab7eca30e8a31f68761a7de58d2be4769f6e4f0eb062986c"
+    }
+  },
+  "split_note": "Reference images are selected from the cache-defined training ids. P2A has 53 train/test duplicate source images by bytes and RGB pixels; none of the selected fixed references overlap the Test750 bank."
+}

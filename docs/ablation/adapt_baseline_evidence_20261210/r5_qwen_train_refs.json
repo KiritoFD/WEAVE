@@ -1,0 +1,59 @@
+{
+  "protocol": "qwen_turbo_fixed_train_reference_v1",
+  "dataset": "r5",
+  "seed": 42,
+  "cache_sha256": "2fa4b54d5bae2eb63e73c6c9d7f7877dac30e6faeef41f0e46fba942b1851f36",
+  "tasks_sha256": "ed60dc504599a291c49af9c84a956b89907937303b90c9ce3f8953cd137479b5",
+  "tasks": 750,
+  "test_sources": 150,
+  "styles": [
+    "Cubism",
+    "Expressionism",
+    "Pop_Art",
+    "Romanticism",
+    "Symbolism"
+  ],
+  "references": {
+    "Cubism": {
+      "path": "curated/train/Cubism/Cubism__pablo-picasso_nude-bust-1907.jpg",
+      "train_count": 880,
+      "width": 403,
+      "height": 500,
+      "sha256": "f7f1e5224d0635b286d0ec14afb0b06bf3db0199787218c3ff555fe6b01db433",
+      "rgb_sha256": "155982dc7a9b054e2480a2409bc7236e36f603a9c7b69f41103578559c8729b1"
+    },
+    "Expressionism": {
+      "path": "curated/train/Expressionism/Expressionism__chaim-soutine_landscape.jpg",
+      "train_count": 880,
+      "width": 626,
+      "height": 468,
+      "sha256": "c58a1340924d35cbed740fc87f96d84668e32ab7d8bdf2a6b8a1ecc0b06e353b",
+      "rgb_sha256": "f10405b7a542e7c968d8f3a27c56c915466e4c7e2a0f52ba1b2f6f3314115eee"
+    },
+    "Pop_Art": {
+      "path": "curated/train/Pop_Art/Pop_Art__allan-d'arcangelo_landscape-i-1965.jpg",
+      "train_count": 880,
+      "width": 496,
+      "height": 600,
+      "sha256": "2741a05ac6fb3c6e154e7ff95be8239eceea813320b755fa4680ffe9f887b720",
+      "rgb_sha256": "eee3fa11f213edf0c6fcd7ed06ebbe6c58b87bb669284c0bef7c4075f4f8b34a"
+    },
+    "Romanticism": {
+      "path": "curated/train/Romanticism/Romanticism__richard-parkes-bonington_paris-quai-du-louvre-1828.jpg",
+      "train_count": 880,
+      "width": 819,
+      "height": 535,
+      "sha256": "5f993a3680d9f84151f560bb970045be58759ba43fced78ac594f06395ff7481",
+      "rgb_sha256": "767d47889388239f8878f31ea885cc879a1db9c0544727862bdbb9f9e855ca94"
+    },
+    "Symbolism": {
+      "path": "curated/train/Symbolism/Symbolism__konstantin-somov_fireworks-display-1922.jpg",
+      "train_count": 880,
+      "width": 1000,
+      "height": 845,
+      "sha256": "6725179ca5671a80749885b62e06531a135212c2fb65859be9beae69893125ea",
+      "rgb_sha256": "15d7465705c2a9fe8ca56f83a93dd83ae7a2b3c816c8b9330fe3db13c677965f"
+    }
+  },
+  "split_note": "R5 training and Test750 source banks have no path, byte, or RGB pixel duplicates."
+}
