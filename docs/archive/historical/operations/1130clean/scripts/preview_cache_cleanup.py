@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import json
 import os
 import stat
@@ -21,7 +22,7 @@ PROTECTED_PARTS = {'r4_recipe_tuning', 'r4_day_20261130', 'holdout', 'calib'}
 def parse_args():
     script_dir = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description='Read-only cache/raw cleanup preview by default.')
-    parser.add_argument('--plan', type=Path, default=script_dir.parent / 'data' / 'cache_cleanup_plan.json')
+    parser.add_argument('--plan', type=Path, default=script_dir.parent / 'data' / 'cache_cleanup_plan.json.gz')
     parser.add_argument('--root', type=Path, default=DEFAULT_ROOT)
     parser.add_argument('--execute', action='store_true')
     parser.add_argument('--audit-candidates', action='store_true',
@@ -77,7 +78,8 @@ def main() -> int:
     if args.execute:
         raise SystemExit('cache cleanup is disabled after the 2026-11-30 incident; this script is retained as evidence only')
     root = args.root.resolve()
-    plan = json.loads(args.plan.read_text(encoding='utf-8'))
+    with gzip.open(args.plan, mode='rt', encoding='utf-8') as handle:
+        plan = json.load(handle)
     if plan.get('status') != 'APPROVED_FOR_EXECUTION' and args.execute:
         raise SystemExit('refusing execute: manifest status is not APPROVED_FOR_EXECUTION')
     if args.audit_candidates:

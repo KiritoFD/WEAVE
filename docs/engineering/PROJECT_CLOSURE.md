@@ -36,6 +36,8 @@
 
 [3060清单](data/3060_cleanup_inventory_20261208.json)、[dryrun](data/3060_cleanup_dryrun_20261208.json)、[删除回执](data/3060_cleanup_receipt_20261208.jsonl)、[本地回执](data/local_duplicate_cleanup_20261208.json)均保留。删除期间仍有实验产物写入，盘空闲变化不能精确等同文件字节之和。3060完成时E/I/C盘空闲分别约407.3/41.2/48.0GiB；这次主要释放C盘pip缓存和E盘传输副本，I盘模型与科学缓存保留。
 
+2026-12-09 仓库文档/资产收束：`docs/model/{e-core,p-core,decoder,conditioning}` 改为指向唯一组件合同，详细证据保留于 `docs/system/final/` 和各专题页；旧历史总账明确为快照。修正“整个 historical 子树不在 checkout”的过宽描述，逐链接缺项仍以 12-08 审计表为准。两份完全相同的旧演示副本只保留 Verified 版；移除 134 个 draw.io Electron/WebGPU 运行缓存文件（5,448,957 bytes），逐路径、长度、SHA256 与目录清单见[回收登记](data/generated_cache_retirement_20261209.json)，`aaai2027_v4/tmp_extract/` 及研究图源保留。历史清理逐文件计划与分类表改为可逆 gzip：66,379,628 bytes 原文归档为 2,559,847 bytes，逐项原/压缩 SHA 和 schema 见 [`asset_consolidation_20261209.json`](../archive/historical/operations/1130clean/data/asset_consolidation_20261209.json)。
+
 4090按用户最新要求不做磁盘清理。本地1,436个缓存候选的批量删除被自动审批拒绝，工具只给出`blocked by policy`，未实际删除；不将这些候选计入已回收容量。
 
 ## 长消融与维护

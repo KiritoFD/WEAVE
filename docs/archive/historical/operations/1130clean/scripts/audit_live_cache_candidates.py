@@ -18,7 +18,7 @@ LEDGER = Path(__file__).resolve().parents[1] / 'data' / 'cache_disposition.csv.g
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=ROOT)
-    parser.add_argument('--ledger', type=Path, default=Path('docs/1130clean/data/cache_disposition.csv'))
+    parser.add_argument('--ledger', type=Path, default=LEDGER)
     args = parser.parse_args()
     root = args.root.resolve(strict=True)
     candidates = []
