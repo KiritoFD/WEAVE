@@ -12,6 +12,7 @@
 | 方法、损失与理论边界 | [method/](method/README.md) · [theory/](theory/README.md) |
 | 现行系统与训练配方 | [system/](system/README.md) |
 | 实验记录总括、阶段状态与索引 | [总括索引](exp/EXPERIMENT_OVERVIEW.md) · [完整问题台账](exp/EXPERIMENT_LEDGER.md) · [逐实验负结果](exp/negative-results/NEGATIVE_RESULTS.md) |
+| V35训练与新数据集适配 | [训练配方、依赖与备份](training/README.md) · [4090新域结果](ablation/ADAPT4090_RESULTS_20261209.md) · [LinkedIn草稿](ablation/LINKEDIN_DRAFT_20261209.md) |
 | 正在执行的 A/B/C 消融 | [ablation/](ablation/plan.md) · [进度](ablation/progress.md) · [结论](ablation/conclusions.md) |
 | 性能台账与 Pareto | [performance/](performance/README.md) |
 | 复现、资产与部署 | [reproduction/](reproduction/README.md) · [engineering/](engineering/README.md) |

@@ -11,17 +11,17 @@
 | V27–V35：闭集双核定型 | E 负责高内容编辑，强重绘走 E→A3→44.54M P C2→S10B；统一 Test750 的质量—强度工作点可复核 | **V35 Final 为当前生产基线** | [整体报告](../system/OVERALL_REPORT.md) · [系统定型](../system/final/README.md) · [V35 配方](../training/V35_PRODUCTION.md) |
 | R4/R5/R6：训练和推理候选 | 多项局部工作点改变 Top-1、内容或 LPIPS 的折衷；单 seed/跨 trainer 对照不等于独立种子因果。R6.3 early-stop 仍是计划 | 保留候选和负结果，不替代 V35；具体阶段完整度按各报告 | [R4.1 完整结果](../performance/protocol_comparison/r4_recipe_tuning_20261130/R4_RECIPE_TUNING_20261130.md) · [R5中期结果](../performance/protocol_comparison/r5_scratch_search_20261201/R5_INTERIM_ANALYSIS.md) · [R6.1归档](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md) |
 | V36/V37 与 Artist-Holdout | V36 P+A3 仍是开放域 One-shot 基线；V37 指定 Reference E 续训未达到替换门槛。fresh Artist-Holdout 是独立新合同，结果不能回填为旧合同重现 | V36 保留；V37指定路线判负；fresh holdout 已完成但不证明实例笔触全面胜出 | [One-shot 总览](../one-shot/README.md) · [V37结果](../one-shot/V37_RESULTS.md) · [R3/F1证据](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/f1_final_report.json) |
-| R5-WikiArt / P2A-256 新域适配 | 新域 E/P 运行从 V35 主线配方派生，采用新缓存与 P 自蒸馏 teacher；不是原 V35 checkpoint 续训 | 训练状态为 TRAINED；Test750 汇总已保存，原图/完整输出包回收仍待逐文件验收 | [新域配方](../training/ADAPTATION_R5_P2A.md) · [4090结果摘要](../ablation/ADAPT4090_RESULTS_20261209.md) |
+| R5-WikiArt / P2A-256 新域适配 | 新域 E/P 运行从 V35 主线配方派生，采用新缓存与 P 自蒸馏 teacher；不是原 V35 checkpoint 续训 | 训练与每域9臂 Test750 评分已完成；summary 和指标已本地核对。13,500张图片及features/checkpoint完整包仍未回收；P2A类别不平衡且y16评测路径偏离正式主线，须单列协议解释 | [新域配方](../training/ADAPTATION_R5_P2A.md) · [4090结果摘要](../ablation/ADAPT4090_RESULTS_20261209.md) |
 
 ## 当前运行与待验收状态
 
-以下状态按 **2026-12-09 最近可读机器记录**列出。4090 和 3060 的运行状态容易随连接/队列变化；必须先看各自实时 session、worker、状态文件和产物，不能拿旧的 `RUNNING` 快照当当前事实。
+以下状态按 **2026-12-09 最近可读机器记录**列出。4090 和 3060 的运行状态容易随连接/队列变化；必须先看各自实时 session、worker、状态文件和产物，不能拿旧的 `RUNNING` 快照当当前事实。新域训练和评分已结束；PNG与特征归档的本地回收仍未完成。
 
 | 工作线 | 最近确认的事实 | 尚未完成或限制 | 状态依据 |
 |---|---|---|---|
 | A1–A5 冻结权重矩阵 | 177/177 臂、132,750 条评分已验收 | 仅推理干预，不是训练因果或多 seed 结论 | [A/B/C进度](../ablation/progress.md) · [全指标](../ablation/metrics.md) |
 | B1/B2、P、C 与多 seed | 旧 batch96 seed42 B1/B2 结果已回收；更小 batch 和后续训练臂在不同 release/队列中运行过 | seed44/3060 SSH 故障后的当前状态不确定；P Test750、C线和三 seed 汇总不能据旧状态断言完成 | [进度快照](../ablation/progress.md) · [计划](../ablation/plan.md) · [结论](../ablation/conclusions.md) |
-| 4090 新域 Test750 | R5 scoring 状态 `all_evaluation_complete`，P2A recovery 状态也记录 complete；4090 `adapt4090_main`/delivery 操作 session仍需看实时队列 | 原图、features、reference 与最终 checkpoint 交付包仍需独立传输、manifest 与SHA验收；本地是否已回收不得从 summary 推断 | [新域结果](../ablation/ADAPT4090_RESULTS_20261209.md) · [现场记录](../ablation/ADAPT4090_CURRENT.md) |
+| 4090 新域 Test750 | R5 scoring 状态 `all_evaluation_complete`，P2A recovery 状态也记录 complete；4090 `adapt4090_main`/delivery 操作 session仍需看实时队列 | PNG/features/checkpoint完整包仍需独立传输并SHA验收；当前本地仅有summary、指标与小型manifest，不据此宣称图像包已回收 | [新域结果](../ablation/ADAPT4090_RESULTS_20261209.md) · [现场记录](../ablation/ADAPT4090_CURRENT.md) |
 | 新域外部基线 | 当前无可复核的完整 StyleGallery / Qwen-Image 同合同结果 | 固定模型版本、reference/test隔离、750任务和S10口径后再比较 | [新域资产/协议](../training/ASSETS_AND_REBUILD.md) |
 | 4090 冗余 checkpoint 清理 | R5 同步重复 `resume.pt` 14份、R4已终结训练的step-200/400中间 resume 20份已删除；各自更晚的完整 final resume 与所有实验结果/记录保留 | 其它权重仍需按评分和研究价值分组选优，不按扩展名批删 | [保留与清理清单](../training/CLEANUP_AND_RETENTION_20261209.md) · 本地机器总账见 `backups/training_v35_20261209/4090_audit/` |
 
@@ -79,7 +79,7 @@
 | A1–A5 固定权重矩阵 | 177/177 臂、132,750 条评分已验收 | 这些是推理部件干预，不构成训练因果或多 seed 结论 |
 | 旧 batch96 seed42 B1/B2、小 batch E seed42 B1/B2 | 对应结果按各自协议验收 | 新 batch32/64 P、C 和三 seed 汇总仍缺 |
 | P V4、B3/B4、C 与多 seed | 以进度页顶部时间戳为准 | P Test750 评分、C 线和多 seed 质量未齐；3060 SSH 故障后的队列状态为 UNKNOWN，不能按旧 `RUNNING` 记录重启或宣称完成 |
-| R5-WikiArt / P2A-256 | 4090 run status 记录 P/E 均 `TRAINED`；2026-12-09 汇总了每域9臂 Test750 指标 | 原图包完整回收和离线复核仍待完成；P2A 的 y16 评测分支不同于正式主线，跨协议比较必须单列 |
+| R5-WikiArt / P2A-256 | 4090 run status 记录 P/E 均 `TRAINED`；2026-12-09 汇总了每域9臂 Test750 指标 | PNG/features/checkpoint完整包仍待传输和SHA验收；P2A y16评测分支不同于正式主线，跨协议比较必须单列 |
 | 新域外部基线 | StyleGallery 与 Qwen-Image 尚无可复核的完整对照 | 运行权重、参考集和任务表合同必须匹配后再启动 |
 
 **时间边界：** A/B/C 最新可引用快照在[消融进度](../ablation/progress.md)顶部，时间为 2026-12-08 23:15；这是快照，不是2026-12-09的实时状态。R5/P2A 的 2026-12-09 汇总见[新域结果](../ablation/ADAPT4090_RESULTS_20261209.md)，PNG/逐图原始包是否完整可回收须单独核对。
@@ -93,3 +93,4 @@
 - [性能台账](../performance/MASTER_LEDGER.md)：主要覆盖 V6–V21 的历史材料；不是当前 V35 榜单。
 - [历史档案说明](../archive/README.md)：缺失原始报告、报告级二手证据及可追溯边界。
 - [4090 runs 总账](WEAVE_RUNS_INVENTORY_20261209.md)：运行文件、JSON指标总表、checkpoint 分类和精确清理回执。
+- [R5/P2A 新域主实验结果](../ablation/ADAPT4090_RESULTS_20261209.md)：逐臂Test750汇总、协议边界与资产回收状态；[R5 Pareto图](../ablation/adapt_r5_pareto_20261209.svg) · [P2A图](../ablation/adapt_p2a_pareto_20261209.svg)。
