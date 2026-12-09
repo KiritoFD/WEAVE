@@ -13,7 +13,7 @@
 | 工程和部署 | [工程首页](README.md)、[部署](DEPLOYMENT.md)、[训练设施](TRAINING_INFRA.md) | 生产质量门与研究候选分列；硬件、batch、精度及计时范围明文记录。 |
 | 中文成果 | [中文报告PDF](../presentation/CLEAVE_TECHNICAL_REPORT_CN.pdf)、[论文](../paper/README.md) | 实测指标、内容代价、协议与局限保留，山水展示只作限定证据。 |
 
-四个主要导航入口已对齐。旧安装说明保存在[历史安装页](../archive/historical/setup/INSTALL_LEGACY.md)，根安装说明改用typed JSON入口和当前依赖合同。R6.3计划中的2026-12-04执行增补已与“完全没有运行记录”区分；所链接结果报告和raw在当前checkout缺失，不据计划中的快照声称全矩阵或生产验收。旧Final资产missing表增加当前资产清单覆盖提示，保留原审计证据。
+四个主要导航入口已对齐。旧安装说明保存在[历史安装页](../archive/historical/setup/INSTALL_LEGACY.md)，根安装说明改用typed JSON入口和当前依赖合同。R6.3计划中的2026-12-04执行增补已与“完全没有运行记录”区分；所链接结果报告和raw在当前checkout缺失，不据计划中的快照声称全矩阵或生产验收。旧Final资产missing表增加当前资产清单覆盖提示，保留原审计证据。历史目录仅随 Git 提供部分子树；逐条引用的可用性以审计表为准，不笼统断言整个 `docs/archive/historical/` 缺失。
 
 本轮限定审计36份正文、470个相对链接、20项历史实验和55个证据路径。缺失历史资料不伪造恢复文件，保留引用文字和原路径，并明确“当前checkout缺失”；[审计清单](data/project_closure_audit_20261208.json)及[缺失引用处理](data/historical_link_closure_20261208.json)可复核。该范围不代表已验证全仓所有历史报告或二进制资产。
 

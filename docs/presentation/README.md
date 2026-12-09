@@ -10,7 +10,9 @@
 
 ## 可编辑演示
 
-中文演示含 11 张可编辑图表，各带嵌入式工作簿。第 2 页和第 8 页给出起点对照，第 19 页和第 20 页展示山水结果。 [可编辑 PPTX](CLEAVE_RESEARCH_CN_VERIFIED.pptx) · [预览 PDF](CLEAVE_RESEARCH_CN_VERIFIED_ARTIFACT_PREVIEW.pdf) · [构建源](../../src/research_assets/build_deck.mjs)
+当前可编辑演示有 24 页、11 张可编辑图表及嵌入式工作簿。第 2 页和第 8 页给出起点对照，第 19 页和第 20 页展示山水结果。[Verified PPTX](CLEAVE_RESEARCH_CN_VERIFIED.pptx) · [预览 PDF](CLEAVE_RESEARCH_CN_VERIFIED_ARTIFACT_PREVIEW.pdf) · [构建源](../../src/research_assets/build_deck.mjs)。旧 `CLEAVE_ACADEMIC_TALK_CN.pptx` 与 `CLEAVE_RESEARCH_CN_FINAL.pptx` 是 SHA 相同的副本，均由 Verified 版取代。
+
+`CLEAVE_RESEARCH_CN_FINAL.pptx` 的重复文件已移除；为兼容旧文件名使用方，可在 Git 历史中取回完全相同的6,303,029字节文件。当前入口只链接 Verified 演示。
 
 图表工作簿的数值是按本仓库报告或评测JSON生成的静态快照，并不与上游JSON自动刷新。源图、任务、scope和指标写入相应图表的备注与workbook source单元格。[新版三联图](figures/pareto_overview.html)与[绘图工作点索引](figures/pareto_points.json)保留全部数据及公式；用 `python src/research_assets/plot_pareto.py` 可重建SVG、PNG、两页PDF及HTML。版式参考ICME论文首页，SaMST移至图外左下并标真实读数。速度面板使用负对数综合分 `Q = −ln[exp(−10C)+exp(−15S)]`，只画E/P各自最高的一个离散实测点，不连成竖线：All750 E λ=.75，Q=6.848799；P s=.65，Q=6.995913。Cross600单列，其最高点为E λ=.75、P s=.68。论文原有balanced log-composite定义不同，另列于JSON。
 

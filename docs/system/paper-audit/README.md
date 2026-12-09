@@ -33,7 +33,7 @@
 |---|---|---:|---|---|---|
 | **F0** | 最终模型、资产、蒸馏数据同步核验与评测协议审计 | 0.5h | 必做 | **✅ 已完成** | [F0_PROTOCOL_AUDIT.md](F0_PROTOCOL_AUDIT.md) · [DISTILLATION_RESULTS.md](../optimization/DISTILLATION_RESULTS.md) |
 | **F1** | `Artist-Holdout-750` 真正未见画家泛化与重叠审计 | 1.5h | 必做 | 12臂汇总与配对CI已存在；LPIPS暂停引用，排除跨数据集历史增益字段 | [阶段结论](POST_12H_CONCLUSIONS.md) |
-| **F2** | 独立 VLM 盲测视觉评价（内容/画法/艺术性/伪影/泄漏） | 2.0h | 必做 | 600单图评分完成；补齐40题×6对×双位置，复用原有效判决 | [进展记录](PROGRESS_20261128.md) |
+| **F2** | 独立 VLM 盲测视觉评价（内容/画法/艺术性/伪影/泄漏） | 2.0h | 必做 | 600单图评分完成；补齐40题×6对×双位置，复用原有效判决 | [15:20旧进度快照（后续总结覆盖）](PROGRESS_20261128.md) · [阶段总结](POST_12H_CONCLUSIONS.md) |
 | **F3** | One-shot `V36` 实例级风格控制汇总（Swap / Color-Matched / SG-25） | 1.5h | 必做 | 已完成参考/内容交换与同色盘控制；不把跟随率当笔触转换证明 | [阶段结论](POST_12H_CONCLUSIONS.md) |
 | **F4** | Decoder/Encoder 非对称性与 `Texture Retraction` 编辑响应分析 | 1.0h | 叙事验证 | 原执行失败；未见完整汇总，用户后续优先3060部署，不按旧等待PID续跑 | [阶段结论](POST_12H_CONCLUSIONS.md) |
 | **F5** | E/P 交界连续性（`H0` 硬切换 vs `H1` 插值 vs `H2` 联合） | — | 已取消 | 用户2026-11-28明确不需要，不再执行 | — |

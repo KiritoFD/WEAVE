@@ -2,7 +2,7 @@
 
 > 归档说明（2026-12-01）：本次只归档已有报告与2026-11-30审计记录，没有对4090执行扫描或改动文件。2026-11-30后段的作用域清理释放根盘与指定PNG副本空间约82GiB；之前Sparse16为独立计划清理103.07GiB，后续raw误删又损失55.42GiB。三者分事件核算，事故不计入安全回收量。高影响`execute_raw_cleanup.py`、`preview_cache_cleanup.py`、`preview_cleanup.py`以及数据转换`pack_raw_rgb.py`不作为本次普通文档归档提交内容；它们的本地脚本执行SHA见[审计文件记录](data/script_provenance_20261201.json)。旧manifest不是当前清理授权。机器路径、占用、进程和清理结果均是正文所标时间的快照。
 
-本目录是WEAVE清理考古；DiT K/S4/S5属于独立仓库，不包含在此。4090逐文件清单与缓存分类为2026-11-30历史快照，机器路径和释放量必须按正文中的日期/事件区分。大型`cache_cleanup_plan.json.gz`与`cache_disposition.csv.gz`只在本地归档/压缩副本保存，本次不跟踪进Git；本README仅引用摘要与精选审计结果。
+本目录是 WEAVE 清理考古；DiT K/S4/S5 属于独立仓库，不包含在此。4090逐文件清单与缓存分类是2026-11-30历史快照，机器路径和释放量必须按正文中的日期/事件区分。`cache_cleanup_plan.json.gz` 与 `cache_disposition.csv.gz` 是逐行原始清单的可逆压缩版，现随 Git 一并归档；`asset_consolidation_20261209.json` 记录原件与压缩件的大小及 SHA256。保留压缩清单中的全部路径和统计字段。
 
 ## 4090 清理结果（2026-11-30快照）
 
@@ -37,7 +37,7 @@ Sparse16计划清理释放103.07GiB，并保留完整750任务评分。不同时
 6. [事故执行记录](data/old_raw_cleanup_execution_20261130.json)和[逐项事故复核](data/post_delete_audit_20261130.json)：132臂已评分raw batch事故与逐臂残存样本核对；被删RGB/latent不可恢复。
 7. [精选盘前盘后与cache审计](data/live_disk_20261130.json)、[指定清理执行记录](data/cleanup_execution_20261130.json)、[live cache核查](data/live_cache_candidate_audit_20261130.json)、[V28 shards核验](data/v28_pool_shard_audit_20261130.json)。
 8. [临时归档与旧训练目录复核](data/tmp_asset_archive_audit_20261130.json)。
-9. 历史原始逐路径计划/CSV经gzip压缩入档：[cache_cleanup_plan.json.gz](data/cache_cleanup_plan.json.gz)、[cache_disposition.csv.gz](data/cache_disposition.csv.gz)。审计工具支持以`--ledger`指定压缩清单。删除或打包执行器未提交入Git，仅保留脚本SHA/原始字节于本地审计副本记录。
+9. 历史原始逐路径计划/CSV经gzip无损归档：[cache_cleanup_plan.json.gz](data/cache_cleanup_plan.json.gz)、[cache_disposition.csv.gz](data/cache_disposition.csv.gz)。`preview_cache_cleanup.py` 默认读取压缩 JSON 且执行清理始终被禁用；只读 stat 检查用 `audit_live_cache_candidates.py` 并默认读取压缩 CSV。两个工具仍保留专用参数覆盖输入文件路径。
 
 本报告作为 11 月 30 日资产考古快照保存在此归档目录；不并入当前组件文档首页的活动导航，也不覆盖之后更新的磁盘状态。
 
@@ -55,9 +55,9 @@ Sparse16计划清理释放103.07GiB，并保留完整750任务评分。不同时
 在 4090 WEAVE 根目录使用 cu121 Python 3.11，检查已登记候选文件 stat 与打开的 FD。输出显式说明不做 hash、不删除：
 
 ```bash
-/opt/conda/envs/cu121/bin/python docs/1130clean/scripts/audit_live_cache_candidates.py --ledger docs/1130clean/data/cache_disposition.csv.gz
+/opt/conda/envs/cu121/bin/python docs/1130clean/scripts/audit_live_cache_candidates.py
 ```
 
 缓存候选stat审计记录在[live_cache_candidate_audit_20261130.json](data/live_cache_candidate_audit_20261130.json)：1,853项当时匹配inventory、0个打开FD；候选未删除。V28 tensor复核见[v28_pool_shard_audit_20261130.json](data/v28_pool_shard_audit_20261130.json)，PNG冷备见[png_z_recheck_20261130.json](data/png_z_recheck_20261130.json)。之后已知有raw事故，不能沿用早期“未触碰raw”摘要；完整事件见README中链接的执行记录。
 
-`data/cache_cleanup_plan.json.gz` 是历史盘点，不是删除脚本的输入执行授权；其中包含大量逐文件路径/stat 行。`data/cache_disposition.csv.gz` 是更易筛选的逐项分类表。执行前需新的现场审计与单独授权。旧 raw 执行记录记录事故造成3,322个raw批次缺失；不得重放该清单或将当时留下的代表批次当作完整输出。
+`data/cache_cleanup_plan.json.gz` 是历史盘点，不是删除脚本的输入执行授权；其中包含大量逐文件路径/stat 行。`data/cache_disposition.csv.gz` 是更易筛选的逐项分类表。二者解压后须与 `asset_consolidation_20261209.json` 所列原件字节级一致。旧 raw 执行记录记录事故造成3,322个raw批次缺失；不得重放该清单或将当时留下的代表批次当作完整输出。

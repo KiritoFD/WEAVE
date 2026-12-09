@@ -2,6 +2,8 @@
 
 当前 CLEAVE Final 的模型与因果结论见 [System](../system/README.md)。本目录维护统一性能证据和绘图，不再承担 E/P、Conditioning 或 Decoder 的原理说明。
 
+当前主图、机器可读总表与绘图脚本从本页链接。旧 V6–V21 累计材料见[历史总账](MASTER_LEDGER.md)，不应作为唯一或最新的评测来源；跨任务集、checkpoint lineage 和评分协议的结果继续分组报告。
+
 当前跨组件结果见[整体实验报告](../system/OVERALL_REPORT.md)；同一输出的两种聚合见[Cross600 / All750对照](protocol_comparison/README.md)。
 
 ## 当前正式结果
@@ -27,6 +29,8 @@
 | [R6.1 E 续跑 Pareto 图](figures/r6_1_training/continuation_20261203/r6_1_e_continuation_20261203.html) | 固定 test750、Cross600；E111/E110 基线 + 十个原生 E 臂，共 12 臂、72 个正确目标点；24 个错目标控制不入图；前沿只用实测正确目标点 |
 
 ## 历史台账与绘图
+
+`MASTER_LEDGER.md` 保留 V6–V21 的历史累计证据。其原始曲线、未完分支和跨期复核仍可回查；当前 Production/候选身份及最新结果请以本页和专题报告为准。
 
 - [MASTER_LEDGER](MASTER_LEDGER.md)、[metrics.csv](metrics.csv)、[metrics.json](metrics.json)：历史跨代台账，不保证涵盖所有 V35 点；最终结果以 P8/P9/P7 原始 JSON 为准。
 - [build_metrics.py](build_metrics.py)：历史聚合入口；[plot_cleave_pareto.py](plot_cleave_pareto.py)：最新图表，读取归档的原始 JSON。

@@ -64,7 +64,7 @@ One-shot 正式基线为 V36 P+A3，V37 E0/E1 没有取代。R6.1 P2500/E001/E40
 | 中文论文稿 | Markdown、HTML 与 6 页 PDF | 消融节直接给出控制条件和指标，山水节包含 10 张照片的四方法对照 |
 | 中文可编辑演示 | 24 页 PPTX 和 PDF 预览 | 第 19–20 页展示山水对照。11 张可编辑图表及其工作簿、24 页备注通过包结构校验，PDF 预览由最终 PPTX 渲染 |
 | 性能图 | `src/research_assets/plot_pareto.py`、All750/Cross600矢量图、PNG、双页PDF、HTML与Pareto工作点JSON已更新 | All750 E λ=.75 Q=6.848799、P s=.65 Q=6.995913；Cross600 E λ=.75、P s=.68。速度面板各含每条分支一个最高Q离散点，不连接强度扫描。SaMST在质量图左下框外保留真实读数；Cross600 Identity基线为实测0.5%，All750为20%。论文balanced log-composite与本图负对数Q不同，不互换 |
-| 实验/资产审计 | R3、R4.1、R5、R6/R6.1、F1 与部署材料分别保留协议范围；当前资产清单记录本地现状与缺失项 | `docs/archive/historical/` 不在当前 checkout；历史 checkpoint、逐任务行、运行 manifest 缺失处只保留考古摘要，不声称逐任务重算。F1 fresh 合同是新重建评估，不是旧合同字节级复现 |
+| 实验/资产审计 | R3、R4.1、R5、R6/R6.1、F1 与部署材料分别保留协议范围；当前资产清单记录本地现状与缺失项 | Git 跟踪的 `docs/archive/historical/` 只含部分子树；未随当前工作树分发的逐臂报告、checkpoint、逐任务行或运行 manifest 以明确缺项记录，现存考古摘要不代表逐任务重算。F1 fresh 合同是新重建评估，不是旧合同字节级复现 |
 | 训练预检 | E/P V35 JSON 的 `python train.py --config ... --check` 均返回 `READY` | 仅验证 schema、trainer 合同及所需资产路径；没有启动训练或 GPU 评价，不能称为复训/训练验收 |
 
 新封面图是研究概念插画，不是 CLEAVE 输出案例。演示定性样例的逐图出处应以实际 source task、checkpoint、decoder 和任务域清单核验；旧文档曾链接的 `icme2027/fig_final_picks_v2/README.md` 当前不存在，不能把该路径当作已核实的 gallery manifest。
@@ -75,4 +75,4 @@ One-shot 正式基线为 V36 P+A3，V37 E0/E1 没有取代。R6.1 P2500/E001/E40
 
 本次文档与图表交付已完成局部内容、链接、数据字段、报告页数和演示包/布局验收。42份活动正文中315个相对链接无缺失；实验索引7主题/20实验/55个证据路径检查通过；V35 E/P配置预检均为 `READY`。图表与本轮重新生成的报告和演示中嵌入图一致。全仓历史链接、缺失的历史归档/原始任务数据仍超出局部链接审计覆盖；训练 `READY` 不等于历史复现、生产重训或完整外部效度。
 
-最终运行全仓 `pytest tests/test_markdown_links.py tests/test_no_absolute_paths.py` 得到 **2 passed、2 failed**。相对链接测试扫描了归档与临时文档，包含当前已披露的 `docs/archive/historical/` 缺失引用；绝对路径测试扫描全仓研究脚本和路径合同。此全仓结果与上面限定于42份新活动正文的315-link审计范围不同，不能写成所有 Markdown 或绝对路径债务均通过。
+最终运行全仓 `pytest tests/test_markdown_links.py tests/test_no_absolute_paths.py` 得到 **2 passed、2 failed**。相对链接测试扫描了归档与临时文档，其中部分目标是未随当前工作树分发的 `historical/versions/v8–v35` 报告和原始数据；绝对路径测试扫描全仓研究脚本和路径合同。此全仓结果与上面限定于42份新活动正文的315-link审计范围不同，不能写成所有 Markdown 或绝对路径债务均通过。
