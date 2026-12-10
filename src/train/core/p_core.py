@@ -16,6 +16,10 @@ from typing import Any
 import torch
 
 from src.train.core.checkpoint import atomic_json, atomic_torch_save, capture_rng_state, restore_rng_state, sha256_file
+from src.train.trajectory import (
+    OnlineTrajectory, cpu_snapshot,
+    load_resume as load_full_resume, save_resume as save_full_resume,
+)
 from src.train.core.support.r5_state import (
     restore_fixed_ema, state_sha256, update_shadow, validate_ema_specs,
     validate_explicit_resume, validate_resume_step,
@@ -146,6 +150,7 @@ def _train_pcore_v34_impl(
     r5_provenance: dict[str, Any] | None = None,
     r5_ema_specs: tuple[dict, ...] | None = None,
     r5_disable_y16: bool = False,
+    r5_y16_coefficient: float = 0.10,
     r5_shared_init_provenance: dict[str, Any] | None = None,
     y16_input: bool = True,
     q32_input: bool = True,
@@ -162,6 +167,7 @@ def _train_pcore_v34_impl(
     r5_muon_scale: float = 1.0,
     r5_checkpoint_interval: int = 200,
     r5_resume_from: Path | None = None,
+    r5_resume_slot: str = "latest",
     r5_should_stop=None,
     disable_s10_swd: bool = False,
     r6_zero_copy: bool = False,
@@ -172,12 +178,17 @@ def _train_pcore_v34_impl(
     r6_compile_mode: str = "none",
     r6_cuda_graph: bool = False,
     r6_archive_checkpoints: bool = False,
+    r7_online_only: bool = False,
+    r7_trajectory_interval: int = 0,
+    resume_interval_updates: int = 200,
     smoke_steps: int = 0,
     device: str = "cuda",
 ) -> dict[str, Any]:
-    """Train a V34 arm with shared data, updates, and loss objective, with 500-step atomic resume."""
+    """Train a V34 arm with shared data, updates, and loss objective."""
     sanitize_cuda_env()
-    seed_all(derive_seed(r4_seed, "p_runtime") % (2**32) if r4_paired_rng else SEED_V34 + seed_offset)
+    seed_all(derive_seed(r4_seed, "p_runtime") % (2**32) if r4_paired_rng else
+             int(r5_recipe.get("run_seed", SEED_V34 + seed_offset)) if r5_recipe and r7_online_only else
+             SEED_V34 + seed_offset)
     torch.backends.cudnn.allow_tf32 = True
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.backends.cudnn.benchmark = True
@@ -198,10 +209,14 @@ def _train_pcore_v34_impl(
         raise ValueError("coarse noise power must be positive")
 
     r5_enabled = r5_init_path is not None
+    if r5_enabled and r5_recipe is not None:
+        expected_run_seed = int(r5_recipe.get("run_seed", 42))
+        if expected_run_seed != int(r4_seed):
+            raise ValueError("P caller seed differs from the frozen R5 recipe run_seed")
     if source32_adapter and (not r5_enabled or not r5_init_path.is_file()):
         raise FileNotFoundError("pure32 C3 requires the baseline arm's immutable shared step0")
-    if not r4_paired_rng and r4_seed != 42:
-        raise ValueError("actual P seeds other than 42 require paired_rng=True")
+    if not r4_paired_rng and r4_seed != 42 and not r7_online_only:
+        raise ValueError("non-42 P recipes must declare the paired RNG policy")
     if r4_paired_rng and (not r5_enabled or style_mode != "k8" or use_adapter or analytic_mode != "A0"):
         raise ValueError("paired P RNG requires the scratch K8/A0 architecture")
     if r6_zero_copy and (not r5_enabled or not str(device).startswith("cuda")):
@@ -214,11 +229,15 @@ def _train_pcore_v34_impl(
         raise ValueError("R6 P supports eager or full-model compile; CUDA graphs are unsupported")
     if r6_archive_checkpoints and not r6_zero_copy:
         raise ValueError("R6 checkpoint archiving requires zero-copy training")
+    if r7_online_only and (not r5_enabled or r6_zero_copy or r7_trajectory_interval <= 0 or r6_archive_checkpoints):
+        raise ValueError("online-only requires non-R6 scratch and positive trajectory interval")
+    if resume_interval_updates < 0 or (r7_online_only and r7_trajectory_interval <= 0):
+        raise ValueError("full resume interval must be nonnegative and online trajectory interval positive")
     if r6_zero_copy and (style_mode != "k8" or use_adapter or analytic_mode != "A0"
                          or r4_pool_synthetic_q_fraction != 0 or r4_pool_c_fraction != .15):
         raise ValueError("R6 zero-copy is defined for K8/A0 with the fixed Pool C recipe")
     if r5_enabled:
-        if (not r5_ema_specs or r5_checkpoint_interval <= 0 or r4_warmstart_ckpt is not None
+        if ((not r5_ema_specs and not r7_online_only) or r5_checkpoint_interval <= 0 or r4_warmstart_ckpt is not None
                 or r4_initial_state_label is not None or r4_enable_burn_in or r4_enable_tail_swa):
             raise ValueError("R5 P requires scratch EMA/resume settings; R4 warmstart/burn/tail are forbidden")
         if r5_optimizer == "muon_adamw" and not disable_s10_swd:
@@ -232,8 +251,8 @@ def _train_pcore_v34_impl(
             raise ValueError("R6 zero-copy currently requires AdamW")
         if micro_batch is None:
             raise ValueError("R5 P requires an explicit fixed microbatch; hardware tiering is not part of the recipe")
-        if seed_offset != 0:
-            raise ValueError("R5 shared seed=42 requires P seed_offset=0")
+        if seed_offset != 0 and not r7_online_only:
+            raise ValueError("R5 independent RNG seed is carried in r4_seed; seed_offset must be zero")
         if r5_swd_policy not in {"first6", "uniform6"} or not 0 <= r5_pixel_cap_ratio <= 1:
             raise ValueError("invalid R5 P SWD policy or auxiliary ratio")
         if r5_provenance is not None and not isinstance(r5_provenance, dict):
@@ -243,7 +262,8 @@ def _train_pcore_v34_impl(
             raise TypeError("R5 P provenance must map string names to string digests")
         if style_mode != "k8" or use_adapter or analytic_mode != "A0":
             raise ValueError("R5 P fixes the V35 K8 architecture and A0 training bridge")
-        r5_ema_specs = validate_ema_specs(r5_ema_specs, base_name="fixed_996", base_beta=p_ema_decay)
+        if not r7_online_only:
+            r5_ema_specs = validate_ema_specs(r5_ema_specs, base_name="fixed_996", base_beta=p_ema_decay)
         validate_explicit_resume(r5_resume_from, smoke_steps=smoke_steps)
     r4_enabled = bool((r4_enabled or r4_warmstart_ckpt is not None or r4_initial_state_label is not None
                       or r4_optimizer is not None or r4_lr is not None or r4_betas is not None
@@ -399,7 +419,7 @@ def _train_pcore_v34_impl(
         c64_tr = tr["c_64"]
 
     if r5_enabled:
-        seed_all(derive_seed(r4_seed, "p_generator_init") % (2**32) if r4_paired_rng else 420042)
+        seed_all(derive_seed(r4_seed, "p_generator_init") % (2**32) if r4_paired_rng else int(r4_seed))
     model, cfg = build_pcore_v34(
         base_dim=base_dim,
         u_dim=u_dim,
@@ -416,10 +436,11 @@ def _train_pcore_v34_impl(
     if r4_paired_rng:
         cfg.update(seed=r4_seed, paired_rng=True, rng_contract="sha256_stream_step_pool_prefix_v2")
     model.train().requires_grad_(True)
-    ema = copy.deepcopy(model).eval().requires_grad_(False)
+    ema = None if r7_online_only else copy.deepcopy(model).eval().requires_grad_(False)
     if r6_zero_copy and r6_channels_last:
         model.to(memory_format=torch.channels_last)
-        ema.to(memory_format=torch.channels_last)
+        if ema is not None:
+            ema.to(memory_format=torch.channels_last)
     if r6_zero_copy and r6_compile_mode == "model":
         model.forward = torch.compile(model.forward, dynamic=False)
     if not r4_enabled:
@@ -427,7 +448,8 @@ def _train_pcore_v34_impl(
 
     if hasattr(model, "coarse_noise_power"):
         model.coarse_noise_power = float(r4_coarse_noise_power)
-        ema.coarse_noise_power = 2.0
+        if ema is not None:
+            ema.coarse_noise_power = 2.0
     init_path = None
     init_sha = None
     if r4_warmstart_ckpt is not None:
@@ -438,7 +460,8 @@ def _train_pcore_v34_impl(
             if key in warm_cfg and warm_cfg[key] != cfg.get(key):
                 raise ValueError(f"R4 P warm-start architecture mismatch for {key}: {warm_cfg[key]} != {cfg.get(key)}")
         model.load_state_dict(warm["ema"], strict=True)
-        ema.load_state_dict(warm["ema"], strict=True)
+        if ema is not None:
+            ema.load_state_dict(warm["ema"], strict=True)
     elif r4_enabled and r4_initial_state_label == "online":
         from exp.v35_final import C2_V34_CKPT
         init_path = C2_V34_CKPT
@@ -446,14 +469,16 @@ def _train_pcore_v34_impl(
         if "online" not in warm:
             raise KeyError("C2 checkpoint has no online state; refusing to substitute EMA")
         model.load_state_dict(warm["online"], strict=True)
-        ema.load_state_dict(model.state_dict(), strict=True)
+        if ema is not None:
+            ema.load_state_dict(model.state_dict(), strict=True)
         del warm
     elif r4_enabled and r4_initial_state_label in {"ema", "burn0"}:
         from exp.v35_final import C2_V34_CKPT
         init_path = C2_V34_CKPT
         warm = torch.load(C2_V34_CKPT, map_location="cpu", weights_only=False)
         model.load_state_dict(warm["ema"], strict=True)
-        ema.load_state_dict(warm["ema"], strict=True)
+        if ema is not None:
+            ema.load_state_dict(warm["ema"], strict=True)
         del warm
     elif r4_initial_state_label not in {"ema", "burn0", "online", None}:
         raise ValueError(f"unsupported P initialization state: {r4_initial_state_label}")
@@ -472,10 +497,11 @@ def _train_pcore_v34_impl(
             if set(initial["model"]) != set(model.state_dict()):
                 raise ValueError("R6 P shared init architecture mismatch")
             model.load_state_dict(initial["model"], strict=True)
-            ema.load_state_dict(initial["model"], strict=True)
+            if ema is not None:
+                ema.load_state_dict(initial["model"], strict=True)
         elif r5_init_path.is_file():
             initial = torch.load(r5_init_path, map_location="cpu", weights_only=False)
-            if initial.get("step") != 0 or initial.get("seed") != (r4_seed if r4_paired_rng else 42):
+            if initial.get("step") != 0 or initial.get("seed") != int(r4_seed):
                 raise ValueError("R5 P shared init is not random step0")
             if r4_paired_rng and initial["config"]["paired_rng"] is not True:
                 raise ValueError("paired P RNG cannot reuse a legacy step0")
@@ -487,22 +513,24 @@ def _train_pcore_v34_impl(
                 raise ValueError("R5 P shared step0 state hash mismatch")
             if source32_adapter:
                 load_p_inherited_init(model, initial["model"])
-                ema.load_state_dict(model.state_dict(), strict=True)
+                if ema is not None:
+                    ema.load_state_dict(model.state_dict(), strict=True)
                 cfg["shared_parent_init_sha256"] = initial["state_sha256"]
                 r5_init_sha = state_sha256(model.state_dict())
                 atomic_save({"model": clone_model_state(model), "state_sha256": r5_init_sha,
                              "parent_state_sha256": initial["state_sha256"], "step": 0,
-                             "seed": r4_seed, "config": cfg}, run_dir / "architecture_step0.pt")
+                             "seed": int(r4_seed), "config": cfg}, run_dir / "architecture_step0.pt")
             else:
                 model.load_state_dict(initial["model"], strict=True)
-                ema.load_state_dict(initial["model"], strict=True)
+                if ema is not None:
+                    ema.load_state_dict(initial["model"], strict=True)
                 r5_init_sha = None if r6_zero_copy else initial["state_sha256"]
         elif r5_optimizer == "muon_adamw":
             raise FileNotFoundError("P Muon requires the control run's immutable random step0; it will not create a new one")
         else:
             initial_state = clone_model_state(model)
             r5_init_sha = None if r6_zero_copy else state_sha256(initial_state)
-            atomic_save({"model": initial_state, "step": 0, "seed": r4_seed if r4_paired_rng else 42,
+            atomic_save({"model": initial_state, "step": 0, "seed": int(r4_seed),
                          **({} if r6_zero_copy else {"state_sha256": r5_init_sha}),
                          "provenance": dict(r5_shared_init_provenance or r5_provenance or {}),
                          "config": cfg}, r5_init_path)
@@ -512,7 +540,9 @@ def _train_pcore_v34_impl(
     r5_shadows = ([{"spec": dict(spec), "state": {key: value.detach().clone()
                     for key, value in model.state_dict().items()}} for spec in r5_ema_specs
                    if spec.get("name") != "fixed_996"]
-                  if r5_enabled else None)
+                  if r5_enabled and not r7_online_only else None)
+    if r7_online_only:
+        r5_shadows = []
     initialized_r4 = bool(r4_enabled and (r4_warmstart_ckpt is not None or r4_initial_state_label in {"ema", "online", "burn0"}))
     if initialized_r4:
         init_sha = sha256_file(init_path)
@@ -539,16 +569,31 @@ def _train_pcore_v34_impl(
     recipe = None
     if r4_enabled or r5_enabled:
         runtime_recipe = {}
-        recipe = ({"initialization": "shared_random_step0", "seed": r4_seed if r4_paired_rng else 42,
+        if r5_enabled and r7_online_only:
+            if r5_recipe.get("run_seed") is None:
+                raise ValueError("online resume recipe must declare run_seed")
+            runtime_recipe = {"micro": int(r4_micro or micro_batch), "fused_adamw": bool(r6_fused_adamw),
+                              "channels_last": bool(r6_channels_last), "precision": r6_compute_dtype,
+                              "swd_policy": r5_swd_policy, "disable_s10_swd": bool(disable_s10_swd),
+                              "loss":"pooled_swd_phuber_y16_v35",
+                              "run_seed": int(r5_recipe.get("run_seed", r4_seed)),
+                              "posthoc_beta": float(r5_recipe.get("posthoc_beta", .996))}
+        recipe = ({"initialization": "shared_random_step0",
+                  "seed": int(r5_recipe.get("seed", r4_seed)) if r5_recipe else int(r4_seed),
+                  "run_seed": int(r5_recipe.get("run_seed", r4_seed)) if r5_recipe else int(r4_seed),
                   **({"paired_rng": True, "rng_contract": "sha256_stream_step_pool_prefix_v2"} if r4_paired_rng else {}),
                   "y16_full_batch": r5_y16_full_batch, "swd_policy": r5_swd_policy,
                   "pixel_cap_ratio": r5_pixel_cap_ratio, "disable_s10_swd": bool(disable_s10_swd),
                   "updates": updates,
                   "lr": lr, "betas": list(p_betas), "weight_decay": p_weight_decay,
-                  "ema": list(r5_ema_specs or ()), "duration_variant": updates,
+                  "ema": list(r5_ema_specs or ()), "posthoc_beta": float(r5_recipe.get("posthoc_beta", .996)) if r5_recipe else .996,
+                  "fused_adamw": bool(r6_fused_adamw),
+                  **runtime_recipe,
+                  "duration_variant": updates,
                   "warmup": p_warmup_steps, "min_lr": p_min_lr,
                   "effective_batch": batch_size, "micro": r4_micro or micro_batch or 64,
                   "disable_y16": bool(r5_disable_y16),
+                  "y16_coefficient": float(r5_y16_coefficient),
                   "pool_fraction": r4_pool_c_fraction, "grad_clip": p_grad_clip,
                   "ema_decay": p_ema_decay, "optimizer": r5_optimizer,
                   "muon_control_arm": r5_muon_control_arm,
@@ -562,6 +607,13 @@ def _train_pcore_v34_impl(
                   "muon_mode": str(runtime_recipe.get("muon_mode", "relative_rms")),
                   "muon_weight_decay": float(runtime_recipe.get("muon_weight_decay", 0.0)),
                   "muon_weight_decay_mode": str(runtime_recipe.get("muon_weight_decay_mode", "adamw_matched")),
+                  "full_loss_contract": runtime_recipe.get("loss", "fixed_r5_production_objective"),
+                  "runtime_micro": int(r4_micro or micro_batch or 64),
+                  "fused_adamw": bool(r6_fused_adamw),
+                  "channels_last": bool(r6_channels_last),
+                  "compute_dtype": r6_compute_dtype,
+                  "run_seed": int(r5_recipe.get("run_seed", r4_seed)) if r5_recipe else int(r4_seed),
+                  **runtime_recipe,
                   **({} if r6_zero_copy else {"provenance": dict(r5_provenance or {})})}
                  if r5_enabled else {"warmstart_sha256": init_sha, "initial_state": r4_initial_state_label or "external_ema",
                   "swd_policy": r4_swd_policy, "swd_jacobian_power": r4_swd_jacobian_power,
@@ -595,6 +647,16 @@ def _train_pcore_v34_impl(
                           source32_provenance=source32_provenance,
                           architecture_contract="p_projected_q32_y16_mask_pure32_v1")
         atomic_json(run_dir / "recipe.json", recipe)
+        if r7_online_only:
+            resume_contract_path = run_dir / "resume_contract.json"
+            if resume_contract_path.exists():
+                resume_contract = json.loads(resume_contract_path.read_text())
+                if resume_contract["recipe"] != recipe or resume_contract["run_seed"] != int(r4_seed):
+                    raise ValueError("P resume contract differs from the frozen recipe/run seed")
+            else:
+                atomic_json(run_dir / "resume_contract.json", {"core": "P", "recipe": recipe,
+                    "request_seed": int(r4_seed), "run_seed": int(r4_seed),
+                    "horizon": int(updates), "fused_adamw": bool(r6_fused_adamw)})
 
     if r5_enabled and r5_optimizer == "muon_adamw" and not (run_dir / "param_groups.json").is_file():
         calibration = r5_muon_calibration or r5_cold_start_muon_calibration(
@@ -642,9 +704,12 @@ def _train_pcore_v34_impl(
         recipe["muon_scale"] = float(r5_muon_scale)
         atomic_json(run_dir / "param_groups.json", calibration["parameter_groups"])
         atomic_json(run_dir / "recipe.json", recipe)
+    elif r5_enabled and r7_online_only:
+        opt = torch.optim.AdamW(model.parameters(), lr=lr, betas=p_betas,
+                                weight_decay=p_weight_decay, fused=r6_fused_adamw)
     elif opt is None:
         opt = torch.optim.AdamW(model.parameters(), lr=lr, betas=p_betas,
-                                weight_decay=p_weight_decay, fused=r6_fused_adamw and r6_zero_copy)
+                                weight_decay=p_weight_decay, fused=True)
 
     def current_training_recipe():
         if r4_enabled or r5_enabled:
@@ -661,7 +726,7 @@ def _train_pcore_v34_impl(
     if r5_enabled:
         resume_p = run_dir / "resume.pt"
         resume_source = Path(r5_resume_from) if r5_resume_from else resume_p
-    if resume_source.exists() and smoke_steps == 0:
+    if resume_source.exists() and smoke_steps == 0 and not r7_online_only:
         r_sv = torch.load(resume_source, map_location="cpu", weights_only=False)
         resume_state = r_sv
         if r5_enabled:
@@ -688,7 +753,8 @@ def _train_pcore_v34_impl(
         if not r4_enabled and not r5_enabled and "training_recipe" in r_sv and r_sv["training_recipe"] != current_training_recipe():
             raise ValueError("legacy P resume recipe mismatch")
         model.load_state_dict(r_sv["model"], strict=True)
-        restore_fixed_ema(ema, r_sv, name="fixed_996") if r5_enabled else ema.load_state_dict(r_sv["ema"], strict=True)
+        if ema is not None:
+            restore_fixed_ema(ema, r_sv, name="fixed_996") if r5_enabled else ema.load_state_dict(r_sv["ema"], strict=True)
         if r6_zero_copy and "r6_sample_rng" in r_sv:
             sample_rng_state = r_sv["r6_sample_rng"]
         else:
@@ -739,8 +805,6 @@ def _train_pcore_v34_impl(
             expected = [spec for spec in r5_ema_specs if spec["name"] != "fixed_996"]
             if [item["spec"] for item in r5_shadows] != expected:
                 raise ValueError("R5 P resume EMA shadow states do not match specifications")
-        print(f"[{arm_name}] Resuming from step {start_step}/{updates}", flush=True)
-
     selected_micro = r4_micro if r4_enabled and r4_micro is not None else micro_batch
     micro = batch_size if selected_micro is None else selected_micro
     if micro <= 0 or batch_size % micro:
@@ -758,11 +822,37 @@ def _train_pcore_v34_impl(
     n_self = batch_size - n_pc
     self_counts = _build_style_counts(n_self)
     paired_full_counts = _build_style_counts(batch_size) if r4_paired_rng else None
-    paired_common_counts = _build_style_counts(batch_size - round(batch_size * .15)) if r4_paired_rng else None
-    synthetic_q_generator = torch.Generator(device=device if r6_zero_copy else "cpu").manual_seed(SEED_V34 + seed_offset + 61771)
-    sample_generator = torch.Generator(device=device).manual_seed(SEED_V34 + seed_offset + 420042)
+    paired_common_pool_count = max(n_pc, round(batch_size * .15), round(batch_size * .25))
+    paired_common_counts = (_build_style_counts(batch_size - paired_common_pool_count)
+                            if r4_paired_rng else None)
+    run_rng_seed = int(r5_recipe.get("run_seed", r4_seed)) if r7_online_only and r5_recipe else int(r4_seed)
+    synthetic_q_generator = torch.Generator(device=device if r6_zero_copy else "cpu").manual_seed(
+        (run_rng_seed + 61771) if r7_online_only else (SEED_V34 + seed_offset + 61771))
+    sample_generator = torch.Generator(device=device).manual_seed(
+        (run_rng_seed + 420042) if r7_online_only else (SEED_V34 + seed_offset + 420042))
     if sample_rng_state is not None:
         sample_generator.set_state(sample_rng_state)
+    if r7_online_only and resume_interval_updates > 0:
+        if resume_source.is_file():
+            raise FileExistsError(f"online-only run contains a legacy resume: {resume_source}")
+        resume_manifest = run_dir / "resume" / "manifest.json"
+        if resume_manifest.is_file():
+            resume_state, _ = load_full_resume(run_dir, r5_resume_slot)
+            if (resume_state["core"] != "P" or resume_state["recipe"] != recipe
+                    or resume_state["init_sha256"] != r5_init_sha
+                    or resume_state["run_seed"] != run_rng_seed):
+                raise ValueError("P online resume initialization or recipe mismatch")
+            model.load_state_dict(resume_state["model"], strict=True)
+            opt.load_state_dict(resume_state["optimizer"])
+            start_step = validate_resume_step(resume_state["step"], updates)
+            sample_generator.set_state(resume_state["sample_generator"])
+            synthetic_q_generator.set_state(resume_state["synthetic_q_generator"])
+            restore_rng_state(resume_state["rng_state"])
+        print(f"[{arm_name}] Resuming from step {start_step}/{updates}", flush=True)
+    trajectory = (OnlineTrajectory(run_dir, model, core="P", interval=r7_trajectory_interval,
+                   metadata={"recipe": recipe, "init_sha256": r5_init_sha, "cfg": cfg,
+                             "posthoc_beta": recipe["posthoc_beta"]}, resume_step=start_step)
+                  if r7_online_only and r7_trajectory_interval > 0 else None)
     if r5_enabled and start_step == 0:
         if r4_paired_rng:
             seed_all(derive_seed(r4_seed, "p_training_global") % (2**32))
@@ -770,13 +860,24 @@ def _train_pcore_v34_impl(
             torch.manual_seed(1042)
             torch.cuda.manual_seed_all(1042)
         else:
-            seed_all(1042)
+            seed_all(int(r5_recipe.get("run_seed", r4_seed)) if r5_recipe else int(r4_seed))
     target_steps = smoke_steps if smoke_steps > 0 else updates
     t0 = time.monotonic()
     r6_profile = R6ProfileWindow(device)
 
     def _save_resume(completed_step: int, *, final: bool = False,
                      target_model=model, target_ema=ema, target_opt=opt):
+        if r7_online_only:
+            return save_full_resume(run_dir, {
+                "core": "P", "step": int(completed_step), "recipe": recipe,
+                "init_sha256": r5_init_sha, "run_seed": int(r4_seed),
+                "runtime_recipe": r5_recipe, "schedule": {"lr_peak": lr, "lr_floor": p_min_lr,
+                                                      "warmup_steps": p_warmup_steps, "updates": updates},
+                "model": target_model.state_dict(), "optimizer": target_opt.state_dict(),
+                "sample_generator": sample_generator.get_state(),
+                "synthetic_q_generator": synthetic_q_generator.get_state(),
+                "rng_state": capture_rng_state(),
+            })
         if r6_zero_copy and r5_should_stop is not None and r5_should_stop() and not final:
             raise InterruptedError("P execution deadline reached before checkpoint serialization")
         if r6_archive_checkpoints:
@@ -893,6 +994,7 @@ def _train_pcore_v34_impl(
                     seed_base=SEED_V34 + seed_offset + batch["step"], use_adapter=use_adapter, q32_hi_aug=None,
                     r4_y16_full_batch=r4_y16_full_batch, r4_is_pool_c=batch["is_pool_c"],
                     r4_y_mode=r4_y_mode, r4_swd_policy=(r5_swd_policy if r5_enabled else r4_swd_policy),
+                    y16_coefficient=r5_y16_coefficient,
                     r4_swd_jacobian_power=r4_swd_jacobian_power,
                     r4_swd_min_tau=r4_swd_min_tau, r4_pixel_cap_ratio=r4_pixel_cap_ratio,
                     r4_swd_sample_micro=r4_swd_sample_micro, r4_swd_period=r4_swd_period,
@@ -946,7 +1048,7 @@ def _train_pcore_v34_impl(
             0 if r4_warmup_mode == "constant" else r4_warmup_steps, r4_schedule_end_ratio) / dose_lr
     for step in range(start_step + 1, target_steps + 1):
         r6_profile.maybe_start(step)
-        if r6_zero_copy and not smoke_steps and r5_should_stop is not None and r5_should_stop():
+        if not smoke_steps and r5_should_stop is not None and r5_should_stop():
             _save_resume(step - 1)
             raise InterruptedError(f"P deadline reached before optimizer update {step}")
         if r4_enabled:
@@ -990,7 +1092,8 @@ def _train_pcore_v34_impl(
             q16 = torch.cat([q16_all[idx_self], pc_q16[p_pick]], dim=0).float()
         elif r4_paired_rng:
             idx_self = paired_p_indices(pools, batch_size, n_pc, r4_seed, step, device="cpu",
-                                        full_counts=paired_full_counts, common_counts=paired_common_counts)
+                                        full_counts=paired_full_counts, common_counts=paired_common_counts,
+                                        self_counts=self_counts)
             p_pick = (torch.randint(len(pc_tid), (n_pc,), generator=paired_generator(r4_seed, "p_pool_c", step))
                       if n_pc else torch.empty(0, dtype=torch.long))
             z1 = torch.cat([z_all[idx_self], pc_zreal[p_pick]], dim=0).to(device, non_blocking=True).float()
@@ -1127,6 +1230,7 @@ def _train_pcore_v34_impl(
             use_adapter=use_adapter, q32_hi_aug=q32_hi_aug, device=device,
             r4_y16_full_batch=(r5_y16_full_batch if r5_enabled else r4_y16_full_batch), r4_is_pool_c=is_pool_c,
             r4_y_mode=r4_y_mode, r4_swd_policy=(r5_swd_policy if r5_enabled else r4_swd_policy),
+            y16_coefficient=r5_y16_coefficient,
             r4_swd_jacobian_power=r4_swd_jacobian_power,
             r4_swd_min_tau=r4_swd_min_tau,r4_pixel_cap_ratio=(r5_pixel_cap_ratio if r5_enabled else r4_pixel_cap_ratio),
             r4_swd_sample_micro=r4_swd_sample_micro,r4_swd_period=r4_swd_period,
@@ -1136,9 +1240,10 @@ def _train_pcore_v34_impl(
             r4_active=r4_enabled or r5_enabled,
             pixel_generator=swd_rng, training_stats=step_stats,
             disable_s10_swd=disable_s10_swd, disable_y16=disable_y16,
-            defer_metric_sync=r5_enabled, compute_dtype=r6_compute_dtype if r6_zero_copy else "bf16",
+            r4_update_ema=not r7_online_only, defer_metric_sync=r5_enabled,
+            compute_dtype=r6_compute_dtype if r6_zero_copy else "bf16",
         )
-        if r5_enabled:
+        if r5_enabled and not r7_online_only:
             with torch.no_grad():
                 for item in r5_shadows:
                     spec, shadow = item["spec"], item["state"]
@@ -1147,6 +1252,8 @@ def _train_pcore_v34_impl(
                     update_shadow(shadow, model, beta)
         if tail_swa is not None:
             tail_swa.update(model, step)
+        if trajectory is not None and smoke_steps == 0:
+            trajectory.save(model, step)
         r6_profile.step()
         if not r6_zero_copy and (step == 1 or step % 400 == 0 or step == target_steps):
             if r4_paired_rng:
@@ -1172,6 +1279,13 @@ def _train_pcore_v34_impl(
                 f"pix={float(pix_val):.4f} gn={float(gn):.2f} ({dt:.3f}s/st)",
                 flush=True,
             )
+        if r7_online_only and step % 100 == 0:
+            atomic_json(run_dir / "train_progress.json", {
+                "arm": arm_name, "step": step, "updates": target_steps,
+                "elapsed_sec": time.monotonic() - t0,
+                "seconds_per_update": (time.monotonic() - t0) / max(1, step - start_step),
+                "peak_memory_gb": torch.cuda.max_memory_allocated(device) / 1024**3,
+                "status": "RUNNING"})
 
         active_checkpoint_interval = r4_checkpoint_interval if r4_enabled else checkpoint_interval
         stop_requested = bool((r5_should_stop is not None and r5_should_stop()) or
@@ -1188,7 +1302,11 @@ def _train_pcore_v34_impl(
             _save_resume(step)
             atomic_json(run_dir / "train_progress.json", {"arm": arm_name, "step": step,
                         "updates": target_steps, "status": "STOP_REQUESTED" if stop_requested else "RUNNING"})
-        elif r5_enabled and smoke_steps == 0 and (step % r5_checkpoint_interval == 0 or stop_requested):
+        elif r5_enabled and r7_online_only and resume_interval_updates > 0 and smoke_steps == 0 and (step % resume_interval_updates == 0 or stop_requested):
+            _save_resume(step)
+            atomic_json(run_dir / "train_progress.json", {"arm": arm_name, "step": step,
+                        "updates": target_steps, "status": "STOP_REQUESTED" if stop_requested else "RUNNING"})
+        elif r5_enabled and not r7_online_only and smoke_steps == 0 and (step % r5_checkpoint_interval == 0 or stop_requested):
             _save_resume(step)
             atomic_json(run_dir / "train_progress.json", {"arm": arm_name, "step": step,
                         "updates": target_steps, "status": "STOP_REQUESTED" if stop_requested else "RUNNING"})
@@ -1199,8 +1317,12 @@ def _train_pcore_v34_impl(
                            "updates": target_steps, "elapsed_sec": time.monotonic() - t0,
                            "grad_norm": float(gn), "phuber": float(phuber_acc), "y16": float(st_acc), "swd": float(pix_val),
                            "status": "STOP_REQUESTED" if stop_requested else "RUNNING"})
-        if stop_requested:
-            if r5_enabled and not r6_archive_checkpoints and smoke_steps == 0 and step % r5_checkpoint_interval != 0:
+        if stop_requested and smoke_steps == 0:
+            if r7_online_only and resume_interval_updates == 0:
+                raise InterruptedError(f"P interrupted after update {step}; no full resume is configured")
+            if r7_online_only and resume_interval_updates > 0 and step % resume_interval_updates != 0:
+                _save_resume(step)
+            elif r5_enabled and not r7_online_only and not r6_archive_checkpoints and step % r5_checkpoint_interval != 0:
                 _save_resume(step)
             raise InterruptedError(f"P arm stopped safely after optimizer step {step}; resume saved to {resume_p}")
 
@@ -1214,9 +1336,23 @@ def _train_pcore_v34_impl(
         return {"arm": arm_name, "cfg": cfg, "run_dir": str(run_dir),
                 "peak_vram_gb": round(vram_gb, 3), "elapsed_min": elapsed_min}
 
-    if r5_should_stop is not None and r5_should_stop():
-        raise InterruptedError("P execution deadline reached before final checkpoint")
-    final_resume = _save_resume(target_steps, final=True)
+    if r5_should_stop is not None and r5_should_stop() and not r7_online_only:
+        raise InterruptedError("P execution deadline reached before final online weights")
+    if r7_online_only:
+        final_resume = _save_resume(target_steps, final=True) if resume_interval_updates > 0 else None
+        if trajectory is not None:
+            trajectory.save(model, target_steps, force=True)
+        state = cpu_snapshot(model.state_dict())
+        atomic_torch_save(run_dir / "online.pt", {"ema": state, "cfg": cfg, "step": target_steps,
+                          "weight_type": "online", "recipe": recipe, "init_sha256": r5_init_sha})
+        atomic_json(run_dir / "train_progress.json", {"arm": arm_name, "step": target_steps,
+                    "updates": target_steps, "status": "TRAINED"})
+        return {"arm": arm_name, "updates": target_steps, "checkpoint": str(run_dir / "online.pt"),
+                "weight_type": "online", "status": "TRAINED",
+                **({"resume": str(final_resume)} if final_resume else {}),
+                "train_min": elapsed_min, "peak_vram_gb": round(vram_gb, 3)}
+    if not r7_online_only:
+        final_resume = _save_resume(target_steps, final=True)
     if r5_enabled:
         if r6_archive_checkpoints:
             for spec in r5_ema_specs:
@@ -1295,161 +1431,7 @@ def _train_pcore_v34_impl(
     }
 
 
-def train_pcore_v35(
-    arm_name: str,
-    run_dir: Path,
-    *,
-    updates: int = 3500,
-    lr: float = 3.0e-4,
-    batch_size: int = 128,
-    micro: int | None = None,
-    betas: tuple[float, float] = (0.9, 0.99),
-    weight_decay: float = 1.0e-4,
-    ema_decay: float = 0.996,
-    warmup_steps: int = 200,
-    min_lr: float = 2.0e-5,
-    grad_clip: float = 1.0,
-    seed_offset: int = 0,
-    checkpoint_interval: int = 500,
-    pool_c_path: Path | None = None,
-    pool_c_fraction: float = .15,
-    paired_rng: bool = False,
-    seed: int = 42,
-    disable_s10_swd: bool = True,
-    convnext_path: Path | None = None,
-    vgg16_path: Path | None = None,
-    s10_path: Path | None = None,
-    r5_recipe: dict[str, Any] | None = None,
-    r5_ema_specs: tuple[dict, ...] | None = None,
-    shared_init_provenance: dict[str, Any] | None = None,
-    r5_init_path: Path | None = None,
-    provenance: dict[str, Any] | None = None,
-    r5_muon_calibration: dict[str, Any] | None = None,
-    r5_muon_control_lr: float | None = None,
-    r5_muon_control_arm: str = "P00",
-    r5_muon_scale: float = 1.0,
-    r5_resume_from: Path | None = None,
-    r5_checkpoint_interval: int = 200,
-    r5_should_stop=None,
-    smoke_steps: int = 0,
-    device: str = "cuda",
-    disable_y16: bool = False,
-    y16_input: bool = True,
-    q32_input: bool = True,
-    source32_adapter: bool = False,
-    source32_input: bool = True,
-    source32_cache_path: Path | None = None,
-    r6_zero_copy: bool = False,
-    r6_compute_dtype: str = "bf16",
-    r6_channels_last: bool = True,
-    r6_fused_adamw: bool = True,
-    r6_compile_mode: str = "none",
-    r6_cuda_graph: bool = False,
-    r6_archive_checkpoints: bool = False,
-) -> dict[str, Any]:
-    """Stable V35 P API; translate clean recipe options into the legacy core once."""
-    values = dict(r5_recipe or {})
-    allowed = {"updates", "lr", "batch_size", "eff_batch", "micro", "betas", "weight_decay", "ema_decay", "cache_root",
-               "warmup_steps", "min_lr", "grad_clip", "y16_full_batch", "swd_policy",
-               "pixel_cap_ratio", "optimizer", "muon_mode", "muon_relative_lr", "muon_momentum",
-               "muon_ns_steps", "muon_weight_decay", "muon_weight_decay_mode",
-               "muon_scale", "muon_calibration_sha256", "muon_calibration", "muon_control_lr",
-               "muon_control_arm", "provenance", "paired_rng", "seed", "pool_c_fraction"}
-    if set(values) - allowed:
-        raise ValueError(f"unknown R5 P recipe fields: {sorted(set(values) - allowed)}")
-    if values and r5_init_path is None:
-        raise ValueError("R5 P recipe requires its shared random step0 path")
-    if provenance is not None and not isinstance(provenance, dict):
-        raise TypeError("R5 P provenance must be a JSON object")
-    recipe_provenance = values.get("provenance")
-    if provenance is not None and recipe_provenance is not None and provenance != recipe_provenance:
-        raise ValueError("R5 P provenance argument disagrees with recipe provenance")
-    r5_provenance = dict(provenance if provenance is not None else (recipe_provenance or {}))
-    if any(not isinstance(key, str) or not isinstance(value, str) for key, value in r5_provenance.items()):
-        raise TypeError("R5 P provenance must map string names to string digests")
-    if "updates" in values and int(values["updates"]) != updates:
-        raise ValueError("R5 P recipe updates must match the full training schedule")
-    optimizer = str(values.get("optimizer", "adamw"))
-    if optimizer not in {"adamw", "muon_adamw"}:
-        raise ValueError(f"unsupported R5 optimizer: {optimizer}")
-    if values.get("muon_mode", "relative_rms") != "relative_rms":
-        raise ValueError("R5 Muon supports only relative_rms mode")
-    if optimizer == "muon_adamw" and (not values.get("muon_calibration") or values.get("muon_control_lr") is None):
-        raise ValueError("R5 Muon requires resolved parameter rates and the control LR")
-    if "batch_size" in values and "eff_batch" in values:
-        raise ValueError("R5 P specify only batch_size or eff_batch")
-    lr = float(values.get("lr", lr))
-    batch_size = int(values.get("batch_size", values.get("eff_batch", batch_size)))
-    micro = values.get("micro", micro)
-    betas = tuple(values.get("betas", betas))
-    weight_decay = float(values.get("weight_decay", weight_decay))
-    ema_decay = float(values.get("ema_decay", ema_decay))
-    warmup_steps = int(values.get("warmup_steps", warmup_steps))
-    min_lr = float(values.get("min_lr", min_lr))
-    grad_clip = float(values.get("grad_clip", grad_clip))
-    if "paired_rng" in values:
-        paired_rng = bool(values["paired_rng"])
-    if "seed" in values:
-        seed = int(values["seed"])
-    pool_c_fraction = float(values.get("pool_c_fraction", pool_c_fraction))
-    return _train_pcore_v34_impl(
-        arm_name,
-        run_dir,
-        base_dim=208,
-        cond_dim=384,
-        style_mode="k8",
-        use_adapter=False,
-        y16_input=y16_input, q32_input=q32_input,
-        source32_adapter=source32_adapter, source32_input=source32_input,
-        source32_cache_path=source32_cache_path,
-        analytic_mode="A0",
-        updates=updates,
-        lr=lr,
-        batch_size=batch_size,
-        micro_batch=micro,
-        p_betas=betas,
-        p_weight_decay=weight_decay,
-        p_ema_decay=ema_decay,
-        p_warmup_steps=warmup_steps,
-        p_min_lr=min_lr,
-        p_grad_clip=grad_clip,
-        seed_offset=seed_offset,
-        checkpoint_interval=checkpoint_interval,
-        r4_pool_c_path=pool_c_path,
-        r4_pool_c_fraction=pool_c_fraction,
-        r4_paired_rng=paired_rng,
-        r4_seed=seed,
-        disable_s10_swd=disable_s10_swd,
-        r4_convnext_path=convnext_path,
-        r4_vgg16_path=vgg16_path,
-        r4_s10_path=s10_path,
-        r5_recipe=values if values else None,
-        r5_init_path=r5_init_path,
-        r5_provenance=r5_provenance,
-        r5_ema_specs=r5_ema_specs,
-        r5_shared_init_provenance=shared_init_provenance,
-        r5_y16_full_batch=bool(values.get("y16_full_batch", False)),
-        r5_disable_y16=disable_y16,
-        r5_swd_policy=str(values.get("swd_policy", "first6")),
-        r5_pixel_cap_ratio=float(values.get("pixel_cap_ratio", .25)),
-        r5_optimizer=optimizer,
-        r5_muon_calibration=r5_muon_calibration,
-        r5_muon_control_lr=values.get("muon_control_lr"),
-        r5_muon_control_arm=str(values.get("muon_control_arm", "P00")),
-        r5_muon_scale=r5_muon_scale,
-        r5_resume_from=r5_resume_from,
-        r5_checkpoint_interval=r5_checkpoint_interval,
-        r5_should_stop=r5_should_stop,
-        r6_zero_copy=r6_zero_copy,
-        r6_compute_dtype=r6_compute_dtype,
-        r6_channels_last=r6_channels_last,
-        r6_fused_adamw=r6_fused_adamw,
-        r6_compile_mode=r6_compile_mode,
-        r6_cuda_graph=r6_cuda_graph,
-        r6_archive_checkpoints=r6_archive_checkpoints,
-        smoke_steps=smoke_steps,
-        device=device,
-    )
+from src.train.core.recipes.p_core import train_pcore_v35
 
 
 # Archived V34/R4 modules retain their historical function name.

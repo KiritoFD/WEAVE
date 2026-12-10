@@ -162,19 +162,41 @@ def _inside(root: Path, output_dir: str, run_name: str) -> Path:
 
 def _run_single(request: TrainingRequest, raw: dict, root: Path, *, check: bool,
                 smoke_steps: int | None = None, verified_provenance: dict | None = None,
-                should_stop=None) -> dict:
+                should_stop=None, resume: bool = False, stop_after_step: int | None = None,
+                resume_slot: str = "latest") -> dict:
     if smoke_steps is not None:
         smoke_tag = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f")
         request = TrainingRequest.from_dict({**request.to_dict(), "smoke_steps": smoke_steps,
                                              "output_dir": str(Path(request.output_dir) / f"smoke_{smoke_steps}step_{smoke_tag}"),
                                              "evaluate": False})
     run_root = _inside(root, request.output_dir, request.run_name)
+    if stop_after_step is not None:
+        if stop_after_step <= 0 or stop_after_step >= (request.e if request.cores[0] == "E" else request.p).updates:
+            raise ValueError("stop-after-step must be inside the declared full horizon")
+        from src.train.trajectory import load_resume
+
+        resume_dir = (run_root / "e" / "ecore" / request.run_name if request.cores[0] == "E"
+                      else run_root / "p" / request.run_name)
+        should_stop = lambda: ((resume_dir / "resume" / "manifest.json").is_file()
+                               and load_resume(resume_dir, resume_slot)[0]["step"] >= stop_after_step)
     r6 = _is_r6_request(request)
     if request.scratch and not request.smoke_steps and not verified_provenance and not r6:
         asset_summary = validate_assets(request, root)
         provenance = {"source_files": json.dumps(_source_manifest(root)["files"]),
                       "assets": json.dumps(_hash_assets(asset_summary), sort_keys=True)}
         request = TrainingRequest.from_dict({**request.to_dict(), "provenance": provenance})
+    if resume:
+        for core in request.cores:
+            resume_dir = (run_root / "e" / "ecore" / request.run_name if core == "E"
+                          else run_root / "p" / request.run_name)
+            frozen_path = resume_dir / "resume_request.json"
+            frozen = json.loads(frozen_path.read_text())
+            config = asdict(request.e if core == "E" else request.p)
+            for key in ("online_only", "trajectory_interval", "resume_interval_updates"):
+                config.pop(key)
+            if (frozen["run_name"] != request.run_name or frozen["cores"] != [core]
+                    or frozen["seed"] != request.seed or frozen[core.lower()] != config):
+                raise ValueError("resume request differs from the frozen original arm config")
     digest = None if r6 else request_sha256(request)
     summary = {"run_dir": str(run_root), "request": request.to_dict(),
                "assets": ({"configured": request.assets.__dict__} if r6 else validate_assets(request, root)),
@@ -191,6 +213,19 @@ def _run_single(request: TrainingRequest, raw: dict, root: Path, *, check: bool,
     status_path = run_root / "status.json"
     try:
         prior = json.loads(status_path.read_text(encoding="utf-8")) if status_path.exists() else {}
+        if prior.get("status") in {"FAILED", "FAILED_INTERRUPTED"} or resume:
+            from src.train.trajectory import load_resume
+
+            for core in request.cores:
+                resume_dir = (run_root / "e" / "ecore" / request.run_name if core == "E"
+                              else run_root / "p" / request.run_name)
+                saved, _ = load_resume(resume_dir, resume_slot)
+                frozen_recipe = json.loads((resume_dir / "recipe.json").read_text())
+                if (saved["core"] != core or saved["recipe"] != frozen_recipe
+                        or saved["run_seed"] != (request.e.run_seed if core == "E" else request.seed)):
+                    raise FileExistsError(f"failed attempt has no matching full resume: {run_root}")
+            if prior.get("status") in {"FAILED", "FAILED_INTERRUPTED"}:
+                resume = True
         if prior.get("status") == "DONE":
             if (prior.get("request") != request.to_dict()) if r6 else (prior.get("config_sha256") != digest):
                 raise ValueError("completed run has a different recipe")
@@ -210,9 +245,9 @@ def _run_single(request: TrainingRequest, raw: dict, root: Path, *, check: bool,
             _atomic_json(status_path, state)
         try:
             result = execute_request(request, root=root, run_root=run_root, on_core_update=update,
-                                     should_stop=should_stop)
+                                     should_stop=should_stop, resume_slot=resume_slot)
         except InterruptedError as exc:
-            state.update(status="PENDING", interruption=str(exc), cores=state["cores"])
+            state.update(status="FAILED_INTERRUPTED", interruption=str(exc), cores=state["cores"])
             _atomic_json(status_path, state)
             raise
         except Exception:
@@ -386,6 +421,11 @@ def run(args=None) -> dict:
     options = build_parser().parse_args(args)
     root = Path(__file__).resolve().parents[2]
     payload = json.loads(options.config.read_text(encoding="utf-8-sig"))
+    if options.smoke_run_name:
+        if options.smoke_steps is None:
+            raise ValueError("--smoke-run-name requires --smoke-steps")
+        payload["run_name"] = options.smoke_run_name
+        payload["evaluate"] = False
     if payload.get("kind") in {"r5_matrix", "r6_1_matrix"}:
         plan = load_matrix(options.config)
         if options.plan_only:
@@ -398,7 +438,9 @@ def run(args=None) -> dict:
     request = TrainingRequest.from_dict(payload)
     if options.only:
         raise ValueError("--only requires a matrix JSON")
-    return _run_single(request, payload, root, check=options.check, smoke_steps=options.smoke_steps)
+    return _run_single(request, payload, root, check=options.check, smoke_steps=options.smoke_steps,
+                       resume=options.resume, stop_after_step=options.stop_after_step,
+                       resume_slot=options.resume_slot)
 
 
 def main() -> None:

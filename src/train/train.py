@@ -19,6 +19,10 @@ E_EMA_SPECS = tuple({"name": f"fixed_{int(beta * 1000):03d}", "kind": "fixed", "
 
 def _recipe(request: TrainingRequest, core: str, root: Path) -> dict:
     config = asdict(request.p if core == "P" else request.e)
+    config["posthoc_beta"] = float(config["posthoc_beta"])
+    config.pop("online_only")
+    config.pop("trajectory_interval")
+    config.pop("resume_interval_updates")
     config["seed"] = request.seed
     config["optimizer"] = config.pop("optimizer", "adamw")
     config["muon_scale"] = float(config.pop("muon_scale", 1.0))
@@ -32,8 +36,12 @@ def _recipe(request: TrainingRequest, core: str, root: Path) -> dict:
     config["muon_control_arm"] = config.pop("muon_control_arm", "P00" if core == "P" else "E00")
     config["muon_control_lr"] = config.pop("muon_control_lr", None)
     if core == "E":
+        config["run_seed"] = int(request.seed)
+        config["fused_adamw"] = True
+        config.pop("fused_adamw")
         config.update(eff_batch=config.pop("batch_size"), adv_weight=config.pop("adversarial_weight"),
                       adv_start=config.pop("adversarial_start"), adv_ramp=config.pop("adversarial_ramp"))
+        config["pixel_sampling"] = "stratified" if config.pop("pixel_stratified") else "random"
         config.pop("updates", None)
         config.pop("checkpoint_interval", None)
         config.pop("seed_offset", None)
@@ -47,6 +55,8 @@ def _recipe(request: TrainingRequest, core: str, root: Path) -> dict:
             config["teacher_pool_sha256"] = hashlib.sha256(
                 Path(config["teacher_pool_path"]).read_bytes()).hexdigest()
     else:
+        config["run_seed"] = int(request.p.run_seed if request.p.run_seed is not None else request.seed)
+        config["fused_adamw"] = True
         for key in ("disable_y16", "y16_input", "q32_input", "source32_adapter", "source32_input", "archive_checkpoints", "compute_dtype", "channels_last", "fused_adamw",
                     "compile_mode", "cuda_graph", "r6_zero_copy", "ema_weights"):
             config.pop(key, None)
@@ -72,7 +82,8 @@ def _selected_ema_specs(names: tuple[str, ...], core: str) -> tuple[dict, ...]:
     return specs
 
 
-def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path, *, should_stop=None):
+def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path, *, should_stop=None,
+                 resume_slot: str = "latest"):
     request.validate()
     assets = request.assets.resolve(root)
     if request.scratch:
@@ -110,12 +121,19 @@ def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path
                 "updates", "lr", "batch_size", "micro", "betas", "weight_decay", "ema_decay",
                 "warmup_steps", "min_lr", "grad_clip", "seed_offset", "checkpoint_interval",
                 "disable_s10_swd")}
+            if cfg["run_seed"] is not None:
+                kwargs["r4_seed"] = int(cfg["run_seed"])
+                kwargs["r4_paired_rng"] = False
             kwargs.update(pool_c_path=assets["pool_c"], pool_c_fraction=cfg["pool_c_fraction"], r5_recipe=recipe,
-                          r5_ema_specs=_selected_ema_specs(cfg["ema_weights"], "P"),
+                          r5_ema_specs=() if cfg["online_only"] else _selected_ema_specs(cfg["ema_weights"], "P"),
                           r5_init_path=init_path,
                           r5_resume_from=resume_path if resume_path.is_file() else None,
+                          r5_resume_slot=resume_slot,
                           r5_checkpoint_interval=cfg["checkpoint_interval"],
                           r5_should_stop=should_stop,
+                          r7_online_only=cfg["online_only"],
+                          r7_trajectory_interval=cfg["trajectory_interval"],
+                          resume_interval_updates=cfg["resume_interval_updates"],
                           r6_zero_copy=cfg["r6_zero_copy"], disable_y16=cfg["disable_y16"],
                           r6_compute_dtype=cfg["compute_dtype"], r6_channels_last=cfg["channels_last"],
                           r6_fused_adamw=cfg["fused_adamw"], r6_compile_mode=cfg["compile_mode"],
@@ -155,11 +173,15 @@ def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path
                   "adversarial_ramp": cfg["adversarial_ramp"], "seed_offset": cfg["seed_offset"],
                   "device": request.device, "output_root": run_root / "e", "r4_evaluate": False,
                   "convnext_path": assets["convnext"], "vgg16_path": assets["vgg16"], "s10_path": assets["s10"],
-                  "r5_recipe": recipe, "r5_ema_specs": _selected_ema_specs(cfg["ema_weights"], "E"),
+                  "r5_recipe": recipe, "r5_ema_specs": () if cfg["online_only"] else _selected_ema_specs(cfg["ema_weights"], "E"),
                   "r5_init_path": init_path,
                   "r5_resume_from": resume_path if resume_path.is_file() else None,
+                  "r5_resume_slot": resume_slot,
                   "r5_checkpoint_interval": cfg["checkpoint_interval"], "r5_provenance": request.provenance,
                   "r5_should_stop": should_stop,
+                  "r7_online_only": cfg["online_only"],
+                  "r7_trajectory_interval": cfg["trajectory_interval"],
+                  "resume_interval_updates": cfg["resume_interval_updates"],
                   "r5_muon_calibration": None,
                   "r5_muon_scale": cfg["muon_scale"],
                   "r5_muon_control_lr": cfg["muon_control_lr"],
@@ -195,13 +217,14 @@ def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path
 
 
 def execute_request(request: TrainingRequest, *, root: Path, run_root: Path, on_core_update=None,
-                    should_stop=None) -> dict:
+                    should_stop=None, resume_slot: str = "latest") -> dict:
     request.validate()
     results = {}
     for core in request.cores:
         if should_stop is not None and should_stop():
             raise InterruptedError("R6 execution deadline reached before trainer/evaluation stage")
-        function, args, kwargs = trainer_call(request, core, root, run_root, should_stop=should_stop)
+        function, args, kwargs = trainer_call(request, core, root, run_root, should_stop=should_stop,
+                                              resume_slot=resume_slot)
         if on_core_update:
             on_core_update(core, {"status": "RUNNING"})
         result = function(*args, **kwargs)
@@ -210,20 +233,33 @@ def execute_request(request: TrainingRequest, *, root: Path, run_root: Path, on_
             if on_core_update:
                 on_core_update(core, results[core])
             continue
-        checkpoint = result.get("ckpt")
+        checkpoint = result.get("ckpt", result.get("checkpoint"))
         if request.scratch:
-            checkpoint = (run_root / "e" / "ecore" / request.run_name / "fixed_994.pt" if core == "E"
-                          else run_root / "p" / request.run_name / "fixed_996.pt"
+            online_only = (request.e if core == "E" else request.p).online_only
+            checkpoint = (run_root / "e" / "ecore" / request.run_name / ("online.pt" if online_only else "fixed_994.pt") if core == "E"
+                          else run_root / "p" / request.run_name / "online.pt" if online_only else
+                          run_root / "p" / request.run_name / "fixed_996.pt"
                           if request.p.archive_checkpoints else run_root / "p" / request.run_name / "online.pt")
         if not checkpoint or not Path(checkpoint).is_file():
             raise FileNotFoundError(f"{core} trainer did not produce its expected checkpoint: {checkpoint}")
         result["ckpt"] = str(checkpoint)
+        if request.scratch and online_only:
+            effective = (run_root / "e" / "ecore" / request.run_name / "status.json"
+                         if core == "E" else run_root / "status.json")
+            if not effective.is_file():
+                effective.parent.mkdir(parents=True, exist_ok=True)
+                effective.write_text(json.dumps({"status": "TRAINED", "request": request.to_dict()},
+                                                indent=2) + "\n", encoding="utf-8")
+            else:
+                payload = json.loads(effective.read_text(encoding="utf-8"))
+                payload.update(status="TRAINED", request=request.to_dict())
+                effective.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
         if request.evaluate:
             levels = request.eval_levels or ((.60, 1.0, 1.5) if core == "P" else (.50, .75, 1.0))
             weights = request.eval_weights or (("fixed_996", "ramp_998") if core == "P" else ("fixed_994", "fixed_996"))
             quality = {}
             eval_root = run_root / "evaluation" / core.lower()
-            if core == "E":
+            if core == "E" and not online_only:
                 from src.model.student import build_student_model
                 from src.train.core.assets import load_r5_test750_q32, load_cache
                 from src.train.core.evaluation.e_core import evaluate_ecore_nodino

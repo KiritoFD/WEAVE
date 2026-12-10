@@ -49,6 +49,7 @@ def atomic_torch_save(path: Path, payload: dict) -> None:
         with tmp.open("r+b") as stream:
             os.fsync(stream.fileno())
         tmp.replace(path)
+        fsync_directory(path.parent)
     finally:
         if tmp.exists():
             tmp.unlink()
@@ -62,6 +63,17 @@ def atomic_json(path: Path, payload: dict) -> None:
         with tmp.open("r+b") as stream:
             os.fsync(stream.fileno())
         tmp.replace(path)
+        fsync_directory(path.parent)
     finally:
         if tmp.exists():
             tmp.unlink()
+
+
+def fsync_directory(path: Path) -> None:
+    if os.name == "nt":
+        return
+    descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)

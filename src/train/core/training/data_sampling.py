@@ -67,6 +67,7 @@ def _sample_duel_batch(
     eff_batch: int,
     pixel_micro: int,
     gen: torch.Generator,
+    pixel_sampling: str = "random",
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """20% identity + 80% continuous 2tier cross sampling (zero l060 dead zone)."""
     prev_same, next_same = ((step - 1) * eff_batch) // 5, (step * eff_batch) // 5
@@ -88,8 +89,26 @@ def _sample_duel_batch(
     all_tc = torch.cat((cross_tc, same_tc))
     is_cross = torch.cat((torch.ones(n_cross, dtype=torch.bool), torch.zeros(n_same, dtype=torch.bool)))
 
+    if pixel_sampling not in {"random", "stratified"}:
+        raise ValueError("pixel_sampling must be random or stratified")
     perm = torch.randperm(eff_batch, generator=gen)
-    pix_cands = perm[is_cross[perm]][:pixel_micro]
+    candidates = perm[is_cross[perm]]
+    if pixel_sampling == "stratified":
+        candidates = perm[torch.isin(perm, candidates)]
+        target_styles = all_tc[candidates]
+        selected = []
+        for target_style in range(5):
+            style_rows = candidates[target_styles == target_style]
+            if len(style_rows):
+                selected.append(style_rows[:1])
+        if len(selected) != 5:
+            raise ValueError("stratified pixel batch did not cover all five target styles")
+        pix_cands = torch.cat(selected)
+        remaining = candidates[~torch.isin(candidates, pix_cands)]
+        extra = remaining[torch.randperm(len(remaining), generator=gen)[:pixel_micro - 5]]
+        pix_cands = torch.cat((pix_cands, extra))
+    else:
+        pix_cands = candidates[:pixel_micro]
     rest = perm[~torch.isin(perm, pix_cands)]
     order = torch.cat((pix_cands, rest))
     return all_idx[order], all_l[order], all_tc[order]

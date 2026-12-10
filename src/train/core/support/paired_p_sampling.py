@@ -22,16 +22,23 @@ def p_step_generators(seed: int, step: int, *, device: str, data_device: str):
 
 
 def paired_p_indices(pools, batch_size: int, pool_count: int, seed: int, step: int, *, device,
-                     full_counts: list[int], common_counts: list[int]):
-    """Keep a common self prefix; Pool C only replaces the final 15 percent slots."""
-    if pool_count not in (0, round(batch_size * .15)):
-        raise ValueError("paired Pool C comparison supports only 0 or the 15 percent anchor")
+                     full_counts: list[int], common_counts: list[int], self_counts: list[int]):
+    """Share per-style self prefixes, then fill each arm's remaining self slots."""
+    if not 0 <= pool_count <= max(round(batch_size * .15), round(batch_size * .25)):
+        raise ValueError("paired Pool C count must be inside the registered 0/.15/.25 range")
+    if not (len(pools) == len(full_counts) == len(common_counts) == len(self_counts)):
+        raise ValueError("Pool C paired sampling requires matching per-style inputs")
+    if (sum(full_counts) != batch_size or sum(self_counts) != batch_size - pool_count
+            or any(common > target or target > full for common, target, full
+                   in zip(common_counts, self_counts, full_counts))):
+        raise ValueError("Pool C paired sampling style counts violate batch or common-prefix contract")
     draws = [pool[torch.randint(len(pool), (count,), device=device,
                               generator=generator(seed, f"p_data_style{style}", step, device=device))]
              for style, (pool, count) in enumerate(zip(pools, full_counts))]
     common = torch.cat([draw[:count] for draw, count in zip(draws, common_counts)])
-    extra = torch.cat([draw[count:] for draw, count in zip(draws, common_counts)])
-    return common if pool_count else torch.cat([common, extra])
+    extra = torch.cat([draw[common:target]
+                       for draw, common, target in zip(draws, common_counts, self_counts)])
+    return torch.cat((common, extra))
 
 
 def record_p_rng_trace(run_dir, seed: int, step: int, tensors: dict, swd: dict, *, batch_size: int):
@@ -42,8 +49,8 @@ def record_p_rng_trace(run_dir, seed: int, step: int, tensors: dict, swd: dict, 
         values[name] = {"shape": list(cpu.shape), "dtype": str(cpu.dtype),
                         "sha256": hashlib.sha256(cpu.reshape(-1).view(torch.uint8).numpy().tobytes()).hexdigest()}
     record = {"seed": seed, "step": step, "noise_scope": "full_effective_batch",
-              "rng_contract": "sha256_stream_step_pool_prefix_v2",
-              "pool_scope": "last_15_percent_slots_replaced", "batch_size": batch_size,
+              "rng_contract": "sha256_stream_step_pool_prefix_v3",
+              "pool_scope": "configured_pool_fraction_replaces_tail_slots", "batch_size": batch_size,
               "tensors": values, "swd": swd,
               "projection_seed": derive_seed(seed, "p_loss_projection") + 9000 + step,
               "derived_seeds": {stream: derive_seed(seed, stream, step) for stream in

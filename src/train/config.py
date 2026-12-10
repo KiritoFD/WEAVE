@@ -62,6 +62,7 @@ class PCoreConfig:
     muon_weight_decay_mode: str = "adamw_matched"
     y16_full_batch: bool = False
     disable_y16: bool = False
+    y16_coefficient: float = 0.10
     y16_input: bool = True
     q32_input: bool = True
     source32_adapter: bool = False
@@ -75,17 +76,33 @@ class PCoreConfig:
     cuda_graph: bool = False
     r6_zero_copy: bool = False
     paired_rng: bool = False
+    run_seed: int | None = None
     pool_c_fraction: float = 0.15
     ema_weights: tuple[str, ...] = ()
+    online_only: bool = False
+    trajectory_interval: int = 0
+    resume_interval_updates: int = 200
+    posthoc_beta: float = 0.996
+    fused_adamw: bool = True
 
     def validate(self) -> None:
         _validate_optimization(self)
+        if not 0 <= self.posthoc_beta < 1:
+            raise ValueError("posthoc_beta must be in [0,1)")
+        if self.online_only and self.ema_weights:
+            raise ValueError("online-only P cannot maintain EMA weights")
+        if self.resume_interval_updates < 0 or self.online_only and self.trajectory_interval <= 0:
+            raise ValueError("P resume interval must be nonnegative; online trajectory interval must be positive")
+        if self.run_seed is not None and (type(self.run_seed) is not int or self.run_seed < 0):
+            raise ValueError("P run_seed must be a nonnegative integer")
         if not isinstance(self.disable_s10_swd, bool):
             raise TypeError("P disable_s10_swd must be a JSON boolean")
         if not isinstance(self.y16_full_batch, bool):
             raise TypeError("P y16_full_batch must be a JSON boolean")
         if not isinstance(self.disable_y16, bool):
             raise TypeError("P disable_y16 must be a JSON boolean")
+        if not math.isfinite(self.y16_coefficient) or self.y16_coefficient < 0:
+            raise ValueError("P y16_coefficient must be finite and nonnegative")
         if any(type(value) is not bool for value in
                (self.y16_input, self.q32_input, self.source32_adapter, self.source32_input)):
             raise TypeError("P architecture switches must be JSON booleans")
@@ -190,10 +207,20 @@ class ECoreConfig:
     cuda_graph: bool = False
     r6_zero_copy: bool = False
     paired_rng: bool = False
+    run_seed: int = 42
     ema_weights: tuple[str, ...] = ()
+    online_only: bool = False
+    trajectory_interval: int = 0
+    resume_interval_updates: int = 200
+    posthoc_beta: float = 0.990
+    pixel_stratified: bool = False
 
     def validate(self) -> None:
         _validate_optimization(self)
+        if not 0 <= self.posthoc_beta < 1:
+            raise ValueError("posthoc_beta must be in [0,1)")
+        if type(self.pixel_stratified) is not bool:
+            raise TypeError("pixel_stratified must be boolean")
         if self.architecture not in {"unet", "flat_matched"}:
             raise ValueError("C2 architecture must be unet or the matched16 flat")
         if not 0.0 <= self.chroma_scale <= 1.0 or not 0.0 <= self.noise_scale <= 1.0:
@@ -246,6 +273,10 @@ class ECoreConfig:
             raise ValueError("paired RNG requires the R5 scratch path")
         if self.ema_weights and (len(self.ema_weights) != 6 or "fixed_994" not in self.ema_weights):
             raise ValueError("E EMA contract must select six tracks including fixed_994")
+        if self.online_only and self.ema_weights:
+            raise ValueError("online-only E cannot maintain EMA weights")
+        if self.resume_interval_updates < 0 or self.online_only and self.trajectory_interval <= 0:
+            raise ValueError("E resume interval must be nonnegative; online trajectory interval must be positive")
         if self.micro <= 0 or self.batch_size % self.micro or not 0 < self.pixel_micro <= self.micro:
             raise ValueError("E batch must divide into microbatches; pixel_micro must fit micro")
         if self.discriminator_lr <= 0 or self.discriminator_weight_decay < 0:
@@ -263,6 +294,12 @@ class ECoreConfig:
 
 
 def _validate_optimization(config) -> None:
+    if type(config.online_only) is not bool or type(config.trajectory_interval) is not int:
+        raise TypeError("online_only must be boolean and trajectory_interval must be integer")
+    if config.trajectory_interval < 0:
+        raise ValueError("trajectory_interval must be nonnegative")
+    if config.online_only and config.ema_weights:
+        raise ValueError("online-only training cannot maintain EMA tracks")
     integer_fields = {"updates", "batch_size", "micro", "pixel_micro", "warmup_steps",
                       "seed_offset", "checkpoint_interval", "adversarial_start", "adversarial_ramp",
                       "muon_ns_steps"}
@@ -340,6 +377,8 @@ class TrainingRequest:
             raise ValueError("R5 shared scratch initialization currently requires seed=42")
         if not self.scratch and (self.e.paired_rng or self.p.paired_rng or self.p.pool_c_fraction != .15):
             raise ValueError("paired RNG and Pool C ablations require scratch=true")
+        if any((self.p if core == "P" else self.e).online_only for core in self.cores) and not self.scratch:
+            raise ValueError("online-only training requires scratch=true")
         if not self.scratch and (self.e.architecture != "unet" or self.e.source_gate_mode != "release"
                                  or not self.e.spatial_route or not self.p.y16_input
                                  or not self.p.q32_input or self.p.source32_adapter):

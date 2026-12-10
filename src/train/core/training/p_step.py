@@ -98,6 +98,7 @@ def run_pcore_train_step(
     disable_s10_swd: bool = False,
     disable_y16: bool = False,
     defer_metric_sync: bool = False,
+    y16_coefficient: float = 0.10,
     compute_dtype: str = "bf16",
     device: str = "cuda",
 ) -> tuple[float, float, float, float]:
@@ -147,7 +148,7 @@ def run_pcore_train_step(
             if not disable_y16:
                 st_m, st_loss = _y16_micro_loss(
                     st_ps, w_st, full_y_den, accum, full_batch=r4_active and r4_y16_full_batch)
-                loss_m = phuber_m / float(accum) + 0.10 * st_loss
+                loss_m = phuber_m / float(accum) + y16_coefficient * st_loss
         loss_m.backward()
         if defer_metric_sync:
             phuber_values.append(phuber_m.detach() / accum)
