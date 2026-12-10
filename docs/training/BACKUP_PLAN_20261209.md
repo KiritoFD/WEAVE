@@ -13,7 +13,7 @@ Updated 2026-12-10; filename retained for existing links. The workstation backup
 
 The 10,194,230,109 B transfer ZIP matched the workstation SHA `fd057f8199f6351d651941d2502726bc3555226810c63036787f78a2510ff94f`. Python ZIP extraction passed CRC and the existing per-file manifests; the transit ZIP was then deleted. The extracted archive and its verification receipt remain on the HDD; a receipt also resides in the I: WEAVE `.maintenance` directory. Counts above describe verified manifest items, not every later receipt file in the directory. No retransmission or repeated source hashing is needed for this acceptance.
 
-The older `I:\Latent_Style\WEAVE_TRAINING_BACKUP_20261209` is a different, unverified 15.24 GB tree: 1,317 expected items matched by path/size, 5,074 differed and 722 were missing. It remains unchanged and is not counted as a valid backup. Earlier reports of missing Pool C, an empty canonical E path and a removed temporary destination describe that earlier state; they do not describe the accepted F: archive or authorize overwriting live paths.
+The older `I:\Latent_Style\WEAVE_TRAINING_BACKUP_20261209` was a different, unverified 15.24 GB tree: 1,317 expected items matched by path/size, 5,074 differed and 722 were missing. It was copied after that audit to `E:\WEAVE_COLD_ARCHIVE_20261210\WEAVE_TRAINING_BACKUP_20261209` and removed from I: only after the copy check; it remains unverified and is not counted as a valid backup. The accepted backup is the F: archive above. Earlier reports of missing Pool C, an empty canonical E path and a removed temporary destination describe that earlier state; they do not describe the accepted F: archive or authorize overwriting live paths.
 
 ## What the V35 closure preserves
 
