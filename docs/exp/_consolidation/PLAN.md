@@ -6,7 +6,7 @@
 
 - 主Agent：协调、冲突裁决、根README、最终导航/摘要、精确暂存提交、唯一远端清理执行者。
 - 其他Agent不提交Git，不远端删除、不启动GPU任务，不派生子Agent。所有独占路径登记在PROGRESS。
-- 冻结：R5全部阶段/P2A、ShanShui、V35生产和必要恢复资产、任何活动/传输目录、正式P111状态不明目录；3060只按用户另行授权的WEAVE路径清理与备份流程操作，其他项目/系统保持不动。
+- 冻结：R5全部阶段/P2A、ShanShui、V35生产和必要恢复资产、任何活动/传输目录、正式P111状态不明目录；3060只按用户另行授权的WEAVE路径清理与备份流程操作，其他项目/系统保持不动。V28不按版本号一概清空：仅可由root按逐文件证据门禁审查非冻结候选，保留父点、final、恢复节点、最后EMA、缓存与共享依赖。
 - **2026-12-10 用户后续指示更新**：允许大幅清理3060的`I:\Latent_Style\WEAVE`，并要求已验收的重要本机备份随后复制到3060存档；可选择容量充足的HDD，再链接至I盘路径。只在WEAVE项目内清理，保护活动任务、必要数据/结果/文档、Production与共享依赖；不触碰其他项目或系统。先建立准确删留manifest，若需移除junction先核目标并确认只断开链接，随后分批清理。复制前复测I盘或经确认的HDD容量与归属，不把本机G盘误作3060目标盘。
 - 原始证据总账不覆盖；规范化实体、来源覆盖与旧文档迁移分类增量扩充。不得把文件行/pointer/EMA/工作点当独立训练run。
 - 研究考古分片临时写到本目录 `shards/<topic>.json`，不生成专题Markdown报告。统一结构：`topic, sources[], experiments[]`；experiment含 `experiment_id, question, parent_control, change, status, runs[], checkpoints[], eval_points[], conclusions[], evidence[], gaps[]`。字段不明用null/unknown；evidence使用`path,pointer,lines,commit,level`；数字需关联协议与证据。
@@ -23,10 +23,10 @@
 
 **本轮已经执行**：复用175,106行来源账，恢复70个研究family与训练/评测/权重引用；规范化run activity、checkpoint inventory状态、alias和pointer可信度；完成6项README科学发现、V35 recipe唯一化、架构/模型/方法/理论/训练正文合并；删除精确重复文档/CSV并保留回执；4090轻量服务与空间复查，旧家族专项审计；3060仅WEAVE根源码可重建pyc精确清理；本机V35与R5 resume闭包传到3060独立F盘HDD、逐项manifest验证并链接回I盘。单一进度与数据见 `docs/exp/_consolidation/PROGRESS.md`。
 
-**未关闭的科研完整性门槛**：V4–V11一手记录仍缺；大量运行只有报告级身份，unique training run总数未知；189个JSON源pointer有source path但尚未直接解析，且本任务已停止跨路径解析以保护冻结/远端资产；旧experiment raw lineage仍不完整。详见progress，不以文件库存行或候选资产数补足。
+**仍有科研完整性限制**：V4–V11仍缺原始run与逐任务数据，新增恢复的是5份忽略文档里的二手报告事实；训练seed/init与unique training-run数未知。W34 16个phase-space行标作candidate report-level，不视作经核实的WEAVE runs。原189条source JSON引用中，8条有界本地引用的全部selector通过；其他5条引用合计含7个未解析selector，另181条未验证。不得把source pointer计作实验或直接遍历引用路径。详见progress，不以文件库存行或候选资产数补足。
 
-**Git交付边界**：共享工作树有12项baseline-comparison并行新增、17个非本任务修改代码路径及2049项未跟踪路径。本任务已做精确路径暂存，并于`bafeba21`创建本地提交（未push）。按本地[`git_scope_audit.json`](../../../.work/weave_consolidation/git_scope_audit.json)核对：当前共享docs snapshot 832/490,697,864 B，其中并行新增12项/2,721,515 B；从范围比较剔除该集合后，本任务docs路径820/487,976,349 B、Markdown142/1,664,190 B。项目owner可按该审计和本计划选精确路径提交，本任务未擅自提交任何共享/他人内容。
+**Git交付边界**：共享工作树含并行baseline、Qwen和训练代码改动，均不纳入本任务提交。已有本地提交`bafeba21`不push。初始scope snapshot曾为820 docs/487,976,349 B、142 Markdown/1,664,190 B；该数不是终态。终态metadata以[当前scope审计](../../../.work/weave_consolidation/git_scope_audit_current.json)和唯一progress中的最终采样为准。本轮修改只在边界清楚的权威文档、规范化索引生成器和研究索引；清理回执保存在台账并可复核。
 
 ## 完成判定
 
-研究证据、文档整合、获准的安全清理和3060物理备份均执行并留存回执。已知原始证据/训练身份/189 JSON pointer缺口和审计边界事件明确记录。任务scope提交已建立于`bafeba21`；不push。共享工作树中的并行和其他线程差异仍未提交，也未改变。不得为了凑清理量触碰无安全删除证据资产。
+研究证据、文档整合、范围内旧资产审计和3060物理备份均执行并留存回执。V28逐文件审核后于07:58 +08实际删除34个未评分周期EMA/1,444,896,698 B逻辑大小；同组final、完整resume、最后周期EMA及results保留，但不能恢复被删中间张量。当前容器无底层NVMe设备访问，原件块级恢复未知。历史对话核查确认`3049158174`及“用户冻结V28”只见于助手推理/回复，不是用户授权或资产标识。规范化索引保持70/213/69/367/423/174引用计数，嵌套JSON/扁平CSV evidence状态一致；唯一训练run总数、早期一手run与181条引用仍未验证。V4–V18脉络保留；EXPERIMENT_LEDGER最终保留V4–V18科学问题表和单一15项组件主表；重复组件数字已集中到唯一主表，历史独有证据和复现合同仍在。A4起始tracked Markdown为158份/1,708,897 B；终态稳定scope为139份/1,656,665 B，减少19份/52,232 B，ignored archive另净减2份/5,442 B。终态统计、服务保护及各回执见唯一progress。任务scope已有提交`bafeba21`未push；本轮未提交，共享训练代码和其他线程资产排除。

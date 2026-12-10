@@ -4,8 +4,8 @@
 
 - [项目整理、清理与收束](PROJECT_CLOSURE.md)：权威入口、旧协议状态、3060实际清理回执和未完成项。
 - [训练 Infra](TRAINING_INFRA.md)：训练输入数据、编译、优化器和启动设施。
-- [推理优化](INFERENCE_OPTIMIZATION.md)：缓存执行路径、前向精度、编译和各段时延。
-- [部署合同](DEPLOYMENT.md)：部署包、资产 hash、环境约束和接受门。
+- [3060部署结果](../system/optimization/3060_DEPLOYMENT_RESULT.md)：冻结发布包、端到端实测、质量门及分段profile。
+- [运行与重测](../reproduction/EVALUATION.md)：发布包命令、任务/随机种子合同和完整Test750评测流程。
 - [3060 实测与质量门](../system/optimization/RESULTS.md)：经过逐任务验收的工具执行方式与未采纳候选。
 - [最新 R6.1 成本核算](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md)：以训练器耗时与阶段墙钟分列，不推断没有硬件计数器支持的瓶颈。
 

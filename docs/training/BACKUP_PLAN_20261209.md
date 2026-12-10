@@ -1,41 +1,39 @@
-# Three-machine training backup plan
+# Training backup closure and acceptance
 
-This plan is being updated from the live two-machine disk audit on 2026-12-09. The mandatory cleanup/retention decisions are listed in [CLEANUP_AND_RETENTION_20261209.md](CLEANUP_AND_RETENTION_20261209.md). The workstation backup has been executed and verified; the 3060 copy is deferred. Do not write into, pause or remove anything from the active 4090 tmux queue or its release/source trees during any follow-up audit.
+Updated 2026-12-10; filename retained for existing links. The workstation backup and its copy to the 3060 HDD are **verified**. This page owns backup scope and recovery limits; [retention](CLEANUP_AND_RETENTION_20261209.md) owns asset hashes/deletion decisions, and the [single progress record](../exp/WEAVE_CLEANUP_PROGRESS_20261210.md) owns dated machine snapshots and execution receipts.
 
-## Three-machine state
+## Accepted destinations
 
-| Machine | Read-only observed state | Important gaps |
+| Copy | Location | Acceptance |
 |---|---|---|
-| Local `G:\WEAVE` | V35 caches, selected E/P, A0, S10, Pool C, VGG/ConvNeXt and the 5,000-image `distinct5_512` training set exist. G: has approximately 133.1 GB free after backup staging. | Pinned CSD snapshot is absent locally; CSD is evaluator-only, not a V35 update-time asset. V20 core bank is absent locally, so original upstream cache ancestry cannot be rebuilt here. |
-| 4090 `7a9405e8fb76` | RTX 4090 UUID `GPU-479cbf27-7957-1ecf-37ed-b31fd8efa3ab`; Workspace NVMe 3.5 TB total / 3.0 TB used / 274 GB free. Root overlay has only 60 GB free (97% used). `WEAVE` occupies 349 GB, including `runs` 332 GB, `runs/v35_final` 151 GB, `runs/r5_scratch_search` 40 GB and `runs/r4_recipe_tuning` 32 GB. R5/P2A releases occupy 13 GB / 9.6 GB and symlink multiple source/cache roots back into canonical `WEAVE`. | Do not tar/copy whole release trees with symlinks dereferenced. Keep bulky archive and research files on Workspace NVMe; avoid filling root overlay. Active tmux/locks remain untouched. |
-| 3060 `USER-20250629DN` | `I:\Latent_Style\WEAVE` is about 181.1 GB; the full audit measured 40.87 GB free. Its existing V35 bundle contains valid P/A0/S10/K8/A3/ConvNeXt weights, V18/CNX caches, V22 and pinned HF referees. | Pool C is missing; canonical E path is 0 B though bundle E is valid. No backup payload remains on 3060 after the temporary target was removed. Workstation `G:` is not mounted on 3060; transfer must originate from the workstation. |
-| Local workstation | `G:\WEAVE` occupies about 109 GB; G: has approximately 139.1 GB free and workstation I: approximately 188.1 GB free. | Backup destination is on G:. Do not confuse workstation I: with the separate 3060 I: volume. |
+| Workstation V35 payload | `G:\WEAVE\backups\training_v35_20261209\payload` | 7,113 files / 5,801,832,416 B; manifest size/SHA verification reported zero mismatches on 2026-12-09. |
+| Workstation R5 recovery selection | `G:\WEAVE\backups\retest_r5_20261209` | P00/P04/E00/E01 complete resumes with their manifest and cleanup receipt; separate from Production weights. |
+| 3060 physical archive | `F:\WEAVE\backups\training_v35_20261210` | 2026-12-10 05:22 +08: 7,119 manifest items / 10,189,586,679 B passed path, size and SHA checks. Includes the 7,113-file payload plus 6 resume/manifest/receipt items. |
+| 3060 I: entry | `I:\Latent_Style\WEAVE\backups\training_v35_20261210` | Junction target read back as the F: archive above; this is one physical copy, not two. |
 
-## Backup closure selection
+The 10,194,230,109 B transfer ZIP matched the workstation SHA `fd057f8199f6351d651941d2502726bc3555226810c63036787f78a2510ff94f`. Python ZIP extraction passed CRC and the existing per-file manifests; the transit ZIP was then deleted. The extracted archive and its verification receipt remain on the HDD; a receipt also resides in the I: WEAVE `.maintenance` directory. Counts above describe verified manifest items, not every later receipt file in the directory. No retransmission or repeated source hashing is needed for this acceptance.
 
-The primary closure is the adopted V35 Production recipe: source identities and the 4,400-row training pool; V18 latent/structure/luma and Test750 caches; V32 Stiefel/K8/E stats; original V22 E teacher and Pool C P targets; A0/S10 and ConvNeXt/VGG frozen weights; selected V35 E/P checkpoints plus configs, source code identity, logs and full resume state where available; referees and protocol assets for later Test750 validation. Preserve any R5/P2A adaptation evidence as a separate optional closure, not as the organizing recipe. Do not merge the two new-domain teacher pools or confuse them with V22.
+The older `I:\Latent_Style\WEAVE_TRAINING_BACKUP_20261209` is a different, unverified 15.24 GB tree: 1,317 expected items matched by path/size, 5,074 differed and 722 were missing. It remains unchanged and is not counted as a valid backup. Earlier reports of missing Pool C, an empty canonical E path and a removed temporary destination describe that earlier state; they do not describe the accepted F: archive or authorize overwriting live paths.
 
-The larger deploy/research closure adds V35 P-Core C2, E-Core Final, A0, S10B, Pool C, V22 teacher pool, V18 test750 structure cache, shared referee weights (CSD/DINO/CLIP/ConvNeXt/VGG), and selected source data. The cache inputs are backed up even where an adaptation config did not sample them, so the destination can run V35 Production as well as the domain recipe after its missing pieces are supplied.
+## What the V35 closure preserves
 
-| Payload | Observed/planned bytes | Notes |
+The organizing recipe is [V35 Production](V35_PRODUCTION.md): the 4,400-row training pool; V18 latent/structure/luma and Test750 caches; V32 Stiefel/Q32, K8 and E statistics; original V22 E targets and Pool C P targets; A0/S10 and ConvNeXt/VGG weights; selected E/P inference weights; code/config snapshots, source identities and protocol manifests. Full training resume is preserved only where explicitly included. R5/P2A adaptation pools and evidence are separate lineages and remain frozen.
+
+The following 2026-12-09 selection accounting explains the closure; it is not the final archive size:
+
+| Component | Bytes | Boundary |
 |---|---:|---|
-| V35 training core | 4,559,765,956 B | Exact sum of E/P weights, V18 train cache, V32 train CNX/K8/E stats, V22 teacher, Pool C, A0/S10, VGG/ConvNeXt. Excludes code/config manifests and Test750. |
-| Test750 protocol assets | 172,894,019 B | V18 test structure cache (172,033,574 B), tasks/references and cached reference features (860,445 B). |
-| Raw V35 train/test images | 571,003,072 B | 5,000 `distinct5_512/train` files (527,527,365 B) and 150 `data/test` files (43,475,707 B). |
-| Training + raw data + protocol | 5,303,663,047 B | V35 training core + protocol assets + raw images; excludes evaluator-only CSD/DINO/CLIP, code, manifests and Python environment. |
-| Optional evaluator referees | At least 3,303,759,498 B | CSD 2.438 GB, DINO-small 88 MB and CLIP-B/32 605 MB; keep separate from the training backup. |
-| 3060 missing/invalid | Pool C absent; E canonical path 0 B | Pool C must be copied from a verified source to make V35 P recipe complete. Restore E only inside the backup payload from the 44,586,942 B deploy E; keep the live zero-byte path as evidence. |
+| V35 training core | 4,559,765,956 | E/P, V18 train cache, V32 CNX/K8/E stats, V22, Pool C, A0/S10, VGG/ConvNeXt; excludes code/config and Test750. |
+| Test750 protocol assets | 172,894,019 | Structure cache 172,033,574 B plus tasks/references and cached reference features 860,445 B. |
+| Raw train/test images | 571,003,072 | 5,000 `distinct5_512/train` images (527,527,365 B) and 150 `data/test` sources (43,475,707 B). |
+| Above three components | 5,303,663,047 | Excludes code/manifests, environment and evaluator-only weights. |
+| Optional evaluator weights | At least 3,303,759,498 | CSD, DINO-small and CLIP-B/32; not part of this training payload. |
 
-The workstation payload contains 5,801,832,416 B across 7,113 files and matches the local source manifest with zero mismatches. The 5,000 training images and 150 Test750 sources match 4090 files by path, bytes and SHA. Code lineage differs: 4090 run metadata records source paths but no per-file hashes; `4090_runtime_source_files.json` preserves that list, while the local payload records the workstation's current code snapshot.
+The 5,000 training images and 150 Test750 sources matched the 4090 image manifests by path, bytes and SHA. Code provenance is weaker: `4090_runtime_source_files.json` records historical source paths without per-file hashes; the payload contains the workstation code snapshot, not proof of byte-identical historical 4090 training code. The upstream V20 bank was absent from the audited closure; retained Production caches do not establish that the full ancestral cache chain is reconstructable.
 
-The 4090 has CSD/DINO-small/CLIP under `/root/Workspace/WEAVE_VAE/eval_cache` (also exposed as `/root/Workspace/eval_cache`); ConvNeXt/VGG are under `/root/.cache/torch/hub/checkpoints/`. 3060 has pinned referees under `I:\Latent_Style\eval_cache\hf` and ConvNeXt/VGG under `I:\Latent_Style\eval_cache\torch\hub\checkpoints`. CSD/DINO/CLIP are evaluation-only; they are not included in the V35 training backup. VGG19/DINO-B/CLIP-L and partial `.part` downloads are outside the V35 training closure.
+## Recovery boundaries
 
-High-risk provenance anomaly: in the P2A release, `runs/v28_unified/pools/pool_V22_clean.pt` has the same SHA256 and 491,650,233-byte size as `runs/adapt_p2a/teacher_pool.pt`, while canonical V35 `WEAVE/runs/v28_unified/pools/pool_V22_clean.pt` has a different SHA256. The P2A E config names its custom teacher pool, but this release-local V22 path must be preserved as-is and excluded from V35 closure until its lineage is resolved. R5's self-distilled pool also has a separate hash. No cleanup or deduplication is authorized by this finding.
-
-## Destinations and verification gate
-
-- Local: `G:\WEAVE\backups\training_v35_20261209\` (current payload 5,801,832,416 B; G: had approximately 125.8 GB free after staging and ledgers).
-- 3060: `I:\Latent_Style\WEAVE_TRAINING_BACKUP_20261209\` (the temporary destination was removed after a bad mapping; recreate only after the workstation-to-3060 transfer route is verified).
-- 4090 source-of-truth: keep existing release/run files and the shared image roots; do not “tidy” or delete after copying.
-
-The workstation payload is the current backup copy. 3060 transfer is deferred because the host is unstable. No V35 payload is present there; do not count the removed temporary target as a backup. If resumed later, copy from the workstation to 3060 I:, then supply Pool C from a verified canonical source and check SHA `c6bd7992…` before writing a 3060 receipt.
+- Use the accepted archive's manifest paths and the [asset/rebuild guide](ASSETS_AND_REBUILD.md); copying a closure does not install an environment or validate a deployment. Selected final EMA weights alone cannot restore optimizer/RNG state.
+- CSD/DINO/CLIP are evaluator-only and were excluded. The 2026-12-09 audit located them under 4090 `/root/Workspace/WEAVE_VAE/eval_cache` (also exposed as `/root/Workspace/eval_cache`) and 3060 `I:\Latent_Style\eval_cache\hf`; these are dated observations, not a new availability check. VGG/ConvNeXt training weights are included; public download sources are in the rebuild guide.
+- The P2A release-local `runs/v28_unified/pools/pool_V22_clean.pt` is 491,650,233 B and matches its own teacher pool (`5030b680…`), unlike canonical V35 V22 (`d572da49…`, 491,649,830 B). Preserve it, exclude it from the V35 identity and never merge pools by filename. R5's self-distilled pool is also independent.
+- Keep 4090 source assets, active services/queues, frozen runs and verified backups unchanged. Do not dereference whole release symlink trees into a backup or infer permission to delete a source from successful copying. Workstation G: and 3060 I:/F: are distinct machines and volumes.

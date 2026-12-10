@@ -29,8 +29,12 @@ def activity_class(run: dict) -> str:
     status = str(run.get("status") or "").upper()
     training = run.get("training")
     training_text = str(training or "").strip().lower()
-    if (training is False or training_text == "none" or run.get("inference_only") is True
-            or activity_type in INFERENCE_TYPES or status == "INFERENCE_SCAN"):
+    if (training is False or training_text == "none" or run.get("training_run") is False
+            or run.get("arm_counted_as_training_run") is False or run.get("inference_only") is True
+            or activity_type in INFERENCE_TYPES or status == "INFERENCE_SCAN"
+            or (isinstance(training,str) and training.strip().lower() in {"per-image optimization; no regular training steps", "not a trained model comparison", "inference-only"})
+            or str(run.get("run_id", "")).startswith("P0→P2 prototype")
+            or str(run.get("run_id", "")).startswith("S10 TRT B8")):
         return "inference_or_measurement_only"
     if status in FAILED_STATUSES or any(token in status for token in ("PLANNED", "NOT_DONE", "FAILED", "UNIMPLEMENTED", "NO VERIFIED EXECUTION")):
         return "status_failed_or_planned"
@@ -46,6 +50,16 @@ def activity_class(run: dict) -> str:
 def unresolved_path(path: str) -> bool:
     text = str(path).lower()
     return any(token in text for token in UNRESOLVED_PATH_TEXT) or any(token in text for token in ("...", "{", "}"))
+
+
+def known_value(value: object) -> bool:
+    if value is None:
+        return False
+    if not isinstance(value, str):
+        return True
+    text = value.strip().lower()
+    return bool(text) and not any(token in text for token in
+                                  ("unknown", "not reported", "not in manifest", "not in state", "not recorded"))
 
 
 def read_register(path: Path) -> dict:
@@ -250,7 +264,7 @@ def asset_index(files: dict) -> list[dict]:
     return rows
 
 
-def load_shards(paths: list[Path], files: dict, register_evidence: list[dict]) -> dict:
+def load_shards(paths: list[Path], files: dict, register_evidence: list[dict], previous_paths: dict) -> dict:
     experiments = []
     sources = []
     exp_ids = set()
@@ -297,7 +311,7 @@ def load_shards(paths: list[Path], files: dict, register_evidence: list[dict]) -
                     if not raw_path and raw_pointer:
                         source = next((path for path in report_sources if Path(path).stem.lower() in raw_pointer.lower()), report_sources[0] if report_sources else "")
                         ref = {**ref,"path":source,"pointer":raw_pointer,"note":(str(ref.get("note") or "") + "; report source inferred from same experiment evidence").strip("; ")}
-                    exp_evidence.append(register_reference(ref, exp_id, "experiment", exp["entity_id"], files, evidence))
+                    exp_evidence.append(register_reference(ref, exp_id, "experiment", exp["entity_id"], files, evidence, previous_paths))
             exp["evidence_refs"] = exp_evidence
             for field in ("runs", "checkpoints", "eval_points"):
                 decorated = []
@@ -306,6 +320,9 @@ def load_shards(paths: list[Path], files: dict, register_evidence: list[dict]) -
                         continue
                     entity = dict(raw_entity)
                     entity_type = field[:-1]
+                    if entity_type == "run" and not known_value(entity.get("seed")) and entity.get("seed") is not None:
+                        entity["seed_note"] = entity.get("seed_note") or entity["seed"]
+                        entity["seed"] = None
                     if entity_type == "run" and entity.get("run_id") == "fixed checkpoint schedule sweep":
                         entity["activity_type"] = "inference_measurement_only"
                     if entity_type == "run" and entity.get("run_id") == "V7_Tweedie":
@@ -315,7 +332,7 @@ def load_shards(paths: list[Path], files: dict, register_evidence: list[dict]) -
                         entity["path"] = None
                         entity["path_status"] = "placeholder_or_unresolved_reference"
                     if entity_type == "checkpoint" and entity.get("path"):
-                        checkpoint_status = checkpoint_path_status(entity["path"], entity, files)
+                        checkpoint_status = checkpoint_path_status(entity["path"], entity, files, previous_paths)
                         if checkpoint_status not in {"present_in_local_checkout", "present_in_4090_inventory_snapshot_not_local_proof",
                                                      "external_or_frozen_reference", "deleted_per_cleanup_receipt",
                                                      "not_in_4090_inventory_snapshot", "placeholder_or_unresolved_reference",
@@ -326,13 +343,19 @@ def load_shards(paths: list[Path], files: dict, register_evidence: list[dict]) -
                     if entity_type == "checkpoint" and (entity.get("checkpoint_id") == "S10_s10_p5_lowlr"
                                                          or entity.get("canonical_checkpoint_id") == "S10_s10_p5_lowlr"):
                         entity["canonical_checkpoint_id"] = "S10_s10_p5_lowlr"
-                    label = entity.get("run_id") or entity.get("checkpoint_id") or entity.get("eval_id") or entity.get("point_id") or entity.get("evaluation_id") or entity.get("path") or str(index)
-                    entity_key = f"{exp_id}|{label}|{entity.get('core','')}|{entity.get('seed','')}|{entity.get('initialization',entity.get('init',''))}"
+                    if entity_type == "run":
+                        label = entity.get("run_id") or str(index)
+                    elif entity_type == "checkpoint":
+                        label = entity.get("checkpoint_id") or entity.get("path") or entity.get("run_id") or str(index)
+                    else:
+                        label = entity.get("eval_id") or entity.get("point_id") or entity.get("evaluation_id") or entity.get("run_id") or str(index)
+                    entity_key = (f"{exp_id}|{label}" if entity_type == "eval_point" else
+                                  f"{exp_id}|{label}|{entity.get('core','')}|{entity.get('seed','')}|{entity.get('initialization',entity.get('init',''))}")
                     entity["entity_id"] = stable_id(entity_type, entity_key)
                     refs = []
                     for ref in entity.get("evidence", []):
                         if isinstance(ref, dict):
-                            refs.append(register_reference(ref, exp_id, entity_type, entity["entity_id"], files, evidence))
+                            refs.append(register_reference(ref, exp_id, entity_type, entity["entity_id"], files, evidence, previous_paths))
                     for pointer in entity.get("raw_pointers", []):
                         if isinstance(pointer, str):
                             path, separator, suffix = pointer.partition("#")
@@ -340,13 +363,13 @@ def load_shards(paths: list[Path], files: dict, register_evidence: list[dict]) -
                                 suffix=path[1:]
                                 reports=[source["path"] for source in exp_evidence if source.get("path","").endswith(".json")]
                                 report_path=next((candidate for candidate in reports if Path(candidate).stem.lower() in suffix.lower()),reports[0] if reports else "")
-                                refs.append(register_reference({"path":report_path,"pointer":suffix,"level":"inherited_raw_pointer_report_mapping","note":"raw pointer fragment attached to same experiment report"},exp_id,entity_type,entity["entity_id"],files,evidence))
+                                refs.append(register_reference({"path":report_path,"pointer":suffix,"level":"inherited_raw_pointer_report_mapping","note":"raw pointer fragment attached to same experiment report"},exp_id,entity_type,entity["entity_id"],files,evidence,previous_paths))
                                 continue
                             if path == "" and pointer.startswith("#/"):
                                 suffix=pointer[1:]
                                 reports=[source["path"] for source in exp_evidence if source.get("path","").endswith(".json")]
                                 report_path=next((candidate for candidate in reports if Path(candidate).stem.lower() in suffix.lower()),reports[0] if reports else "")
-                                refs.append(register_reference({"path":report_path,"pointer":suffix,"level":"inherited_raw_pointer_report_mapping","note":"raw pointer fragment attached to same experiment report"},exp_id,entity_type,entity["entity_id"],files,evidence))
+                                refs.append(register_reference({"path":report_path,"pointer":suffix,"level":"inherited_raw_pointer_report_mapping","note":"raw pointer fragment attached to same experiment report"},exp_id,entity_type,entity["entity_id"],files,evidence,previous_paths))
                                 continue
                             if not path and pointer.startswith("/"):
                                 path = next((source["path"] for source in exp_evidence if source.get("path","").endswith(".json")), "")
@@ -356,15 +379,15 @@ def load_shards(paths: list[Path], files: dict, register_evidence: list[dict]) -
                                 suffix = pointer[1:] if pointer.startswith("#/") else pointer
                                 reports = [source["path"] for source in exp_evidence if source.get("path","").endswith(".json")]
                                 report_path = next((candidate for candidate in reports if Path(candidate).stem.lower() in suffix.lower()), reports[0] if reports else "")
-                                refs.append(register_reference({"path":report_path,"pointer":suffix,"level":"inherited_raw_pointer_report_mapping","note":"report JSON inferred from this experiment's named evidence path"},exp_id,entity_type,entity["entity_id"],files,evidence))
+                                refs.append(register_reference({"path":report_path,"pointer":suffix,"level":"inherited_raw_pointer_report_mapping","note":"report JSON inferred from this experiment's named evidence path"},exp_id,entity_type,entity["entity_id"],files,evidence,previous_paths))
                                 continue
                             if not separator and path.startswith("/"):
                                 report_path = next((source["path"] for source in exp_evidence if source.get("path", "").endswith(".json")), "")
                                 refs.append(register_reference({"path":report_path,"pointer":path,"level":"raw_pointer_with_inherited_report_source"},
-                                                               exp_id, entity_type, entity["entity_id"], files, evidence))
+                                                               exp_id, entity_type, entity["entity_id"], files, evidence, previous_paths))
                                 continue
                             refs.append(register_reference({"path":path, "pointer":suffix if separator else "", "level":"raw_pointer"},
-                                                           exp_id, entity_type, entity["entity_id"], files, evidence))
+                                                           exp_id, entity_type, entity["entity_id"], files, evidence, previous_paths))
                     entity["evidence_refs"] = refs or [{**ref,"level":"inherited_experiment_source"} for ref in exp_evidence if ref.get("path")]
                     if entity_type == "eval_point":
                         protocol_fields = {k:entity.get(k) for k in ("protocol_id","protocol","population","n","cross_n","same_n","references") if entity.get(k) is not None}
@@ -376,7 +399,8 @@ def load_shards(paths: list[Path], files: dict, register_evidence: list[dict]) -
     return {"experiments":experiments,"sources":sources,"register_evidence":evidence}
 
 
-def register_reference(ref: dict, exp_id: str, entity_type: str, entity_id: str, files: dict, evidence: dict) -> dict:
+def register_reference(ref: dict, exp_id: str, entity_type: str, entity_id: str, files: dict, evidence: dict,
+                       previous_paths: dict) -> dict:
     path=ref.get("path") or ""; pointer=ref.get("pointer") or ""
     if not path and ref.get("raw_pointer_source"):
         path=ref["raw_pointer_source"]
@@ -384,10 +408,9 @@ def register_reference(ref: dict, exp_id: str, entity_type: str, entity_id: str,
         path,suffix=path.split("#",1);pointer=pointer or suffix
     inv=files.get(path.removeprefix("runs/"),{}) if path.startswith("runs/") else {}
     if path.startswith("runs/"):
-        path_status="present_in_4090_inventory_snapshot_not_local_proof" if inv else "absent_from_4090_snapshot_or_archive_member"
+        path_status="present_in_4090_inventory_snapshot_not_local_proof" if inv else "not_listed_in_4090_snapshot_or_archive_index"
     else:
-        exists=Path(path).is_file() if Path(path).is_absolute() else (ROOT/path).is_file()
-        path_status="present_in_local_checkout" if exists else "observed_only_or_remote_archive"
+        path_status=previous_paths.get((path,pointer),previous_paths.get((path,""),"observed_only_or_remote_archive"))
     if ref.get("availability"):path_status="observed_only_declared"
     source_key=path.removeprefix("runs/")
     match=evidence.get((source_key,pointer)) if path and pointer else None
@@ -399,7 +422,7 @@ def register_reference(ref: dict, exp_id: str, entity_type: str, entity_id: str,
             "note":ref.get("note",ref.get("availability",""))}
 
 
-def canonical_entities(experiments: list[dict],files:dict) -> tuple[list[dict],list[dict],list[dict]]:
+def canonical_entities(experiments: list[dict],files:dict,previous_paths:dict) -> tuple[list[dict],list[dict],list[dict]]:
     runs={};checkpoints={};evals={}
     for exp in experiments:
         exp_id=exp["experiment_id"]
@@ -421,6 +444,7 @@ def canonical_entities(experiments: list[dict],files:dict) -> tuple[list[dict],l
             path=cp.get("path") or ""
             path_claim=cp.get("unresolved_path_claim") or ""
             path_status_override = None
+            checkpoint_notes = " ".join(str(cp.get(key, "")) for key in ("source", "note", "status", "checkpoint_id", "checkpoint"))
             if unresolved_path(path):
                 path_claim = path
                 path_status_override = "placeholder_or_unresolved_reference"
@@ -450,7 +474,7 @@ def canonical_entities(experiments: list[dict],files:dict) -> tuple[list[dict],l
                 key="sha256|"+str(semantic_hash)
                 identity="sha256_content_identity"
             elif path:
-                path_status=checkpoint_path_status(path,cp,files)
+                path_status=checkpoint_path_status(path,cp,files,previous_paths)
                 if path_status in {"placeholder_or_unresolved_reference","unresolved_reference_not_local","no_path_reference"}:
                     cp={**cp,"unresolved_path_claim":path,"path":None}
                     path=""
@@ -468,13 +492,15 @@ def canonical_entities(experiments: list[dict],files:dict) -> tuple[list[dict],l
                 checkpoints[uid]={"entity_id":uid,"experiment_ids":[],"identity_level":identity,"canonical_checkpoint_id":alias,"record":cp,
                                   "path_status":"no_path_reference", "locally_verified_path":False}
             rec=checkpoints[uid]
-            candidate_status = checkpoint_path_status(path, cp, files)
+            candidate_status = checkpoint_path_status(path, cp, files, previous_paths)
             if path and (not rec["locally_verified_path"] or candidate_status == "present_in_local_checkout"):
                 rec["record"] = {**rec["record"], "path": path}
                 rec["locally_verified_path"] = candidate_status == "present_in_local_checkout"
                 rec["path_status"] = candidate_status
             elif path_status_override:
                 rec["path_status"] = path_status_override
+            elif not path and any(term in checkpoint_notes.lower() for term in ("report only", "reported", "present in inventory", "file inventory", "historical summary")):
+                rec["path_status"] = "report_or_inventory_reference_only"
             if alias and cp.get("alias_relationship"):
                 rec.setdefault("aliases",[]).append({"experiment_id":exp_id,"checkpoint_id":cp.get("checkpoint_id"),"alias_relationship":cp["alias_relationship"]})
             if exp_id not in checkpoints[uid]["experiment_ids"]:checkpoints[uid]["experiment_ids"].append(exp_id)
@@ -482,11 +508,12 @@ def canonical_entities(experiments: list[dict],files:dict) -> tuple[list[dict],l
             label=point.get("eval_id") or point.get("point_id") or point.get("evaluation_id")
             key=(exp_id,label) if label else (exp_id,str(index),json.dumps(point,ensure_ascii=False,sort_keys=True,separators=(",",":")))
             uid=stable_id("eval_point","|".join(key))
-            evals.setdefault(uid,{"entity_id":uid,"experiment_id":exp_id,"record":point})
+            evals.setdefault(uid,{"entity_id":uid,"experiment_id":exp_id,"source_entity_id":point.get("entity_id"),
+                                  "source_run_id":point.get("run_id"),"record":point})
     return list(runs.values()),list(checkpoints.values()),list(evals.values())
 
 
-def checkpoint_path_status(path:str,cp:dict,files:dict)->str:
+def checkpoint_path_status(path:str,cp:dict,files:dict,previous_paths:dict)->str:
     if not path:return "no_path_reference"
     text=path.lower()
     if "absent from final" in text:return "deleted_per_cleanup_receipt"
@@ -504,9 +531,8 @@ def checkpoint_path_status(path:str,cp:dict,files:dict)->str:
         rel=path.removeprefix("runs/")
         if rel in files:return "present_in_4090_inventory_snapshot_not_local_proof"
         return "not_in_4090_inventory_snapshot"
-    p=Path(path)
-    if not p.is_absolute():p=ROOT/p
-    if p.is_file():return "present_in_local_checkout"
+    previous=previous_paths.get((path,""))
+    if previous:return previous
     if path.startswith(("I:/","I:\\","/mnt/i/","r6_3060/","service asset")):return "external_or_frozen_reference"
     return "unresolved_reference_not_local"
 
@@ -534,8 +560,36 @@ def output_csv(path:Path,rows:list[dict],fields:list[str])->None:
 
 
 def canonicalize(payload:dict,out:Path,shard_paths:list[Path])->dict:
-    normalized=load_shards(shard_paths,payload["files"],payload["evidence"])
-    experiments=normalized["experiments"];runs,checkpoints,evals=canonical_entities(experiments,payload["files"])
+    previous_paths={}
+    previous_evidence={}
+    previous_curated={}
+    for name in ("research_evidence.csv","research_curated_sources.csv"):
+        path=out/name
+        if not path.exists():
+            continue
+        with path.open(encoding="utf-8-sig",newline="") as stream:
+            for row in csv.DictReader(stream):
+                if name == "research_evidence.csv":
+                    previous_paths[(row.get("path", ""),row.get("pointer", ""))]=row.get("path_status", "")
+                    key=(row.get("experiment_id", ""),row.get("entity_type", ""),row.get("path", ""),
+                         row.get("pointer", ""),row.get("level", ""))
+                    previous_evidence.setdefault(key, []).append(row)
+                else:
+                    key=tuple(str(row.get(field, "") or "") for field in
+                              ("topic","path","pointer","lines","sections","role","type","commit","level","availability","note","notes"))
+                    status=row.get("local_status", "")
+                    if key in previous_curated:
+                        assert previous_curated[key] == status
+                    previous_curated[key]=status
+    checkpoint_index=out/"research_checkpoint_index.csv"
+    if checkpoint_index.exists():
+        with checkpoint_index.open(encoding="utf-8-sig",newline="") as stream:
+            for row in csv.DictReader(stream):
+                record=json.loads(row["record_json"])
+                if record.get("path"):
+                    previous_paths.setdefault((record["path"],""),row["path_status"])
+    normalized=load_shards(shard_paths,payload["files"],payload["evidence"],previous_paths)
+    experiments=normalized["experiments"];runs,checkpoints,evals=canonical_entities(experiments,payload["files"],previous_paths)
     register_lookup={(row["source_json"],row.get("json_pointer","")):row for row in payload["evidence"]}
     evidence_rows=[]
     for exp in experiments:
@@ -544,17 +598,47 @@ def canonicalize(payload:dict,out:Path,shard_paths:list[Path])->dict:
                 for ref in entity.get("evidence_refs",[]):evidence_rows.append({"experiment_id":exp["experiment_id"],"topic":exp["topic"],"entity_type":entity_type,"entity_id":entity["entity_id"],**ref})
         for ref in exp["evidence_refs"]:evidence_rows.append({"experiment_id":exp["experiment_id"],"topic":exp["topic"],"entity_type":"experiment","entity_id":exp["entity_id"],**ref})
     unique_evidence={row["evidence_id"]:row for row in evidence_rows}
+    bounded_resolved={
+        ("docs/ablation/data/A2_summary.json", "/arms/a2_k1_s100,/arms/a2_k8_s100,/arms/a2_k1_s150,/arms/a2_k8_s150,/paired_vs_anchor"),
+        ("docs/ablation/data/A4_summary.json", "/arms/a4_no_q32_s100,/arms/a4_no_struct_s100,/paired_vs_anchor"),
+        ("docs/performance/r6_latent/paired_inference_results.json", "$.strengths"),
+        ("docs/performance/r6_latent/factorial_training.json", "$.arms"),
+        ("docs/performance/data/r6_1_matrix_snapshot.json", "/arms and /points"),
+        ("docs/performance/data/r6_1_matrix_snapshot.json", "/protocol; /arms; /points; /performance_comparisons"),
+        ("docs/performance/data/r6_1_e_continuation_20261203.json", "/summary; /matched_readouts; /arms"),
+        ("docs/performance/data/r6_1_p_checkpoint_curve_test750.json", "/protocol; /checkpoints; /snapshot"),
+    }
     for row in unique_evidence.values():
+        key=(row["experiment_id"],row["entity_type"],row.get("path", ""),row.get("pointer", ""),row.get("level", ""))
+        prior_rows=previous_evidence.get(key, [])
+        prior=next((item for item in prior_rows if item.get("lines", "") == str(row.get("lines", ""))),
+                   prior_rows[0] if prior_rows else None)
+        if prior is not None:
+            row["path_status"]=prior["path_status"]
+            row["pointer_status"]=prior["pointer_status"]
+            row["register_line"]=prior.get("register_line", "")
+            if (row.get("path", ""),row.get("pointer", "")) in bounded_resolved:
+                row["pointer_status"]="bounded_local_json_pointer_resolved"
+            continue
         source_path=Path(row.get("path", ""))
         match=next((register_lookup.get((row["path"],row.get("pointer","") + suffix)) for suffix in ("","/summary","/metrics","/cross600") if register_lookup.get((row["path"],row.get("pointer","")+suffix))),None)
         if match:
             row["pointer_status"]="matched_register_source_pointer"
             row["register_line"]=match.get("register_line")
-        elif not source_path.is_absolute() and row.get("pointer") and source_path.suffix.lower()==".json" and (ROOT/source_path).is_file():
+        elif not source_path.is_absolute() and row.get("pointer") and source_path.suffix.lower()==".json" and row.get("path_status")=="present_in_local_checkout":
             pointer=row.get("pointer", "")
             row["pointer_status"]="source_json_reference_pointer_present_not_resolved"
         elif row.get("pointer") and (source_path.suffix.lower()==".md" or row.get("path", "").startswith("exp/")):
             row["pointer_status"]="section_or_source_code_reference_not_raw_register_pointer"
+    evidence_status={evidence_id:{field:row.get(field) for field in
+                                  ("path_status","pointer_status","register_line")}
+                     for evidence_id,row in unique_evidence.items()}
+    for exp in experiments:
+        references=list(exp["evidence_refs"])
+        for field in ("runs","checkpoints","eval_points"):
+            references.extend(ref for entity in exp[field] for ref in entity.get("evidence_refs",[]))
+        for ref in references:
+            ref.update(evidence_status[ref["evidence_id"]])
     protocols={}
     for item in evals:
         point=item["record"];pid=point.get("protocol_entity_id")
@@ -568,12 +652,12 @@ def canonicalize(payload:dict,out:Path,shard_paths:list[Path])->dict:
     checkpoint_path_status_counts = dict(Counter(item["path_status"] for item in checkpoints))
     raw_run_records=sum(len(exp.get("runs",[])) for exp in experiments)
     training_run_ref_rows=[run for exp in experiments for run in exp.get("runs",[]) if activity_class(run) not in {"inference_or_measurement_only", "status_failed_or_planned"}]
-    missing_seed_init=sum(not run.get("seed") or not (run.get("initialization") or run.get("init") or run.get("initialization_sha256") or run.get("step0_sha256")) for run in training_run_ref_rows)
-    result={"schema_version":1,"source_register":"docs/exp/WEAVE_RESEARCH_REGISTER_20261209.csv (source layer read once into compressed cache)","counts":{"curated_experiment_families":len(experiments),"run_references":len(runs),"run_reference_activity_classes":dict(activity_counts),"raw_run_entries_in_shards":raw_run_records,"run_references_missing_seed_or_init_noninference_nonfailed":missing_seed_init,"checkpoint_references":len(checkpoints),"checkpoint_path_status_counts":checkpoint_path_status_counts,"evaluation_point_references":len(evals),"protocol_declaration_groups":len(protocols),"evidence_refs":len(unique_evidence),"curated_source_refs":len(normalized["sources"])},
+    missing_seed_init=sum(not known_value(run.get("seed")) or not any(known_value(run.get(field)) for field in ("initialization","init","initialization_sha256","step0_sha256")) for run in training_run_ref_rows)
+    result={"schema_version":1,"source_register":"docs/exp/WEAVE_RESEARCH_REGISTER_20261209.csv (source layer read once into compressed cache)","counts":{"curated_experiment_families":len(experiments),"run_references":len(runs),"run_reference_activity_classes":dict(activity_counts),"raw_run_entries_in_shards":raw_run_records,"run_reference_rows_missing_reported_seed_or_init_after_activity_exclusions":missing_seed_init,"checkpoint_references":len(checkpoints),"checkpoint_path_status_counts":checkpoint_path_status_counts,"evaluation_point_references":len(evals),"protocol_declaration_groups":len(protocols),"evidence_refs":len(unique_evidence),"curated_source_refs":len(normalized["sources"])},
              "counts_warning":"These are curated record/reference counts, not verified unique training processes. Training attributes and prose status do not prove execution unless explicitly identified; a run_id may be a source-labelled arm or report summary. Frozen-model interventions are retained as inference references, not retrainings. Missing seed/init/provenance cannot establish independent run identity. Checkpoint references are not proof of local presence or resumability.",
             "identity_rules":["Training true is explicit only where the shard sets boolean training=true. Free-text training fields do not prove executed training. Run identity uses experiment-scoped run_id/core/seed/init unless an explicit canonical_run_id is proven; source-labelled unknowns are report references, not asserted unique runs","Checkpoint identity is same path+step+weight type when locatable; missing path leaves scope under its experiment","Eval point identity is experiment-scoped declared point ID; protocol declarations are separate and natural-language similarity is not forced into one ID","Unknown fields remain null or unknown; report aggregate remains aggregate"],
             "source_register_semantics":{"rows":sum(payload["row_types"].values()),"inventory_files":payload["row_types"].get("file_inventory_after_cleanup",0),"json_source_pointer_rows":payload["row_types"].get("json_evidence_record",0),"json_files_with_selected_evidence":5420,"json_files_without_selected_evidence":1121,"source_pointer_duplicates":0,"unmatched_source_files":[]},
-             "experiments":experiments,"protocols":list(protocols.values()),"validation":{"duplicate_experiment_ids":duplicate_experiment_ids,"unique_evidence_refs":len(unique_evidence),"report_pointer_fragments_without_source_path":references_without_paths,"register_pointer_matches":sum(row["pointer_status"]=="matched_register_source_pointer" for row in unique_evidence.values()),"source_json_refs_unresolved_or_unverified":sum(row["pointer_status"]=="source_json_reference_pointer_present_not_resolved" for row in unique_evidence.values()),"section_or_code_references":sum(row["pointer_status"]=="section_or_source_code_reference_not_raw_register_pointer" for row in unique_evidence.values()),"citations_without_exact_register_pointer_match":sum(row["pointer_status"]=="not_indexed_or_no_pointer" for row in unique_evidence.values()),"evidence_refs_not_verified_present_in_local_checkout":sum(row["path_status"]!="present_in_local_checkout" for row in unique_evidence.values())}}
+             "experiments":experiments,"protocols":list(protocols.values()),"validation":{"duplicate_experiment_ids":duplicate_experiment_ids,"unique_evidence_refs":len(unique_evidence),"report_pointer_fragments_without_source_path":references_without_paths,"register_pointer_matches":sum(row["pointer_status"]=="matched_register_source_pointer" for row in unique_evidence.values()),"bounded_local_json_pointer_resolutions":sum(row["pointer_status"]=="bounded_local_json_pointer_resolved" for row in unique_evidence.values()),"source_json_refs_unresolved_or_unverified":sum(row["pointer_status"]=="source_json_reference_pointer_present_not_resolved" for row in unique_evidence.values()),"section_or_code_references":sum(row["pointer_status"]=="section_or_source_code_reference_not_raw_register_pointer" for row in unique_evidence.values()),"citations_without_exact_register_pointer_match":sum(row["pointer_status"]=="not_indexed_or_no_pointer" for row in unique_evidence.values()),"evidence_refs_not_verified_present_in_local_checkout":sum(row["path_status"]!="present_in_local_checkout" for row in unique_evidence.values()),"path_state_basis":"Existing evidence path/pointer statuses were preserved; 8 exact, fully resolved references from the bounded local review were reclassified. No source or checkpoint path was re-statted."}}
     out.mkdir(parents=True,exist_ok=True);(out/"research_experiments.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     def record_json(item):
         record=dict(item["record"])
@@ -582,14 +666,19 @@ def canonicalize(payload:dict,out:Path,shard_paths:list[Path])->dict:
             record["source_entity_id"]=source_entity_id
         return json.dumps(record,ensure_ascii=False,separators=(",",":"))
     def rows(table):
-        return [{"entity_id":x["entity_id"],"experiment_id":x["experiment_id"],"record_json":record_json(x)} for x in table]
-    output_csv(out/"research_run_index.csv",[{"entity_id":x["entity_id"],"experiment_ids":";".join(x["experiment_ids"]),"canonical_run_id":x.get("canonical_run_id"),"activity_class":x["activity_class"],"identity_level":x["identity_level"],"record_json":record_json(x)} for x in runs],["entity_id","experiment_ids","canonical_run_id","activity_class","identity_level","record_json"])
-    output_csv(out/"research_checkpoint_index.csv",[{"entity_id":x["entity_id"],"experiment_ids":";".join(x["experiment_ids"]),"identity_level":x["identity_level"],"path_status":x["path_status"],"record_json":record_json(x)} for x in checkpoints],["entity_id","experiment_ids","identity_level","path_status","record_json"])
-    output_csv(out/"research_eval_index.csv",rows(evals),["entity_id","experiment_id","record_json"])
+        return [{"entity_id":x["entity_id"],"experiment_id":x["experiment_id"],
+                 "source_entity_id":x.get("source_entity_id") or x.get("record",{}).get("entity_id"),
+                 "source_run_id":x.get("source_run_id") or x.get("record",{}).get("run_id"),
+                 "record_json":record_json(x)} for x in table]
+    output_csv(out/"research_run_index.csv",[{"entity_id":x["entity_id"],"experiment_ids":";".join(x["experiment_ids"]),"canonical_run_id":x.get("canonical_run_id"),"source_entity_id":x["record"].get("entity_id"),"source_run_id":x["record"].get("run_id"),"activity_class":x["activity_class"],"identity_level":x["identity_level"],"record_json":record_json(x)} for x in runs],["entity_id","experiment_ids","canonical_run_id","source_entity_id","source_run_id","activity_class","identity_level","record_json"])
+    output_csv(out/"research_checkpoint_index.csv",[{"entity_id":x["entity_id"],"experiment_ids":";".join(x["experiment_ids"]),"source_entity_id":x["record"].get("entity_id"),"source_run_id":x["record"].get("run_id"),"identity_level":x["identity_level"],"path_status":x["path_status"],"record_json":record_json(x)} for x in checkpoints],["entity_id","experiment_ids","source_entity_id","source_run_id","identity_level","path_status","record_json"])
+    output_csv(out/"research_eval_index.csv",rows(evals),["entity_id","experiment_id","source_entity_id","source_run_id","record_json"])
     output_csv(out/"research_evidence.csv",list(unique_evidence.values()),["evidence_id","experiment_id","topic","entity_type","entity_id","path","pointer","lines","level","path_status","pointer_status","register_line","note"])
     source_rows=[]
     for ref in normalized["sources"]:
-        path=ref["path"];source_rows.append({**ref,"local_status":"present" if ((ROOT/path).exists() if not Path(path).is_absolute() else Path(path).exists()) else ref.get("availability","not_present_in_current_checkout")})
+        key=tuple(str(ref.get(field, "") or "") for field in
+                  ("topic","path","pointer","lines","sections","role","type","commit","level","availability","note","notes"))
+        source_rows.append({**ref,"local_status":previous_curated.get(key,ref.get("availability","not_rechecked_this_generation"))})
     output_csv(out/"research_curated_sources.csv",source_rows,sorted({key for row in source_rows for key in row}) or ["topic","path","local_status"])
     json_coverage=source_inventory(payload)[0]
     source_by_path=defaultdict(list)

@@ -10,7 +10,7 @@
 | 模型、方法与理论 | [模型](../model/README.md)、[方法](../method/README.md)、[架构](../architecture/README.md)、[理论](../theory/README.md) | E/P/Conditioning/Encoder/Decoder按稳定组件组织，Arch保留历史专题并标注状态。 |
 | 当前复现 | [安装](../../INSTALL.md)、[资产](../reproduction/ASSET_MANIFEST.md)、[复现](../reproduction/README.md) | 旧INSTALL/REPRODUCE保留历史口径；依赖安装不等于完整资产或从零复训可用。 |
 | 研究证据 | [消融计划](../ablation/plan.md)、[进度](../ablation/progress.md)、[指标](../ablation/metrics.md)、[结论](../ablation/conclusions.md) | raw/PNG/manifest/receipt与训练类型分列；配置、smoke、TRAINED和评分验收分别记载。 |
-| 工程和部署 | [工程首页](README.md)、[部署](DEPLOYMENT.md)、[训练设施](TRAINING_INFRA.md) | 生产质量门与研究候选分列；硬件、batch、精度及计时范围明文记录。 |
+| 工程和部署 | [工程首页](README.md)、[部署与评测复现](../reproduction/EVALUATION.md)、[训练设施](TRAINING_INFRA.md) | 生产质量门与研究候选分列；硬件、batch、精度及计时范围明文记录。 |
 | 中文成果 | [中文报告PDF](../presentation/CLEAVE_TECHNICAL_REPORT_CN.pdf)、[论文](../paper/README.md) | 实测指标、内容代价、协议与局限保留，山水展示只作限定证据。 |
 
 四个主要导航入口已对齐。旧安装说明保存在[历史安装页](../archive/historical/setup/INSTALL_LEGACY.md)，根安装说明改用typed JSON入口和当前依赖合同。R6.3计划中的2026-12-04执行增补已与“完全没有运行记录”区分；所链接结果报告和raw在当前checkout缺失，不据计划中的快照声称全矩阵或生产验收。旧Final资产missing表增加当前资产清单覆盖提示，保留原审计证据。历史目录仅随 Git 提供部分子树；逐条引用的可用性以审计表为准，不笼统断言整个 `docs/archive/historical/` 缺失。

@@ -2,6 +2,22 @@
 
 严格区分“运行模型产生输出”和“测量已保存输出”。正式数值、评价协议和已通过部署门控的范围见[评价协议](../exp/EVALUATION_PROTOCOL.md)。
 
+## 已验收的 3060 RGB→RGB 发布运行
+
+冻结发布包在 `runs/deploy_3060/package/`，manifest 的 `acceptance_status=accepted`，设备为 RTX 3060 12GB WSL2、`compile_ps`。包内包含8个推理模型/条件资产、冻结源码、环境/配置、完整任务结果、验收及 SHA 清单；不含训练原始数据、教师池或完整裁判资产，不能用于从零复训。
+
+解包并按 [`deploy/README.md`](../../deploy/README.md) 安装兼容环境后：
+
+```bash
+python -m deploy.verify
+python -m deploy.infer --input input.png --output output.png --target 1 --mode p --strength .72 --seed 42
+python -m deploy.infer --input input.png --output output.png --target 1 --mode e --strength .75 --seed 42
+```
+
+目标标签顺序：Early Renaissance=0、Impressionism=1、Minimalism=2、Rococo=3、Ukiyo-e=4。P的默认强度为`.72`，E为`.75`。单图命令只验证选中请求的实际调用，不替代完整750任务质量验收；每个新CLI进程都重新初始化，常驻服务可以复用同一pipeline和编译组件。
+
+固定闭集合同以 `eval_protocol/tasks_750.json` 为750任务顺序，包含Cross600与Same150，不旁路Same。source/target、epsilon、预处理、solver、实际P调用数、S10解码、裁判资产与权重都要固定。历史统一评测epsilon seed为`20261185`；3060发布包部署parity使用按任务ID hash生成的seed42，两个身份不可互换。
+
 ## 1. 固定闭集合同
 
 [`eval_protocol/tasks_750.json`](../../eval_protocol/tasks_750.json) 固定 750 个任务及其顺序，含 Cross600/Same150。任务文件 SHA256 是 `8b578c2bc421f954fba2d76c64ed763d1a91c01522c29181d88f1231b83bbb12`。参考集合 [`references_v1.json`](../../eval_protocol/references_v1.json) 固定 5 派各 30 张 reference 图。测试任务源图在 `data/test/`。不要基于目录顺序重新采样或在 benchmark 中手工跳过 Same150。

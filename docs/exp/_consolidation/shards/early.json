@@ -139,7 +139,9 @@
           "parameters": null,
           "training": "15 epochs reported; exact run config absent",
           "asset_source": "docs/reproduction/baseline_reproduction.md",
-          "status": "reported"
+          "status": "reported",
+          "identity_level": "report_only_not_verified_unique_training_run",
+          "unique_run_verified": false
         }
       ],
       "checkpoints": [
@@ -164,7 +166,7 @@
             "clip_s": 0.7074,
             "lpips": 0.2508
           },
-          "note": "Historical reproduction, not current Cross600 gate."
+          "note": "Historical reproduction, not current Cross600 gate. Secondary source reports this close to legacy epoch10; baseline protocol is repro_paper with 750 all-pairs, first target-test reference, 8-step ODE, AdaIN 2.0, DINOv2-small, CLIP ViT-B/32, Alex LPIPS, fp32 and inference batch32. Do not confuse canonical_oriented_epoch4/epoch_0004.pt or brk_a_ll03_10ep with locally verified assets; a separate fast_paper_b32 CLIP value differs and was not merged. The older gate was invalidated by the 2026-11-04 corrected 600/150 gate."
         }
       ],
       "conclusions": [
@@ -208,7 +210,21 @@
           "parameters": null,
           "training": "6-epoch fine-tunes reported; exact config absent",
           "asset_source": "historical reports referenced from W02",
-          "status": "reported"
+          "status": "reported",
+          "identity_level": "mixed_secondary_variant_summary_not_verified_unique_runs",
+          "unique_run_verified": false
+        },
+        {
+          "run_id": "target_hf_subband_scratch_5ep",
+          "core": "legacy HF subband branch",
+          "seed": null,
+          "updates": null,
+          "parameters": null,
+          "training": "reported five-epoch run from scratch; exact config and wall cost not present in local source",
+          "asset_source": "docs/archive/historical/early-research/1111/weave/01_early_model_and_v4_v5.md",
+          "status": "secondary_reported",
+          "identity_level": "report_only_candidate_not_verified_unique_training_run",
+          "unique_run_verified": false
         }
       ],
       "checkpoints": [
@@ -262,6 +278,21 @@
             "off_dino_s": 0.403917
           },
           "note": "Reported best usable HF operating point."
+        },
+        {
+          "run_id": "target_hf_subband_scratch_5ep",
+          "protocol_id": "D5_legacy_2026_07",
+          "population": "historical D5 report; task count and task rows unavailable",
+          "weight_type": "report-level five-epoch from-scratch variant; checkpoint not located",
+          "strength": null,
+          "solver_nfe": null,
+          "metrics": {
+            "dino_s": 0.4818,
+            "dino_c": 0.7998,
+            "clip_s": 0.7186,
+            "lpips": 0.2875
+          },
+          "note": "Secondary archaeology table: judged better content and worse style than target_hf_subband_ft6 (0.4886/0.7981/0.7209/0.2966). No primary eval, seed, config, checkpoint or unique-run identity recovered."
         },
         {
           "run_id": "target_hf_subband_ablate_residual",
@@ -831,9 +862,17 @@
           "seed": null,
           "updates": 2000,
           "parameters": null,
-          "training": "resample128, reported ~5.93 min",
-          "asset_source": "historical progress summary",
-          "status": "trained_no_formal_eval"
+          "training": "resampled128, 2,000 steps; historical report says terminal at 05:56, internal_early_stop_enabled=false, armed=false, EXIT=0; reported ~5.93 min",
+          "asset_source": "docs/archive/historical/early-research/1111/weave/01_early_model_and_v4_v5.md",
+          "status": "trained_no_formal_eval",
+          "historical_last_loss": {
+            "total": 0.9646,
+            "ll": 0.0654,
+            "lh": 0.4395,
+            "hl": 0.5055
+          },
+          "checkpoint_artifact": "reported absent",
+          "formal_evaluation": "none"
         }
       ],
       "checkpoints": [],
@@ -2957,6 +2996,214 @@
           "training": "mixed older families and historical remote inventories",
           "asset_source": "June archaeology source cited, absent",
           "status": "secondary_summary"
+        },
+        {
+          "run_id": "phase_space_g0_universe_center",
+          "seed": null,
+          "epochs": 60,
+          "training": "60-epoch orthogonal phase-space candidate; exact config/source snapshot unavailable locally",
+          "train_elapsed_seconds": 3562.601,
+          "reported_period": "2026-05-09 03:08:41 to 04:08:05",
+          "status": "secondary_reported_terminal_checkpoint_deleted",
+          "retained_at_report_time": "manifest, status, config, training CSV, source snapshot",
+          "initialization": null,
+          "identity_level": "candidate_report_level_not_verified_unique_WEAVE_run",
+          "unique_run_verified": false
+        },
+        {
+          "run_id": "phase_space_g1_absolute_release",
+          "seed": null,
+          "epochs": 60,
+          "training": "60-epoch orthogonal phase-space candidate; exact config/source snapshot unavailable locally",
+          "train_elapsed_seconds": 3560.009,
+          "reported_period": "2026-05-09 04:08:19 to 05:07:40",
+          "status": "secondary_reported_terminal_checkpoint_deleted",
+          "retained_at_report_time": "manifest, status, config, training CSV, source snapshot",
+          "initialization": null,
+          "identity_level": "candidate_report_level_not_verified_unique_WEAVE_run",
+          "unique_run_verified": false
+        },
+        {
+          "run_id": "phase_space_g2_absolute_freeze",
+          "seed": null,
+          "epochs": 60,
+          "training": "60-epoch orthogonal phase-space candidate; exact config/source snapshot unavailable locally",
+          "train_elapsed_seconds": 3572.826,
+          "reported_period": "2026-05-09 05:07:54 to 06:07:29",
+          "status": "secondary_reported_terminal_checkpoint_deleted",
+          "retained_at_report_time": "manifest, status, config, training CSV, source snapshot",
+          "initialization": null,
+          "identity_level": "candidate_report_level_not_verified_unique_WEAVE_run",
+          "unique_run_verified": false
+        },
+        {
+          "run_id": "phase_space_g3_gravity_black_hole",
+          "seed": null,
+          "epochs": 60,
+          "training": "60-epoch orthogonal phase-space candidate; exact config/source snapshot unavailable locally",
+          "train_elapsed_seconds": 3462.183,
+          "reported_period": "2026-05-09 06:07:44 to 07:05:27",
+          "status": "secondary_reported_terminal_checkpoint_deleted",
+          "retained_at_report_time": "manifest, status, config, training CSV, source snapshot",
+          "initialization": null,
+          "identity_level": "candidate_report_level_not_verified_unique_WEAVE_run",
+          "unique_run_verified": false
+        },
+        {
+          "run_id": "phase_space_g4_gravity_vacuum",
+          "seed": null,
+          "epochs": 60,
+          "training": "60-epoch orthogonal phase-space candidate; exact config/source snapshot unavailable locally",
+          "train_elapsed_seconds": 3457.994,
+          "reported_period": "2026-05-09 07:05:40 to 08:03:20",
+          "status": "secondary_reported_terminal_checkpoint_deleted",
+          "retained_at_report_time": "manifest, status, config, training CSV, source snapshot",
+          "initialization": null,
+          "identity_level": "candidate_report_level_not_verified_unique_WEAVE_run",
+          "unique_run_verified": false
+        },
+        {
+          "run_id": "phase_space_g5_midfreq_strangulation",
+          "seed": null,
+          "epochs": 60,
+          "training": "60-epoch orthogonal phase-space candidate; exact config/source snapshot unavailable locally",
+          "train_elapsed_seconds": 3457.612,
+          "reported_period": "2026-05-09 08:03:33 to 09:01:12",
+          "status": "secondary_reported_terminal_checkpoint_deleted",
+          "retained_at_report_time": "manifest, status, config, training CSV, source snapshot",
+          "initialization": null,
+          "identity_level": "candidate_report_level_not_verified_unique_WEAVE_run",
+          "unique_run_verified": false
+        },
+        {
+          "run_id": "phase_space_g6_structure_amnesty",
+          "seed": null,
+          "epochs": 60,
+          "training": "60-epoch orthogonal phase-space candidate; exact config/source snapshot unavailable locally",
+          "train_elapsed_seconds": 3457.507,
+          "reported_period": "2026-05-09 09:01:25 to 09:59:04",
+          "status": "secondary_reported_terminal_checkpoint_deleted",
+          "retained_at_report_time": "manifest, status, config, training CSV, source snapshot",
+          "initialization": null,
+          "identity_level": "candidate_report_level_not_verified_unique_WEAVE_run",
+          "unique_run_verified": false
+        },
+        {
+          "run_id": "phase_space_g7_flesh_stripping",
+          "seed": null,
+          "epochs": 60,
+          "training": "nominal 60-epoch orthogonal phase-space candidate; report interval/cost is shorter, terminal state unclear",
+          "train_elapsed_seconds": 1764.245,
+          "reported_period": "2026-05-09 09:59:16 to 10:28:41",
+          "status": "secondary_reported_terminal_checkpoint_deleted",
+          "retained_at_report_time": "manifest, status, config, training CSV, source snapshot",
+          "initialization": null,
+          "identity_level": "candidate_report_level_not_verified_unique_WEAVE_run",
+          "unique_run_verified": false
+        },
+        {
+          "run_id": "phase_space_g8_absolute_nailgun",
+          "seed": null,
+          "epochs": 60,
+          "training": "60-epoch orthogonal phase-space candidate; exact config/source snapshot unavailable locally",
+          "train_elapsed_seconds": 3458.157,
+          "reported_period": "2026-05-09 10:28:53 to 11:26:33",
+          "status": "secondary_reported_terminal_checkpoint_deleted",
+          "retained_at_report_time": "manifest, status, config, training CSV, source snapshot",
+          "initialization": null,
+          "identity_level": "candidate_report_level_not_verified_unique_WEAVE_run",
+          "unique_run_verified": false
+        },
+        {
+          "run_id": "phase_space_g9_cryogenic_hard_match",
+          "seed": null,
+          "epochs": 60,
+          "training": "60-epoch orthogonal phase-space candidate; exact config/source snapshot unavailable locally",
+          "train_elapsed_seconds": 3459.880,
+          "reported_period": "2026-05-09 11:26:46 to 12:24:27",
+          "status": "secondary_reported_terminal_checkpoint_deleted",
+          "retained_at_report_time": "manifest, status, config, training CSV, source snapshot",
+          "initialization": null,
+          "identity_level": "candidate_report_level_not_verified_unique_WEAVE_run",
+          "unique_run_verified": false
+        },
+        {
+          "run_id": "phase_space_g10_thermal_soft_collapse",
+          "seed": null,
+          "epochs": 60,
+          "training": "60-epoch orthogonal phase-space candidate; exact config/source snapshot unavailable locally",
+          "train_elapsed_seconds": 3464.085,
+          "reported_period": "2026-05-09 12:24:41 to 13:22:26",
+          "status": "secondary_reported_terminal_checkpoint_deleted",
+          "retained_at_report_time": "manifest, status, config, training CSV, source snapshot",
+          "initialization": null,
+          "identity_level": "candidate_report_level_not_verified_unique_WEAVE_run",
+          "unique_run_verified": false
+        },
+        {
+          "run_id": "phase_space_g11_blind_men_slicing",
+          "seed": null,
+          "epochs": 60,
+          "training": "60-epoch orthogonal phase-space candidate; exact config/source snapshot unavailable locally",
+          "train_elapsed_seconds": 3449.075,
+          "reported_period": "2026-05-09 13:22:39 to 14:20:10",
+          "status": "secondary_reported_terminal_checkpoint_deleted",
+          "retained_at_report_time": "manifest, status, config, training CSV, source snapshot",
+          "initialization": null,
+          "identity_level": "candidate_report_level_not_verified_unique_WEAVE_run",
+          "unique_run_verified": false
+        },
+        {
+          "run_id": "phase_space_g12_limit_approximation",
+          "seed": null,
+          "epochs": 60,
+          "training": "60-epoch orthogonal phase-space candidate; exact config/source snapshot unavailable locally",
+          "train_elapsed_seconds": 3473.644,
+          "reported_period": "2026-05-09 14:20:23 to 15:18:18",
+          "status": "secondary_reported_terminal_checkpoint_deleted",
+          "retained_at_report_time": "manifest, status, config, training CSV, source snapshot",
+          "initialization": null,
+          "identity_level": "candidate_report_level_not_verified_unique_WEAVE_run",
+          "unique_run_verified": false
+        },
+        {
+          "run_id": "phase_space_high_tension_g1_base",
+          "seed": null,
+          "epochs": 80,
+          "training": "80-epoch high-tension phase-space candidate; exact config/source snapshot unavailable locally",
+          "train_elapsed_seconds": 4744.207,
+          "reported_period": "2026-05-08 23:32:47 to 2026-05-09 00:54:31",
+          "status": "secondary_reported_complete_terminal_checkpoint_deleted",
+          "retained_at_report_time": "manifest, status, config, two training CSVs, source snapshot",
+          "initialization": null,
+          "identity_level": "candidate_report_level_not_verified_unique_WEAVE_run",
+          "unique_run_verified": false
+        },
+        {
+          "run_id": "phase_space_high_tension_g2_swd_nuke",
+          "seed": null,
+          "epochs": 80,
+          "training": "80-epoch high-tension phase-space candidate; exact config/source snapshot unavailable locally",
+          "train_elapsed_seconds": 4845.270,
+          "reported_period": "2026-05-09 00:54:45 to 02:15:32",
+          "status": "secondary_reported_complete_terminal_checkpoint_deleted",
+          "retained_at_report_time": "manifest, status, config, training CSV, source snapshot",
+          "initialization": null,
+          "identity_level": "candidate_report_level_not_verified_unique_WEAVE_run",
+          "unique_run_verified": false
+        },
+        {
+          "run_id": "phase_space_high_tension_g3_kinetic_vise",
+          "seed": null,
+          "epochs": 43,
+          "training": "interrupted after 43 epochs; high-tension phase-space candidate; exact config/source snapshot unavailable locally",
+          "train_elapsed_seconds": 2713.465,
+          "reported_period": "2026-05-09 02:15:46 to 02:57:50",
+          "status": "secondary_reported_interrupted_terminal_checkpoint_deleted",
+          "retained_at_report_time": "manifest, status, config, training CSV, source snapshot",
+          "initialization": null,
+          "identity_level": "candidate_report_level_not_verified_unique_WEAVE_run",
+          "unique_run_verified": false
         }
       ],
       "checkpoints": [],
@@ -2985,6 +3232,7 @@
       "gaps": [
         "The cited EXPERIMENT_ARCHAEOLOGY source directory and raw ledgers are not present in current checkout; exact run deduplication and per-arm metrics cannot be reconstructed from row counts.",
         "Historical remote paths/status cannot be treated as current run state.",
+        "The 16 phase-space rows are a candidate report-level run-reference family whose ownership and unique-run status are unresolved; the cited June primary source is absent, and the secondary report states no full_eval quality artifact.",
         "No distinct5_512 raw index or 2026-06 archaeology source files are present in this checkout, so only family/category labels—not per-arm results—are recoverable here."
       ]
     },

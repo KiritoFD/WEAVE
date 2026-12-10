@@ -657,5 +657,111 @@
       "deleted_after_migration": true,
       "remaining_unique_claims": []
     }
+  ],
+  "executed_active_doc_migration_receipts": [
+    {
+      "timestamp_local": "2026-12-10T06:34:25+0800",
+      "action": "MERGED_AND_DELETED_REDUNDANT_ACTIVE_DOCUMENTATION",
+      "recovery_commit": "630a3ff8",
+      "scope_paths": [
+        "docs/engineering/DEPLOYMENT.md",
+        "docs/engineering/INFERENCE_OPTIMIZATION.md",
+        "docs/engineering/README.md",
+        "docs/reproduction/EVALUATION.md",
+        "docs/reproduction/root_layout_equivalence.md",
+        "docs/reproduction/baseline_reproduction.md",
+        "docs/system/optimization/3060_DEPLOYMENT_RESULT.md"
+      ],
+      "migration_map": [
+        {
+          "deleted": "docs/engineering/DEPLOYMENT.md",
+          "survivor": "docs/reproduction/EVALUATION.md#已验收的-3060-rgb→rgb-发布运行",
+          "original_bytes": 1318,
+          "migrated": "3060 package acceptance boundary, eight bundled inference/condition assets, excluded training/referee assets, verify/infer commands, label order, .75/.72 defaults, resident versus single-shot process init."
+        },
+        {
+          "deleted": "docs/engineering/INFERENCE_OPTIMIZATION.md",
+          "survivors": [
+            "docs/reproduction/EVALUATION.md#固定闭集合同",
+            "docs/system/optimization/3060_DEPLOYMENT_RESULT.md"
+          ],
+          "original_bytes": 1339,
+          "migrated": "six nominal midpoint steps are seven four-branch P calls = 28 conditional-equivalent evaluations + one E (29 NFE); compile_ps metrics/warm timing and candidate gates are now in the deployment result."
+        },
+        {
+          "deleted": "docs/reproduction/root_layout_equivalence.md",
+          "survivor": "docs/reproduction/baseline_reproduction.md#root-layout-equivalence",
+          "original_bytes": 2544,
+          "migrated": "epoch-6 checkpoint SHA, CPU/FP32 LL/LH/HL exact 0 difference, full-board three-pair image drift envelope, aggregate CLIP-S/LPIPS values, exact-hash limitation and 42 passed/1 warning."
+        }
+      ],
+      "updated_survivors": [
+        {
+          "path": "docs/engineering/README.md",
+          "original_bytes": 1883,
+          "current_bytes": 1954,
+          "change": "replaced links to deleted deployment/optimization pages with canonical deployment result and reproduction contract."
+        },
+        {
+          "path": "docs/reproduction/EVALUATION.md",
+          "original_bytes": 5233,
+          "current_bytes": 6654
+        },
+        {
+          "path": "docs/reproduction/baseline_reproduction.md",
+          "original_bytes": 4202,
+          "current_bytes": 5562
+        },
+        {
+          "path": "docs/system/optimization/3060_DEPLOYMENT_RESULT.md",
+          "original_bytes": 8291,
+          "current_bytes": 8597,
+          "change": "clarified nominal step versus actual NFE count."
+        }
+      ],
+      "deletions": [
+        {
+          "path": "docs/engineering/DEPLOYMENT.md",
+          "bytes": 1318,
+          "source_recovery_commit": "630a3ff8"
+        },
+        {
+          "path": "docs/engineering/INFERENCE_OPTIMIZATION.md",
+          "bytes": 1339,
+          "source_recovery_commit": "630a3ff8"
+        },
+        {
+          "path": "docs/reproduction/root_layout_equivalence.md",
+          "bytes": 2544,
+          "source_recovery_commit": "630a3ff8"
+        }
+      ],
+      "metrics": {
+        "deleted_files": 3,
+        "deleted_source_bytes": 5201,
+        "survivor_growth_bytes": 3158,
+        "net_bytes_reduced_in_scoped_markdown": 2043,
+        "note": "Counts use measured local byte sizes immediately before and after migration; deletions recover from specified fixed Git commit. Other doc references outside the exclusive path set are reported to parent for retargeting."
+      },
+      "post_delete_local_link_check": {
+        "status": "SUPERSEDED_BY_FINAL_REPOSITORY_LINK_CHECK_PASS",
+        "broken_refs": [
+          "README.md -> docs/engineering/INFERENCE_OPTIMIZATION.md",
+          "INSTALL.md -> docs/engineering/DEPLOYMENT.md",
+          "docs/engineering/PROJECT_CLOSURE.md -> DEPLOYMENT.md",
+          "docs/system/README.md -> optimization/DEPLOYMENT.md"
+        ],
+        "note": "The original failed post-delete check is retained as an intermediate event; listed refs were subsequently retargeted. Do not interpret this historical failure as current status.",
+        "final_verified_at": "2026-12-10T09:42+08:00",
+        "final_result": "tests/test_markdown_links.py passed after all final ledger and parent doc edits; final exact command was rerun at 09:42 Beijing.",
+        "historical_intermediate_failure_retained": true,
+        "broken_refs_at_intermediate_check": [
+          "README.md -> docs/engineering/INFERENCE_OPTIMIZATION.md",
+          "INSTALL.md -> docs/engineering/DEPLOYMENT.md",
+          "docs/engineering/PROJECT_CLOSURE.md -> DEPLOYMENT.md",
+          "docs/system/README.md -> optimization/DEPLOYMENT.md"
+        ]
+      }
+    }
   ]
 }

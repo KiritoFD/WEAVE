@@ -44,7 +44,7 @@ RTX 3060 final_v2 已验收的 warm、resident、RGB→RGB `compile_ps` B1 点�
 
 两个点均通过完整750任务、150源簇的非劣门；结论限于该3060编译部署合同，不与4090历史 B16 延迟或 decoder-only TRT 倍率直接比较。
 
-V35 名义六步积分器含 midpoint 首步，实际执行7个四分支 P 调用，即28个单条件等价评估，再加1次 E，共 **29 NFE**。[效率证据与协议](docs/engineering/INFERENCE_OPTIMIZATION.md)
+V35 名义六步积分器含 midpoint 首步，实际执行7个四分支 P 调用，即28个单条件等价评估，再加1次 E，共 **29 NFE**。[效率证据与协议](docs/system/optimization/3060_DEPLOYMENT_RESULT.md)
 
 ## 模型状态与复现
 

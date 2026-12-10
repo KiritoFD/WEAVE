@@ -6,7 +6,7 @@
 
 本台账按照研究问题而非迭代编号组织，并将版本号保留为实验标识。每个阶段只摘要最能改变方法判断的实验。指标不能跨协议直接排序。早期报告的 all-750、600/150、Quick200、V9 双域 60 任务，以及后期 Test750 的 Cross600 / Same150 是不同口径。
 
-权威的规范化实验、训练run和评估工作点分别见[研究索引](data/research_experiments.json)、[唯一训练run表](data/research_run_index.csv)、[评估工作点表](data/research_eval_index.csv)及[来源覆盖表](data/research_source_coverage.csv)。原始175106行来源总账仍见[运行总账与清理记录](WEAVE_RUNS_INVENTORY_20261209.md)。旧[experiment_index.json](data/experiment_index.json)仅保留20个示例，作向后兼容/导航，不能用于实验覆盖计数。历史证据优先看原报告或逐任务结果，当前系统身份与配方以[整体报告](../system/OVERALL_REPORT.md)和[V35 Production](../training/V35_PRODUCTION.md)为准。
+权威的规范化实验、训练run和评估工作点分别见[研究索引](data/research_experiments.json)、[训练run引用表](data/research_run_index.csv)、[评估工作点表](data/research_eval_index.csv)及[来源覆盖表](data/research_source_coverage.csv)。原始175106行来源总账仍见[运行总账与清理记录](WEAVE_RUNS_INVENTORY_20261209.md)。旧[experiment_index.json](data/experiment_index.json)仅保留20个示例，作向后兼容/导航，不能用于实验覆盖计数。历史证据优先看原报告或逐任务结果，当前系统身份与配方以[整体报告](../system/OVERALL_REPORT.md)和[V35 Production](../training/V35_PRODUCTION.md)为准。
 
 ## 证据和状态约定
 
@@ -26,31 +26,9 @@
 
 ## 实验身份、来源等级与重复计数
 
-权威机读索引区分专题family、run reference、checkpoint/EMA reference和eval workpoint，不把表格行数相加成实验数。**70个curated family bundle不是70个唯一科研实验；196条run reference不是196个unique训练run。**activity分层有78条unknown、76条reported training attributes、27条unverified training prose、10条inference/measurement、5条failed/planned。153条非推理且非failed/planned run reference缺seed或初始化；unique训练过程总数仍未知。69条checkpoint reference按路径/step/type收束：47条无路径、15条仅在12/09 4090 inventory snapshot出现、3条未出现在该snapshot、2条为本地文件、1条external/frozen、1条是manifest而非checkpoint文件；snapshot出现不表示当前仍在。366条eval reference不是366个独立task/evaluator合同。源文件行/pointer、EMA、strength和重复summary不生成额外训练run。详见[规范化索引说明](data/research_index.json)与子表。
+权威机读索引区分专题family、run reference、checkpoint/EMA reference和eval workpoint，不把表格行数相加成实验数。**70个curated family bundle不是70个唯一科研实验；213条run reference不是213个unique训练run。**activity分层有76条unknown、75条reported training attributes、44条unverified training context、13条inference/measurement、5条failed/planned。170条符合口径的非推理、非failed/planned references缺seed或初始化；unique训练过程仍未知。69条checkpoint reference按路径/step/type收束：47条无路径、15条只在旧4090 inventory snapshot出现、3条未在该snapshot、2条本地文件、1条external/frozen、1条manifest而非权重；snapshot出现不表示当前仍在。367条eval references不是367个独立task或evaluator合同。源文件行/pointer、EMA、strength和重复summary不生成额外训练run。详见[规范化索引说明](data/research_index.json)与子表。
 
 早期版本的存储/审计/消融页已将可恢复的独有结论迁到[12-10权威收尾/历史基线](WEAVE_CLEANUP_PROGRESS_20261210.md)、[消融结论](../ablation/conclusions.md)、[本台账](EXPERIMENT_LEDGER.md#补充部件证据与限制)与对应方法页。**2026-12-05历史交付核验的42份活动文档/315链接范围，不是当前全仓验收；旧25臂队列和批处理说明是2026-12-07历史状态，不是当前队列参数。**旧审计路径可由Git恢复，但不再作为活动入口。生产与候选结论都不从过期roadmap继承。
-
-### 补充部件证据与限制
-
-以下历史部件观察来自不同版本、checkpoint、训练seed和评测管线。它们不是一张共同排序表；每行只支持其对应对照。P1、独立3060冻结P1和P8/P9c等内容统计应看[消融结论](../ablation/conclusions.md)，原始逐臂与B3摘要分别保留在source-of-truth数据。
-
-| 部件 / 问题 | 已测证据 | 当前判读与边界 |
-|---|---|---|
-| E草稿与A3起点 | P1固定44.54M P、noise/schedule、s=1时source/chroma/E/E+A3 Top-1=10.17/17.17/66.17/69.00%，E相对chroma +49.00pp，source-cluster CI[45.50,52.33]。加A3对E +2.83pp。错误P/草稿控制分别为53.00%/3.67%，正确正确69.00%。 | 这是4090冻结P的指定起点干预；内容随latent改变，不是matched-content全面优势。文档曾对A4/A5 wrong-label定义写反，现按P1 arm spec修正。另一3060部署矩阵使用不同报告/管线，不当作同一训练重复。[P1定义](../system/final/04_EVIDENCE_AND_TUNING.md) |
-| Stiefel Q32 | 5类Gram probe raw/PCA/whiten/Stiefel=91.33/95.00/95.67/20.67%（chance20%），spatial probe仍76.33%。P4共同seed20262134的s=1 Stiefel相对白化Top-1 +6.67pp [4.50,8.83]，DINO-C低.0302、LPIPS高.0123。 | 支持抑制被测Gram泄漏及指定效应，不表示移除所有风格信息；P3 Q0复用seed不同，训练seed不由image bootstrap覆盖。 |
-| K8路由 | 连续417-D/1101-D条件在所测matched-C点DINO-S比离散K8低约.0128。冻结25臂K1 class mean在s=1.5 Top-1比scene-K8高5.67pp [3.50,8.00]，但DINO-C低.02279、DINO-S高.03112、LPIPS高.01242。 | 区分K1/K8类别均值控制与连续向量比较，不泛化到全部连续条件或跨域。看[25臂全矩阵](data/3060_v35_ablation_full.json)。 |
-| 16×16 Y16/Q32瓶颈 | P仅在16×16瓶颈注入Y16与Q32；已测训练中的Q64/32×32 adapters未改善matched-C前沿。冻结`s=1`去掉Q32后Top-1+11pp、DINO-C .5555→.4203。 | 更高分类可能伴随内容丢失。训练adapter、冻结推理置零、A4等内容干预回答不同问题；不作结构输入训练可删除的因果判断。 |
-| 四分支CFG | 所测单分支蒸馏学生相对4B教师，s=1/1.5 Top-1低3.17/7.83pp，未通过全谱替换门。 | 同时改变训练目标/权重，不能替代1B/2B/3B/4B冻结权重组合，也不否定其他学生目标。 |
-| 22.29M→44.54M P与双核 | C0→C2同配方s=1.5约76%→91.17%；B3在固定E+A3起点下s=.85/1扩容+1.17/+2.67pp，起点改动分别+53.00[48.67,57.33]/+58.50[54.83,62.00]pp。Unified58M与E+P同C=.50 Top-1 55.63/76.47%，s1.5 74.67/91.17%。 | B3容量点差未给train-seed不确定性；共享58M未复制E的1-NFE草稿监督。都只支持已测配方，不推出容量单调或任意共享主干失败。[B3明细](../ablation/conclusions.md#历史-v35-起点与容量交互) |
-| S10B Decoder | 固定P8 latent下相对SD-VAE，s=.85/1/1.5 Top-1 +7.33/+12.17/+8.33pp；参数49.49M→10.66M。 | decoder替换同时改多层，模块耗时不是RGB端到端；不把质量差异归因Taylor剪枝单因子。[Decoder谱系](../method/SPECTRAL_DECODER.md) |
-| A0 Encoder / enc20 | A0 FP16 TRT在6个预注册点通过质量非劣门；enc20为1 pass/4 reject/1 inconclusive；enc10 decoded MAE训练侧128图3.222，劣于enc20 2.682，未进入正式Test750。 | 仅采纳过门的推理实现；enc20负向候选不证明所有encoder压缩无效，enc10属于未进门而非Test750判负。[部署结果](../system/optimization/3060_DEPLOYMENT_RESULT.md) |
-| E RGB Moments/GSS/GAN | R6.1 4090 seed42、Patch-SWD-off E八臂中Top-1主效应GAN+13.71pp、Moments+11.71pp、GSS−8.71pp；Q变化+.43964/+.31936/+.01718。 | 单seed且非Production SWD配置；不是等内容/跨seed普遍收益。[R6.1完整结果](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md) |
-| P S10-SWD-off | 单历史臂五档Top-1差约+.17,+.67,+1.83,+.17,−1.50pp，训练约快30%。 | 对照跨seed及trainer revision，属候选而非等效或Production替换；SWD不在推理路径。 |
-| 长度/LR/optimizer | R6.1 18臂、144 Test750端点：P2500在s=1比P111 Top-1+6pp但Q−.04499；P5000多项更差；E长训不一致提高Q。 | 单seed、EMA/强度依赖，不建立单一停止规则或“越久越好”。 |
-| 3060 compile/TRT | compile_ps E lambda=.75与P s=.72各自完整750任务过非劣门；A0 TRT FP16六点通过。Full TRT未完成全谱质量采用。 | 仅限设备/端点/冷热时延和质量门合同，不将两点外推至全strength。 |
-| R3 B3 | 8臂×750，见[历史起点×容量表](../ablation/conclusions.md#历史-v35-起点与容量交互)。 | 另有R6纯latent E四臂/单seed/两EMA/56个Test750点评估，缺第二训练seed及独立RGB-loss问题；R6积分历史覆盖为4/6步强度，s=1.25另测5步、3步未测。这是旧覆盖快照，不是当前运行状态。 |
-
-历史旧25臂只完成与当时数据合同相同的冻结权重矩阵；其中14/25臂仍保存PNG/meta，11/25只有评分且原像素不可复核。C1/C2生成eager/batch4，C3/C4续跑compile/batch8，比较chunk时须披露该合同差异。[完整指标](../ablation/conclusions.md#历史25臂的生成与评分存储合同)
 
 ## 按科学问题整理的实验脉络
 
@@ -79,61 +57,51 @@
 
 ### 补充部件证据与限制
 
-以下历史对照在多组件摘要中容易遗漏；它们是机制/配方证据，不构成跨协议排行榜，也不自动替代production：
-
-- **四分支 CFG 教师**：当时蒸馏出的单分支学生在 `s=1.00/1.50` 的 Top-1 分别低 **3.17/7.83pp**。它否定该训练与压缩设置直接替代教师；不证明其他学生目标不可能恢复质量。[蒸馏结果](../system/optimization/DISTILLATION_RESULTS.md)
-- **A0 encoder**：FP16 TRT 在6个预注册工作点通过质量非劣门；`enc20`剪枝为1 pass、4 reject、1 inconclusive，因此只采纳已过门的推理实现，不外推所有encoder压缩。[3060部署结果](../system/optimization/3060_DEPLOYMENT_RESULT.md) · [encoder蒸馏结果](../system/optimization/DISTILLATION_RESULTS.md)
-- **K8 路由**：在已测matched-C比较中，连续417-D/1101-D实例条件的DINO-S比离散K8低约`.0128`。这是所测路由和数据合同，不代表所有连续条件路线。[V35最终证据](../system/final/04_EVIDENCE_AND_TUNING.md)
-- **瓶颈注入分辨率**：所测训练中的更高分辨率Q64/32×32 adapter没有改善matched-C前沿。保留为该组adapter/训练预算的负结果，不作“更细条件一律无效”的泛化。[P-Core证据](../system/final/02_P_CORE.md)
-- **P-Core SWD-off**：一条历史对照在五档的Top-1变化约`+.17,+.67,+1.83,+.17,−1.50pp`，训练约快30%；中间强度的内容/LPIPS多有利。它跨seed与trainer revision，故是候选证据，不是同seed等效性或正式配方替换。[SWD消融](../performance/swd_ablation/README.md)
-
-历史横向审计的15项部件观察补录如下。它们来自不同模型版本、固定checkpoint干预、训练seed和协议，不形成共同排行榜；只按每行指定的证据范围解读。
+不同阶段的组件观察不构成共同排行榜，每行仅支持对应对照。
 
 | 部件 / 历史问题 | 可恢复观察 | 判读边界 |
 |---|---|---|
-| E目标草稿是否改变P起点 | P1固定44.54M P、噪声和调度，`s=1` source/chroma/E/E+A3 Top-1为10.17/17.17/66.17/69.00%；P9c source+A3 P-only为39.50%。 | 等DINO-C下保留A3时换E草稿仍+9.26至+16.86pp；固定旋钮有明显内容变化，不能外推到所有起点/权重。详见[消融结论](../ablation/conclusions.md)。 |
+| E目标草稿是否改变P起点 | P1固定44.54M P、噪声和调度，`s=1` source/chroma/E/E+A3 Top-1为10.17/17.17/66.17/69.00%；P9c source+A3 P-only为39.50%。E相对chroma +49.00pp，源簇CI[45.50,52.33]；正确草稿/错误P为53.00%，错误草稿/正确P为3.67%，双正确69.00%。 | 等DINO-C下保留A3时换E草稿仍+9.26至+16.86pp；固定旋钮有明显内容变化，不能外推到所有起点/权重。详见[消融结论](../ablation/conclusions.md)。 |
 | A3解析起点是否有独立作用 | P1 `s=.85/1` 在E草稿上加A3的Top-1 +3.33/+2.83pp，DINO-S +.0089/+.0086；`tau0=0`时A3不起作用。 | A3为零learnable-parameter推理变换，固定工作点效应依起点而变；不证明A3=(1,1)唯一最优或是训练模块。 |
-| Stiefel Q32抑制什么条件泄漏 | Raw/PCA/Whiten/Stiefel五类Gram probe为91.33/95.00/95.67/20.67%，机会水平20%；空间布局probe仍76.33%。 | 支持抑制所测二阶Gram信息，不表示移除全部风格信息；P3有seed混杂，P4共同seed只提供方向性复核。 |
-| K8场景路由是否优于连续实例向量 | 已测matched-C比较中，连续417-D/1101-D实例条件DINO-S比离散K8低约.0128；生产采用K8。 | 限所测参考/训练合同。历史25臂的K1 class mean与style-vector零置读数见冻结矩阵，不能替代A2重聚类bank参照。 |
-| 16×16 Y16/Q32瓶颈是否优于细粒度注入 | P仅在16×16瓶颈注入Y16/Q32；所测Q64/32×32 adapter没有改善matched-C前沿。 | 仅是已测adapter和预算的结果；推理零置、训练去除与更细adapter是不同问题。 |
+| Stiefel Q32抑制什么条件泄漏 | Raw/PCA/Whiten/Stiefel五类Gram probe为91.33/95.00/95.67/20.67%，机会水平20%；空间布局probe仍76.33%。 | 支持抑制所测二阶Gram信息，不表示移除全部风格信息；P3有seed混杂，P4共同seed20262134：s=1 Stiefel相对白化Top-1 +6.67pp [4.50,8.83]，DINO-C−.0302、LPIPS+.0123；不是多seed方差。 |
+| K8场景路由是否优于连续实例向量 | 已测matched-C比较中，连续417-D/1101-D实例条件DINO-S比离散K8低约.0128；生产采用K8。 | 限所测参考/训练合同。冻结25臂K1在s=1.5比K8 Top-1 +5.67pp [3.50,8.00]，DINO-C−.02279、DINO-S+.03112、LPIPS+.01242；不能替代A2重聚类bank参照。 |
+| 16×16 Y16/Q32瓶颈是否优于细粒度注入 | P仅在16×16瓶颈注入Y16/Q32；所测Q64/32×32 adapter没有改善matched-C前沿。 | 冻结s=1去Q32使Top-1 +11pp而DINO-C .5555→.4203；训练adapter、推理零置与训练移除是不同问题。 |
 | 四分支CFG能否由当前单分支学生替代 | 所测单分支蒸馏学生在`s=1/1.5`的Top-1分别低3.17/7.83pp，未过全谱替换门。 | 蒸馏同时改变训练目标与权重；不证明其他单分支目标不可能恢复质量。冻结1B/2B/3B推理分支不等于蒸馏实验。 |
 | P容量扩张是否普遍有益 | C0→C2的22.29M→44.54M同配方强重绘`s=1.5` Top-1约76%→91.17%；R3 B3固定E+A3时`s=.85/1`扩容差仅+1.17/+2.67pp，后者无seed方差。 | 支持特定配方/强度点；不推导容量单调律或同参数共享架构失败。B3起点×容量细表在[历史消融结论](../ablation/conclusions.md)。 |
 | E/P双核是否优于单一共享主干 | Unified58M与E+P在等DINO-C=.50时Top-1 55.63%/76.47%；`s=1.5`为74.67%/91.17%。 | 支持当前任务和监督下非对称分工；Unified58M未复刻E的1-NFE草稿监督，不是普遍单核否定。 |
-| S10B decoder替换有何效应 | 固定P8 latent下S10B相对SD-VAE在`s=.85/1/1.5`的Top-1 +7.33/+12.17/+8.33pp，参数49.49M→10.66M。 | decoder替换同时改变多层；分类/重建指标有取舍，模块计时不是RGB端到端延时，也不单独识别Taylor剪枝因果。 |
-| A0 encoder压缩可否采用 | A0 FP16 TRT六个预注册点过质量非劣门；enc20剪枝1 pass、4 reject、1 inconclusive；enc10未进正式Test750门。 | 仅采用已过门的推理实现；不外推全部encoder压缩路线。 |
+| S10B decoder替换有何效应 | 固定P8 latent下S10B相对SD-VAE在`s=.85/1/1.5`的Top-1 +7.33/+12.17/+8.33pp，s=.85的DINO-C−.01477、DINO-S+.00786、LPIPS−.00252；s=1各维数值与CI见[系统完整评测](../system/OVERALL_REPORT.md)；参数49.49M→10.66M。 | decoder替换同时改变多层；分类/重建指标有取舍，模块计时不是RGB端到端延时，也不单独识别Taylor剪枝因果。 |
+| A0 encoder压缩可否采用 | A0 FP16 TRT六个预注册点过质量非劣门；enc20剪枝1 pass、4 reject、1 inconclusive；enc10训练侧128图decoded MAE 3.222，劣于enc20 2.682，未进正式Test750门。 | 仅采用已过门的推理实现；不外推全部encoder压缩路线。 |
 | E RGB moments/GSS/GAN的训练效应 | R6.1 seed42、4090、Patch-SWD-off八臂中，Top-1平均主效应GAN +13.71pp、Moments +11.71pp、GSS −8.71pp；Q变化+.43964/+.31936/+.01718。 | 单seed且非生产SWD配置；主效应不是等内容或跨seed通用收益。 |
 | P S10-SWD能否关闭 | 一条跨seed/trainer-revision SWD-off对照五档Top-1差约+.17/+.67/+1.83/+.17/−1.50pp，训练约快30%。 | 候选而非同seed等效或Production替换；SWD不在推理路径，不影响推理速度。 |
 | 训练时长/LR/optimizer是否单调 | R6.1 18臂、144个Test750端点：P2500的`s=1` Top-1比P111高6pp、Q低.04499；P5000在Q/Top-1多项更差；E更长训练未一致提高Q。 | 单seed且EMA/强度依赖；无在线早停或“越久越好”结论。 |
 | 3060 compile/TRT部署候选 | `compile_ps` E `lambda=.75`与P `s=.72`各自750任务过非劣门；A0 TRT六档通过。 | Full TRT未验收；不可把两点加速外推到所有强度/硬件或与decoder-only延时混报。 |
 | 冻结V35 25臂基线覆盖 | 历史25/25臂各有同序Test750；14臂保留PNG/meta，11臂保留评分但原像素不可再核。C1/C2用eager/batch4，C3/C4续跑用compile/batch8。 | 这是覆盖/可复核等级，不是当前177臂完成度；旧像素缺失与后续PNG保留矩阵分开登记。完整历史逐臂数据见[冻结矩阵](data/3060_v35_ablation_full.json)。 |
 
-2026-12-07时点的旧计划已被当前[A/B/C计划与进度](../ablation/plan.md)和[消融进度](../ablation/progress.md)取代。旧R6状态记录为：纯latent E的Huber×Haar 4/4训练臂、单训练seed、2条EMA轨迹及56份Test750评测，仍缺第二训练seed和独立RGB-loss问题；R6积分步数当时覆盖六个强度中的4步比较，`s=1.25`另测5步，三步未测且生产仍用六步。上述是旧状态快照，不是当前队列状态。
+组件证据按原协议、checkpoint和训练seed解读。对应实现/统计见[P1/P3/P4证据](../system/final/04_EVIDENCE_AND_TUNING.md)、[P-Core](../system/final/02_P_CORE.md)、[CFG与encoder蒸馏](../system/optimization/DISTILLATION_RESULTS.md)、[SWD消融](../performance/swd_ablation/README.md)、[R6.1](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md)、[Decoder](../method/SPECTRAL_DECODER.md)、[3060部署](../system/optimization/3060_DEPLOYMENT_RESULT.md)。
 
-为保留历史审计页的组件级证据而不重复维护一份平行总表，下表将不同实验协议分开列示。指标、成本和当前判定仅对所列设置成立：
+## 历史复现合同与队列边界
 
-| 部件/问题 | 已测数字与对照 | 当前解释与限制 |
-|---|---|---|
-| E 草稿与 A3 起点 | P1 `s=1` source/chroma/E/E+A3 Top-1=`10.17/17.17/66.17/69.00%`；E相对chroma `+49.00pp`，source-cluster CI `[45.50,52.33]`；E+A3相对E `+2.83pp`。 | 固定4090 P、噪声/调度的指定起点实验；内容随起点变化。独立3060冻结矩阵和等内容P8/P9c插值见[消融结论](../ablation/conclusions.md)，不同权重不当作重复。错P/错草稿2×2按固定另一因素分别报告，不能把简单效应相加。 |
-| Stiefel Q32 | Raw/PCA/Whiten/Stiefel 5类Gram probe `91.33/95.00/95.67/20.67%`；空间probe仍`76.33%`。P3跨seed混杂，P4共同seed第二次复核：`s=1` Top-1相对白化`+6.67pp`，CI `[+4.50,+8.83]`，但DINO-C低`.0302`、LPIPS高`.0123`。 | 支持抑制被测Gram统计及所测工作点的方向性质量变化；不代表完全删除风格信息或多个独立seed方差。 |
-| K8场景路由 | 连续417-D/1101-D实例条件在matched-C下的DINO-S比已测离散K8低约`.0128`。 | 只说明本次参照/训练与匹配口径下K8候选；不是所有连续条件的全局排序。历史25臂K1/K8控制见[消融结论](../ablation/conclusions.md)。 |
-| 16×16 Y16/Q32瓶颈 | P只在16×16瓶颈注入Y16和Q32；所测更高分辨率Q64/32×32 adapter未改善matched-C前沿。 | 限于已测训练和adapter，不能推出更细条件一般无效；历史25臂推理置零、训练移除和新A4等内容是不同问题。 |
-| 四分支 CFG | 所测单分支蒸馏学生在`s=1/1.5` Top-1分别低`3.17/7.83pp`。 | 当前学生未通过全谱替换门；训练目标和权重同时改变，不是对所有单分支方法的结论。 |
-| 22.29M→44.54M P容量 | 同配方扩容在`s=1.5`目标Top-1从约`76%`到`91.17%`；更高分辨率adapter未改善前沿。 | 支持该训练配方/强度点的扩容收益，不支持容量单调律或所有同参数共享结构失败。指定B3起点×容量四格见[消融结论](../ablation/conclusions.md)。 |
-| E/P专门化 vs Unified58M | 已测Unified58M与E+P：同`C=.50` Top-1 `55.63%/76.47%`；`s=1.5` `74.67%/91.17%`。 | 支持本任务/监督中非对称分工；Unified58M未获得E的1-NFE显式草稿监督，因此不能反驳所有共享网络。 |
-| S10B Decoder | 固定P8 latent下，S10B相对SD-VAE在`s=.85/1/1.5`目标Top-1 `+7.33/+12.17/+8.33pp`；49.49M→10.66M。 | decoder替换会同时改多层；质量/重建指标有取舍，模块计时不是RGB端到端速度；不可把效应单归因剪枝。详见[Decoder谱系](../method/SPECTRAL_DECODER.md)。 |
-| A0 Encoder与推理优化 | A0 TRT FP16六档通过质量非劣门；enc20为1 pass、4 reject、1 inconclusive。 | 仅接纳已过门的推理实现；enc20结论限于该剪枝候选，不外推所有encoder压缩。[部署结果](../system/optimization/3060_DEPLOYMENT_RESULT.md) · [蒸馏结果](../system/optimization/DISTILLATION_RESULTS.md) |
-| E RGB Moments/GSS/GAN | R6.1 RTX4090、seed42、Patch-SWD-off的E八臂析因；Top-1主效应GAN `+13.71pp`、Moments `+11.71pp`、GSS `−8.71pp`；Q变化`+.43964/+.31936/+.01718`。 | 单seed且SWD-off；Production E仍启用SWD。主效应不是等内容或跨seed通用收益。[R6.1八臂](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md) |
-| P S10-SWD-off | R6.0一臂在五个强度Top-1差约`+.17,+.67,+1.83,+.17,−1.50pp`，训练约快30%。 | 与现存SWD-on跨seed/trainer revision比较；是候选，不是已证等效或Production替换。[SWD消融](../performance/swd_ablation/README.md) |
-| 训练长度/LR/optimizer | R6.1 18臂、144个Test750 endpoints；P2500的`s=1` Top-1比P111高6pp但Q低`.04499`；P5000在Q/Top-1更差，E长训未一致提高Q。 | 单seed、EMA/强度依赖，不能建立单一停止规则或“越久越好”结论。[R6.1结果](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md) |
-| 3060 compile/TRT | `compile_ps`的E `λ=.75`与P `s=.72`各自完整750任务通过非劣门；A0 TRT FP16另有六档通过。 | 端点/硬件/加载成本不同，Full TRT未验收；不能将两点或decoder-only倍率外推全谱。[3060部署](../system/optimization/3060_DEPLOYMENT_RESULT.md) |
+2026-12-07的A1–A5与B/C队列状态已过期，当前状态只看[消融进度](../ablation/progress.md)。新训练对照需固定初始化/RNG、数据顺序、noise、teacher/cache、optimizer/WD、effective batch、updates、EMA、S10、task顺序与referee；多因素差值不能简单相加。分报Cross600与Same150，150源簇bootstrap不能代替训练seed方差；训练时长、显存、NFE与推理时延分列。Test750已参与开发选择，不称blind holdout。见[评价协议](EVALUATION_PROTOCOL.md)。
 
-2026-12-07历史审计页曾将下一阶段列作“新A1–A5全量队列已启动、B/C/三seed未运行”等快照计划。该队列状态已过期，不能作为当前执行状态；权威状态以[消融进度](../ablation/progress.md)及本工作区当前日期的受控报告为准。表中实验行的协议与限制保留，旧roadmap不再作现行指令。
+历史25臂chunk为C1=6臂、C2=5个新起点并复用C1 E+A3、C3=7个原型/结构干预、C4=7个CFG组合；25臂映射18个冻结权重任务与共享控制，精确定义见[历史manifest](data/3060_v35_ablation_full.json)。
 
-历史执行判据已收敛为持续有效的复现合同，而非旧A/B/C执行roadmap：新训练臂固定step-zero/init和RNG、数据索引/顺序、noise、teacher/cache身份、optimizer/WD、effective batch、updates、EMA、S10、task顺序和referee版本；改变多个因素不得把单臂差值相加。质量验收分报Cross600主指标及Same150恒等控制，按150 source cluster做配对bootstrap并说明它不代替训练seed方差；关键对照含wrong-target，至少两个训练seed或明确单seed，训练时长、显存、NFE与推理时延分开。Test750已用于开发选择，不能称blind holdout。详见[评价协议](EVALUATION_PROTOCOL.md)与[消融结论](../ablation/conclusions.md)。
+#### 补充边界与协议覆盖
 
-旧25臂任务的chunk数是该历史运行的manifest合同，不是新队列计划：C1=6臂（E full/no-Q32/no-C64与P强度锚点）、C2=5个新起点臂并复用C1 E+A3、C3=7个原型/结构推理干预臂、C4=7个CFG组合臂，合计25臂/18个独立冻结权重任务+共享控制的具体定义以[旧25臂manifest](data/3060_v35_ablation_full.json)为准。旧报告所述B/C/三seed待做是2026-12-07快照；当前状态只看[消融progress](../ablation/progress.md)。
+冻结25臂历史评测共25/25 arm、每臂同序750任务。14/25臂仍有PNG/meta；其余11臂只保留评分，原像素不能再核。C1/C2生成用eager/batch4，C3/C4续跑用compile/batch8；25个arm映射为18个独立冻结权重任务及共享控制，跨chunk比较必须披露执行合同不同。[冻结矩阵完整指标](../exp/data/3060_v35_ablation_full.json)
 
+P8/P9c等内容统计从22份同序Test750历史评分计算；每次对150源图簇配对重采样2000次，重新算曲线并在共同实测覆盖内插值，不是独立盲测或训练seed CI。等DINO-C=.50/.61/.70时，保留完整A3后换E草稿的Top-1变化为+9.26 [7.07,11.62]/+11.33 [8.73,13.88]/+16.86 [13.61,19.78] pp；完整起点相对raw分别+33.84 [30.93,36.86]/+35.62 [32.20,38.76]/+37.39 [33.53,40.87] pp。无E时完整A3边际变化约+20.53至+24.57 pp，说明A3效果依赖起点。P8/P9c在s=1的Top-1为69.67%，冻结部署25臂为68.50%；P1的raw色度-only不同于完整A3，均作为独立权重/管线记录，不视为复现误差。另一固定草稿/P条件比较中，A3在`s=.85/1`的Top-1增益为+3.33/+2.83pp，DINO-S为+.0089/+.0086；`tau0=0`时解析A3不改变起点。统计及原始值见[等内容JSON](data/p9_anchor_equal_content.json)、[复算脚本](../../src/research_assets/audit_p9_anchor.py)及[消融结论](../ablation/conclusions.md)。
 
+R6.1单seed42纯latent E四臂×2,800 updates共有2条EMA轨迹、56份Test750评测；仍缺第二训练seed及独立RGB-loss归因。另一有效batch固定256的microbatch单因素对照及其成本与传输测量限制，见[R6.1完整结果](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md)。
+
+历史R6积分器比较覆盖六档中的4步，s=1.25另测5步、3步未测；四步实测每图20次P条件等价评估，六步28次（均不含E的1次调用），发布仍为六步。详见[R6 latent结果](../system/optimization/3060_R6_LATENT_RESULTS.md)。该记录是历史覆盖，不代表当前运行状态。
+
+#### 起点析因与R6工程口径交叉核对
+
+P1固定44M P、noise和schedule时，正确E+A3起点相对source为+58.50 pp [54.83,62.00] at s=1；s=.85为+53.00 [48.67,57.33] pp。P1错P/错草稿2×2对照和作用条件见前面组件主表及[P1规格](../system/final/04_EVIDENCE_AND_TUNING.md)；按另一因素固定分别解读，不相加简单效应。这些属于固定起点机制实验，不是matched-content质量优势。[P1与P9结论](../system/final/04_EVIDENCE_AND_TUNING.md)
+
+R3 B3容量×起点为8臂×750，固定E+A3时22.29M→44.54M扩容在s=.85/s=1的Top-1只增1.17/2.67 pp；起点作用则为+53.00/+58.50 pp（各自源簇CI见[历史B3测量](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/b3_measurements.md)及[效应表](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/b3_effects_existing.json)）。s=.85四项容量×起点交互区间跨零；不推导容量单调或共享主干普遍失败。
+
+3060历史旧25臂infra用RawWriter `.pt`批次（约563 MB/臂、189文件），后来路径转为直接PNG及pixel SHA meta；旧25臂独立版本的micro/计时不可外推到当前177臂。历史referee 128-task切片micro16耗210.112秒、micro32耗89.1秒（约2.36×，限定在该切片）；新infra三个P臂的750张生成时间481.4/393.1/665.2秒，首个新PNG完整P臂420秒含首次compile，第二个稳态318.3秒。此处改动对生成端不声称变快，确定收益是评测micro增大及评测后不长期保留PNG。实现/合同指针原在已删除章节，可查源提交`630a3ff8`和`src/eval/ablation_v35_contrib.py`、`src/utils/raw_io.py`；旧矩阵的精确配置差异只限25臂历史。
 ## 指标与工作点核对
 
 - 固定 44M P 在 s=1.00 换完整起点得到 +58.50 pp，等 DINO-C=.61 得 +35.62 pp [32.20, 38.76]。部署消融 25/25 臂已核对同序 Test750，覆盖起点、原型、瓶颈条件和引导。 [消融汇总](../ablation/conclusions.md)

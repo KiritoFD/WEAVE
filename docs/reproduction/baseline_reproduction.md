@@ -4,6 +4,20 @@
 
 The clean 15-epoch reproduction passes. Epoch 6 is the selected checkpoint because it has the highest DINO-S while retaining the paper baseline's content quality. No mixed score is used.
 
+## Root-layout equivalence
+
+The legacy `src/` module tree was promoted to root modules only after both fixed-checkpoint and full-board comparisons. On CPU/FP32, epoch-6 fixed-checkpoint LL/LH/HL tensors matched exactly (maximum and mean absolute difference 0.0 for all three heads). The checkpoint SHA-256 is `67ca62f377f1606f2369904ebd9535f250d5b98caf254cb50ec834a788aec621`.
+
+On the complete 750-image board, root-layout image differences were within the repeat envelope of the unchanged legacy evaluator:
+
+| Comparison | Mean absolute 8-bit channel difference | Changed channel fraction | Maximum difference |
+|---|---:|---:|---:|
+| Original legacy run vs. promoted root | 0.05731 | 0.05658 | 21 |
+| Original legacy run vs. legacy repeat | 0.05737 | 0.05662 | 19 |
+| Promoted root vs. legacy repeat | 0.05743 | 0.05667 | 20 |
+
+Aggregate scores likewise stayed stable: original/promoted/legacy-repeat CLIP-S were `0.7073850/0.7074457/0.7074157`; LPIPS were `0.2507627/0.2507637/0.2507570`. Exact PNG hashes are not an appropriate cross-process criterion for this GPU VAE path; compare root drift against the repeated legacy execution envelope. The frozen equivalence audit reports **42 passed, 1 existing warning**. The original audit is recoverable at repository HEAD `630a3ff8`; the legacy tree was removed from the active import surface after this pass.
+
 | Run | Epoch | DINO-S (higher) | CLIP-S (higher) | LPIPS (lower) | DINO-C (higher) |
 |---|---:|---:|---:|---:|---:|
 | Paper row | 10 | 0.4859 | 0.7075 | 0.2583 | 0.8287 |

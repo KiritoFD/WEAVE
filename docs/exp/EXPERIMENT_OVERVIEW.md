@@ -13,11 +13,11 @@
 | V27–V35：闭集双核定型 | E 负责高内容编辑，强重绘走 E→A3→44.54M P C2→S10B；统一 Test750 的质量—强度工作点可复核 | **V35 Final 为当前生产基线** | [整体报告](../system/OVERALL_REPORT.md) · [系统定型](../system/final/README.md) · [V35 配方](../training/V35_PRODUCTION.md) |
 | R4/R5/R6：训练和推理候选 | 多项局部工作点改变 Top-1、内容或 LPIPS 的折衷；单 seed/跨 trainer 对照不等于独立种子因果。R6.3 early-stop 仍是计划 | 保留候选和负结果，不替代 V35；具体阶段完整度按各报告 | [R4.1 完整结果](../performance/protocol_comparison/r4_recipe_tuning_20261130/R4_RECIPE_TUNING_20261130.md) · [R5中期结果](../performance/protocol_comparison/r5_scratch_search_20261201/R5_INTERIM_ANALYSIS.md) · [R6.1归档](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md) · [配方状态](../training/V35_PRODUCTION.md) |
 | V36/V37 与 Artist-Holdout | V36 P+A3 仍是开放域 One-shot 基线；V37 指定 Reference E 续训未达到替换门槛。fresh Artist-Holdout 是独立新合同，结果不能回填为旧合同重现 | V36 保留；V37指定路线判负；fresh holdout 已完成但不证明实例笔触全面胜出 | [One-shot 总览](../one-shot/README.md) · [V37结果](../one-shot/V37_RESULTS.md) · [R3/F1证据](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/f1_final_report.json) |
-| R5-WikiArt / P2A-256 新域适配 | 新域 E/P 运行从 V35 主线配方派生，采用新缓存与 P 自蒸馏 teacher；不是原 V35 checkpoint 续训 | 训练与每域9臂 Test750 评分已完成；summary 和指标已本地核对。13,500张图片及features/checkpoint完整包仍未回收；P2A类别不平衡且y16评测路径偏离正式主线，须单列协议解释 | [新域配方](../training/ADAPTATION_R5_P2A.md) · [4090结果摘要](../ablation/ADAPT4090_RESULTS_20261209.md) |
+| R5-WikiArt / P2A-256 新域适配 | 新域 E/P 运行从 V35 主线配方派生，采用新缓存与 P 自蒸馏 teacher；不是原 V35 checkpoint 续训 | 训练与每域9臂 Test750 评分已完成；summary 和指标已本地核对。4090端已生成13,500张图像，完整图片/features/checkpoint交付包仍未本地逐文件验收；P2A类别不平衡且y16评测路径偏离正式主线，须单列协议解释 | [新域配方](../training/ADAPTATION_R5_P2A.md) · [4090结果摘要](../ablation/ADAPT4090_RESULTS_20261209.md) |
 
 ## 运行和回收状态边界
 
-历史4090快照只读观察到检索pane仍在运行；任何后续操作须重查实时process/tmux。R5/P2A、ShanShui、V35生产权重和备份冻结。旧A/B/C计划的时间戳不是实时状态。新域Test750结果已有两域各9臂摘要，但完整13,500图像/features/checkpoint包尚未在本地逐文件验收，外部baseline亦无同合同结果。
+历史4090快照只读观察到检索pane仍在运行；任何后续操作须重查实时process/tmux。R5/P2A、ShanShui、V35生产权重和备份冻结。旧A/B/C计划的时间戳不是实时状态。新域Test750结果已有两域各9臂摘要，4090端生成的13,500张图像及features/checkpoint交付包尚未在本地逐文件验收，外部baseline亦无同合同结果。
 
 ## 当前配方身份
 
@@ -51,7 +51,7 @@
 |---|---:|---:|---:|---|
 | E λ=.50 | .8141 | .4210 | 31.67% | 内容保持强，风格变化较弱 |
 | E λ=.75 | .7204 | .4671 | 45.33% | 中间编辑强度 |
-| E λ=1.00 | .5502 | .5597 | 69.67% | E-only 目标编辑 |
+| E λ=1.00 | .5675 | .5077 | 66.83% | E-only 原生编辑 |
 | E→A3→P s=1.50 | .3435 | .5919 | 91.17% | 目标风格识别强，内容代价明显 |
 
 读数均为 `Test750 = Cross600 + Same150` 协议中的 Cross600 工作点；高风格 Top-1 不能单独说明内容/感知质量更好。详细全指标和Same150见[整体报告](../system/OVERALL_REPORT.md)，配方身份见[配方索引](BEST_RECIPES.md)和[系统训练合同](../system/final/README.md)。
@@ -78,14 +78,14 @@
 
 | 来源/专题 | 已恢复范围 | 未恢复/限制 |
 |---|---|---|
-| V0–V11早期路线 | 10个专题族、205个带来源评测摘要点；失败、未执行路线保留；V15–V18另有评测JSON | W01–W34是专题标签、不是unique run；大部分V4–V11原始报告/config/checkpoint/逐任务表缺失，数值标secondary summary |
+| V0–V11早期路线 | 10个专题族、205个带来源评测摘要点；失败、未执行路线保留；V15–V18另有评测JSON | W01–W34是专题标签、不是unique run；五份本地early archaeology文档是二手摘要而非原始run包。新增恢复的W02 scratch-5epoch指标、W01协议更正、W03 A4终止状态与W34报告级成本均链接为secondary evidence；大部分V4–V11原始报告/config/checkpoint/逐任务表缺失 |
 | 表示、E/P与双核 | V21/V32 probe、V28/V32 E lineage、V34容量、V35 P1/P3/P4/P7/P9和Decoder P9b fixed-latent控制 | 部分V35唯一report是冻结/ignored run路径；PoolC P3 seed混杂；少数terminal checkpoints及完整asset graph未恢复 |
 | R4/R5/R6训练动力学 | R4 queue reused/failed/planned分开；旧R5 scratch seed42；R6.1 18臂单seed和密集轨迹；R6.3计划 | optimizer/RNG原始resume不全；EMA不是seed；早停不是已验证策略 |
 | One-shot与Artist-Holdout | V36/V37和fresh R3 F1：15臂、750任务、150源、38 artists | V10.1/10.2、V12/13部分仅二手总结；V36 E权重未找到；Movement类别不等同实例参考风格 |
-| ShanShui、R5-WikiArt/P2A | P0 V1/V3 aggregate、V35 preview、domain recipes；四个新域core训练run、一个失败P2A E请求、18个域内评估臂已分开记录 | ShanShui冻结路径未再读；有些config不在HEAD。P2A原图256px、训练/评测输入512px、类别不平衡且Y16 evaluator变体；完整新域图片/features/checkpoint包未本地验收 |
+| ShanShui、R5-WikiArt/P2A | P0 V1/V3 aggregate、V35 preview、domain recipes；四个新域core训练run、一个失败P2A E请求、18个域内评估臂已分开记录；4090端已生成13,500张图像 | ShanShui冻结路径未再读；有些config不在HEAD。P2A原图256px、训练/评测输入512px、类别不平衡且Y16 evaluator变体；完整图片/features/checkpoint交付包未本地逐文件验收 |
 | 评价、效率与baseline | canonical Test750、CI单位、3060 final_v2的两个质量门控warm点、历史baseline边界 | 3060/4090不同运行合同和One-shot/Holdout/3style ShanShui/V9任务不可混排；新域基线缺同合同实现 |
 
-canonical coverage记录6,541个JSON inventory文件，其中5,420个含被提取的状态/指标字段、1,121个没有选中字段；零source path不匹配、零重复source+pointer。这是文件与字段覆盖，**不是唯一实验run覆盖率**；未选中字段不能推出JSON不可解析或无研究价值。来源等级和ID分别见[规范化实验索引](data/research_experiments.json)、[训练run表](data/research_run_index.csv)、[评估点表](data/research_eval_index.csv)、[证据链接表](data/research_evidence.csv)、[source coverage](data/research_source_coverage.csv)。
+canonical coverage记录6,541个JSON inventory文件，其中5,420个含被提取的状态/指标字段、1,121个没有选中字段；零source path不匹配、零重复source+pointer。来源指针原189个未验证项中，13条受控本地记录对应34个pointer/表达式：8条记录的全部表达式解析成功并在规范化索引中单独重标，另5条含7个未解析表达式，其余181条来源引用仍未验证。这是文件与字段覆盖，**不是唯一实验run覆盖率**；未选中字段不能推出JSON不可解析或无研究价值。规范化候选索引含70个实验族、213条run refs、69条checkpoint refs、367个eval workpoints及423条evidence refs；均为引用/实体候选数，不代表唯一训练run数。来源等级和ID分别见[规范化实验索引](data/research_experiments.json)、[run引用表](data/research_run_index.csv)、[评估点表](data/research_eval_index.csv)、[证据链接表](data/research_evidence.csv)、[source coverage](data/research_source_coverage.csv)。
 
 当前研究coverage针对可访问证据的主要问题和run家族，不声称逐checkpoint/逐task完全恢复。missing raw files、ignored-only、冻结asset和二手摘要明确留在coverage/gap表。
 
@@ -103,5 +103,5 @@ canonical coverage记录6,541个JSON inventory文件，其中5,420个含被提�
 
 ## 规范化数据与任务入口
 
-- [规范化实验family索引](data/research_experiments.json)及[独立训练run表](data/research_run_index.csv)、[评估工作点表](data/research_eval_index.csv)、[证据来源表](data/research_evidence.csv)、[来源coverage](data/research_source_coverage.csv)区分研究问题、唯一训练run、checkpoint/EMA和多强度评估。表中候选/summary/pointer仍需据identity level解读，不把指标行当训练次数。
+- [规范化实验family索引](data/research_experiments.json)及[run引用表](data/research_run_index.csv)、[评估工作点表](data/research_eval_index.csv)、[证据来源表](data/research_evidence.csv)、[来源coverage](data/research_source_coverage.csv)区分研究问题、run引用、checkpoint/EMA和多强度评估。run引用不是唯一训练run；表中候选/summary/pointer仍需据identity level解读，不把指标行当训练次数。
 - [canonical source inventory](data/source_inventory.csv)按HEAD状态、文件路径和来源类型列证据coverage；[旧代表索引](data/experiment_index.json)只有20条例子，保留给旧链接，不再作为完整research inventory。
