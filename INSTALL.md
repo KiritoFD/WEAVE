@@ -26,7 +26,7 @@ python train.py --config configs/training/ablation/small_batch_e_4090.json --che
 
 `--check`校验typed JSON、训练配方和资产合同，成功不等于训练或GPU质量验收；该例是本轮E小batch合同，应在完整资产可用的独立release中执行。正式执行去掉 `--check`，每卡串行并保存完整运行manifest、online/EMA与恢复状态；具体预算、配对随机数与三seed边界见[消融训练合同](docs/ablation/training_contract.md)。
 
-推理和完整Test750按[评测合同](docs/reproduction/EVALUATION.md)执行，S10解码的缩放与PQC恰好各应用一次。已测硬件/精度/batch、生产采用与研究候选见[工程首页](docs/engineering/README.md)及[部署合同](docs/engineering/DEPLOYMENT.md)。
+推理和完整Test750按[评测合同](docs/reproduction/EVALUATION.md)执行，S10解码的缩放与PQC恰好各应用一次。已测硬件/精度/batch、生产采用与研究候选见[工程首页](docs/engineering/README.md)及[3060部署结果](docs/system/optimization/3060_DEPLOYMENT_RESULT.md)。
 
 ## 当前维护位置
 
