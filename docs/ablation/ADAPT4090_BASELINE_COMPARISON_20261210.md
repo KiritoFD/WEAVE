@@ -2,6 +2,8 @@
 
 更新时间：2026-12-10。核心比较使用每个新数据集自己的固定 750 tasks、Cross600/Same150 划分、30 张/目标类测试参考、逐源排除与同一冻结 CSD/DINOv2-small/CLIP/LPIPS 裁判。表中 CSD Top-1 是五个测试参考中心相似度的 argmax 命中率；它没有最低分数或 margin 门槛，不能单独解释为肉眼风格迁移成功。Target margin 是目标中心相似度减去最强错误目标中心的相似度。
 
+**论文首页 Pareto 风格图：**[交互 HTML](figures/adapt_p2a_r5_pareto_20261210.html) · [SVG](figures/adapt_p2a_r5_pareto_20261210.svg) · [PNG](figures/adapt_p2a_r5_pareto_20261210.png) · [复现脚本](plot_new_dataset_pareto.py)。两行对应 P2A / R5，左右分别为 DINO-C–DINO-S 与 DINO-C–CSD argmax；仅画实测点，不跨强度插值。
+
 ## P2A：十个完整历史 baseline + 新 P 强度扫描
 
 P2A 历史方法图像与本次任务表逐项一对一映射成功：Identity、AdaIN、WCT、SaMST、SaMAM、SD-Turbo、StyleID、StyTr2、AesPA、已发表 WEAVE 各 750 张；CUT 588 张、Seedream 721 张，未纳入完整方法榜。历史 JPEG 原生 256×256；评分前用双线性缩放到 512×512，与当前评分器输入尺寸一致。这些结果不等于原生 512 模型运行，需把分辨率转换列为协议差异。
