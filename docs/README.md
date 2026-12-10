@@ -12,6 +12,7 @@
 | 方法、损失与理论边界 | [method/](method/README.md) · [theory/](theory/README.md) |
 | 系统结果与唯一训练配方 | [system/](system/README.md) · [training/V35 Production](training/V35_PRODUCTION.md) |
 | 实验记录总括、阶段状态与索引 | [总括索引](exp/EXPERIMENT_OVERVIEW.md) · [完整问题台账](exp/EXPERIMENT_LEDGER.md) · [逐实验负结果](exp/negative-results/NEGATIVE_RESULTS.md) |
+| 4090 磁盘占用与清理决策 | [WEAVE 存储决策表](exp/WEAVE_4090_STORAGE_DECISION_20261211.md) |
 | 训练恢复与新域证据 | [training/](training/README.md) · [4090新域结果](ablation/ADAPT4090_RESULTS_20261209.md) |
 | A/B/C 消融计划与结果 | [ablation/](ablation/plan.md) · [进度快照](ablation/progress.md) · [结论](ablation/conclusions.md) |
 | 性能台账与 Pareto | [performance/](performance/README.md) |
