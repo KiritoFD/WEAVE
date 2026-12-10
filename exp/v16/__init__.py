@@ -6,6 +6,9 @@ import json
 import os
 import unicodedata
 import torch
+from src.utils.raw_batch import install_legacy_torch_load_adapter
+
+install_legacy_torch_load_adapter()
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'runs/v16'

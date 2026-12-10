@@ -198,12 +198,12 @@ def prepare_output_contract(output: Path, contract: dict) -> tuple[Path, dict]:
 def generate_arm(pipe, arm: dict, tasks: list[dict], epsilon: torch.Tensor,
                  source_cache: dict[str, dict[str, torch.Tensor]], png_root: Path,
                  route_indices: dict[int, dict[str, int]], k_banks: dict[int, dict], *,
-                 batch_size: int, metadata: dict) -> Path:
+                 batch_size: int, metadata: dict, resume_generated: bool = False) -> Path:
     destination = png_root / arm["name"]
     writer = AblationPNGWriter(arm["name"], png_root, tasks,
                                kind=f"ablation_{arm['family']}",
                                contract_sha256=arm["contract_sha256"], metadata=metadata,
-                               resume_unmanifested=True)
+                               resume_unmanifested=True, resume_generated=resume_generated)
     if writer.complete:
         return destination
 
@@ -364,6 +364,7 @@ def main() -> None:
             source = pipe.prepare_source(rgb, need_y16=True)
             for i, path in enumerate(paths):
                 cache[path] = {key: value[i].cpu() for key, value in source.items()}
+                cache[path]["rgb01"] = rgb[i].cpu()
 
     image_root = output / "png"
     meta = {"run_manifest_sha256": sha256_file(manifest), "bundle_manifest_sha256": bundle_identity["manifest_sha256"],

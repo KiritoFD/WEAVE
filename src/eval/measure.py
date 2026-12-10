@@ -9,6 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 import json
 import hashlib
+import os
 import sys
 import time
 
@@ -24,6 +25,18 @@ if not hasattr(np, "_core") and hasattr(np, "core"):
 
 REPO = Path(__file__).resolve().parents[2]
 STYLES = ["Early_Renaissance", "Impressionism", "Minimalism", "Rococo", "Ukiyo_e"]
+
+
+def _image_groups(batches: list[dict], limit: int):
+    remaining = limit
+    for batch in batches:
+        if remaining == 0:
+            break
+        ids = batch["ids"]
+        keep = len(ids) if limit == 0 else min(len(ids), remaining)
+        if keep:
+            yield batch, keep
+            remaining -= keep
 
 
 def _unused_feature_models(device: str):
@@ -50,13 +63,18 @@ def _measure_with_context(
     from PIL import Image
     from .metrics import enrich_rows, summarize_rows
     from src.utils.raw_io import load_raw_batch, load_raw_file, save_png_batch_fast
+    from src.utils.png_storage import png_filename
+    from src.utils.raw_io import raw_output_identity
+    from src.utils.runtime import save_json
 
     raw_dir, out = Path(raw_dir), Path(out)
     out.mkdir(parents=True, exist_ok=True)
     if write_png:
         (out / "images").mkdir(exist_ok=True)
 
-    meta = json.loads((raw_dir / "meta.json").read_text(encoding="utf-8"))
+    meta_path = raw_dir / "meta.json"
+    _, source_output_sha256 = raw_output_identity(raw_dir)
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
     rows, feats = [], {"dino": [], "csd": [], "clip": []}
     t0 = time.time()
     png_root = meta.get("png_dir")
@@ -64,16 +82,34 @@ def _measure_with_context(
         png_root = Path(png_root)
         if not png_root.is_absolute():
             png_root = raw_dir / png_root
+        manifest_ids = [task_id for entry in meta["batches"] for task_id in entry["ids"]]
+        if len(set(manifest_ids)) != len(manifest_ids):
+            raise ValueError(f"PNG manifest has duplicate task IDs: {raw_dir / 'meta.json'}")
+        if meta["n_tasks"] != len(manifest_ids):
+            raise ValueError(f"PNG manifest task count mismatch: {raw_dir / 'meta.json'}")
+        expected_ids = [task["task_id"] for task in json.loads(
+            (REPO / "eval_protocol/tasks_750.json").read_text(encoding="utf-8"))["tasks"]]
+        if manifest_ids != expected_ids:
+            raise ValueError(f"PNG task order differs from frozen task protocol: {raw_dir / 'meta.json'}")
+    else:
+        manifest_ids = [task_id for entry in meta["batches"] for task_id in entry["ids"]]
+        if len(set(manifest_ids)) != len(manifest_ids) or meta["n_tasks"] != len(manifest_ids):
+            raise ValueError(f"raw manifest task IDs/count invalid: {meta_path}")
 
-    for entry in meta["batches"]:
-        if limit and len(rows) >= limit:
-            break
+    for entry, batch_limit in _image_groups(meta["batches"], limit):
         if png_root is None:
             payload = load_raw_file(raw_dir / entry["file"])
             batch_ids = payload["ids"]
+            if entry.get("ids", batch_ids) != batch_ids:
+                raise ValueError(f"raw batch IDs differ from manifest: {entry['file']}")
             if "rgb_u8" not in payload:
                 raise ValueError("raw batch has no rgb_u8; re-run inference with decoding enabled")
             u8 = payload["rgb_u8"]
+            keep = batch_limit
+            batch_ids = batch_ids[:keep]
+            u8 = u8[:keep]
+            if not keep:
+                break
             imgs = [Image.fromarray(a) for a in u8.permute(0, 2, 3, 1).numpy()]
         else:
             batch_ids = entry["ids"]
@@ -81,8 +117,13 @@ def _measure_with_context(
             expected_hashes = entry.get("pixel_sha256", [])
             if len(expected_hashes) != len(batch_ids):
                 raise ValueError(f"PNG integrity manifest missing in {raw_dir / 'meta.json'}")
+            keep = batch_limit
+            batch_ids = batch_ids[:keep]
+            expected_hashes = expected_hashes[:keep]
+            if not keep:
+                break
             for task_id, expected in zip(batch_ids, expected_hashes):
-                path = png_root / f"{task_id.replace('/', '__')}.png"
+                path = png_root / png_filename(task_id)
                 with Image.open(path) as image:
                     array = np.asarray(image.convert("RGB"), dtype=np.uint8).copy()
                 actual = hashlib.sha256(array.tobytes()).hexdigest()
@@ -91,6 +132,8 @@ def _measure_with_context(
                 arrays.append(array)
             u8 = torch.from_numpy(np.stack(arrays)).permute(0, 3, 1, 2).contiguous()
             imgs = [Image.fromarray(array) for array in arrays]
+        if limit and len(rows) >= limit:
+            break
         group = [by_id[i] for i in batch_ids]
         if write_png:
             save_png_batch_fast(u8, [t["task_id"] for t in group], out / "images")
@@ -134,14 +177,20 @@ def _measure_with_context(
     rows = enrich_rows(rows, styles=STYLES)
     full = len(rows) == 750 and not limit
     summary = summarize_rows(rows, styles=STYLES, require_full=full)
-    (out / "eval.json").write_text(json.dumps({
+    save_json(out / "eval.json", {
         "n_total": len(rows), "n_cross": sum(r["is_cross"] for r in rows),
         "n_same": sum(not r["is_cross"] for r in rows), "rows": rows,
-        "summary": summary}, ensure_ascii=False), encoding="utf-8")
+        "summary": summary,
+        "task_ids": [row["task_id"] for row in rows],
+        "source_output_sha256": source_output_sha256,
+        "limit": limit,
+    })
     if save_features:
+        temporary = out / f"features.pt.tmp-{os.getpid()}"
         torch.save({"task_ids": [r["task_id"] for r in rows],
                     "dino": torch.cat(feats["dino"]), "csd": torch.cat(feats["csd"]),
-                    "clip": torch.cat(feats["clip"])}, out / "features.pt")
+                    "clip": torch.cat(feats["clip"])}, temporary)
+        os.replace(temporary, out / "features.pt")
     return rows
 
 

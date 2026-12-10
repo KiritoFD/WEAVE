@@ -129,11 +129,12 @@ def test_interrupted_png_arm_resumes_task_prefix_only_with_matching_arm_contract
     (arm / "meta.json").unlink()
     # Recover an orphan prefix only when its arm contract matches.
     writer = AblationPNGWriter("arm", png_root, tasks, kind="ablation_A1",
-                               contract_sha256="contract", metadata={}, resume_unmanifested=True)
+                               contract_sha256="contract", metadata={}, resume_unmanifested=True,
+                               resume_generated=True)
     assert writer.n == 0 and writer.incomplete_without_meta
     writer.append(["task_0"], torch.full((1, 3, 8, 8), .25))
     resumed = AblationPNGWriter("arm", png_root, tasks, kind="ablation_A1",
-                                contract_sha256="contract", metadata={})
+                                contract_sha256="contract", metadata={}, resume_generated=True)
     assert resumed.n == 1 and not resumed.incomplete_without_meta
     resumed.append(["task_1", "task_2"], torch.full((2, 3, 8, 8), .5))
     assert resumed.n == 3 and not resumed.incomplete_without_meta

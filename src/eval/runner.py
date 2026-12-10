@@ -1,19 +1,37 @@
 """Process-isolated referee runner and standardized arm summary builder."""
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 import numpy as np
 
 from src.utils.protocol import STYLES
+from src.utils.raw_io import raw_output_identity
 from src.utils.runtime import auto_referee_batch, read_json, run_isolated_python, save_json, utc
 
 
-def summarize_measured_arm(arm_name: str, meas_dir: Path | str) -> dict:
+def _cached_eval_matches(path: Path, task_ids: list[str], output_sha256: str) -> bool:
+    if not path.is_file():
+        return False
+    saved = read_json(path)
+    if saved.get("task_ids") != task_ids or saved.get("source_output_sha256") != output_sha256:
+        return False
+    rows = saved["rows"]
+    if len(rows) != len(task_ids) or [row["task_id"] for row in rows] != task_ids:
+        return False
+    return saved["n_total"] == len(task_ids) and saved["n_cross"] + saved["n_same"] == len(task_ids)
+
+
+def summarize_measured_arm(arm_name: str, meas_dir: Path | str, *, expected_total: int = 750) -> dict:
     meas_p = Path(meas_dir)
     d = read_json(meas_p / "eval.json")
     rows = d["rows"]
-    if d["n_total"] != 750 or d["n_cross"] != 600 or d["n_same"] != 150:
+    if d["n_total"] != expected_total or d["n_cross"] + d["n_same"] != expected_total:
         raise ValueError(f"unexpected eval counts in {meas_p}: {d['n_total']}/{d['n_cross']}/{d['n_same']}")
+    if len(rows) != expected_total or d.get("task_ids") != [row["task_id"] for row in rows]:
+        raise ValueError(f"evaluation task ID manifest mismatch in {meas_p}")
+    if expected_total == 750 and (d["n_cross"], d["n_same"]) != (600, 150):
+        raise ValueError(f"expected Test750=Cross600+Same150 in {meas_p}")
 
     def _stats(rs):
         pred_cls = [int(np.argmax(r["csd_scores_5"])) for r in rs]
@@ -38,8 +56,8 @@ def summarize_measured_arm(arm_name: str, meas_dir: Path | str) -> dict:
     return {
         "arm": arm_name,
         "utc": utc(),
-        "cross600": _stats(cross_rows),
-        "same150": _stats(same_rows),
+        ("cross600" if expected_total == 750 else "cross"): _stats(cross_rows),
+        ("same150" if expected_total == 750 else "same"): _stats(same_rows),
         "per_target_cross120": {
             st: _stats([r for r in cross_rows if r["tgt_style_id"] == sid])
             for sid, st in enumerate(STYLES)
@@ -63,7 +81,14 @@ def run_measure_batch_subprocess(
         raw_p, meas_p = Path(raw_dir), Path(meas_dir)
         name = arm_name or raw_p.name
         normalized.append((raw_p, meas_p, name))
-        if force or not (meas_p / "eval.json").exists():
+        task_ids, output_sha = raw_output_identity(raw_p)
+        if len(task_ids) == 750:
+            from src.utils.runtime import REPO
+
+            expected = [task["task_id"] for task in read_json(REPO / "eval_protocol/tasks_750.json")["tasks"]]
+            if task_ids != expected:
+                raise ValueError(f"raw output differs from frozen Test750 ordering: {raw_p}")
+        if force or not _cached_eval_matches(meas_p / "eval.json", task_ids, output_sha):
             pending_pairs.append(f"{raw_p}::{meas_p}")
 
     if pending_pairs:
@@ -75,7 +100,10 @@ def run_measure_batch_subprocess(
             raise RuntimeError(f"src.eval.measure --pairs failed (rc={rc})")
 
     out: dict[str, dict] = {}
-    for _, meas_p, name in normalized:
+    for raw_p, meas_p, name in normalized:
+        task_ids, output_sha = raw_output_identity(raw_p)
+        if not _cached_eval_matches(meas_p / "eval.json", task_ids, output_sha):
+            raise ValueError(f"scorer output does not match current raw manifest: {meas_p / 'eval.json'}")
         summary = summarize_measured_arm(name, meas_p)
         save_json(meas_p / "summary_arm.json", summary)
         out[name] = summary
