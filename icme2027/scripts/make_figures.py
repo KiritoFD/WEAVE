@@ -228,27 +228,27 @@ def plot_fig1_all750_pareto() -> None:
                        marker="*" if is_sg else "D" if (is_seed or is_qwen) else "s",
                        facecolors=col if p["name"] in ("CUT", "SD-Turbo") else "white",
                        edgecolors=col, linewidths=1.1, zorder=5)
-            lbl = "AesPA-Net" if p["name"] == "AesPA" else p["name"]
+            lbl = "AesPA-Net" if p["name"] == "AesPA" else ("SaMam" if p["name"] == "SaMAM" else p["name"])
             if p["n"] != 750:
                 lbl += "†"
             if lbl == "Qwen-Image-2.1-Turbo":
                 lbl = "Qwen-Img-2.1T"
             off = (5, 6)
             if panel == 0:
-                off = {"CUT": (-6, -16), "Hist2Style": (-5, -26), "SaMAM": (-7, 8),
+                off = {"CUT": (-6, -16), "Hist2Style": (-5, -26), "SaMam": (-7, 8),
                        "AesPA-Net": (5, -13), "StyTr2": (-8, 7), "StyleGallery": (6, 10),
                        "Seedream 4.5†": (-6, -13), "Qwen-Img-2.1T": (-6, -12),
                        "StyleID": (5, -12)}.get(lbl, off)
             elif panel == 1:
-                off = {"CUT": (-6, -16), "Hist2Style": (-6, 10), "SaMAM": (-8, 6),
+                off = {"CUT": (-6, -16), "Hist2Style": (-6, 10), "SaMam": (-8, 6),
                        "SD-Turbo": (-12, -20), "StyleGallery": (-5, -20),
                        "Seedream 4.5†": (-14, -12), "Qwen-Img-2.1T": (7, 9),
                        "StyleID": (5, -12), "StyTr2": (-5, 7)}.get(lbl, off)
             else:
-                off = {"StyleGallery": (-10, -13), "Qwen-Img-2.1T": (8, 8),
-                       "Seedream 4.5†": (5, -8), "StyleShot†": (5, -8), "StyTr2": (5, 5),
-                       "StyleID": (5, -7), "AesPA-Net": (5, 5), "Hist2Style": (-5, 5),
-                       "CUT": (6, -3), "SaMAM": (0, -11)}.get(lbl, (5, 4))
+                off = {"StyleGallery": (7, -3), "Qwen-Img-2.1T": (8, -6),
+                       "Seedream 4.5†": (5, -8), "StyleShot†": (6, -11), "StyTr2": (5, 5),
+                       "StyleID": (5, -8), "AesPA-Net": (5, 5), "Hist2Style": (-5, 5),
+                       "CUT": (6, -3), "SaMam": (5, 4)}.get(lbl, (5, 4))
             ha = "center" if (panel == 2 and off[0] == 0) else ("right" if off[0] < 0 else "left")
             ax.annotate(lbl, (p[xkey], p[ykey]), xytext=off, textcoords="offset points",
                         ha=ha, fontsize=7.7, color=col, fontweight="bold" if is_sg else "normal")
@@ -291,16 +291,16 @@ def plot_fig1_all750_pareto() -> None:
                         xytext=(4, 4), textcoords="offset points", ha="left", fontsize=7.0, color=CRIMSON)
             sg = next(p for p in avail if p["name"] == "StyleGallery")
             p_ips = 1000.0 / 160.87
-            ax.annotate("", xy=(p_ips, 0.618), xytext=(sg["ips"], 0.618),
+            ax.annotate("", xy=(p_ips, 0.654), xytext=(sg["ips"], 0.654),
                         arrowprops={"arrowstyle": "<->", "color": FINAL_DARK, "lw": 1.25}, zorder=6)
-            ax.text(np.sqrt(sg["ips"] * p_ips), 0.625, "189×–497× Faster\n#1 BSS: 0.6396 vs. 0.5944",
+            ax.text(np.sqrt(sg["ips"] * p_ips), 0.663, "189×–497× Faster\n#1 BSS: 0.6396 vs. 0.5944",
                     ha="center", va="bottom", fontsize=7.0, fontweight="bold", color=FINAL_DARK,
                     bbox=dict(boxstyle="round,pad=0.18", fc="#ecfdf5", ec="#a7f3d0", lw=0.7), zorder=7)
             ax.set_xscale("log")
             all_x = [p[xkey] for p in avail] + [p[xkey] for p in disp_ours]
             all_y = [p[ykey] for p in avail] + [p[ykey] for p in disp_ours] + [0.0804]
             ax.set_xlim(*_auto_bounds(all_x, log=True, pad_lo=0.07, pad_hi=0.10))
-            ax.set_ylim(*_auto_bounds(all_y, log=False, pad_lo=0.08, pad_hi=0.18))
+            ax.set_ylim(*_auto_bounds(all_y, log=False, pad_lo=0.08, pad_hi=0.25))
         else:
             all_x = [p[xkey] for p in avail] + [p[xkey] for p in ours_raw]
             all_y = [p[ykey] for p in avail] + [p[ykey] for p in ours_raw] + ([0.4116] if panel == 0 else [20.0])

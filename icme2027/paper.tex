@@ -38,7 +38,7 @@
 \nolinenumbers
 
 \begin{abstract}
-High-quality artistic style transfer typically requires seconds of iterative diffusion inference, whereas fast feed-forward models struggle to span both geometry-preserving edits and intensive painterly redrawing. We present \textbf{\method} (\textbf{H}ybrid \textbf{E}fficiency--Performance \textbf{L}atent \textbf{I}nference with \textbf{O}rthogonalized \textbf{S}tatistics), an asymmetric hybrid-core flow architecture that specializes a single-step Efficiency Core (\methodecore{}) for contour-faithful editing and a multi-step Performance Core (\methodpcore{}) for deep artistic redrawing, without test-time reference images. Beyond standalone execution, \methodecore{} initializes \methodpcore{} through zero-parameter analytic calibration ($\text{A}_3$), breaking trajectory source-lock at minimal compute cost. At StyleGallery's content level ($C=0.6304$), \method{} raises All750 target-style Top-1 from $61.20\%$ to $70.55\%$ ($+9.35$\,pp) while retaining $97.4\%$ of its DINO style similarity, yet cuts inference time from $30.4$\,s to \textbf{$61.2/160.9$\,ms} with TensorRT FP16 (B4; $81.2/182.0$\,ms in PyTorch B2/B4) on a mainstream RTX~3060 GPU. Controlled ablations confirm why compact hybrid generation succeeds: E+P specialization outperforms a larger $58.04$M unified flow by $+22.79$\,pp at matched content, \methodecore{} draft seeding adds $+40.27$\,pp at fixed \methodpcore{} weights, a Stiefel polar quotient drops 5-way source-style Gram probing from $91.33\%$ to $20.67\%$, and pruning $78.5\%$ of decoder parameters lifts Top-1 by up to $+11.07$\,pp on identical latents at $3.43\times$ decode speed.
+High-quality artistic style transfer typically requires seconds of iterative diffusion inference, whereas fast feed-forward models struggle to span both geometry-preserving edits and intensive painterly redrawing. We present \textbf{\method} (\textbf{H}ybrid \textbf{E}fficiency--Performance \textbf{L}atent \textbf{I}nference with \textbf{O}rthogonalized \textbf{S}tatistics), an asymmetric hybrid-core flow architecture that specializes a single-step Efficiency Core (\methodecore{}) for contour-faithful editing and a multi-step Performance Core (\methodpcore{}) for deep artistic redrawing, without test-time reference images. Beyond standalone execution, \methodecore{} initializes \methodpcore{} through zero-parameter analytic calibration (A3), breaking trajectory source-lock at minimal compute cost. At StyleGallery's content level ($C=0.6304$), \method{} raises All750 target-style Top-1 from $61.20\%$ to $70.55\%$ ($+9.35$\,pp) while retaining $97.4\%$ of its DINO style similarity, yet cuts inference time from $30.4$\,s to \textbf{$61.2/160.9$\,ms} with TensorRT FP16 (B4; $81.2/182.0$\,ms in PyTorch B2/B4) on a mainstream RTX~3060 GPU. Controlled ablations confirm why compact hybrid generation succeeds: E+P specialization outperforms a larger $58.04$M unified flow by $+22.79$\,pp at matched content, \methodecore{} draft seeding adds $+40.27$\,pp at fixed \methodpcore{} weights, a Stiefel polar quotient drops 5-way source-style Gram probing from $91.33\%$ to $20.67\%$, and pruning $78.5\%$ of decoder parameters lifts Top-1 by up to $+11.07$\,pp on identical latents at $3.43\times$ decode speed.
 \end{abstract}
 
 \begin{figure*}[b]
@@ -53,9 +53,9 @@ High-quality artistic style transfer typically requires seconds of iterative dif
 
 Artistic style transfer faces a steep trade-off between expressive redrawing, geometric preservation, and inference speed (\cref{fig:page1}). Online-reference diffusion editors~\cite{chung2024style,gao2024styleshot,he2026stylegallery,seedream2025} achieve rich brushstroke textures but require a test-time exemplar and $5$--$30.4$\,s of heavy iterative attention per image. Conversely, fast feed-forward stylizers~\cite{deng2022stytr2,hong2023aespa,park2020cut,liu2024samam,galor2026hist2style} run in $0.2$--$3.0$\,s but either cap at $50.53\%$ All750 target Top-1 (StyTr$^2$) or lose structural fidelity.
 
-Why cannot a single fast flow model simply be scaled up to close this gap? Controlled scaling exposes a \textbf{scaling paradox}: widening a self-paired monolithic latent flow from $3.16$M to $34.19$M parameters raises All750 unconditional generation Top-1 from $36.67\%$ to $49.33\%$, yet cross-style editing stalls ($19.87\%$ to $19.47\%$, with source-style prediction worsening from $58.4\%$ to $71.2\%$). Even at $58.04$M parameters, a unified shared flow reaches only $61.06\%$ Top-1 at matched content $C=.50$, whereas a smaller $55.67$M hybrid dual-core flow reaches $83.85\%$. Similarly, removing $78.5\%$ of a decoder's parameters \emph{improves} Top-1 by up to $11.07$\,pp on identical latents. More capacity in a monolithic pipeline preserves the wrong information---locking onto source-initialized trajectories, second-order conditioning covariance, and natural-image decoder priors.
+Why cannot a single fast flow model simply be scaled up to close this gap? Controlled scaling exposes a \textbf{scaling paradox}: widening a self-paired monolithic latent flow from $3.16$M to $34.19$M parameters raises All750 unconditional generation Top-1 from $36.67\%$ to $49.33\%$, yet cross-style editing stalls ($19.87\%$ to $19.47\%$, with source-style prediction worsening from $58.4\%$ to $71.2\%$). Even at $58.04$M parameters, a unified shared flow reaches only $61.06\%$ Top-1 at matched content $C=.50$, whereas a smaller $55.67$M hybrid-core flow reaches $83.85\%$. Similarly, removing $78.5\%$ of a decoder's parameters \emph{improves} Top-1 by up to $11.07$\,pp on identical latents. More capacity in a monolithic pipeline preserves the wrong information---locking onto source-initialized trajectories, second-order conditioning covariance, and natural-image decoder priors.
 
-\textbf{Different editing regimes deserve different generative cores.} To achieve diffusion-grade stylization at real-time speeds, we introduce \textbf{\method} (\cref{fig:arch}, $\genDecParams$ generator+decoder; $\fullResidentParams$ resident; no test-time reference or DINOv2):
+\textbf{Different editing regimes deserve different generative cores.} To achieve diffusion-grade stylization at real-time speeds, we introduce \textbf{\method} (\cref{fig:arch}; $\genDecParams$ generator+decoder, $\fullResidentParams$ resident, zero test-time reference or DINO):
 \begin{enumerate}
 \item \textbf{Asymmetric Hybrid-Core Architecture (\methodecore{} \& \methodpcore{}):} We split generation into complementary operating regimes. Mild, structure-preserving edits ($\lambda\le 0.75$) exit directly via a 1-NFE \textbf{Efficiency Core (\methodecore{}, $11.13$M)}. Intensive redrawing routes \methodecore{}'s draft through zero-parameter analytic calibration (\textbf{A3}) to initialize a 6-step \textbf{Performance Core (\methodpcore{}, $44.54$M)} stripped of $64^2/32^2$ source skips. At fixed \methodpcore{} weights, \methodecore{} draft seeding lifts Top-1 by $+40.27$\,pp over source-chroma initialization.
 \item \textbf{Selective Information Filtering (Stiefel Conditioning \& Pruned \methoddec{}):} To prevent source-style leakage without expensive iterative refinement, a Stiefel polar quotient neutralizes centered feature Gram covariance ($91.33\%\to 20.67\%$ 5-way probe) while retaining spatial layout, paired with an offline movement style bank. At the output, a $10.66$M channel-pruned decoder (\textbf{\methoddec{}}) suppresses natural-texture over-restoration, adding up to $+11.07$\,pp Top-1 on identical latents at $3.43\times$ decode speed.
@@ -77,7 +77,7 @@ Flow matching~\cite{lipman2022flow,liu2022rectified} and latent bridges~\cite{ch
 \section{Methodology}
 \label{sec:method}
 
-\method{} organizes style transfer as an asymmetric dual-core transport system (\methodecore{}$\to$A3$\to$\methodpcore{}) bracketed by two selective information filters: a covariance-neutralized conditioning filter at the input and a natural-prior-pruned decoder at the output.
+\method{} organizes style transfer as an asymmetric hybrid-core transport system (\methodecore{}$\to$A3$\to$\methodpcore{}) bracketed by two selective information filters: a covariance-neutralized conditioning filter at the input and a natural-prior-pruned decoder at the output.
 
 \begin{figure*}[t]
 \centering
@@ -140,28 +140,28 @@ z_{\mathrm{E}} &= z_0+\lambda\Delta_{\theta_{\mathrm{E}}}\!\left([z_0,gP_Yz_s,gC
 Training uses $80\%$ cross-movement pairs with high-content and high-style endpoints plus interpolated strengths; the remaining $20\%$ are same-movement identity pairs. Let $z^*$ denote the paired latent target generated offline by the pre-trained \methodpcore{} teacher across interpolated editing strengths. The E objective combines latent regression, decoded style and structure, and a ramped projected discriminator:
 \begin{equation}
 \begin{aligned}
-\mathcal L_{\rm lat}&=\mathbb E\!\left[w_{\rm L1}(\lambda)\operatorname{SmoothL1}_{.06}(z_{\rm E},z^*)\right]
-+0.20\mathcal L_{\rm Haar}^{\rm LH,HL,HH},\\
-\mathcal L_{\rm E}&=\mathcal L_{\rm lat}+0.38\mathcal L_{\rm pix}+w_{\rm adv}(t)\mathcal L_{\rm adv}.
+\mathcal{L}_{\mathrm{lat}}&=\mathbb{E}\!\left[w_{\mathrm{L1}}(\lambda)\operatorname{SmoothL1}_{.06}(z_{\mathrm{E}},z^*)\right]
++0.20\mathcal{L}_{\mathrm{Haar}}^{\mathrm{LH,HL,HH}},\\
+\mathcal{L}_{\mathrm{E}}&=\mathcal{L}_{\mathrm{lat}}+0.38\mathcal{L}_{\mathrm{pix}}+w_{\mathrm{adv}}(t)\mathcal{L}_{\mathrm{adv}}.
 \end{aligned}
 \label{eq:e-loss}
 \end{equation}
-The latent weight decreases as strength rises, allowing stronger edits without latent averaging. The decoded loss combines feature moments, patch statistics, grayscale self-similarity, and source-layout LCN; a projected discriminator supplies the adversarial term. The residual factor guarantees $z_{\mathrm E}=z_s$ at $\lambda=0$; a direct source-image bypass gives exact pixel identity.
+The latent weight decreases as strength rises, allowing stronger edits without latent averaging. The decoded loss combines feature moments, patch statistics, grayscale self-similarity, and source-layout LCN; a projected discriminator supplies the adversarial term. The residual factor guarantees $z_{\mathrm{E}}=z_s$ at $\lambda=0$; a direct source-image bypass gives exact pixel identity.
 
 \textbf{2) Zero-Parameter Analytic A3 Calibration ($0$ Params).}
 When routing to \methodpcore{}, \textbf{A3} calibrates $z_{\mathrm{E}}$ against class-level target moments. With luma axis $\hat w_Y$, $P_Y=\hat w_Y\hat w_Y^\top$, $P_C=I_4-P_Y$, and a $19\times19$ Gaussian $G_{4.5}$, its zero-parameter transform is
 \begin{equation}
 \begin{aligned}
-L_{\rm low}&=G_{4.5}*(P_Yz_{\rm E}),\quad L_{\rm high}=P_Yz_{\rm E}-L_{\rm low},\\
-z_{\rm A3}&=L_{\rm high}+\hat w_Y\mathcal M_Y(\hat w_Y^\top L_{\rm low};y_t)
-+P_C\mathcal M_C(P_Cz_{\rm E};y_t).
+L_{\mathrm{low}}&=G_{4.5}*(P_Yz_{\mathrm{E}}),\quad L_{\mathrm{high}}=P_Yz_{\mathrm{E}}-L_{\mathrm{low}},\\
+z_{\mathrm{A3}}&=L_{\mathrm{high}}+\hat w_Y\mathcal{M}_Y(\hat w_Y^\top L_{\mathrm{low}};y_t)
++P_C\mathcal{M}_C(P_Cz_{\mathrm{E}};y_t).
 \end{aligned}
 \label{eq:a3}
 \end{equation}
-Here $\mathcal M_Y$ and $\mathcal M_C$ match target-class means and standard deviations along the luma axis and per chroma channel. High-frequency luminance is preserved; the routed sub-school vector separately conditions P-Core.
+Here $\mathcal{M}_Y$ and $\mathcal{M}_C$ match target-class means and standard deviations along the luma axis and per chroma channel. High-frequency luminance is preserved; the routed sub-school vector separately conditions \methodpcore{}.
 
 \textbf{3) Specialized Redraw \methodpcore{} ($\pcoreParams$, 6 Nominal Steps / 28 P Evals).}
-The P-Core uses noise-to-data flow matching with target-painting pairs and a sparse style/endpoint loss on high-$\tau$ near-data samples. At inference, rather than starting from source-locked latents $z_s$, \methodpcore{} initializes its flow trajectory at a calibrated schedule time $\tau_0(s)\in(0,1)$ around the calibrated draft $z_{\text{A3}}$ via $z_{\tau_0} = (1-\tau_0)\epsilon + \tau_0 z_{\text{A3}}$ and integrates to $\tau=1$ in 6 nominal DPM-2M steps. It drops all $64^2/32^2$ source-structure skips and injects $(Y_{16}, \gamma Q_{32}^{\mathrm{cnx}})$ only at the $16\times16$ bottleneck under four-branch decoupled CFG:
+\methodpcore{} uses noise-to-data flow matching with target-painting pairs and a sparse style/endpoint loss on high-$\tau$ near-data samples. At inference, rather than starting from source-locked latents $z_s$, \methodpcore{} initializes its flow trajectory at a calibrated schedule time $\tau_0(s)\in(0,1)$ around the calibrated draft $z_{\mathrm{A3}}$ via $z_{\tau_0} = (1-\tau_0)\epsilon + \tau_0 z_{\mathrm{A3}}$ and integrates to $\tau=1$ in 6 nominal DPM-2M steps. It drops all $64^2/32^2$ source-structure skips and injects $(Y_{16}, \gamma Q_{32}^{\mathrm{cnx}})$ only at the $16\times16$ bottleneck under four-branch decoupled CFG:
 \begin{equation}
 v_{\mathrm{CFG}} = v_{00} + w_c(v_{0c}-v_{00}) + w_s(v_{sc}-v_{0c}) + w_{sp}(v_{s0}-v_{00}).
 \label{eq:pcore-cfg}
@@ -215,8 +215,6 @@ E$\to$P ($s=1.50$) & No & 112.84M & \underline{92.40\%} & \textbf{0.6047} & 0.38
 
 We evaluate at $512\times 512$ across five movements ($5{,}000$ training paintings, $1{,}000$ per movement): \emph{Early Renaissance} (ER), \emph{Impressionism} (Imp), \emph{Minimalism} (Min), \emph{Rococo} (Roc), and \emph{Ukiyo-e} (Uki). The frozen All750 benchmark pairs $150$ sources with all five targets (600 cross-movement and 150 same-movement tasks). All WikiArt results in \Cref{fig:page1,tab:main,tab:ablation} use this task scope. Frozen referees compute \textbf{CSD-ViT-L}~\cite{somepalli2024csd} 5-way target Top-1 ($T$), \textbf{DINOv2-small}~\cite{oquab2023dinov2} style similarity against target exemplars ($S$) and content similarity against the source ($C$), \textbf{CLIP-S}~\cite{radford2021clip}, and \textbf{LPIPS}~\cite{zhang2018unreasonable}. We also report the Balanced Stylization Score $\mathrm{BSS}=-\frac{1}{5}\ln\bigl(\frac{1}{3}(e^{-5\tilde{C}}+e^{-5\tilde{S}}+e^{-5\tilde{T}})\bigr)$, an equally weighted soft-minimum ($\beta=5$) over scale-calibrated content $\tilde{C}=C$, style gain $\tilde{S}=(S-S_0)/0.25$ (approximating the observed DINO-S span above $S_0$), and specificity gain $\tilde{T}=(T-T_0)/(1-T_0)$ above the identity floor ($S_0=0.411641, T_0=0.20$). StyleShot has $745/750$ valid outputs and Seedream~4.5 has $720/750$; Qwen-Img-2.1T has all $750$.
 
-
-
 \subsection{High-speed hybrid spectrum vs.\ external baselines}
 \label{sec:main_results}
 
@@ -240,12 +238,12 @@ We evaluate at $512\times 512$ across five movements ($5{,}000$ training paintin
 \end{figure}
 
 \begin{table*}[t]
-\centering\renewcommand{\arraystretch}{0.90}\scriptsize\renewcommand{\arraystretch}{0.92}
+\centering\scriptsize\renewcommand{\arraystretch}{0.92}
 \caption{All750 controlled WikiArt mechanisms. Each group uses matched controls. Group 4 separately re-decodes stored latents; its S10B readout and the main-table output are distinct evaluation exports.}
 \label{tab:ablation}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
-\textbf{Group 1 — Conditioning Filter ($Q_{32}$)} & & \multicolumn{1}{c}{\textbf{$s=1.00$ Top-1}} & \textbf{$s=1.00$ S} & \textbf{$s=1.50$ Top-1} \\
+\textbf{Group 1 — Input Filter ($Q_{32}$)} & & \multicolumn{1}{c}{\textbf{$s=1.00$ Top-1}} & \textbf{$s=1.00$ S} & \textbf{$s=1.50$ Top-1} \\
 \midrule
 Raw CNX-S3 / PCA-32 & & 69.33\% & 0.5595 & 88.93\% \\
 Whiten-32 (seeds 1 / 2) & & 70.67 / 69.20\% & 0.5631 / 0.5615 & 87.07 / 91.73\% \\
@@ -263,9 +261,9 @@ Wrong draft / target P condition & 0.6159 & 0.5362 & 21.87\% & & $-52.27\text{pp
 \midrule
 Smaller 22.3M P & 22.29M & 75.82\% & 0.5820 & 78.93\% & \\
 Shared single flow & 58.04M & 61.06\% & 0.5852 & 77.73\% & \\
-\textbf{Specialized E+P} & 11.13+44.54M & \textbf{83.85\%} & \textbf{0.5925} & \textbf{93.07\%} & \\
+\textbf{Hybrid E+P} & 11.13+44.54M & \textbf{83.85\%} & \textbf{0.5925} & \textbf{93.07\%} & \\
 \midrule
-\textbf{Group 4 — Same-Latent Decoder} & \textbf{Params} & \multicolumn{1}{c}{\textbf{E $\lambda=.90$}} & \textbf{P $s=.85$} & \textbf{P $s=1.00$} & \textbf{P $s=1.50$} \\
+\textbf{Group 4 — Output Filter (Same-Latent Decoder)} & \textbf{Params} & \multicolumn{1}{c}{\textbf{E $\lambda=.90$}} & \textbf{P $s=.85$} & \textbf{P $s=1.00$} & \textbf{P $s=1.50$} \\
 \midrule
 Full SD-VAE / WikiArt-tuned SD-VAE & 49.49M & 57.33 / 59.47\% & 59.07 / 62.40\% & 64.00 / 68.67\% & 84.67 / 80.93\% \\
 \textbf{Pruned \methoddec{} ($3.43\times$ decode)} & \textbf{10.66M} & \textbf{65.60\%} & \textbf{65.47\%} & \textbf{75.07\%} & \textbf{92.40\%} \\
@@ -275,20 +273,20 @@ Full SD-VAE / WikiArt-tuned SD-VAE & 49.49M & 57.33 / 59.47\% & 59.07 / 62.40\% 
 
 \Cref{tab:ablation} organizes four controlled mechanisms; each group uses its own checkpoint and seed baseline. \Cref{fig:mechanism} shows three decisive contrasts, and \cref{fig:qualitative} shows the visual operating range.
 
-\textbf{1) Conditioning Filter ($Q_{32}^{\mathrm{cnx}}$).}
+\textbf{1) Input Filter ($Q_{32}^{\mathrm{cnx}}$).}
 On the separate source-image probe set, Stiefel $Q_{32}$ cuts 5-way Gram leakage from $91.33\%$ to $20.67\%$. On All750, Stiefel beats whitening by $+3.47/+5.60$\,pp Top-1 across the two P training seeds at $s=1.00$.
 
 \textbf{2) Draft Seeding and Analytic A3.}
 At fixed P weights, noise, and $s=1.00$ schedule, E drafts lift All750 Top-1 from $31.73\%$ (source chroma start) to $72.00\%$; A3 reaches $74.13\%$. Changing only the draft label or only the P label reduces Top-1 by $52.27$ or $12.80$\,pp, respectively, showing their complementary roles.
 
-\textbf{3) Capacity Scaling, Training Horizon, and Dual-Core Specialization.}
-With Stiefel conditioning and the same 3,500-step schedule, widening P from $22.29$M to $44.54$M raises All750 $s=1.50$ Top-1 from $78.93\%$ to $93.07\%$. A larger $58.04$M shared flow reaches $61.06\%$ Top-1 at matched $C=.50$, versus $83.85\%$ for specialized E+P.
+\textbf{3) Capacity Scaling and Hybrid-Core Specialization.}
+With Stiefel conditioning and the same 3,500-step schedule, widening P from $22.29$M to $44.54$M raises All750 $s=1.50$ Top-1 from $78.93\%$ to $93.07\%$. A larger $58.04$M shared flow reaches $61.06\%$ Top-1 at matched $C=.50$, versus $83.85\%$ for hybrid E+P.
 
-\textbf{4) Decoder Prior.}
+\textbf{4) Output Filter (Decoder Prior).}
 On identical stylized latents, the $10.66$M \methoddec{} raises All750 Top-1 over the $49.49$M SD-VAE by $+6.40/+11.07/+7.73$\,pp at $s=.85/1.00/1.50$ and decodes $3.43\times$ faster. It also beats the full WikiArt-tuned decoder at $s=1.00$ ($75.07\%$ vs.\ $68.67\%$).
 
-\textbf{Further Confirmation of Selective Forgetting.}
-The frozen-weight subtractive audit in the supplement finds that a class-mean bank exceeds scene-routed prototypes by $+2.11$ to $+2.49$\,pp All750 Top-1 at matched content. Pruning P's structural inputs at high redraw strength further raises target specificity. These observations locate removable source information after training, without changing the main-table checkpoint.
+\textbf{Selective-Forgetting Audit.}
+In the supplement, a frozen-weight subtractive audit finds that a class-mean bank exceeds scene-routed prototypes by $+2.11$ to $+2.49$\,pp All750 Top-1 at matched content. Pruning P's structural inputs at high redraw strength further raises target specificity. These observations locate removable source information after training, without changing the main-table checkpoint.
 
 \begin{figure}[t]
 \centering
@@ -301,7 +299,7 @@ The frozen-weight subtractive audit in the supplement finds that a class-mean ba
 \label{sec:audit}
 
 \textbf{Chinese Shan-shui Photo Transfer.}
-We retrain the dual-core design for ink wash, light crimson, and blue-green painting. \Cref{fig:shanshui} compares its photo edits with three reference-conditioned methods on the same source and substyle. \method{} receives the substyle label; each baseline receives the inset painting. The examples show how the methods handle cloud-wrapped peaks, a river gorge, and foliage around mountain architecture.
+We retrain the hybrid-core design for ink wash, light crimson, and blue-green painting. \Cref{fig:shanshui} compares its photo edits with three reference-conditioned methods on the same source and substyle. \method{} receives the substyle label; each baseline receives the inset painting. The examples show how the methods handle cloud-wrapped peaks, a river gorge, and foliage around mountain architecture.
 
 \textbf{Unseen Source Artists.}
 On work-disjoint \emph{Holdout-750}, two training seeds at $s=0.85$ reach $65.73/65.47\%$ Top-1 ($0.7154/0.7141$ DINO-C). On \emph{Artist-Holdout-750} ($38$ unseen source artists), closed-set \method{} reaches $63.07\%$ ($s=0.85$) and $72.13\%$ ($s=1.00$, versus $11.33\%$ under wrong target labels), leading StyleGallery by $10.24$\,pp at matched content (bootstrap interval $[6.81,13.44]$\,pp) and scoring $0.6516$ BSS versus $0.5288$ for StyleGallery.

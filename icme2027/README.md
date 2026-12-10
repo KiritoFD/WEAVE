@@ -3,6 +3,9 @@
 当前英文投稿工程独立放在仓库根目录，避免被历史文档淹没。
 
 - 论文：[`paper.tex`](paper.tex) · [`paper.pdf`](paper.pdf)
+- 中文稿：[`paper_zh.tex`](paper_zh.tex) · [`paper_zh.pdf`](paper_zh.pdf)
+- 中文讲解：[`CLEAVE_论文中文讲解稿.md`](CLEAVE_论文中文讲解稿.md)
+- 中文演示：[`slides_zh.tex`](slides_zh.tex) · [`slides_zh.pdf`](slides_zh.pdf)；可编辑 PowerPoint：[`HELIOS_展示PPT.pptx`](HELIOS_展示PPT.pptx)，源生成器：[`scripts/make_pptx_zh.py`](scripts/make_pptx_zh.py)
 - 宏与文献：[`macros.tex`](macros.tex) · [`refs.bib`](refs.bib)
 - 图：[`figures/`](figures/)
 - 绘图脚本：[`scripts/`](scripts/)（原始图像路径见来源文档；成稿图 PDF 随工程保存）
