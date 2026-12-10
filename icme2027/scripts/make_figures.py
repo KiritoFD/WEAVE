@@ -175,7 +175,7 @@ def plot_fig1_all750_pareto() -> None:
             p for p in ours_raw if p["knob"] in ("l050", "l075", "l090", "l100", "s085", "s100")
         ]
 
-        public = [p for p in avail if p.get("literature")]
+        public = [p for p in avail if p.get("literature") or p["name"] == "Qwen-Image-2.1-Turbo"]
         lit_idx = frontier_indices([(p[xkey], p[ykey]) for p in public])
         lit_front = [public[i] for i in lit_idx]
         ax.plot([p[xkey] for p in lit_front], [p[ykey] for p in lit_front],
@@ -318,7 +318,7 @@ def plot_fig1_all750_pareto() -> None:
         Line2D([], [], color=FINAL_GRN, marker="o", lw=2.0, label="HELIOS P (E→A3→P)"),
         Line2D([], [], color=TEAL, marker="D", lw=2.0, label="HELIOS E (1-NFE, λ≥0.40)"),
         Line2D([], [], color=env_col, ls=(0, (4, 3)), lw=1.5, label="Joint frontier"),
-        Line2D([], [], color="#64748b", ls="--", lw=1.35, label="Literature front"),
+        Line2D([], [], color="#64748b", ls="--", lw=1.35, label="Baseline front"),
         Line2D([], [], color=BLUE, marker="s", markerfacecolor="white", lw=0, label="Online reference"),
     ]
     axes[0].legend(handles=handles, ncol=1, loc="lower left", bbox_to_anchor=(0.105, 0.03),
