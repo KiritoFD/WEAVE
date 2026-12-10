@@ -46,7 +46,7 @@
   \leavevmode%
   \hbox{%
     \begin{beamercolorbox}[wd=\paperwidth,ht=0.42cm,dp=0.14cm,leftskip=0.55cm,rightskip=0.55cm]{foot_box}%
-      {\scriptsize\color{slate}\textbf{HELIOS} \,|\, 面向高速艺术风格迁移的混合生成双核架构（RTX 3060 实时部署）}%
+      {\scriptsize\color{slate}\textbf{HELIOS} \,|\, 面向实时全区间艺术风格迁移的混合生成双核架构（RTX 3060 部署）}%
       \hfill{\scriptsize\color{slate}\insertframenumber{} / \inserttotalframenumber}%
     \end{beamercolorbox}%
   }%
@@ -81,180 +81,132 @@
     \fill[navy] (current page.north west) rectangle ([yshift=-3.65cm]current page.north east);
     \fill[teal] ([yshift=-3.65cm]current page.north west) rectangle ([yshift=-3.76cm]current page.north east);
   \end{tikzpicture}
-  \vspace{0.22cm}
-  {\color{teal!45!white}\footnotesize\textbf{ICME 2027 论文汇报 \,·\, 匿名投稿}}\\[6pt]
-  {\color{white}\Large\bfseries HELIOS：面向高速艺术风格迁移的混合生成双核架构}\\[5pt]
-  {\color{gray!25!white}\small\textbf{HELIOS: Hybrid Generative Cores for High-Speed Artistic Style Transfer}}\\[3pt]
+  \vspace{0.20cm}
+  {\color{teal!45!white}\footnotesize\textbf{ICME 2027 论文汇报 \,·\, 匿名投稿}}\\[5pt]
+  {\color{white}\Large\bfseries HELIOS：面向实时全区间风格迁移的混合生成双核架构}\\[5pt]
+  {\color{gray!25!white}\small\textbf{HELIOS: Hybrid Generative Cores for Real-Time, All-Regime Artistic Style Transfer}}\\[3pt]
   {\color{teal!35!white}\scriptsize \textbf{H}ybrid \textbf{E}fficiency--Performance \textbf{L}atent \textbf{I}nference with \textbf{O}rthogonalized \textbf{S}tatistics}
 
-  \vspace{0.95cm}
+  \vspace{0.92cm}
   \begin{center}
-    \kpicard{189$\times$--497$\times$}{较 StyleGallery (30.4\,s)\\消费级显卡百倍级提速}{grnsoft}{grn}\hfill
-    \kpicard{+9.35\,pp}{等内容 ($C{=}.6304$) 下\\CSD 目标 Top-1 反超}{tealsoft}{tealdark}\hfill
-    \kpicard{0.6396}{平衡风格分数 \textbf{BSS} 第一\\(未见画家 0.6516 亦第一)}{ambersoft}{amber}\hfill
-    \kpicard{61.2 / 160.9\,ms}{单张主流 \textbf{RTX 3060}\\TRT FP16（零参考图）}{crimsoft}{crimson}
+    \kpicard{152$\times$--497$\times$}{较 StyleGallery / Shot\\消费级显卡百倍级实时提速}{grnsoft}{grn}\hfill
+    \kpicard{C $\in$ [.38, .92]}{打通高内容/中段/深重绘\\全工作区间无短板覆盖}{tealsoft}{tealdark}\hfill
+    \kpicard{0.6396 / +9.35pp}{BSS 第一且等内容反超\\(未见画家 0.6516 亦第一)}{ambersoft}{amber}\hfill
+    \kpicard{61.2 / 160.9\,ms}{单张主流 \textbf{RTX 3060}\\TRT FP16（抗单图方差）}{crimsoft}{crimson}
   \end{center}
-  \vspace{0.25cm}
+  \vspace{0.22cm}
   \begin{center}
-    {\footnotesize\color{slate}以 \textbf{1-NFE 能效核（E-Core）+ 6 步性能核（P-Core）} 分工协同，配合 \textbf{Stiefel 正交条件} 与 \textbf{78.5\% 剪枝解码} 阻断源风格泄漏}
+    {\footnotesize\color{slate}外统三区间 · 内控三频段：以 \textbf{1-NFE E-Core + 6 步 P-Core} 分工协同，耦合 \textbf{Stiefel 正交条件} 与 \textbf{78.5\% 剪枝解码}}
   \end{center}
 \end{frame}
 }
 
 % ==================== SLIDE 2: PROBLEM & SCALING PARADOX ====================
-\begin{frame}{研究痛点：速度--质量鸿沟与单一模型“缩放悖论”}{Why Monolithic Scaling Stalls}
+\begin{frame}{研究动机：三大工作区间割裂与单一模型“缩放悖论”}{Why Monolithic Flows Cannot Cover All Editing Regimes}
   \begin{columns}[T]
     \column{0.48\textwidth}
     \begin{tikzpicture}
-      \node[draw=cardbd,fill=lightbg,rounded corners=4pt,inner sep=5.5pt,text width=0.93\textwidth] {%
-        {\small\bfseries\color{navy}现有风格迁移的两难困境}\\[3pt]
+      \node[draw=cardbd,fill=lightbg,rounded corners=4pt,inner sep=5.2pt,text width=0.93\textwidth] {%
+        {\small\bfseries\color{navy}现有方法割裂成三个孤岛（图 1）}\\[2pt]
         \scriptsize
-        $\bullet$ \textbf{在线参考扩散模型}（StyleGallery / StyleShot）：笔触强，但需参考图且耗时 \textbf{5--30.4\,s}。\\[3pt]
-        $\bullet$ \textbf{单通前馈网络}（StyTr$^2$ / AesPA / Hist2Style）：耗时 \textbf{0.2--3.0\,s}，但 Top-1 止步 \textbf{50.53\%} 或丢结构。
+        $\bullet$ \textbf{高内容端 ($C{>}.78$)}：CUT/Hist2Style 保轮廓，但 Top-1 $<29\%$；\\
+        $\bullet$ \textbf{均衡中段 ($[.52,.78]$)}：StyTr$^2$/SG 停在 $50.5\text{--}61.2\%$，耗时 $3\text{--}30.4\,\text{s}$；\\
+        $\bullet$ \textbf{深重绘端 ($C{<}.52$)}：StyleID/Shot 达 $78\text{--}94\%$，却毁几何且耗时 $5\text{--}24.5\,\text{s}$。
       };
     \end{tikzpicture}
     \vspace{3pt}
     \begin{tikzpicture}
-      \node[draw=crimson!60,fill=crimsoft,rounded corners=4pt,inner sep=5.5pt,text width=0.93\textwidth] {%
-        {\small\bfseries\color{crimson}三处源风格泄漏锁死单一管线}\\[2pt]
+      \node[draw=crimson!60,fill=crimsoft,rounded corners=4pt,inner sep=5.2pt,text width=0.93\textwidth] {%
+        {\small\bfseries\color{crimson}根因：跨低/中/高频域的冲突无法由单模型调和}\\[2pt]
         \scriptsize
-        1. \textbf{条件端}：中心化特征二阶 Gram 协方差仍泄漏源画派；\\
-        2. \textbf{轨迹端}：自配对流从源邻域起步时后验被源分布吸回；\\
-        3. \textbf{解码端}：49.49M 完整解码器把艺术潜变量拉回照片高频。
+        高内容端需保留 \textbf{高频 $64^2$ 源轮廓}；但强重绘一旦保留高分辨率跳连、\textbf{中频 $16^2$ Gram 协方差}或 \textbf{49.49M 解码器高频先验}，源风格就会泄漏。
       };
     \end{tikzpicture}
 
     \column{0.50\textwidth}
     \begin{tikzpicture}
-      \node[draw=teal!70,fill=white,rounded corners=4pt,inner sep=5.5pt,text width=0.94\textwidth] {%
-        {\small\bfseries\color{tealdark}反直觉实证：盲目堆参数反而保留错误源信息}\\[4pt]
+      \node[draw=teal!70,fill=white,rounded corners=4pt,inner sep=5.2pt,text width=0.94\textwidth] {%
+        {\small\bfseries\color{tealdark}缩放悖论：单一流扩参反而锁死安全内容上限}\\[3pt]
         \resizebox{\linewidth}{!}{%
-        \begin{tabular}{@{}lcc@{}}
+        \begin{tabular}{@{}lccc@{}}
           \toprule
-          \textbf{受控扩容 / 减容实验} & \textbf{无条件生成} & \textbf{跨风格编辑 Top-1} \\
+          \textbf{受控实验} & \textbf{无条件 / $s{=}1.5$} & \textbf{跨风格 / $C{=}.50$} & \textbf{安全内容上限} \\
           \midrule
-          自配对流 $3.16\text{M}\to 34.19\text{M}$ & $36.67\to\mathbf{49.33\%}$ & $19.87\to\color{crimson}\mathbf{19.47\%}$ \\
-          \multicolumn{3}{@{}l@{}}{\scriptsize\color{slate}\quad（源画派锁定率反而从 $58.4\%$ 恶化至 $71.2\%$）}\\[2pt]
-          58.04M 统一共享单流 ($C{=}.50$) & -- & $61.06\%$ \\
-          \textbf{55.67M 混合双核 E+P} ($C{=}.50$) & -- & $\color{grn}\mathbf{83.85\%\ (+22.79\text{pp})}$ \\[2pt]
-          解码器剪除 \textbf{78.5\%} 参数 & -- & $\color{grn}\mathbf{最高\ +11.07\text{pp}}$ \\
+          单流 $3.16\text{M}\to 34.19\text{M}$ & $36.7\to 49.3\%$ & $19.9\to\color{crimson}19.5\%$ & 源锁定恶化至 71.2\% \\
+          统一共享流 58.04M & 77.73\% ($s{=}1.5$) & 61.06\% & $\color{crimson}C{=}.556$ 后崩塌 \\
+          \textbf{混合双核 E+P 55.67M} & $\color{grn}\mathbf{93.07\%}$ & $\color{grn}\mathbf{83.85\%\ (+22.8\text{pp})}$ & $\color{grn}\mathbf{C{=}.924\ (E\ \lambda{=}.25)}$ \\
+          剪除 78.5\% 解码参数 & $\color{grn}\mathbf{92.40\%}$ & 同潜变量最高 $+11.07\text{pp}$ & 解码提速 $3.43\times$ \\
           \bottomrule
         \end{tabular}}
       };
     \end{tikzpicture}
   \end{columns}
-  \takeaway{单一模型试图同时兼顾“保几何”与“强重绘”时，冗余容量会连同几何一起记住源图风格与照片纹理。}
+  \takeaway{单一流无法仅靠调节强度覆盖全区间；把不同空间频段与编辑区间的需求拆解给异构双核，是突破质量--速度上限的关键。}
 \end{frame}
 
 % ==================== SLIDE 3: HYBRID CPU INSPIRATION ====================
-\begin{frame}{架构灵感：异构计算中的能效核 / 性能核（E/P-Core）分工}{Different Editing Regimes Deserve Different Generative Cores}
+\begin{frame}{核心设计直觉：异构计算 E/P-Core 全区间分工协同}{Different Regimes Deserve Asymmetric Generative Cores}
   \begin{columns}[T]
-    \column{0.48\textwidth}
+    \column{0.46\textwidth}
     \centering
-    \includegraphics[width=0.96\textwidth]{figures/intel_pe_core.jpg}\\[2pt]
-    {\tiny\color{slate}图源：Intel 混合架构性能--能效示意（经 IndustrialPC 发布，仅作概念类比）}
+    \includegraphics[width=0.92\textwidth]{figures/intel_pe_core.jpg}\\[1pt]
+    {\tiny\color{slate}图源：Intel 混合架构能效--性能示意（经 IndustrialPC 发布，仅作概念类比）}
 
-    \column{0.50\textwidth}
+    \column{0.52\textwidth}
     \begin{tikzpicture}
-      \node[draw=teal,fill=tealsoft,rounded corners=4pt,inner sep=6.5pt,text width=0.94\textwidth] {%
-        {\small\bfseries\color{tealdark}能效核 E-Core（11.13M，1-NFE，61.2\,ms TRT）}\\[2pt]
+      \node[draw=teal,fill=tealsoft,rounded corners=4pt,inner sep=4.5pt,text width=0.95\textwidth] {%
+        {\small\bfseries\color{tealdark}能效核 E-Core（11.13M，1-NFE，61.2\,ms TRT）}\\[1pt]
         \footnotesize
-        $\bullet$ \textbf{职责 1（常开直出）}：带门控 $64^2$ 结构跳连，单步完成 $\lambda\le 0.75$ 高内容保轮廓编辑，0 次 P-Core 调用。\\
-        $\bullet$ \textbf{职责 2（破锁播种）}：为强重绘快速生成脱离源邻域的目标草稿（较源色度起点 \textbf{+40.27\,pp}）。
+        $\bullet$ \textbf{统治高内容与快中段（$\lambda\le 0.90$）}：门控 $64^2$ 高频跳连单步直出，0 次 P 调用（$.50$ 夺 \#1 LPIPS，$.90$ 超 StyleGallery）。\\
+        $\bullet$ \textbf{破锁草稿播种}：经频段解耦 A3 初始化 P，较源色度 \textbf{+42.40\,pp}。
       };
     \end{tikzpicture}
-    \vspace{4pt}
+    \vspace{2pt}
     \begin{tikzpicture}
-      \node[draw=crimson,fill=crimsoft,rounded corners=4pt,inner sep=6.5pt,text width=0.94\textwidth] {%
-        {\small\bfseries\color{crimson}性能核 P-Core（44.54M，6 步 DPM-2M，合计 160.9\,ms）}\\[2pt]
+      \node[draw=crimson,fill=crimsoft,rounded corners=4pt,inner sep=4.5pt,text width=0.95\textwidth] {%
+        {\small\bfseries\color{crimson}性能核 P-Core（44.54M，6 步 DPM-2M，合计 160.9\,ms）}\\[1pt]
         \footnotesize
-        $\bullet$ \textbf{按需唤醒}：经零参数解析校准 \textbf{A3} 接力，仅在需要深度艺术笔触重绘时启用。\\
-        $\bullet$ \textbf{彻底解绑}：剥离全部 $64^2/32^2$ 源跳连，仅在 $16{\times}16$ 瓶颈层注入正交结构特征。
+        $\bullet$ \textbf{统治中段至深重绘极端}：经 A3 唤醒，覆盖 $C\in[.38, .78]$（夺 \#1 BSS 0.6396 与 \#1 DINO-S 0.6047）。\\
+        $\bullet$ \textbf{彻删 $64^2/32^2$ 源跳连}：仅在 $16{\times}16$ 瓶颈层接收正交几何布局。
       };
     \end{tikzpicture}
   \end{columns}
-  \takeaway{起决定作用的是\textbf{异构职责解耦}而非参数堆砌：把合适强度的编辑交给专属核心，兼得实时吞吐与深度重绘。}
+  \vspace{-3pt}
+  \takeaway{E-Core 守住高保真上限（$C\le .924$），P-Core 冲击深重绘下限（$C\ge .382$），A3 无缝衔接中段——实现真正的全区间覆盖。}
 \end{frame}
 
 % ==================== SLIDE 4: SYSTEM ARCHITECTURE ====================
-\begin{frame}{HELIOS 总体架构：混合生成双核 + 首尾选择性信息过滤}{66.33M Generator+Decoder · 112.84M Resident · Zero Reference \& Zero DINO at Inference}
+\begin{frame}{HELIOS 总体架构：混合双核主导 + 跨频段选择性过滤}{All-Regime Hybrid-Core Dispatch Supported by Low-, Mid-, and High-Band Filters}
   \begin{center}
     \includegraphics[width=0.97\textwidth]{figures/fig3_prism_architecture.pdf}
   \end{center}
   \vspace{-4pt}
   \begin{columns}[T]
-    \column{0.32\textwidth}
-    \begin{tikzpicture}\node[draw=navy!60,fill=lightbg,rounded corners=3pt,inner sep=4.5pt,text width=0.94\textwidth]{\scriptsize\textbf{1. Input Filter（输入过滤）}\\Stiefel $Q_{32}$ 钳位二阶协方差 + 离线 417-D 风格库，免测试参考图。};\end{tikzpicture}
     \column{0.34\textwidth}
-    \begin{tikzpicture}\node[draw=teal,fill=tealsoft,rounded corners=3pt,inner sep=4.5pt,text width=0.94\textwidth]{\scriptsize\textbf{2. Hybrid Generative Cores（双核）}\\$\lambda{\le}.75$ 单步 E 直出；强重绘经零参数 A3 送入无源跳连 6 步 P-Core。};\end{tikzpicture}
-    \column{0.32\textwidth}
-    \begin{tikzpicture}\node[draw=crimson!70,fill=crimsoft,rounded corners=3pt,inner sep=4.5pt,text width=0.94\textwidth]{\scriptsize\textbf{3. Output Filter（输出过滤）}\\78.5\% 通道剪枝 S10B（10.66M），抑制自然照片高频复原，解码快 $3.43\times$。};\end{tikzpicture}
+    \begin{tikzpicture}\node[draw=teal,fill=tealsoft,rounded corners=3pt,inner sep=4.2pt,text width=0.94\textwidth]{\scriptsize\textbf{§3.1 混合生成双核（全区间引擎）}\\高内容走 1-NFE E 直出；强重绘经低/高频解耦 A3 送入 6 步 P-Core。};\end{tikzpicture}
+    \column{0.34\textwidth}
+    \begin{tikzpicture}\node[draw=navy!60,fill=lightbg,rounded corners=3pt,inner sep=4.2pt,text width=0.94\textwidth]{\scriptsize\textbf{§3.2 中高频输入过滤（Stiefel + 库）}\\中频 $16^2$ Stiefel $Q_{32}$ 中和 Gram 协方差，高频 $C_{64}$ 门控轮廓，免参考图。};\end{tikzpicture}
+    \column{0.30\textwidth}
+    \begin{tikzpicture}\node[draw=crimson!70,fill=crimsoft,rounded corners=3pt,inner sep=4.2pt,text width=0.94\textwidth]{\scriptsize\textbf{§3.3 高频输出过滤（S10B）}\\剪枝 78.5\% 得 10.66M S10B，抑制自然高频回弹，快 $3.43\times$。};\end{tikzpicture}
   \end{columns}
 \end{frame}
 
-% ==================== SLIDE 5: INPUT FILTER ====================
-\begin{frame}{输入滤波器（Input Filter）：Stiefel 极分解商与离线风格库}{Neutralizing Second-Order Gram Leakage While Preserving Spatial Layout}
+% ==================== SLIDE 5: HYBRID GENERATIVE CORES (§3.1) ====================
+\begin{frame}{§3.1 非对称混合生成双核：全区间调度与打破轨迹源锁定}{All-Regime Dispatch, Posterior Concentration, and Frequency-Decoupled A3}
   \begin{columns}[T]
-    \column{0.56\textwidth}
+    \column{0.52\textwidth}
     \footnotesize
-    \textbf{1) 为什么普通 PCA / 白化不够？}
+    \textbf{为什么单一流重绘会“源锁定”？}类 SDEdit 从 $z_{\tau_0}=(1-\tau_0)\epsilon+\tau_0 z_s$ 起步，$\tau_0\to 1$ 使分离目标的似然按 $\tau_0^2/(1-\tau_0)^2$ \textbf{指数衰减}，微小类源质量即锁死轨迹。\\[4pt]
+    \textbf{三阶段跨频段协同（eqs. 1–5）：}
     \begin{itemize}\setlength\itemsep{3pt}
-      \item 截断灰度 ConvNeXt-S3（12.35M，无 DINOv2）投影中心化得 $Z\in\mathbb{R}^{32\times 256}$。
-      \item 标准 PCA 与对角白化仍残留跨通道相关，5 类线性源风格 Gram 探针高达 \textbf{95.0\%--95.67\%}。
-    \end{itemize}
-    \vspace{3pt}
-    \textbf{2) Stiefel 极分解投影（命题 1）：}
-    \[
-      Q_{32}^{\mathrm{cnx}}(x)=\sqrt{N}\,UV^\top=\left(ZZ^\top/N\right)^{-1/2}Z
-    \]
-    \begin{itemize}\setlength\itemsep{3pt}
-      \item 满足精确零均值（$Q\mathbf{1}=\mathbf{0}$）与\textbf{严格单位样本 Gram 协方差}（$\tfrac{1}{N}QQ^\top=I_{32}$）的唯一 Frobenius 最近矩阵。
-      \item 推理采用 10 步 Newton--Schulz 迭代（\texttt{NS10}，RMSE $5.12\times 10^{-5}$）。
+      \item \textbf{1) 1-NFE E-Core（11.13M）}：门控释放源亮度与高频 $C_{64}$，以离线 P 教师目标 $z^*$ 与解码风格损失训练，$\lambda{=}0$ 严格像素恒等。
+      \item \textbf{2) 频段解耦 A3（0 参数）}：$19{\times}19$ 高斯分离高频 $L_{\mathrm{high}}$ 原封透传，仅对齐低频亮度与色度目标统计矩。
+      \item \textbf{3) 6 步 P-Core（44.54M）}：在校准调度时刻 $\tau_0{=}f_\tau(s)\in(0,1)$（如 $s{=}1.00$ 时 $\tau_0{=}0.585$）起步，删全部 $64^2/32^2$ 源跳连，四分支解耦 CFG（7 次批量前向）。
     \end{itemize}
 
-    \column{0.42\textwidth}
+    \column{0.46\textwidth}
     \begin{tikzpicture}
-      \node[draw=cardbd,fill=lightbg,rounded corners=4pt,inner sep=6.5pt,text width=0.93\textwidth] {%
-        {\small\bfseries\color{navy}去泄漏与下游增益实证}\\[4pt]
-        \resizebox{\linewidth}{!}{%
-        \begin{tabular}{@{}lcc@{}}
-          \toprule
-          \textbf{条件表示} & \textbf{5 类 Gram 探针}$\downarrow$ & \textbf{All750 Top-1}$\uparrow$ \\
-          \midrule
-          Raw CNX / PCA-32 & 91.33\% / 95.00\% & 69.33\% \\
-          Whiten-32 (双种子) & 95.67\% & 70.67 / 69.20\% \\
-          \textbf{Stiefel $Q_{32}$ (双种子)} & $\color{grn}\mathbf{20.67\%}$ {\scriptsize(近20\%随机)} & $\color{grn}\mathbf{74.13 / 74.80\%}$ \\
-          \bottomrule
-        \end{tabular}}\\[5pt]
-        {\scriptsize\color{tealdark}$\blacktriangleright$ 空间布局探针仍高达 \textbf{76.33\%}；双种子稳定提升 \textbf{+3.47 / +5.60\,pp}。}
-      };
-    \end{tikzpicture}
-    \vspace{4pt}
-    \begin{tikzpicture}
-      \node[draw=amber!70,fill=ambersoft,rounded corners=4pt,inner sep=6pt,text width=0.93\textwidth] {%
-        {\footnotesize\bfseries\color{amber}预烘焙离线风格库（417-D）}\\
-        {\scriptsize 拼接 27-D Oklab + 6-D Haar 能量比 + 384-D ConvNeXt 均值，离线编译流派统计分布，推理零参考图开销。}
-      };
-    \end{tikzpicture}
-  \end{columns}
-\end{frame}
-
-% ==================== SLIDE 6: HYBRID GENERATIVE CORES ====================
-\begin{frame}{混合生成双核（Hybrid Cores）：打破后验源锁定与 E$\to$A3$\to$P 协同}{Breaking SDEdit Trajectory Source-Lock via Draft Seeding \& Zero-Param Calibration}
-  \begin{columns}[T]
-    \column{0.53\textwidth}
-    \footnotesize
-    \textbf{后验源锁定机理：}类 SDEdit 从 $z_{\tau_0}=(1-\tau_0)\epsilon+\tau_0 z_s$ 起步时，$\tau_0\to 1$ 使分离目标支撑集的似然按 $\tau_0^2/(1-\tau_0)^2$ \textbf{指数级压制}，微小类源残余即可锁死轨迹。\\[5pt]
-    \textbf{三阶段非对称接力：}
-    \begin{itemize}\setlength\itemsep{3.5pt}
-      \item \textbf{1) 1-NFE E-Core（11.13M）}：门控释放源亮度与 $C_{64}$，由预训练 P 教师离线目标 $z^*$ + 解码风格/结构损失监督，$\lambda{=}0$ 严格像素恒等。
-      \item \textbf{2) 零参数解析 A3}：$19{\times}19$ 高斯分离高频亮度 $L_{\mathrm{high}}$，对齐目标类低频亮度与色度均值/方差。
-      \item \textbf{3) 6 步 P-Core（44.54M）}：在校准时刻 $\tau_0(s)\in(0,1)$ 围绕 $z_{\mathrm{A3}}$ 初始化，剥离 $64^2/32^2$ 跳连，四分支解耦 CFG（7 次批量前向）。
-    \end{itemize}
-
-    \column{0.45\textwidth}
-    \begin{tikzpicture}
-      \node[draw=teal,fill=white,rounded corners=4pt,inner sep=6.5pt,text width=0.94\textwidth] {%
+      \node[draw=teal,fill=white,rounded corners=4pt,inner sep=6pt,text width=0.94\textwidth] {%
         {\small\bfseries\color{tealdark}固定 P 权重受控起点干预（$s{=}1.00$）}\\[4pt]
         \resizebox{\linewidth}{!}{%
         \begin{tabular}{@{}lcc@{}}
@@ -265,25 +217,73 @@
           E-Core 草稿（无 A3） & .5684 & 72.00\% {\scriptsize(+40.27pp)} \\
           \textbf{E 草稿 + 解析 A3} & \textbf{.5750} & $\color{grn}\mathbf{74.13\%}$ {\scriptsize(+42.40pp)} \\
           \midrule
-          正确草稿 + 错误 P 标签 & .5610 & 61.33\% {\scriptsize($-$12.80pp)} \\
-          错误草稿 + 正确 P 标签 & .5362 & \color{crimson}21.87\% {\scriptsize($-$52.27pp)} \\
+          目标草稿 + 错误 P 条件 & .5610 & 61.33\% {\scriptsize($-$12.80pp)} \\
+          错误草稿 + 目标 P 条件 & .5362 & \color{crimson}21.87\% {\scriptsize($-$52.27pp)} \\
           \bottomrule
         \end{tabular}}\\[5pt]
-        {\scriptsize\color{slate}反事实交错标签实验证明：E 草稿负责跳出源吸引域，P-Core 负责精细目标笔触合成，二者缺一不可。}
+        {\scriptsize\color{slate}安全内容区间对比：58.04M 单一流在 $C{=}.556$ 后崩塌；混合 E+P 在 $C{=}.50$ 高 \textbf{+22.79\,pp} 并安全跨越至 \textbf{$C{=}.924$}。}
+      };
+    \end{tikzpicture}
+  \end{columns}
+  \takeaway{E-Core 独立覆盖高内容与中段，同时与零参数频段解耦 A3 共同将 P-Core 起点迁入目标流形，彻底解除源锁定。}
+\end{frame}
+
+% ==================== SLIDE 6: INPUT FILTER (§3.2) ====================
+\begin{frame}{§3.2 中高频输入滤波器：Stiefel 极分解商与离线风格库}{Mid-Band Gram Neutralization ($Q_{32}$) + High-Band Contours ($C_{64}$) + Style Bank}
+  \begin{columns}[T]
+    \column{0.56\textwidth}
+    \footnotesize
+    \textbf{1) 中频协方差为何是隐蔽泄漏源？}
+    \begin{itemize}\setlength\itemsep{3pt}
+      \item 灰度截断 ConvNeXt-S3（12.35M，无 DINOv2）于 $16\times16$ 瓶颈输出特征经主成分基投影中心化得 $Z\in\mathbb{R}^{32\times 256}$。
+      \item 普通 PCA 与对角白化残留通道间相关性，5 类线性源风格 Gram 探针仍高达 \textbf{95.0\%--95.67\%}。
+    \end{itemize}
+    \vspace{2pt}
+    \textbf{2) Stiefel 极分解投影（命题 1）：}
+    \[
+      Q_{32}^{\mathrm{cnx}}(x)=\sqrt{N}\,UV^\top=\left(ZZ^\top/N\right)^{-1/2}Z
+    \]
+    \begin{itemize}\setlength\itemsep{3pt}
+      \item 满足零空间均值（$Q\mathbf{1}=\mathbf{0}$）与\textbf{严格单位样本 Gram 协方差}（$\tfrac{1}{N}QQ^\top=I_{32}$）的唯一最近矩阵；推理采用 10 步 Newton--Schulz（RMSE $5.12\times 10^{-5}$）。
+      \item 与高频 $C_{64}$（LCN5/13+Sobel+Laplacian）及 417-D 离线库配合。
+    \end{itemize}
+
+    \column{0.42\textwidth}
+    \begin{tikzpicture}
+      \node[draw=cardbd,fill=lightbg,rounded corners=4pt,inner sep=6.5pt,text width=0.93\textwidth] {%
+        {\small\bfseries\color{navy}中频去泄漏与下游增益实证}\\[4pt]
+        \resizebox{\linewidth}{!}{%
+        \begin{tabular}{@{}lcc@{}}
+          \toprule
+          \textbf{条件表示} & \textbf{5 类 Gram 探针}$\downarrow$ & \textbf{All750 Top-1}$\uparrow$ \\
+          \midrule
+          Raw CNX / PCA-32 & 91.33\% / 95.00\% & 69.33\% \\
+          Whiten-32 (双种子) & 95.67\% & 70.67 / 69.20\% \\
+          \textbf{Stiefel $Q_{32}$ (双种子)} & $\color{grn}\mathbf{20.67\%}$ {\scriptsize(近随机 20\%)} & $\color{grn}\mathbf{74.13 / 74.80\%}$ \\
+          \bottomrule
+        \end{tabular}}\\[5pt]
+        {\scriptsize\color{tealdark}$\blacktriangleright$ 空间布局探针仍达 \textbf{76.33\%}；双种子较白化稳定提升 \textbf{+3.47 / +5.60\,pp}。}
+      };
+    \end{tikzpicture}
+    \vspace{4pt}
+    \begin{tikzpicture}
+      \node[draw=amber!70,fill=ambersoft,rounded corners=4pt,inner sep=6pt,text width=0.93\textwidth] {%
+        {\footnotesize\bfseries\color{amber}预烘焙离线风格库（417-D）}\\
+        {\scriptsize 27-D Oklab + 6-D Haar 能量比 + 384-D ConvNeXt 均值离线编译 8 子流派原型，免除测试参考图方差。}
       };
     \end{tikzpicture}
   \end{columns}
 \end{frame}
 
-% ==================== SLIDE 7: OUTPUT FILTER ====================
-\begin{frame}{输出滤波器（Output Filter）：解码器并非中性渲染器}{Pruning 78.5\% of SD-VAE Decoder Suppresses Natural-Texture Over-Restoration}
+% ==================== SLIDE 7: OUTPUT FILTER (§3.3) ====================
+\begin{frame}{§3.3 高频输出滤波器：解码器并非中性渲染器}{Pruning 78.5\% of SD-VAE Suppresses High-Band Photographic Texture Restoration}
   \begin{columns}[T]
     \column{0.46\textwidth}
     \footnotesize
     \begin{itemize}\setlength\itemsep{5pt}
-      \item \textbf{隐蔽泄漏源}：49.49M 原版 SD-VAE 解码器在自然照片上训练，面对同一批风格化潜变量时，其输出的 Haar-HH 高频能量是 S10B 的 \textbf{1.78--2.03$\times$}，强行复原照片质感。
-      \item \textbf{S10B 选择性通道剪枝}：Taylor 重要性剪除 \textbf{78.5\%} 参数（宽度 $[64,128,192,256]$，仅 \textbf{10.66M}），以 L1+LPIPS 恢复几何重建而不恢复冗余自然高频。
-      \item \textbf{剪枝胜过全量微调}：直接在 WikiArt 上微调 49.49M 完整解码器会过度平滑细节（$s{=}1.00$ 仅 68.67\%），而剪枝 S10B 达 \textbf{75.07\%}。
+      \item \textbf{高频先验回弹}：49.49M 完整 SD-VAE 在自然照片上预训练，解码同一批风格化潜变量时输出 Haar-HH 高频能量达 S10B 的 \textbf{1.78--2.03$\times$}。
+      \item \textbf{S10B Taylor 剪枝}：裁去 \textbf{78.5\%} 参数（宽度 $[64,128,192,256]$，仅 \textbf{10.66M}），L1+LPIPS 恢复结构而不恢复冗余照片高频。
+      \item \textbf{剪枝胜过全量微调}：WikiArt 微调 49.49M 全解码器易过平滑（$s{=}1.00$ 仅 68.67\%），剪枝 S10B 达 \textbf{75.07\%}。
     \end{itemize}
 
     \column{0.52\textwidth}
@@ -302,15 +302,15 @@
           \textbf{较原版 SD-VAE 净增益} & \textbf{+8.27pp} & \textbf{+6.40pp} & \textbf{+11.07pp} & \textbf{+7.73pp} \\
           \bottomrule
         \end{tabular}}\\[5pt]
-        {\scriptsize\color{tealdark}\textbf{双重收益：}不仅风格判别最高提升 \textbf{+11.07\,pp}，独立解码速度亦提升 \textbf{3.43$\times$}。}
+        {\scriptsize\color{tealdark}\textbf{双重收益：}不仅风格准确率最高提升 \textbf{+11.07\,pp}，独立解码速度亦提升 \textbf{3.43$\times$}。}
       };
     \end{tikzpicture}
   \end{columns}
-  \takeaway{固定潜空间轨迹不变，仅裁剪解码器容量即可大幅改变最终风格归属——“小解码器”本身就是一道去照片纹理滤波器。}
+  \takeaway{固定上游潜空间轨迹不变，仅裁剪解码器容量即可大幅提升目标风格归属——紧凑解码器就是高频输出滤波器。}
 \end{frame}
 
 % ==================== SLIDE 8: PROTOCOL & BSS METRIC ====================
-\begin{frame}{评测协议与平衡风格迁移分数（Balanced Stylization Score, BSS）}{Frozen Referees on All750 + Scale-Calibrated Soft-Minimum Without Arbitrary Weights}
+\begin{frame}{评测协议与平衡风格迁移分数（Balanced Stylization Score, BSS）}{Frozen Referees on All750 + Equally Weighted Scale-Calibrated Soft-Minimum}
   \begin{columns}[T]
     \column{0.46\textwidth}
     \begin{tikzpicture}
@@ -319,7 +319,7 @@
         \footnotesize
         $\bullet$ \textbf{数据规模}：$512\times 512$，5 大艺术流派（ER / Imp / Min / Roc / Uki，共 5,000 张训练画作）。\\
         $\bullet$ \textbf{任务配对}：150 张源图 $\times$ 5 目标流派 = \textbf{750 任务}（600 跨流派 + 150 同流派）。\\
-        $\bullet$ \textbf{冻结裁判}：CSD-ViT-L 5 类目标 Top-1（$T$）、DINOv2-small 风格相似度（$S$）与内容保持度（$C$）、CLIP-S、LPIPS。
+        $\bullet$ \textbf{冻结裁判}：CSD-ViT-L 目标 Top-1（$T$）、DINOv2-small 风格（$S$）与内容（$C$）、CLIP-S、LPIPS。
       };
     \end{tikzpicture}
 
@@ -331,50 +331,50 @@
           \mathrm{BSS} = -\frac{1}{5}\ln\left(\frac{e^{-5\tilde{C}} + e^{-5\tilde{S}} + e^{-5\tilde{T}}}{3}\right)
         \]
         \scriptsize
-        $\tilde{C}=C$，$\tilde{S}=(S-S_0)/0.25$（对齐 DINO-S 超出基线的有效跨度），$\tilde{T}=(T-T_0)/(1-T_0)$，其中恒等基线 $S_0=0.411641,\;T_0=0.20$。\\[4pt]
-        $\blacktriangleright$ \textbf{基线归零校准}：原图直通 Identity 仅 \textbf{0.0804}，不奖励源图天然相似度；\\
+        $\tilde{C}=C$，$\tilde{S}=(S-S_0)/0.25$（近似观测 DINO-S 超出 $S_0$ 的跨度），$\tilde{T}=(T-T_0)/(1-T_0)$，恒等基线 $S_0=0.411641,\;T_0=0.20$。\\[4pt]
+        $\blacktriangleright$ \textbf{基线归零校准}：原图直通仅 \textbf{0.0804}，不奖励源图天然相似度；\\
         $\blacktriangleright$ \textbf{木桶短板惩罚}：丢失内容的过拟合风格化（如 StyleShot .3924 C）自动受罚；\\
-        $\blacktriangleright$ \textbf{纯粹质量度量}：不混入推理速度，直接与吞吐率构成质量--速度前沿。
+        $\blacktriangleright$ \textbf{纯粹质量度量}：不混入推理速度，放于主表速度前对比质量--速度前沿。
       };
     \end{tikzpicture}
   \end{columns}
 \end{frame}
 
 % ==================== SLIDE 9: PARETO FRONTIER (FIG 1) ====================
-\begin{frame}{All750 质量--速度帕累托前沿：百倍级提速下的全面领跑}{RTX 3060 TensorRT FP16 (61.2 / 160.9 ms) vs. Multi-Second Diffusion Baselines}
+\begin{frame}{All750 全区间质量--速度帕累托前沿：三区间同时领跑}{Deep-Redraw · Balanced Midrange · High-Content All Dominated on RTX 3060}
   \begin{center}
     \includegraphics[width=0.99\textwidth]{figures/fig1_cleave_pareto.pdf}
   \end{center}
   \vspace{-5pt}
-  \takeaway{对齐 StyleGallery 内容（$C{=}.6304$）时，HELIOS P 达 \textbf{70.55\% Top-1（+9.35\,pp）} 并保留 \textbf{97.4\% DINO-S}，推理快 \textbf{189$\times$}；单步 E（$\lambda{=}.90$）快 \textbf{497$\times$} 且双轴反超；\textbf{BSS（0.6396）稳居全场第一}。}
+  \takeaway{\textbf{高内容端} E ($\lambda{=}.50$) 夺 \#1 LPIPS；\textbf{均衡中段} P 对齐 SG 内容 ($C{=}.6304$) 达 \textbf{70.55\% (+9.35\,pp)}、快 \textbf{189$\times$}、\#1 BSS (0.6396)；\textbf{深重绘端} $s{=}1.50$ 夺 \#1 DINO-S。}
 \end{frame}
 
 % ==================== SLIDE 10: MAIN TABLE ====================
-\begin{frame}{All750 主表定量对比（Table 1 核心结果）}{512×512 WikiArt Comparison — Best in Bold, Second-Best Underlined}
+\begin{frame}{All750 主表定量对比（BSS 位于速度前一列）}{512×512 WikiArt All750 Benchmark — Best in Bold, Second-Best Underlined}
   \centering
-  \renewcommand{\arraystretch}{1.06}
+  \renewcommand{\arraystretch}{1.05}
   \resizebox{0.97\textwidth}{!}{%
-  \begin{tabular}{@{}lcccccccc@{}}
+  \begin{tabular}{@{}lccccccccc@{}}
     \toprule
-    \textbf{方法} & \textbf{参考图} & \textbf{参数量} & \textbf{CSD Top-1}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \textbf{DINO-C}$\uparrow$ & \textbf{BSS}$\uparrow$ & \textbf{LPIPS}$\downarrow$ & \textbf{ms/图}$\downarrow$ \\
+    \textbf{方法} & \textbf{参考图} & \textbf{参数量} & \textbf{CSD Top-1}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \textbf{DINO-C}$\uparrow$ & \textbf{CLIP-S}$\uparrow$ & \textbf{LPIPS}$\downarrow$ & \textbf{BSS}$\uparrow$ & \textbf{ms/图}$\downarrow$ \\
     \midrule
-    Identity 原图直通 & -- & 0 & 20.00\% & 0.4116 & 1.0000 & 0.0804 & 0.0000 & 0 \\
+    Identity 原图直通 & -- & 0 & 20.00\% & 0.4116 & 1.0000 & 0.6581 & 0.0000 & 0.0804 & 0 \\
     \midrule
-    CUT & 否 & \underline{7.0M} & 23.07\% & 0.4185 & \underline{0.8497} & 0.1123 & 0.6119 & 400 \\
-    Hist2Style & 是 & \textbf{1.5M} & 28.67\% & 0.4115 & \textbf{0.9139} & 0.1263 & 0.4126 & 200 \\
-    AesPA-Net & 是 & 31M & 43.33\% & 0.4983 & 0.6286 & 0.3783 & 0.6064 & 1840 \\
-    StyTr$^2$ & 是 & 48M & 50.53\% & 0.4482 & 0.7215 & 0.3039 & 0.7114 & 3040 \\
-    Seedream 4.5 & 是 & API & 48.47\% & 0.4306 & 0.7565 & 0.2461 & 0.5026 & 20000 \\
-    Qwen-Img-2.1T & 是 & 7B & 53.60\% & 0.4948 & 0.7314 & 0.4368 & 0.5993 & 16077 \\
-    StyleID & 是 & 1.1B & 78.27\% & 0.5361 & 0.4263 & 0.5156 & 0.5468 & 5040 \\
-    StyleShot & 是 & 2.4B & \textbf{93.56\%} & \underline{0.5852} & 0.3924 & 0.5608 & 0.7591 & 24480 \\
-    StyleGallery & 是 & $\sim$1.2B & 61.20\% & 0.5797 & 0.6304 & \underline{0.5944} & 0.5423 & 30400 \\
+    CUT & 否 & \underline{7.0M} & 23.07\% & 0.4185 & \underline{0.8497} & 0.6759 & 0.6119 & 0.1123 & 400 \\
+    Hist2Style & 是 & \textbf{1.5M} & 28.67\% & 0.4115 & \textbf{0.9139} & 0.6825 & 0.4126 & 0.1263 & 200 \\
+    AesPA-Net & 是 & 31M & 43.33\% & 0.4983 & 0.6286 & 0.7126 & 0.6064 & 0.3783 & 1840 \\
+    StyTr$^2$ & 是 & 48M & 50.53\% & 0.4482 & 0.7215 & 0.6862 & 0.7114 & 0.3039 & 3040 \\
+    Seedream 4.5 & 是 & API & 48.47\% & 0.4306 & 0.7565 & 0.7044 & 0.5026 & 0.2461 & 20000 \\
+    Qwen-Img-2.1T & 是 & 7B & 53.60\% & 0.4948 & 0.7314 & 0.7226 & 0.5993 & 0.4368 & 16077 \\
+    StyleGallery & 是 & $\sim$1.2B & 61.20\% & 0.5797 & 0.6304 & 0.7447 & 0.5423 & \underline{0.5944} & 30400 \\
+    StyleID & 是 & 1.1B & 78.27\% & 0.5361 & 0.4263 & \underline{0.7910} & 0.5468 & 0.5156 & 5040 \\
+    StyleShot & 是 & 2.4B & \textbf{93.56\%} & \underline{0.5852} & 0.3924 & \textbf{0.8197} & 0.7591 & 0.5608 & 24480 \\
     \midrule
-    \rowcolor{tealsoft}\textbf{HELIOS E-Core ($\lambda{=}.50$)} & \textbf{否} & 68.30M & 45.07\% & 0.4599 & 0.8405 & 0.3204 & \textbf{0.3478} & \textbf{61.2$^*$} \\
-    \rowcolor{tealsoft}\textbf{HELIOS E-Core ($\lambda{=}.75$)} & \textbf{否} & 68.30M & 55.87\% & 0.4972 & 0.7633 & 0.4547 & 0.4063 & \textbf{61.2$^*$} \\
-    \rowcolor{tealsoft}\textbf{HELIOS E-Core ($\lambda{=}.90$)} & \textbf{否} & 68.30M & 64.27\% & 0.5139 & 0.7079 & 0.5215 & 0.4504 & \textbf{61.2$^*$} \\
-    \rowcolor{grnsoft}\textbf{HELIOS E$\to$P ($s{=}1.00$)} & \textbf{否} & 112.84M & 74.67\% & 0.5780 & 0.5845 & \textbf{0.6396} & 0.5574 & \underline{160.9$^*$} \\
-    \rowcolor{grnsoft}\textbf{HELIOS E$\to$P ($s{=}1.50$)} & \textbf{否} & 112.84M & \underline{92.40\%} & \textbf{0.6047} & 0.3822 & 0.5629 & 0.6929 & \underline{160.9$^*$} \\
+    \rowcolor{tealsoft}\textbf{HELIOS E-Core ($\lambda{=}.50$)} & \textbf{否} & 68.30M & 45.07\% & 0.4599 & 0.8405 & 0.7102 & \textbf{0.3478} & 0.3204 & \textbf{61.2$^*$} \\
+    \rowcolor{tealsoft}\textbf{HELIOS E-Core ($\lambda{=}.75$)} & \textbf{否} & 68.30M & 55.87\% & 0.4972 & 0.7633 & 0.7298 & 0.4063 & 0.4547 & \textbf{61.2$^*$} \\
+    \rowcolor{tealsoft}\textbf{HELIOS E-Core ($\lambda{=}.90$)} & \textbf{否} & 68.30M & 64.27\% & 0.5139 & 0.7079 & 0.7393 & 0.4504 & 0.5215 & \textbf{61.2$^*$} \\
+    \rowcolor{grnsoft}\textbf{HELIOS E$\to$P ($s{=}1.00$)} & \textbf{否} & 112.84M & 74.67\% & 0.5780 & 0.5845 & 0.7553 & 0.5574 & \textbf{0.6396} & \underline{160.9$^*$} \\
+    \rowcolor{grnsoft}\textbf{HELIOS E$\to$P ($s{=}1.50$)} & \textbf{否} & 112.84M & \underline{92.40\%} & \textbf{0.6047} & 0.3822 & 0.7777 & 0.6929 & 0.5629 & \underline{160.9$^*$} \\
     \bottomrule
   \end{tabular}}\\[3pt]
   {\scriptsize\color{slate}$^*$单张消费级 RTX 3060 TensorRT FP16 B4 耗时（PyTorch B2/B4 为 $81.2/182.0$\,ms；B1 为 $111.8/221.4$\,ms）。}
@@ -386,72 +386,71 @@
     \includegraphics[width=0.99\textwidth]{figures/fig5_qualitative.pdf}
   \end{center}
   \vspace{-3pt}
-  \takeaway{\textbf{HELIOS E（61\,ms）}在精细保留人物神态与构图几何的同时完成干净色调笔触转换；\textbf{HELIOS P（161\,ms）}呈现浓郁印象派与浮世绘版画肌理，避免扩散基线的面部崩坏或源图残留。}
+  \takeaway{\textbf{HELIOS E（61\,ms）}精细保留人物神态与轮廓（高内容/快中段）；\textbf{HELIOS P（161\,ms）}呈现浓郁流派笔触与版画肌理（深重绘）。}
 \end{frame}
 
 % ==================== SLIDE 12: MECHANISM ABLATIONS ====================
-\begin{frame}{受控机制消融：三大核心设计的因果证据}{Controlled Single-Factor Ablations on All750 (Table 2 \& Fig. 4)}
+\begin{frame}{受控机制消融：双核全区间设计到跨频段过滤的因果链}{Ordered Mechanisms Matching Table 2 \& Fig. 4 (a)->(b)->(c)}
   \begin{columns}[T]
     \column{0.54\textwidth}
     \vspace{4pt}
     \includegraphics[width=\textwidth]{figures/fig4_mechanism_contrasts.pdf}
     \vspace{4pt}
     \begin{tikzpicture}
-      \node[draw=cardbd,fill=lightbg,rounded corners=3pt,inner sep=5.5pt,text width=0.94\textwidth] {%
-        {\scriptsize\color{navy}\textbf{补充减法审计（冻结权重）：}将 8 原型场景路由简化为单一类均值风格库，在等内容下 Top-1 还可进一步提升 \textbf{+2.11$\sim$+2.49\,pp}，证明训练后仍可剥离残余源相关性。}
+      \node[draw=cardbd,fill=lightbg,rounded corners=3pt,inner sep=5.2pt,text width=0.94\textwidth] {%
+        {\scriptsize\color{navy}\textbf{补充减法审计（冻结权重）：}将 8 原型场景路由简化为全局类均值库，等内容下 Top-1 再高 \textbf{+2.11$\sim$+2.49\,pp}；强重绘去 P 结构可再提特异性。}
       };
     \end{tikzpicture}
 
     \column{0.44\textwidth}
     \begin{tikzpicture}
-      \node[draw=teal,fill=tealsoft,rounded corners=4pt,inner sep=6pt,text width=0.93\textwidth] {%
-        {\footnotesize\bfseries\color{tealdark}(a) 草稿播种 + A3 破除源锁定}\\
-        {\scriptsize 固定 P 权重与噪声：源色度起点 \textbf{31.73\%} $\to$ E 草稿 \textbf{72.00\%} $\to$ +A3 \textbf{74.13\%}（累计 \textbf{+42.40\,pp}）。}
+      \node[draw=grn,fill=grnsoft,rounded corners=4pt,inner sep=5.5pt,text width=0.93\textwidth] {%
+        {\footnotesize\bfseries\color{grn}(a) 异构双核胜过更大单流（Group 1）}\\
+        {\scriptsize 匹配 $C{=}.50$：混合 E+P 达 \textbf{83.85\%}（vs 58.04M 单流 \textbf{61.06\%}），且安全内容上限由 \textbf{$C{=}.556$} 扩至 \textbf{$C{=}.924$}！}
       };
     \end{tikzpicture}
     \vspace{3pt}
     \begin{tikzpicture}
-      \node[draw=grn,fill=grnsoft,rounded corners=4pt,inner sep=6pt,text width=0.93\textwidth] {%
-        {\footnotesize\bfseries\color{grn}(b) 异构双核胜过更大单流}\\
-        {\scriptsize 匹配 $C{=}.50$：55.67M 混合 E+P 达 \textbf{83.85\%}，大幅超越 58.04M 共享单流的 \textbf{61.06\%（+22.79\,pp）}。}
+      \node[draw=teal,fill=tealsoft,rounded corners=4pt,inner sep=5.5pt,text width=0.93\textwidth] {%
+        {\footnotesize\bfseries\color{tealdark}(b) 草稿播种 + 解析 A3 破锁定（Group 2）}\\
+        {\scriptsize 固定 P 权重：源色度 \textbf{31.73\%} $\to$ E 草稿 \textbf{72.00\%} $\to$ +A3 \textbf{74.13\%}（累计 \textbf{+42.40\,pp}）；双核交叉置错分别跌 52.3/12.8\,pp。}
       };
     \end{tikzpicture}
     \vspace{3pt}
     \begin{tikzpicture}
-      \node[draw=crimson,fill=crimsoft,rounded corners=4pt,inner sep=6pt,text width=0.93\textwidth] {%
-        {\footnotesize\bfseries\color{crimson}(c) 剪枝解码消除自然纹理先验}\\
-        {\scriptsize 同一批潜变量：10.66M S10B 达 \textbf{75.07\%}，胜过 49.49M 原版 VAE（\textbf{64.00\%}）与微调 VAE（\textbf{68.67\%}）。}
+      \node[draw=crimson,fill=crimsoft,rounded corners=4pt,inner sep=5.5pt,text width=0.93\textwidth] {%
+        {\footnotesize\bfseries\color{crimson}(c) 剪枝解码抑制高频回弹（Group 3–4）}\\
+        {\scriptsize 中频 Stiefel 稳胜白化 $+3.47/+5.60$\,pp；同潜变量下 10.66M S10B 达 \textbf{75.07\%}，显著超越全版与微调 VAE。}
       };
     \end{tikzpicture}
   \end{columns}
 \end{frame}
 
 % ==================== SLIDE 13: GENERALIZATION ====================
-\begin{frame}{泛化能力与边界：未见源画家、中国山水迁移与开集扩展}{Unseen Artists (Artist-Holdout-750), Cross-Domain Shan-Shui \& HELIOS-One}
+\begin{frame}{泛化能力与实用优势：未见画家、抗单图方差与山水迁移}{Artist-Holdout-750 · Distribution Compilation Stability · Shan-Shui Transfer}
   \begin{columns}[T]
     \column{0.52\textwidth}
     \begin{tikzpicture}
-      \node[draw=teal,fill=tealsoft,rounded corners=4pt,inner sep=6pt,text width=0.94\textwidth] {%
+      \node[draw=teal,fill=tealsoft,rounded corners=4pt,inner sep=5.5pt,text width=0.94\textwidth] {%
         {\footnotesize\bfseries\color{tealdark}1. 未见源画家泛化（Artist-Holdout-750，38 位未见画家）}\\[2pt]
         \scriptsize
-        $\bullet$ $s{=}1.00$ Top-1 达 \textbf{72.13\%}（错标签反事实控制仅 11.33\%）；\\
-        $\bullet$ 匹配内容下领先 StyleGallery \textbf{+10.24\,pp}（95\% CI $[6.81,13.44]$）；\\
-        $\bullet$ \textbf{BSS 复核同样稳居第一}：\textbf{0.6516}（HELIOS P） vs \textbf{0.5288}（StyleGallery） / 0.3592（StyTr$^2$）。
+        $\bullet$ $s{=}1.00$ Top-1 达 \textbf{72.13\%}（错标签控制仅 11.33\%）；\\
+        $\bullet$ 匹配内容领先 StyleGallery \textbf{+10.24\,pp}，\textbf{BSS 0.6516} vs 0.5288 稳居第一。
       };
     \end{tikzpicture}
     \vspace{4pt}
     \begin{tikzpicture}
-      \node[draw=amber!80,fill=ambersoft,rounded corners=4pt,inner sep=6pt,text width=0.94\textwidth] {%
-        {\footnotesize\bfseries\color{amber}2. 分布编译 vs. 开放单参考原型（HELIOS-One）}\\[2pt]
+      \node[draw=amber!80,fill=ambersoft,rounded corners=4pt,inner sep=5.5pt,text width=0.94\textwidth] {%
+        {\footnotesize\bfseries\color{amber}2. 为什么不用参考图反而是优势？抗单图方差 $\epsilon_r$}\\[2pt]
         \scriptsize
-        $\bullet$ 在其余 131 个 WikiArt 画派上训练开集风格编码器，未见 Core-5 达 \textbf{61.20\%} Top-1；\\
-        $\bullet$ 等内容 $C{=}.6304$ 下开集为 55.54\% vs 闭集 \textbf{70.55\%}——印证“流派是分布而非单张画”，少样本流派编译是自然下一步。
+        $\bullet$ 实际修图用户极难随身携带高清名画；且单张参考图自带局部偏色与母题误差 $\epsilon_r = f(x_r)-\mu_{y_t}$；\\
+        $\bullet$ \textbf{定量铁证}：131 流派开集原型 \textbf{HELIOS-One} 在对齐 $C{=}.6304$ 下从分布编译的 \textbf{70.55\%（.5645 S）}跌至 \textbf{55.54\%（.5181 S）}（且均值 $K{=}1 > K{=}8$ \textbf{+2.11–2.49\,pp}）。
       };
     \end{tikzpicture}
     \vspace{4pt}
     \begin{tikzpicture}
-      \node[draw=cardbd,fill=lightbg,rounded corners=4pt,inner sep=5.5pt,text width=0.94\textwidth] {%
-        {\scriptsize\textbf{3. 中国山水真实照片迁移（右图）：}同架构在水墨、浅绛、青绿三亚型上重训，无需参考图即可处理云雾峰峦、峡江与林木构图。}
+      \node[draw=cardbd,fill=lightbg,rounded corners=4pt,inner sep=5.2pt,text width=0.94\textwidth] {%
+        {\scriptsize\textbf{3. 中国山水真实照片迁移（右图）：}同架构重训水墨/浅绛/青绿三亚型，免参考图干净迁移云雾峰峦、峡江岩壁与林木。}
       };
     \end{tikzpicture}
 
@@ -462,7 +461,7 @@
 \end{frame}
 
 % ==================== SLIDE 14: DEPLOYMENT & CONCLUSION ====================
-\begin{frame}{消费级 RTX 3060 实时部署与总结}{Real-Time Mainstream GPU Deployment \& Take-Home Messages}
+\begin{frame}{消费级 RTX 3060 实时部署与总结}{Real-Time Mainstream GPU Deployment \& All-Regime Take-Home Messages}
   \begin{columns}[T]
     \column{0.48\textwidth}
     \begin{tikzpicture}
@@ -488,9 +487,9 @@
       \node[draw=navy,fill=lightbg,rounded corners=4pt,inner sep=7pt,text width=0.94\textwidth] {%
         {\small\bfseries\color{navy}总结（Take-Home Messages）}\\[5pt]
         \footnotesize
-        \textbf{1. 科学诊断：}单一模型扩容受困于源轨迹锁定、二阶 Gram 协方差与解码器自然纹理先验。\\[5pt]
-        \textbf{2. 架构范式：}\textbf{HELIOS} 以 \textbf{1-NFE E-Core + 6 步 P-Core} 非对称混合双核解耦保结构与强重绘，首尾配以 Stiefel 正交过滤与 78.5\% 剪枝解码。\\[5pt]
-        \textbf{3. 速度与质量前沿：}单张消费级 \textbf{RTX 3060} 仅需 \textbf{61.2--160.9\,ms}（快 \textbf{189$\times$--497$\times$}），等内容 Top-1 领先 StyleGallery \textbf{+9.35\,pp}，综合指标 \textbf{BSS} 在 All750 与未见画家基准双双第一。
+        \textbf{1. 外统三区间，内控三频段：}单模型因低/中/高频需求冲突无法覆盖全编辑区间（上限 $C=.556$）。\\[5pt]
+        \textbf{2. 混合生成双核架构：}\textbf{HELIOS} 以 \textbf{1-NFE E-Core + 6 步 P-Core} 实现 $C\in[.38,.92]$ 全区间协同，配合 Stiefel 正交条件与 78.5\% 剪枝解码切断源泄漏。\\[5pt]
+        \textbf{3. 消费级实时与工程稳健：}RTX 3060 仅需 \textbf{61.2--160.9\,ms}，离线分布编译抗单图偏差，BSS 与未见画家基准双双第一。
       };
     \end{tikzpicture}
   \end{columns}

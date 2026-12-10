@@ -194,10 +194,17 @@ def plot_fig1_all750_pareto() -> None:
                 color=env_col, lw=1.55, linestyle=(0, (4, 3)), zorder=4)
 
         if panel < 2:
+            for xv in (0.52, 0.78):
+                ax.axvline(xv, color="#94a3b8", lw=0.85, ls=(0, (3, 3)), alpha=0.65, zorder=1)
+            for rx, rlabel in ((0.355, "Deep-Redraw"), (0.650, "Balanced Midrange"), (0.890, "High-Content")):
+                ax.annotate(rlabel, xy=(rx, 0.895), xycoords=("data", "axes fraction"),
+                            ha="center", va="center", fontsize=6.7, fontweight="bold", color="#475569",
+                            bbox=dict(boxstyle="round,pad=0.16", fc="#f8fafc", ec="#e2e8f0", lw=0.6), zorder=2)
             if panel == 0:
                 ax.axhline(0.4116, color=CRIMSON, lw=1.05, ls=(0, (5, 3)), alpha=0.78, zorder=2)
-                ax.annotate("Identity floor 0.412", xy=(0.98, 0.4116), xycoords=("axes fraction", "data"),
-                            xytext=(-2, 4), textcoords="offset points", ha="right", fontsize=7.1, color=CRIMSON)
+                ax.annotate("Identity floor 0.412", xy=(0.74, 0.4116), xycoords=("data", "data"),
+                            xytext=(0, -10), textcoords="offset points", ha="center", va="top",
+                            fontsize=6.9, color=CRIMSON)
             else:
                 ax.axhline(20.0, color=CRIMSON, lw=1.05, ls=(0, (5, 3)), alpha=0.78, zorder=2)
                 ax.annotate("Identity floor 20.0%", xy=(0.45, 20.0), xycoords=("data", "data"),
@@ -281,7 +288,7 @@ def plot_fig1_all750_pareto() -> None:
                             fontsize=7.6, color=core_colors[p["branch"]],
                             ha="right" if off[0] < 0 else "left", fontweight="bold")
 
-        ax.text(0.025, 0.975, title, transform=ax.transAxes, fontsize=9.3, fontweight="bold", va="top", color=INK)
+        ax.text(0.025, 0.985, title, transform=ax.transAxes, fontsize=9.3, fontweight="bold", va="top", color=INK)
         ax.set_xlabel(xlabel, fontweight="bold")
         ax.set_ylabel(ylabel, fontweight="bold")
         ax.grid(alpha=0.25, ls="--", lw=0.6)
@@ -289,13 +296,9 @@ def plot_fig1_all750_pareto() -> None:
             ax.axhline(0.0804, color=CRIMSON, lw=1.05, ls=(0, (5, 3)), alpha=0.78, zorder=2)
             ax.annotate("Identity BSS 0.080", xy=(0.02, 0.0804), xycoords=("axes fraction", "data"),
                         xytext=(4, 4), textcoords="offset points", ha="left", fontsize=7.0, color=CRIMSON)
-            sg = next(p for p in avail if p["name"] == "StyleGallery")
-            p_ips = 1000.0 / 160.87
-            ax.annotate("", xy=(p_ips, 0.654), xytext=(sg["ips"], 0.654),
-                        arrowprops={"arrowstyle": "<->", "color": FINAL_DARK, "lw": 1.25}, zorder=6)
-            ax.text(np.sqrt(sg["ips"] * p_ips), 0.663, "189×–497× Faster\n#1 BSS: 0.6396 vs. 0.5944",
-                    ha="center", va="bottom", fontsize=7.0, fontweight="bold", color=FINAL_DARK,
-                    bbox=dict(boxstyle="round,pad=0.18", fc="#ecfdf5", ec="#a7f3d0", lw=0.7), zorder=7)
+            ax.text(0.46, 0.865, "189×–497× Faster than StyleGallery\n#1 BSS: 0.6396 vs. 0.5944",
+                    transform=ax.transAxes, ha="center", va="center", fontsize=6.9, fontweight="bold",
+                    color=FINAL_DARK, bbox=dict(boxstyle="round,pad=0.22", fc="#ecfdf5", ec="#a7f3d0", lw=0.7), zorder=7)
             ax.set_xscale("log")
             all_x = [p[xkey] for p in avail] + [p[xkey] for p in disp_ours]
             all_y = [p[ykey] for p in avail] + [p[ykey] for p in disp_ours] + [0.0804]
@@ -305,7 +308,7 @@ def plot_fig1_all750_pareto() -> None:
             all_x = [p[xkey] for p in avail] + [p[xkey] for p in ours_raw]
             all_y = [p[ykey] for p in avail] + [p[ykey] for p in ours_raw] + ([0.4116] if panel == 0 else [20.0])
             ax.set_xlim(*_auto_bounds(all_x, log=False, pad_lo=0.05, pad_hi=0.06))
-            ax.set_ylim(*_auto_bounds(all_y, log=False, pad_lo=0.07, pad_hi=0.16))
+            ax.set_ylim(*_auto_bounds(all_y, log=False, pad_lo=0.07, pad_hi=0.25))
         if off_scale:
             p = off_scale[0]
             ax.scatter(-0.045, -0.05, transform=ax.transAxes, marker="s", s=30, color=BLUE, clip_on=False, zorder=5)
@@ -321,9 +324,9 @@ def plot_fig1_all750_pareto() -> None:
         Line2D([], [], color="#64748b", ls="--", lw=1.35, label="Literature front"),
         Line2D([], [], color=BLUE, marker="s", markerfacecolor="white", lw=0, label="Online reference"),
     ]
-    axes[0].legend(handles=handles, ncol=1, loc="lower left", bbox_to_anchor=(0.14, 0.04),
+    axes[0].legend(handles=handles, ncol=1, loc="lower left", bbox_to_anchor=(0.105, 0.03),
                    frameon=True, facecolor="white", framealpha=0.92, edgecolor="#e2e8f0",
-                   fontsize=7.2, handlelength=1.7)
+                   fontsize=6.9, handlelength=1.6)
     axes[1].text(0.025, 0.02, "† StyleShot 745/750 · Seedream 720/750",
                  transform=axes[1].transAxes, fontsize=6.9, color="#475569")
     axes[2].text(0.025, 0.02, "Warm RTX 3060 TRT FP16 (ours) vs. reported baseline speeds",

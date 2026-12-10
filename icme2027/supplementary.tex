@@ -6,7 +6,7 @@
 \patchcmd{\ieeeconf@printanonymousauthors}{Anonymous submission}{Anonymous ICME Submission}{}{\errmessage{Anonymous title label not found}}
 \makeatother
 
-\title{Supplementary Material for HELIOS: Hybrid Generative Cores for High-Speed Artistic Style Transfer}
+\title{Supplementary Material for HELIOS: Hybrid Generative Cores for Real-Time, All-Regime Artistic Style Transfer}
 \addauthor{Anonymous ICME Submission}{}
 
 \begin{document}
@@ -27,7 +27,7 @@ The frozen-weight audit changes one inference component at a time. Replacing sce
 \section{Training and implementation details}
 E-Core predicts a latent residual with a source gate that decreases as edit strength increases. Its latent objective combines Huber and Haar terms. Four cross-movement samples per update pass through the frozen S10B decoder for VGG moments, VGG/ConvNeXt/RGB patch distribution losses, grayscale self-similarity, and source-layout LCN. Six trainable projection-discriminator heads supply the adversarial loss after a ramp; the VGG and ConvNeXt feature trunks remain frozen. The latent L1 weight declines from 1 at $\lambda\leq .40$ to .14 at $\lambda\geq .75$.
 
-P-Core uses noise-to-data flow matching over 3,500 EMA updates, with 85\% target-painting k-nearest-neighbor pairs and 15\% reversed pairs from a broader pool. Structural maps enter only at the $16\times16$ bottleneck. The four CFG evaluations remain separate calls in the reported implementation. A3 is an analytic, parameter-free low-frequency luminance and chroma calibration; its luminance filter is Gaussian, not Haar. The decoder comparison re-renders stored identical latents through full SD-VAE, WikiArt-tuned full SD-VAE, and the 10.66M-parameter channel-pruned S10B.
+P-Core uses noise-to-data flow matching over 3,500 EMA updates, with 85\% target-painting k-nearest-neighbor pairs and 15\% reversed pairs from a broader pool. Structural maps enter only at the $16\times16$ bottleneck. Its locked inference schedule maps strength $s\in\{0.60, 0.75, 0.85, 1.00, 1.25, 1.50\}$ to $\tau_0 = \{0.845, 0.785, 0.740, 0.585, 0.450, 0.310\}$ and E draft $\lambda=\{0.50, 0.65, 0.75, 0.90, 1.00, 1.00\}$ over 6 nominal DPM-2M steps. The four CFG evaluations remain separate calls in the reported implementation. A3 is an analytic, parameter-free low-frequency luminance and chroma calibration; its luminance filter is Gaussian, not Haar. The decoder comparison re-renders stored identical latents through full SD-VAE, WikiArt-tuned full SD-VAE, and the 10.66M-parameter channel-pruned S10B.
 
 \section{Additional qualitative comparison}
 The companion archive includes two contact sheets with ten preselected Chinese Shan-shui photo tasks and their matched references, along with the file manifest. It also includes a scripted screen recording of the running local studio: the strength slider is dragged through three values, then the target substyle changes twice; every displayed result comes from a fresh CUDA inference request. These examples support visual inspection across different landscape geometries. No aggregate Shan-shui claim is drawn from the selected contact sheets.

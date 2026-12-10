@@ -23,42 +23,42 @@
 \newcommand{\Prob}{\mathbb{P}}
 \newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
 
-\title{\method：面向高速艺术风格迁移的混合生成双核架构}
+\title{\method：面向实时全区间风格迁移的\\混合生成双核架构}
 \addauthor{Anonymous ICME Submission}{}
 % Match the conference-required anonymous label without altering class layout.
 \makeatletter
 \patchcmd{\ieeeconf@printanonymousauthors}{Anonymous submission}{Anonymous ICME Submission}{}{\errmessage{Anonymous title label not found}}
 \makeatother
 
-\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
-\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
-\setlength{\floatsep}{7pt plus 2pt minus 2pt}
-\setlength{\dblfloatsep}{7pt plus 2pt minus 2pt}
-\def\IEEEbibitemsep{0pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{5pt plus 2pt minus 2pt}
+\def\IEEEbibitemsep{-0.4pt plus 0.2pt}
 \raggedbottom
 \begin{document}
 \maketitle
 \nolinenumbers
 
 \begin{abstract}
-高质量艺术风格迁移通常需要数秒的迭代扩散推理，而快速前馈模型难以同时兼顾保结构编辑与深度绘画重绘。本文提出 \textbf{\method}（\textbf{H}ybrid \textbf{E}fficiency--Performance \textbf{L}atent \textbf{I}nference with \textbf{O}rthogonalized \textbf{S}tatistics），一种无需测试时参考图的非对称混合双核流架构：将单步能效核（\methodecore{}）专用于轮廓忠实编辑，将多步性能核（\methodpcore{}）专用于深度艺术重绘。除独立执行外，\methodecore{} 还通过零参数解析校准（A3）初始化 \methodpcore{}，以极低计算代价打破轨迹源锁定。在对齐 StyleGallery 的内容水平（$C=0.6304$）时，\method{} 将 All750 目标风格 Top-1 从 $61.20\%$ 提升至 $70.55\%$（$+9.35$\,pp），同时保留其 $97.4\%$ 的 DINO 风格相似度，并将单图推理耗时从 $30.4$\,s 压缩至主流消费级 RTX~3060 上的 \textbf{$61.2/160.9$\,ms}（TensorRT FP16 B4；PyTorch B2/B4 为 $81.2/182.0$\,ms）。受控消融证实了紧凑混合生成的有效机理：匹配内容下 E+P 专用化比更大的 $58.04$M 统一流高 $+22.79$\,pp；固定 \methodpcore{} 权重下 \methodecore{} 草稿播种提升 $+40.27$\,pp；Stiefel 极分解商将 5 类源风格 Gram 探针从 $91.33\%$ 降至 $20.67\%$；剪除 $78.5\%$ 解码器参数在相同潜变量上使 Top-1 最高提升 $+11.07$\,pp，解码提速 $3.43\times$。
+艺术风格迁移方法长期割裂于不同工作区间：快速前馈模型集中于高内容保持但风格弱的区间，而扩散编辑器以数秒乃至数十秒代价占据中度至深度重绘区间。本文提出 \textbf{\method}（\textbf{H}ybrid \textbf{E}fficiency--Performance \textbf{L}atent \textbf{I}nference with \textbf{O}rthogonalized \textbf{S}tatistics），一种无需测试期参考图的非对称混合双核流架构，实现\textbf{全区间（All-Regime）}实时高质量迁移。架构以 1-NFE 能效核（\methodecore{}）负责保轮廓编辑，并以低、中、高空间频段选择性信息过滤协同多步性能核（\methodpcore{}）执行深度重绘。在单张消费级 RTX~3060 的 WikiArt All750 基准上（TensorRT FP16 B4；括号内为 PyTorch B2/B4），独立 \methodecore{} 仅需 \textbf{$61.2$\,ms}（$81.2$\,ms；较 StyleGallery 的 $30.4$\,s 快 $497\times$），E$\to$A3$\to$P 仅需 \textbf{$160.9$\,ms}（$182.0$\,ms；快 $189\times$）——在高内容端夺得 \#1 LPIPS（$0.3478$），在中段平衡区间以 \#1 BSS（$0.6396$）及内容对齐下（$C=.6304$）反超 StyleGallery $+9.35$\,pp Top-1 并保留 $97.4\%$ DINO-S，在深重绘极值端夺得 \#1 DINO-S（$0.6047$，$92.40\%$ Top-1）。受控消融验证了全区间设计机理：匹配内容 $C=.50$ 下 E+P 专用化超越 $58.04$M 单一统一流 $+22.79$\,pp，同时将安全内容上限从 $C=.556$ 拓宽至 $.924$；固定 P 权重下 E 草稿播种（$+40.27$\,pp）与频率解耦 A3（$+2.13$\,pp）合计提升 $+42.40$\,pp；中频 Stiefel 投影将 Gram 探针由 $91.33\%$ 降至 $20.67\%$；高频解码器剪枝（$-78.5\%$ 参数）在同潜变量上最高提升 $+11.07$\,pp 且解码提速 $3.43\times$。
 \end{abstract}
 
 \begin{figure*}[b]\centering
 \includegraphics[width=0.98\textwidth]{figures/fig1_cleave_pareto.pdf}
-\caption{\textbf{WikiArt All750 质量--速度前沿（$512\times512$）。}预烘焙 \method{} 推理无需参考图；RTX~3060 上独立 E（$61.2$\,ms TRT / $81.2$\,ms PyTorch）与 E$\to$A3$\to$P（$160.9$\,ms / $182.0$\,ms）覆盖高内容保持至深度重绘：\textbf{(a)} DINO-C 对 DINO-S；\textbf{(b)} DINO-C 对 CSD Top-1（匹配 $C=0.6304$ 时较 StyleGallery 高 $+9.35$\,pp）；\textbf{(c)} 平衡风格迁移分数 BSS 对吞吐率（对数轴；外部基线采用各自报告速度）。}
+\caption{\textbf{WikiArt All750 全区间质量--速度前沿（$512\times512$）。}竖直虚线将内容--风格平面划分为深度重绘（$C<.52$）、均衡中段（$[.52,.78]$）与高内容保持（$C>.78$）三区间。无需测试期参考图，RTX~3060 上独立 E（$61.2$\,ms TRT / $81.2$\,ms PyTorch）与 E$\to$A3$\to$P（$160.9$\,ms / $182.0$\,ms）覆盖全工作域：\textbf{(a)} DINO-C 对 DINO-S；\textbf{(b)} DINO-C 对 CSD Top-1（对齐 $C=0.6304$ 领先 StyleGallery $+9.35$\,pp）；\textbf{(c)} 平衡风格迁移分数 BSS 对吞吐率（对数轴；外部基线取各自报告配置）。}
 \label{fig:page1}\end{figure*}
 
 \section{引言}
-艺术风格迁移在表现力重绘、几何保持与推理速度之间面临尖锐折中（\cref{fig:page1}）。在线参考扩散编辑器~\cite{chung2024style,gao2024styleshot,he2026stylegallery,seedream2025} 能生成细腻笔触纹理，但依赖测试时参考图及每图 $5$--$30.4$\,s 的重度迭代注意力；快速前馈方法~\cite{deng2022stytr2,hong2023aespa,park2020cut,liu2024samam,galor2026hist2style} 虽在 $0.2$--$3.0$\,s 内完成推理，但 All750 目标 Top-1 止步于 $50.53\%$（StyTr$^2$）或丧失结构保真度。
+现有艺术风格迁移将内容--风格平面割裂为互不兼容的孤岛（\cref{fig:page1}）。快速前馈方法~\cite{deng2022stytr2,hong2023aespa,park2020cut,liu2024samam,galor2026hist2style} 耗时 $0.2$--$3.0$\,s，却困于\emph{高内容弱风格区间}（$C>.84$ 时 CUT/Hist2Style 的 Top-1 低于 $29\%$）或止步于\emph{均衡中段}（StyTr$^2$ 仅 $50.53\%$）；相反，在线参考扩散编辑器~\cite{chung2024style,gao2024styleshot,he2026stylegallery,seedream2025,qwenimage21turbo} 虽能触及中段（StyleGallery $61.20\%$）或\emph{深度重绘极值端}（StyleID/StyleShot 在 $C\approx .39$--.43 达 $78.27\%$--$93.56\%$），却需耗时 $5$--$30.4$\,s 迭代注意力，且仍受制于单张用户参考画作的代表性波动。尚无单系统能在实时延迟下同时统治两端极值与均衡中段。
 
-为何不能直接放大单一快速流模型来弥合差距？受控扩容实验揭示了\textbf{缩放悖论}：将自配对单一潜流从 $3.16$M 扩至 $34.19$M，All750 无条件生成 Top-1 虽由 $36.67\%$ 升至 $49.33\%$，跨风格编辑却停滞不前（$19.87\%\to19.47\%$，源风格预测率反而从 $58.4\%$ 恶化至 $71.2\%$）。即便扩至 $58.04$M，统一共享流在匹配内容 $C=.50$ 下也仅达 $61.06\%$ Top-1，而更紧凑的 $55.67$M 混合双核流可达 $83.85\%$。同理，剪除 $78.5\%$ 解码器参数反而在相同潜变量上使 Top-1 最高提升 $11.07$\,pp。单一管线中的冗余容量保留了错误的信息——被源初始化轨迹、二阶条件协方差与自然图像解码器先验所锁定。
+为何不能直接放大单一快速流模型以覆盖全区间？受控扩容实验揭示了\textbf{缩放悖论}：将自配对单一流由 $3.16$M 扩至 $34.19$M，All750 无条件生成 Top-1 虽从 $36.67\%$ 升至 $49.33\%$，跨风格编辑却陷入停滞（$19.87\%\to19.47\%$，源风格锁定率反从 $58.4\%$ 恶化至 $71.2\%$）。即便扩至 $58.04$M，单一流在 $C=.50$ 仅得 $61.06\%$ Top-1（且安全内容上限卡死于 $C=.556$），而 $55.67$M 混合双核流高达 $83.85\%$ 并上探至 $C=.924$。同理，剪除 $78.5\%$ 解码器参数反而在同潜变量上最高提升 $11.07$\,pp。单一管线无法统筹全区间，根源在于不同区间对空间频段存在结构冲突：高内容保持依赖高频 $64^2$ 源轮廓，而深度重绘会被高分辨率源跳连、中频条件 Gram 协方差及自然图像高频解码先验所污染。
 
-\textbf{不同的编辑区间理应配备不同的生成核心。}为在实时速度下实现扩散级风格化，本文提出 \textbf{\method}（\cref{fig:arch}；生成+解码 $\genDecParams$，常驻总计 $\fullResidentParams$，推理零参考图、零 DINO）：
+\textbf{不同编辑区间理应配备不同的生成核心，并跨空间频段协同过滤。}为此本文提出 \textbf{\method}（\cref{fig:arch}；生成+解码 $\genDecParams$，常驻总计 $\fullResidentParams$，推理零参考图、零 DINO）：
 \begin{enumerate}
-\item \textbf{非对称混合双核架构（\methodecore{} 与 \methodpcore{}）：}按互补工作区间拆分生成。轻度保结构编辑（$\lambda\le 0.75$）由 1-NFE \textbf{能效核（\methodecore{}，$11.13$M）}单步直出；强重绘则将 \methodecore{} 草稿经零参数解析校准（\textbf{A3}）初始化剥离全部 $64^2/32^2$ 源跳连的 6 步\textbf{性能核（\methodpcore{}，$44.54$M）}。固定 \methodpcore{} 权重下，\methodecore{} 草稿播种较源色度起点提升 $+40.27$\,pp。
-\item \textbf{选择性信息过滤（Stiefel 条件与剪枝 \methoddec{}）：}Stiefel 极分解商在保留空间布局的同时中和中心化特征 Gram 协方差（5 类探针 $91.33\%\to20.67\%$），配合离线画派风格库免除测试期选图；输出端 $10.66$M 通道剪枝解码器（\textbf{\methoddec{}}）抑制自然纹理过度恢复，在相同潜变量上最高提升 $+11.07$\,pp Top-1 并提速 $3.43\times$。
-\item \textbf{高速质量--效率前沿：}在 WikiArt All750（$512\times512$）上，\method{} 在匹配内容下领先 StyleGallery $+9.35$\,pp Top-1，同时在消费级 RTX~3060 上仅需 \textbf{$61.2$--$160.9$\,ms}（TensorRT FP16）与 \textbf{$81.2$--$182.0$\,ms}（PyTorch），并干净迁移至中国山水画（\cref{fig:shanshui}）。
+\item \textbf{全区间混合生成双核（\methodecore{} 与 \methodpcore{}）：}带门控 $64^2$ 高频跳连的 1-NFE \textbf{能效核（\methodecore{}，$11.13$M）}统筹高内容及快中段编辑（$\lambda\le 0.90$）；面向中段至深度重绘，\methodecore{} 经零参数解析校准（\textbf{A3}，对齐低频矩并透传高频亮度）为剥离全部 $64^2/32^2$ 源跳连的 6 步\textbf{性能核（\methodpcore{}，$44.54$M）}播种。固定 P 权重下 E+A3 较源色度起点提升 $+42.40$\,pp；双核专用化较 $58.04$M 单一流提升 $+22.79$\,pp（$C=.556\to.924$）。
+\item \textbf{跨频域选择性过滤（Stiefel 条件与剪枝 \methoddec{}）：}在中频 $16\times16$ 瓶颈处，Stiefel 极分解商将中心化特征 Gram 协方差钳制为单位阵（5 类探针 $91.33\%\to20.67\%$）并保留空间布局，配合离线流派风格库；输出端 $10.66$M 剪枝解码器（\textbf{\methoddec{}}）压制自然图像高频纹理恢复（Haar-HH 能量降 $1.78$--$2.03\times$），同潜变量上最高增 $+11.07$\,pp 并提速 $3.43\times$。
+\item \textbf{两端极值与中段全区间实时统治力：}在消费级 RTX~3060 上，\method{} 在 \textbf{$61.2$--$160.9$\,ms}（TensorRT FP16；PyTorch $81.2$--$182.0$\,ms）内横扫 WikiArt All750 $C\in[0.38,0.92]$——揽获高内容端 \#1 LPIPS（$.3478$）、均衡中段 \#1 BSS（$.6396$，反超 StyleGallery $+9.35$\,pp）与深重绘端 \#1 DINO-S（$.6047$），并干净迁移至中国山水画（\cref{fig:shanshui}）。
 \end{enumerate}
 
 \section{相关工作}
@@ -69,55 +69,53 @@
 \textbf{潜空间传输与解码。}流匹配~\cite{lipman2022flow,liu2022rectified} 与潜空间桥~\cite{chadebec2025lbm,kim2024latentsb} 支持高效传输，本文剖析了类 SDEdit 起点~\cite{meng2021sdedit} 中的源锁定效应；既有 VAE 压缩~\cite{sadat2024litevae,lin2023favae,molchanov2019importance} 面向保真重建，本文则揭示解码器先验对风格化潜变量的干预。
 
 \section{方法}
-\method{} 将风格迁移构建为非对称混合双核传输系统（\methodecore{}$\to$A3$\to$\methodpcore{}），首尾辅以两道选择性信息滤波器：输入端的协方差中和条件滤波器与输出端的自然先验剪枝解码器。
+给定由冻结 SD-VAE~\cite{rombach2022high} 编码器 $\mathcal{E}$ 映射为 $z_s=\mathcal{E}(x_s)\in\R^{4\times64\times64}$ 的源图 $x_s\in[0,1]^{3\times512\times512}$ 及目标画派 $y_t\in\{1,\dots,5\}$，\method{} 通过非对称混合双核调度覆盖全部编辑区间（\cref{fig:arch}）：
+\begin{equation*}
+\hat{x} = \mathcal{D}_{\text{S10B}}\!\left(\mathbb{I}_{\text{fast}}\cdot z_{\mathrm{E}}(\lambda) + (1-\mathbb{I}_{\text{fast}})\cdot \mathcal{T}_{\mathrm{P}}\big(\mathrm{A}_3(z_{\mathrm{E}}), y_t, s\big)\right),
+\end{equation*}
+其中 $\mathbb{I}_{\text{fast}}=1$ 时由独立 \methodecore{} 直出高内容及快中段编辑，$\mathbb{I}_{\text{fast}}=0$ 时路由至 \methodecore{}$\to$A3$\to$\methodpcore{} 执行中段至深度重绘。全链路跨频段抑制源风格泄漏：低频矩校准（A3 与离线风格库）、$16\times16$ 中频 Stiefel Gram 中和（$Q_{32}^{\mathrm{cnx}}$）及高频轮廓门控（$C_{64}$）耦合自然先验剪枝解码（$\mathcal{D}_{\text{S10B}}$）。
 
 \begin{figure*}[t]\centering
-\includegraphics[width=0.93\textwidth]{figures/fig3_prism_architecture.pdf}
-\caption{\textbf{\method{} 混合双核架构。}输入滤波器抑制源风格协方差并离线编译目标统计；混合生成双核对高内容编辑采用独立 1-NFE \methodecore{} 直出，对强重绘经 E$\to$A3$\to$P 路由；输出滤波器以剪枝 \methoddec{} 解码以削弱自然纹理恢复。}
+\includegraphics[width=0.87\textwidth]{figures/fig3_prism_architecture.pdf}
+\caption{\textbf{\method{} 全区间混合双核架构。}非对称 \methodecore{}（1-NFE）与 \methodpcore{}（名义 6 步）经零参数 A3 校准分工覆盖各编辑区间，并由中频 Stiefel 输入过滤与高频剪枝 \methoddec{} 解码协同支撑。}
 \label{fig:arch}\end{figure*}
 
-给定经冻结 SD-VAE~\cite{rombach2022high} 编码器 $\mathcal{E}$ 映射为 $z_s=\mathcal{E}(x_s)\in\R^{4\times64\times64}$ 的源图 $x_s\in[0,1]^{3\times512\times512}$ 及目标画派 $y_t\in\{1,\dots,5\}$，\method{} 通过 \textbf{\methodecore{}} 单步生成保轮廓编辑，或经 \textbf{\methodecore{}$\to$A3$\to$\methodpcore{}} 生成强笔触重绘，最终由 \textbf{\methoddec{}} 解码（\cref{fig:arch}）。两核各按专属工作区间独立训练，而非共享单一流网络。
+\subsection{非对称混合生成双核（全区间传输）}
+\textbf{歧义条件下的后验集中。}在自配对流~\cite{lipman2022flow} 上执行 SDEdit~\cite{meng2021sdedit} 时，采样由 $z_{\tau_0}=(1-\tau_0)\epsilon+\tau_0z_s$（$z_s\sim\Prob_{y_s}$）出发并在目标条件 $y_t\ne y_s$ 下积分。以有效混合分布 $\tilde{\Prob}_{y_t}=(1-\eta)\Prob_{y_t}+\eta\Prob_{\mathrm{amb}}$ 刻画不完美条件（$\eta\in(0,1)$，$\Prob_{\mathrm{amb}}$ 在 $z_s$ 邻域具正测度；此为歧义示意而非标签丢弃恒等式），其后验均值为
+\begin{equation}\hat z_{\tau_0}(y_t)=\frac{\int z\exp\!\Big(-\frac{\norm{z_{\tau_0}-\tau_0z}_2^2}{2(1-\tau_0)^2}\Big)d\tilde{\Prob}_{y_t}(z)}{\int\exp\!\Big(-\frac{\norm{z_{\tau_0}-\tau_0z}_2^2}{2(1-\tau_0)^2}\Big)d\tilde{\Prob}_{y_t}(z)}.\label{eq:posterior-lock}\end{equation}
+当 $\tau_0\to1$ 时高斯似然急剧集中于 $z_s$ 邻域；若目标支撑集分离，其似然按 $\tau_0^2/(1-\tau_0)^2$ 缩放的平方距离呈指数衰减，微弱类源质量即可主导后验。为此须先由 E 将起点推向目标分布再交由 P 精修（\cref{tab:ablation} 已验证）。
 
-\subsection{输入滤波器（条件）：Stiefel 极分解商与风格库}
-\textbf{多尺度亮度结构（$C_{64},Y_{16}$）。}取 ITU-R BT.601 灰度亮度 $Y(x)$ 下采样至 $64\times64$，记局部残差 $\Delta_kY=Y_{64}-\mathcal{A}_k(Y_{64})$（$k\in\{5,13\}$），局部对比度归一化定义为
+\textbf{1) 独立高内容 \methodecore{}（$\ecoreParams$，1-NFE）。}面向保结构编辑（$\lambda\in[0,1.0]$，默认高内容 $\lambda\le0.75$），\methodecore{} 单步前向直出、无需调用 \methodpcore{}。记 $\operatorname{Align}_C$ 为目标类潜色度对齐，$g(\lambda)=\operatorname{clip}(1-0.8\lambda,0,1)$ 为随强度递增逐步释放源亮度与高频轮廓 $C_{64}$ 的输入门控：
+\begin{equation}\begin{aligned}z_0&=z_s+0.35\lambda\big(\operatorname{Align}_C(z_s,y_t)-z_s\big),\\ z_{\mathrm{E}}&=z_0+\lambda\Delta_{\theta_{\mathrm{E}}}\!\left([z_0,gP_Yz_s,gC_{64},0.12\lambda\epsilon],Q_{32}^{\mathrm{cnx}},y_t,\lambda\right).\end{aligned}\label{eq:ecore}\end{equation}
+训练包含 $80\%$ 跨画派配对（端点与插值强度）及 $20\%$ 同画派恒等配对。令 $z^*$ 为预训练 \methodpcore{} 教师在插值强度上离线生成的配对目标，E 的目标结合潜回归、像素损失与渐进投影判别器：
+\begin{equation}\begin{aligned}\mathcal{L}_{\mathrm{lat}}&=\mathbb{E}\!\left[w_{\mathrm{L1}}(\lambda)\operatorname{SmoothL1}_{.06}(z_{\mathrm{E}},z^*)\right]+0.20\mathcal{L}_{\mathrm{Haar}}^{\mathrm{LH,HL,HH}},\\ \mathcal{L}_{\mathrm{E}}&=\mathcal{L}_{\mathrm{lat}}+0.38\mathcal{L}_{\mathrm{pix}}+w_{\mathrm{adv}}(t)\mathcal{L}_{\mathrm{adv}}.\end{aligned}\label{eq:e-loss}\end{equation}
+潜回归权重随 $\lambda$ 递增而衰减以避免模糊；残差确保 $\lambda=0$ 时 $z_{\mathrm{E}}=z_s$，配合源图直通实现精确像素恒等。
+
+\textbf{2) 频段解耦解析校准（A3，$0$ 参数）。}路由至 \methodpcore{} 时，\textbf{A3} 跨频段对齐 $z_{\mathrm{E}}$ 与目标类矩。记亮度轴 $\hat w_Y$，$P_Y=\hat w_Y\hat w_Y^\top$，$P_C=I_4-P_Y$，$G_{4.5}$ 为 $19\times19$ 高斯核：
+\begin{equation}\begin{aligned}L_{\mathrm{low}}&=G_{4.5}*(P_Yz_{\mathrm{E}}),\quad L_{\mathrm{high}}=P_Yz_{\mathrm{E}}-L_{\mathrm{low}},\\ z_{\mathrm{A3}}&=L_{\mathrm{high}}+\hat w_Y\mathcal{M}_Y(\hat w_Y^\top L_{\mathrm{low}};y_t)+P_C\mathcal{M}_C(P_Cz_{\mathrm{E}};y_t).\end{aligned}\label{eq:a3}\end{equation}
+$\mathcal{M}_Y,\mathcal{M}_C$ 校准低频亮度与色度统计矩，而高频结构亮度 $L_{\mathrm{high}}$ 原封透传给 \methodpcore{}。
+
+\textbf{3) 深度重绘 \methodpcore{}（$\pcoreParams$，名义 6 步 / 28 次 P 评估）。}\methodpcore{} 采用目标画作噪声到数据流匹配及高 $\tau$ 稀疏端点监督。推理时围绕校准草稿 $z_{\mathrm{A3}}$ 在校准调度时刻 $\tau_0=f_\tau(s)\in(0,1)$（如 $s=1.00$ 时 $\tau_0=0.585$，见补充材料）按 $z_{\tau_0}=(1-\tau_0)\epsilon+\tau_0 z_{\mathrm{A3}}$ 初始化并积分至 $\tau=1$。网络剥离全部 $64^2/32^2$ 源跳连，仅在 $16\times16$ 瓶颈层注入 $(Y_{16},\gamma Q_{32}^{\mathrm{cnx}})$ 并采用四分支 CFG：
+\begin{equation}v_{\mathrm{CFG}}=v_{00}+w_c(v_{0c}-v_{00})+w_s(v_{sc}-v_{0c})+w_{sp}(v_{s0}-v_{00}).\label{eq:pcore-cfg}\end{equation}
+计入中点首步后，名义 6 步 DPM-2M~\cite{lu2025dpmsolverpp} 执行 \textbf{7 次四分支批量前向}（$28$ 次 P $+1$ 次 E $=29$ 次流评估）；在共享设置 $\lambda=s=0.60$ 处 E 与 E$\to$P 差异 $\text{RMSE}=0.1935$。
+
+\subsection{中高频输入滤波器：Stiefel 极分解商与风格库}
+\textbf{高频亮度轮廓（$C_{64},Y_{16}$）。}取 ITU-R BT.601 灰度亮度 $Y(x)$ 下采样至 $64\times64$，记局部残差 $\Delta_kY=Y_{64}-\mathcal{A}_k(Y_{64})$（$k\in\{5,13\}$），局部对比度归一化定义为
 \begin{equation}\mathrm{LCN}_k(Y_{64})=\tfrac13\mathrm{clip}\!\left(\frac{\Delta_kY}{\sqrt{\max(\mathcal{A}_k(\Delta_kY^2),\delta_0)}+\varepsilon_k},-3,3\right),\label{eq:lcn}\end{equation}
-（$\delta_0=10^{-8}$），与第 95 百分位 Sobel 梯度图及 RMS Laplacian 图堆叠为供 \methodecore{} 使用的 $C_{64}(x)\in[-1,1]^{4\times64\times64}$，并池化为 $16\times16$ 的 $\mathrm{LCN}_3(Y_{16})$ 供 \methodpcore{} 使用。
+（$\delta_0=10^{-8}$），与第 95 百分位 Sobel 及 RMS Laplacian 堆叠为供 \methodecore{} 的 $C_{64}(x)\in[-1,1]^{4\times64\times64}$，并池化为 $16\times16$ $\mathrm{LCN}_3(Y_{16})$ 供 \methodpcore{} 使用。
 
-\textbf{ConvNeXt-S3 Stiefel 极分解商（$Q_{32}^{\mathrm{cnx}}$）。}在 Stage~3 截断 ImageNet 预训练 ConvNeXt-Tiny~\cite{liu2022convnext}（$\cnxParams$，步长 16 处 $D=384$），在 $256\times256$ 灰度图 $[Y,Y,Y]$ 上提取空间特征 $P_{\mathrm{cnx}}\in\R^{384\times256}$（全程无需 DINOv2）。投影至训练集拟合的主成分基 $W_{32}^{\mathrm{cnx}}\in\R^{384\times32}$ 并做空间中心化，得 $Z=(W_{32}^{\mathrm{cnx}})^\top P_{\mathrm{cnx}}(I_N-\tfrac1N\mathbf1\mathbf1^\top)\in\R^{32\times N}$（$N=256$）。标准 PCA 或对角通道白化仍保留非对角通道相关性，5 类线性 Gram 探针准确率高达 $95.0\%\text{--}95.67\%$。极分解投影~\cite{higham1986polar} 可彻底阻断该二阶协方差通道：
+\textbf{中频 Stiefel 极分解商（$Q_{32}^{\mathrm{cnx}}$）。}截断 ImageNet 预训练 ConvNeXt-Tiny~\cite{liu2022convnext} 至 Stage~3（$\cnxParams$，步长 16 处 $D=384$），在 $256\times256$ 灰度 $[Y,Y,Y]$ 上提取空间特征 $P_{\mathrm{cnx}}\in\R^{384\times256}$（零 DINOv2 开销）。投影至训练拟合基 $W_{32}^{\mathrm{cnx}}\in\R^{384\times32}$ 并空间中心化得 $Z=(W_{32}^{\mathrm{cnx}})^\top P_{\mathrm{cnx}}(I_N-\tfrac1N\mathbf1\mathbf1^\top)\in\R^{32\times N}$（$N=256$）。标准 PCA 或对角白化保留非对角相关，线性 5 类 Gram 探针仍达 $95.0\%\text{--}95.67\%$：
 
 \begin{proposition}[Stiefel 极分解投影与二阶 Gram 中和]
-设中心化特征矩阵 $Z\in\R^{32\times N}$（$N=256\ge32$）行满秩 $\mathrm{rank}(Z)=32$，紧 SVD 为 $Z=U\Sigma V^\top$（$U\in O(32)$，$\Sigma\succ0$，$V^\top V=I_{32}$）。则极分解投影
+设中心化矩阵 $Z\in\R^{32\times N}$（$N=256\ge32$）行满秩，紧 SVD $Z=U\Sigma V^\top$（$U\in O(32),\Sigma\succ0,V^\top V=I_{32}$），则
 \begin{equation}Q_{32}^{\mathrm{cnx}}(x)=\sqrt N\,UV^\top=(ZZ^\top/N)^{-1/2}Z\label{eq:stiefel-q}\end{equation}
-是满足精确零空间均值（$Q_{32}^{\mathrm{cnx}}\mathbf1=\mathbf0$）与精确单位样本 Gram 协方差（$\frac1N Q_{32}^{\mathrm{cnx}}(Q_{32}^{\mathrm{cnx}})^\top=I_{32}$）的、与 $Z$ 的 Frobenius 距离最近的唯一矩阵。
+是满足零空间均值（$Q_{32}^{\mathrm{cnx}}\mathbf1=\mathbf0$）与单位 Gram 协方差（$\frac1N Q_{32}^{\mathrm{cnx}}(Q_{32}^{\mathrm{cnx}})^\top=I_{32}$）且距 $Z$ 最近的唯一矩阵。
 \end{proposition}
 
-我们将该逐样本对称白化特征重排为 $32\times16\times16$；推理部署采用 10 步 Newton--Schulz 迭代（\texttt{NS10}，650 样本上相对精确 FP32 SVD 的 RMSE 仅 $5.12\times10^{-5}$）。该投影使 5 类 Gram 探针由 $91.33\%$ 骤降至接近随机猜测（$20\%$）的 $20.67\%$，同时保留空间构图（空间探针 $76.33\%$）。
+重排为 $32\times16\times16$ 后，推理采用 10 步 Newton--Schulz 迭代（650 样本上相对 FP32 SVD 的 RMSE 仅 $5.12\times10^{-5}$），将 5 类 Gram 探针由 $91.33\%$ 压至近随机（$20\%$）的 $20.67\%$，同时保留 $76.33\%$ 空间布局准确率。离线 $417$ 维风格库（27 维 Oklab 统计、6 维 Haar 子带对数能量、384 维 RGB ConvNeXt-S3 均值）预编译 8 个子流派原型与类均值，免除测试期选图。
 
-\textbf{预烘焙风格库。}目标描述子拼接 27 维 Oklab 统计、6 个 Haar 子带对数能量比及 384 维 RGB ConvNeXt-S3 均值（$f_{417}\in\R^{417}$），由训练画作离线编译为画派级统计库，免除测试期参考图选择。主表检查点在 8 个离线子流派原型间路由；冻结权重审计亦评测了其单一类均值版本。
-
-\subsection{混合生成双核（传输）：源锁定与专用 E$\to$A3$\to$P}
-\textbf{歧义条件下的后验集中。}在自配对流~\cite{lipman2022flow} 上执行 SDEdit~\cite{meng2021sdedit} 时，采样由 $z_{\tau_0}=(1-\tau_0)\epsilon+\tau_0z_s$（$z_s\sim\Prob_{y_s}$）出发并在目标条件 $y_t\ne y_s$ 下积分。以有效混合分布 $\tilde{\Prob}_{y_t}=(1-\eta)\Prob_{y_t}+\eta\Prob_{\mathrm{amb}}$ 刻画不完美条件（$\eta\in(0,1)$，$\Prob_{\mathrm{amb}}$ 在 $z_s$ 邻域具有正测度；此为歧义示意模型而非标签丢弃恒等式），其后验均值为
-\begin{equation}\hat z_{\tau_0}(y_t)=\frac{\int z\exp\!\Big(-\frac{\norm{z_{\tau_0}-\tau_0z}_2^2}{2(1-\tau_0)^2}\Big)d\tilde{\Prob}_{y_t}(z)}{\int\exp\!\Big(-\frac{\norm{z_{\tau_0}-\tau_0z}_2^2}{2(1-\tau_0)^2}\Big)d\tilde{\Prob}_{y_t}(z)}.\label{eq:posterior-lock}\end{equation}
-当 $\tau_0\to1$ 时高斯似然急剧集中于 $z_s$ 邻域；若目标支撑集与之分离，其似然按 $\tau_0^2/(1-\tau_0)^2$ 缩放的平方距离呈指数衰减，哪怕微小的类源残余质量亦会主导后验。这解释了为何须先由 \methodecore{} 将起点推向目标分布再交由 \methodpcore{} 精修（\cref{tab:ablation} 固定 P 干预验证了该机制）。
-
-\textbf{1) 独立高内容 \methodecore{}（$\ecoreParams$，1-NFE）。}面向保结构编辑（$\lambda\in[0,1.0]$，默认高内容区间 $\lambda\le0.75$），\methodecore{} 单步前向直出、无需调用 \methodpcore{}。记 $\operatorname{Align}_C$ 为目标类潜色度对齐，$g(\lambda)=\operatorname{clip}(1-0.8\lambda,0,1)$ 为随强度递增逐步释放源亮度与 $C_{64}$ 的输入门控：
-\begin{equation}\begin{aligned}z_0&=z_s+0.35\lambda\big(\operatorname{Align}_C(z_s,y_t)-z_s\big),\\ z_{\mathrm{E}}&=z_0+\lambda\Delta_{\theta_{\mathrm{E}}}\!\left([z_0,gP_Yz_s,gC_{64},0.12\lambda\epsilon],Q_{32}^{\mathrm{cnx}},y_t,\lambda\right).\end{aligned}\label{eq:ecore}\end{equation}
-训练包含 $80\%$ 跨画派配对（含高内容/高风格端点与插值强度）及 $20\%$ 同画派恒等配对。令 $z^*$ 表示由预训练 \methodpcore{} 教师在插值编辑强度上离线生成的配对潜变量目标，E 的训练目标结合潜空间回归、解码像素风格/结构损失与渐进投影判别器：
-\begin{equation}\begin{aligned}\mathcal{L}_{\mathrm{lat}}&=\mathbb{E}\!\left[w_{\mathrm{L1}}(\lambda)\operatorname{SmoothL1}_{.06}(z_{\mathrm{E}},z^*)\right]+0.20\mathcal{L}_{\mathrm{Haar}}^{\mathrm{LH,HL,HH}},\\ \mathcal{L}_{\mathrm{E}}&=\mathcal{L}_{\mathrm{lat}}+0.38\mathcal{L}_{\mathrm{pix}}+w_{\mathrm{adv}}(t)\mathcal{L}_{\mathrm{adv}}.\end{aligned}\label{eq:e-loss}\end{equation}
-潜回归权重随 $\lambda$ 增大而衰减以避免强编辑模糊；解码损失融合特征矩、局部块统计、灰度自相似与源布局 LCN。残差系数确保 $\lambda=0$ 时 $z_{\mathrm{E}}=z_s$，配合源图直通旁路实现精确像素恒等。
-
-\textbf{2) 零参数解析 A3 校准（$0$ 参数）。}路由至 \methodpcore{} 时，\textbf{A3} 按目标类统计矩校准 $z_{\mathrm{E}}$。记亮度轴 $\hat w_Y$，$P_Y=\hat w_Y\hat w_Y^\top$，$P_C=I_4-P_Y$，$G_{4.5}$ 为 $19\times19$ 高斯核：
-\begin{equation}\begin{aligned}L_{\mathrm{low}}&=G_{4.5}*(P_Yz_{\mathrm{E}}),\quad L_{\mathrm{high}}=P_Yz_{\mathrm{E}}-L_{\mathrm{low}},\\ z_{\mathrm{A3}}&=L_{\mathrm{high}}+\hat w_Y\mathcal{M}_Y(\hat w_Y^\top L_{\mathrm{low}};y_t)+P_C\mathcal{M}_C(P_Cz_{\mathrm{E}};y_t).\end{aligned}\label{eq:a3}\end{equation}
-$\mathcal{M}_Y,\mathcal{M}_C$ 沿亮度轴与各色度通道匹配目标类均值和标准差，保留高频亮度结构；路由得到的子流派原型另行条件化 \methodpcore{}。
-
-\textbf{3) 专用重绘 \methodpcore{}（$\pcoreParams$，名义 6 步 / 28 次 P 评估）。}\methodpcore{} 采用目标画作配对的噪声到数据流匹配训练，并在高 $\tau$ 近数据区施加稀疏风格/端点损失。推理时，\methodpcore{} 不从源锁定的潜变量 $z_s$ 起步，而是在校准调度时刻 $\tau_0(s)\in(0,1)$ 围绕校准草稿 $z_{\mathrm{A3}}$ 按 $z_{\tau_0}=(1-\tau_0)\epsilon+\tau_0 z_{\mathrm{A3}}$ 初始化流轨迹，并以名义 6 步 DPM-2M 积分至 $\tau=1$。网络移除全部 $64^2/32^2$ 源结构跳连，仅在 $16\times16$ 瓶颈层注入 $(Y_{16},\gamma Q_{32}^{\mathrm{cnx}})$，采用四分支解耦 CFG：
-\begin{equation}v_{\mathrm{CFG}}=v_{00}+w_c(v_{0c}-v_{00})+w_s(v_{sc}-v_{0c})+w_{sp}(v_{s0}-v_{00}).\label{eq:pcore-cfg}\end{equation}
-计入中点首步后，名义 6 步 DPM-2M~\cite{lu2025dpmsolverpp} 执行 \textbf{7 次四分支批量前向}（$28$ 次条件 P 评估 $+1$ 次 E 评估 $=29$ 次总流评估）。独立 E 路径覆盖至 $\lambda=0.75$，E$\to$P 覆盖重叠高风格区间；在共享点 $\lambda=s=0.60$ 处二者输出差异 $\text{RMSE}=0.1935$。
-
-\subsection{输出滤波器（解码）：解码器并非中性渲染器}
-完整 SD-VAE 合成滤波器（$49.49$M）会将风格化潜变量拉回自然图像纹理：在四个相同潜变量工作点上，其输出 Haar-HH 高频能量为 \methoddec{} 的 $1.78\text{--}2.03\times$，$s=1.00$ 时 All750 目标 Top-1 仅 $64.00\%$，而 \methoddec{} 达 $75.07\%$（\cref{tab:ablation}）。这表明即便传输轨迹完全固定，解码器先验仍会左右最终风格归属。
-
-Taylor 通道剪枝~\cite{molchanov2019importance} 裁去 $78.5\%$ 解码器参数得到 \textbf{\methoddec{}}（$\decParams$，通道宽度 $[64,128,192,256]$），以 L1+LPIPS 恢复重建能力而不复原冗余自然照片高频。直接在 WikiArt 上全量微调完整解码器在同一点仅达 $68.67\%$ 且过度平滑细节；选择性剪枝达 $75.07\%$，并在独立解码基准上提速 $3.43\times$。
+\subsection{高频输出滤波器：解码器并非中性渲染器}
+完整 SD-VAE 合成滤波器（$49.49$M）会在风格化潜变量上恢复自然照片高频：在 4 个相同潜变量工作点上其 Haar-HH 能量达 \methoddec{} 的 $1.78\text{--}2.03\times$（$s=1.00$ Top-1 仅 $64.00\%$ 对 $75.07\%$，\cref{tab:ablation}）。Taylor 通道剪枝~\cite{molchanov2019importance} 裁去 $78.5\%$ 参数得到 \textbf{\methoddec{}}（$\decParams$，宽度 $[64,128,192,256]$），以 L1+LPIPS 恢复重建并避免冗余高频，在同一点亦击败 WikiArt 全微调 SD-VAE（$68.67\%$）且解码提速 $3.43\times$。
 
 \begin{table*}[t]
 \centering\footnotesize\renewcommand{\arraystretch}{0.88}\setlength{\tabcolsep}{4.6pt}
@@ -125,28 +123,28 @@ Taylor 通道剪枝~\cite{molchanov2019importance} 裁去 $78.5\%$ 解码器参�
 \label{tab:main}
 \begin{tabular}{@{}lccccccccc@{}}
 \toprule
-\textbf{方法} & \textbf{参考图} & \textbf{参数量} & \textbf{CSD Top-1}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \textbf{DINO-C}$\uparrow$ & \textbf{BSS}$\uparrow$ & \textbf{CLIP-S}$\uparrow$ & \textbf{LPIPS}$\downarrow$ & \textbf{ms/图}$\downarrow$ \\
+\textbf{方法} & \textbf{参考图} & \textbf{参数量} & \textbf{CSD Top-1}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \textbf{DINO-C}$\uparrow$ & \textbf{CLIP-S}$\uparrow$ & \textbf{LPIPS}$\downarrow$ & \textbf{BSS}$\uparrow$ & \textbf{ms/图}$\downarrow$ \\
 \midrule
-原图直通 & -- & 0 & 20.00\% & 0.4116 & 1.0000 & 0.0804 & 0.6581 & 0.0000 & 0 \\
+原图直通 & -- & 0 & 20.00\% & 0.4116 & 1.0000 & 0.6581 & 0.0000 & 0.0804 & 0 \\
 目标范例 & -- & 0 & 100.00\% & 1.0000 & -- & -- & -- & -- & 0 \\
 \midrule
-AdaIN~\cite{huang2017arbitrary} & 是 & 144M & 35.33\% & 0.3484 & 0.2308 & $-$0.0693 & 0.6305 & 0.7607 & -- \\
-CUT~\cite{park2020cut} & 否 & \underline{7.0M} & 23.07\% & 0.4185 & \underline{0.8497} & 0.1123 & 0.6759 & 0.6119 & 400 \\
-Hist2Style~\cite{galor2026hist2style} & 是 & \textbf{1.5M} & 28.67\% & 0.4115 & \textbf{0.9139} & 0.1263 & 0.6825 & 0.4126 & 200 \\
-SaMam~\cite{liu2024samam} & 是 & 8.8M & 21.20\% & 0.4254 & 0.8307 & 0.1132 & 0.6885 & \underline{0.3715} & 1408 \\
-AesPA-Net~\cite{hong2023aespa} & 是 & 31M & 43.33\% & 0.4983 & 0.6286 & 0.3783 & 0.7126 & 0.6064 & 1840 \\
-StyTr$^2$~\cite{deng2022stytr2} & 是 & 48M & 50.53\% & 0.4482 & 0.7215 & 0.3039 & 0.6862 & 0.7114 & 3040 \\
-Seedream 4.5~\cite{seedream2025} & 是 & API & 48.47\% & 0.4306 & 0.7565 & 0.2461 & 0.7044 & 0.5026 & 20000 \\
-Qwen-Img-2.1T~\cite{qwenimage21turbo} & 是 & 7B & 53.60\% & 0.4948 & 0.7314 & 0.4368 & 0.7226 & 0.5993 & 16077 \\
-StyleGallery~\cite{he2026stylegallery} & 是 & $\sim$1.2B & 61.20\% & 0.5797 & 0.6304 & \underline{0.5944} & 0.7447 & 0.5423 & 30400 \\
-StyleID~\cite{chung2024style} & 是 & 1.1B & 78.27\% & 0.5361 & 0.4263 & 0.5156 & \underline{0.7910} & 0.5468 & 5040 \\
-StyleShot~\cite{gao2024styleshot} & 是 & 2.4B & \textbf{93.56\%} & \underline{0.5852} & 0.3924 & 0.5608 & \textbf{0.8197} & 0.7591 & 24480 \\
+AdaIN~\cite{huang2017arbitrary} & 是 & 144M & 35.33\% & 0.3484 & 0.2308 & 0.6305 & 0.7607 & $-$0.0693 & -- \\
+CUT~\cite{park2020cut} & 否 & \underline{7.0M} & 23.07\% & 0.4185 & \underline{0.8497} & 0.6759 & 0.6119 & 0.1123 & 400 \\
+Hist2Style~\cite{galor2026hist2style} & 是 & \textbf{1.5M} & 28.67\% & 0.4115 & \textbf{0.9139} & 0.6825 & 0.4126 & 0.1263 & 200 \\
+SaMam~\cite{liu2024samam} & 是 & 8.8M & 21.20\% & 0.4254 & 0.8307 & 0.6885 & \underline{0.3715} & 0.1132 & 1408 \\
+AesPA-Net~\cite{hong2023aespa} & 是 & 31M & 43.33\% & 0.4983 & 0.6286 & 0.7126 & 0.6064 & 0.3783 & 1840 \\
+StyTr$^2$~\cite{deng2022stytr2} & 是 & 48M & 50.53\% & 0.4482 & 0.7215 & 0.6862 & 0.7114 & 0.3039 & 3040 \\
+Seedream 4.5~\cite{seedream2025} & 是 & API & 48.47\% & 0.4306 & 0.7565 & 0.7044 & 0.5026 & 0.2461 & 20000 \\
+Qwen-Img-2.1T~\cite{qwenimage21turbo} & 是 & 7B & 53.60\% & 0.4948 & 0.7314 & 0.7226 & 0.5993 & 0.4368 & 16077 \\
+StyleGallery~\cite{he2026stylegallery} & 是 & $\sim$1.2B & 61.20\% & 0.5797 & 0.6304 & 0.7447 & 0.5423 & \underline{0.5944} & 30400 \\
+StyleID~\cite{chung2024style} & 是 & 1.1B & 78.27\% & 0.5361 & 0.4263 & \underline{0.7910} & 0.5468 & 0.5156 & 5040 \\
+StyleShot~\cite{gao2024styleshot} & 是 & 2.4B & \textbf{93.56\%} & \underline{0.5852} & 0.3924 & \textbf{0.8197} & 0.7591 & 0.5608 & 24480 \\
 \midrule
-\methodecore{} ($\lambda=.50$) & 否 & 68.30M & 45.07\% & 0.4599 & 0.8405 & 0.3204 & 0.7102 & \textbf{0.3478} & \textbf{61.2$^*$} \\
-\methodecore{} ($\lambda=.75$) & 否 & 68.30M & 55.87\% & 0.4972 & 0.7633 & 0.4547 & 0.7298 & 0.4063 & \textbf{61.2$^*$} \\
-\methodecore{} ($\lambda=.90$) & 否 & 68.30M & 64.27\% & 0.5139 & 0.7079 & 0.5215 & 0.7393 & 0.4504 & \textbf{61.2$^*$} \\
-E$\to$P ($s=1.00$) & 否 & 112.84M & 74.67\% & 0.5780 & 0.5845 & \textbf{0.6396} & 0.7553 & 0.5574 & \underline{160.9$^*$} \\
-E$\to$P ($s=1.50$) & 否 & 112.84M & \underline{92.40\%} & \textbf{0.6047} & 0.3822 & 0.5629 & 0.7777 & 0.6929 & \underline{160.9$^*$} \\
+\methodecore{} ($\lambda=.50$) & 否 & 68.30M & 45.07\% & 0.4599 & 0.8405 & 0.7102 & \textbf{0.3478} & 0.3204 & \textbf{61.2$^*$} \\
+\methodecore{} ($\lambda=.75$) & 否 & 68.30M & 55.87\% & 0.4972 & 0.7633 & 0.7298 & 0.4063 & 0.4547 & \textbf{61.2$^*$} \\
+\methodecore{} ($\lambda=.90$) & 否 & 68.30M & 64.27\% & 0.5139 & 0.7079 & 0.7393 & 0.4504 & 0.5215 & \textbf{61.2$^*$} \\
+E$\to$P ($s=1.00$) & 否 & 112.84M & 74.67\% & 0.5780 & 0.5845 & 0.7553 & 0.5574 & \textbf{0.6396} & \underline{160.9$^*$} \\
+E$\to$P ($s=1.50$) & 否 & 112.84M & \underline{92.40\%} & \textbf{0.6047} & 0.3822 & 0.7777 & 0.6929 & 0.5629 & \underline{160.9$^*$} \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -155,47 +153,50 @@ E$\to$P ($s=1.50$) & 否 & 112.84M & \underline{92.40\%} & \textbf{0.6047} & 0.3
 \subsection{基准分层与评测协议}
 在 $512\times512$ 分辨率、五个画派（共 $5{,}000$ 张训练画作，每派 $1{,}000$ 张）上评测：\emph{早期文艺复兴}（ER）、\emph{印象派}（Imp）、\emph{极简主义}（Min）、\emph{洛可可}（Roc）与\emph{浮世绘}（Uki）。冻结 All750 基准将 $150$ 张源图与五个目标画派全配对（600 跨画派 + 150 同画派任务），\Cref{fig:page1,tab:main,tab:ablation} 统一采用该范围。冻结裁判模型计算 \textbf{CSD-ViT-L}~\cite{somepalli2024csd} 5 类目标 Top-1（$T$）、\textbf{DINOv2-small}~\cite{oquab2023dinov2} 对目标范例的风格相似度（$S$）与对源图的内容相似度（$C$）、\textbf{CLIP-S}~\cite{radford2021clip} 及 \textbf{LPIPS}~\cite{zhang2018unreasonable}。同时报告平衡风格迁移分数 $\mathrm{BSS}=-\tfrac{1}{5}\ln\bigl(\tfrac{1}{3}(e^{-5\tilde{C}}+e^{-5\tilde{S}}+e^{-5\tilde{T}})\bigr)$，即在恒等基线（$S_0=0.411641, T_0=0.20$）之上对尺度校准内容 $\tilde{C}=C$、风格增益 $\tilde{S}=(S-S_0)/0.25$（近似观测到的 DINO-S 有效跨度）与特异性增益 $\tilde{T}=(T-T_0)/(1-T_0)$ 求等权软最小值（$\beta=5$）。StyleShot 有效输出为 $745/750$，Seedream~4.5 为 $720/750$，Qwen-Img-2.1T 为全部 $750$。
 
-\subsection{高速混合谱系与外部基线对比}
-\Cref{tab:main} 与 \cref{fig:page1} 展示了 All750 质量--速度折中。在消费级 RTX~3060 上，独立 \methodecore{} 的 TensorRT FP16 仅需 $61.2$\,ms（PyTorch $81.2$\,ms）：$\lambda=.50$ 在 $.3478$ LPIPS 下保持 $.8405$ DINO-C；$\lambda=.75$ 达 $55.87\%$ Top-1 与 $.7633$ DINO-C，双双超越 StyTr$^2$（$3{,}040$\,ms）与 Seedream~4.5（$20{,}000$\,ms）；$\lambda=.90$ 达 $64.27\%$ Top-1 与 $.7079$ DINO-C，以 $497\times$ 更低报告耗时在两轴同时超越 StyleGallery（$30{,}400$\,ms）。经 E$\to$A3$\to$P 路由在 TensorRT 上仅需 $160.9$\,ms（PyTorch $182.0$\,ms），$s=1.00$ 达 $74.67\%$ Top-1，$s=1.50$ 达 $92.40\%$（$.6047$ DINO-S）。尤为关键的是，在严格对齐 StyleGallery 内容水平（$C=.6304$）时，插值 \method{} P 取得 \textbf{$70.55\%$ Top-1} 与 \textbf{$.5645$ DINO-S}——以约 \textbf{$189\times$ 更快}的速度实现 \textbf{$+9.35$\,pp Top-1 反超}并保留其 \textbf{$97.4\%$} 的 DINO-S。在综合指标 BSS 上，E$\to$P（$s=1.00$）以 $0.6396$ 居全表第一（StyleGallery 为 $0.5944$）。
+\subsection{实时全区间前沿与外部基线对比}
+\Cref{tab:main} 与 \cref{fig:page1} 展示了 \method{} 如何在消费级 RTX~3060 上横扫 All750 全部区间：
+\textbf{(1) 高内容区间（$C>.78$）。}独立 \methodecore{}（$61.2$\,ms TRT / $81.2$\,ms PyTorch）在 $\lambda=.50$ 保持 $.8405$ DINO-C，获全场最佳 LPIPS（$0.3478$）与 $45.07\%$ Top-1，超越 CUT（$23.07\%$）与 Hist2Style（$28.67\%$、$0.4126$ LPIPS）；$\lambda=.75$（$C=.7633$）达 $55.87\%$ Top-1，在精度与内容双轴超越 StyTr$^2$（$3{,}040$\,ms）与 Seedream~4.5（$20{,}000$\,ms）。
+\textbf{(2) 均衡中段（$C\in[.52,.78]$）。}独立 E 在 $\lambda=.90$ 达 $64.27\%$ Top-1 与 $.7079$ DINO-C，以 $497\times$ 速度优势双轴超越 StyleGallery（$61.20\%$、$.6304$、$30{,}400$\,ms）。切换至 E$\to$A3$\to$P（$160.9$\,ms TRT / $182.0$\,ms PyTorch）后，在 StyleGallery 精确内容点（$C=.6304$）取得 \textbf{$70.55\%$ Top-1}（$+9.35$\,pp）与 $.5645$ DINO-S（$97.4\%$ 保持率），提速 $189\times$；$s=1.00$ 在综合 BSS 上居全场第一（$0.6396$ 对 $0.5944$）。
+\textbf{(3) 深度重绘极端（$C<.52$）。}$s=1.50$ 时 E$\to$P 在 $160.9$\,ms 内取得 $92.40\%$ Top-1 与全场最高 DINO-S（$0.6047$），以 $152\times$ 更快推理匹配 StyleShot（$745/750$ 样本 $93.56\%$、$.5852$ DINO-S）。
 
 \subsection{受控机制消融}
 \begin{figure*}[t]\centering
-\includegraphics[width=0.88\textwidth]{figures/fig5_qualitative.pdf}
+\includegraphics[width=0.83\textwidth]{figures/fig5_qualitative.pdf}
 \caption{\textbf{WikiArt 视觉对比。}源图与目标风格范例，以及匹配的洛可可$\to$印象派、早期文艺复兴$\to$浮世绘输出。}
 \label{fig:qualitative}\end{figure*}
 
 \begin{figure}[t]\centering
-\includegraphics[width=\columnwidth]{figures/fig4_mechanism_contrasts.pdf}
-\caption{\textbf{混合双核生成与选择性过滤的核心证据。}(a) E-Core 播种打破轨迹源锁定（固定 P 权重）；(b) 匹配 DINO-C 下混合双核 E+P 优于更大的共享流；(c) 剪枝解码器在同潜变量上避免自然纹理恢复。数值取自\cref{tab:ablation}。}
+\includegraphics[width=0.96\columnwidth]{figures/fig4_mechanism_contrasts.pdf}
+\caption{\textbf{混合双核生成与跨频域过滤的核心证据。}(a) 匹配 DINO-C 下混合双核 E+P 优于更大的共享流；(b) 固定 P 权重下 E-Core 播种与解析 A3 打破轨迹源锁定；(c) 剪枝解码器在同潜变量上避免自然高频恢复（数值见\cref{tab:ablation}）。}
 \label{fig:mechanism}\end{figure}
 
 \begin{table*}[t]
-\centering\scriptsize\renewcommand{\arraystretch}{0.90}
-\caption{All750 受控 WikiArt 机制消融（各组均采用严格匹配的对照基线）。第 4 组对已保存的同一批潜变量独立重解码，其 \methoddec{} 读数与主表端到端评测为不同导出批次。}
+\centering\scriptsize\renewcommand{\arraystretch}{0.88}
+\caption{按“双核设计到频域过滤”顺序整理的 All750 受控 WikiArt 机制消融。第 4 组对已保存潜变量独立重解码，与主表属不同导出批次。}
 \label{tab:ablation}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
-\textbf{第 1 组：输入滤波器 ($Q_{32}$)} & & \multicolumn{1}{c}{\textbf{$s=1.00$ Top-1}} & \textbf{$s=1.00$ S} & \textbf{$s=1.50$ Top-1} \\
+\textbf{第 1 组：全区间专用化与单一流对比} & \textbf{参数量} & \multicolumn{1}{c}{\textbf{$C=.50$ 时 Top-1}} & \textbf{DINO-S} & \textbf{$s=1.50$ Top-1} & \textbf{最大安全内容 $C$} \\
 \midrule
-原始 CNX-S3 / PCA-32 & & 69.33\% & 0.5595 & 88.93\% \\
-Whiten-32（种子 1 / 2） & & 70.67 / 69.20\% & 0.5631 / 0.5615 & 87.07 / 91.73\% \\
-\textbf{Stiefel $Q_{32}$（种子 1 / 2）} & & \textbf{74.13 / 74.80\%} & \textbf{0.5750 / 0.5755} & \textbf{93.07 / 92.40\%} \\
+较小 22.3M P & 22.29M & 75.82\% & 0.5820 & 78.93\% & 0.742 ($s=.75$) \\
+共享单一流 & 58.04M & 61.06\% & 0.5852 & 77.73\% & 0.556 (自草稿 $s=.65$) \\
+\textbf{混合双核 E+P} & 11.13+44.54M & \textbf{83.85\%} & \textbf{0.5925} & \textbf{93.07\%} & \textbf{0.924 (E $\lambda=.25$)} \\
 \midrule
-\textbf{第 2 组：草稿与 A3（固定 P，$s=1.00$）} & \textbf{DINO-C}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \multicolumn{1}{c}{\textbf{Top-1}$\uparrow$} & & \textbf{备注} \\
+\textbf{第 2 组：双核协同（固定 P，$s=1.00$）} & \textbf{DINO-C}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \multicolumn{1}{c}{\textbf{Top-1}$\uparrow$} & & \textbf{备注} \\
 \midrule
 源潜变量 / 色度起点 & 0.7885 / 0.7634 & 0.5008 / 0.5046 & 25.87 / 31.73\% & & 源锁定 \\
-E 草稿，无 A3 & 0.5951 & 0.5684 & 72.00\% & & 较色度起点 $+40.27$pp \\
-\textbf{E 草稿 + 解析 A3} & 0.6011 & \textbf{0.5750} & \textbf{74.13\%} & & 较无 A3 $+2.13$pp \\
-目标草稿 / 错误 P 条件 & 0.6101 & 0.5610 & 61.33\% & & $-12.80\text{pp}$ \\
-错误草稿 / 目标 P 条件 & 0.6159 & 0.5362 & 21.87\% & & $-52.27\text{pp}$ \\
+E 草稿，无 A3 & 0.5951 & 0.5684 & 72.00\% & & 较色度起点 $+40.27$\,pp \\
+\textbf{E 草稿 + 解析 A3} & 0.6011 & \textbf{0.5750} & \textbf{74.13\%} & & 较无 A3 $+2.13$\,pp \\
+目标草稿 / 错误 P 条件 & 0.6101 & 0.5610 & 61.33\% & & $-12.80$\,pp \\
+错误草稿 / 目标 P 条件 & 0.6159 & 0.5362 & 21.87\% & & $-52.27$\,pp \\
 \midrule
-\textbf{第 3 组：容量与混合双核专用化} & \textbf{参数量} & \multicolumn{1}{c}{\textbf{$C=.50$ 时 Top-1}} & \textbf{DINO-S} & \textbf{$s=1.50$ Top-1} & \\
+\textbf{第 3 组：中频输入滤波器 ($Q_{32}^{\mathrm{cnx}}$)} & & \multicolumn{1}{c}{\textbf{$s=1.00$ Top-1}} & \textbf{$s=1.00$ S} & \textbf{$s=1.50$ Top-1} & \\
 \midrule
-较小 22.3M P & 22.29M & 75.82\% & 0.5820 & 78.93\% & \\
-共享单一流 & 58.04M & 61.06\% & 0.5852 & 77.73\% & \\
-\textbf{混合双核 E+P} & 11.13+44.54M & \textbf{83.85\%} & \textbf{0.5925} & \textbf{93.07\%} & \\
+原始 CNX-S3 / PCA-32 & & 69.33\% & 0.5595 & 88.93\% & \\
+Whiten-32（种子 1 / 2） & & 70.67 / 69.20\% & 0.5631 / 0.5615 & 87.07 / 91.73\% & \\
+\textbf{Stiefel $Q_{32}$（种子 1 / 2）} & & \textbf{74.13 / 74.80\%} & \textbf{0.5750 / 0.5755} & \textbf{93.07 / 92.40\%} & \\
 \midrule
-\textbf{第 4 组：输出滤波器（同潜变量解码器）} & \textbf{参数量} & \multicolumn{1}{c}{\textbf{E $\lambda=.90$}} & \textbf{P $s=.85$} & \textbf{P $s=1.00$} & \textbf{P $s=1.50$} \\
+\textbf{第 4 组：高频输出滤波器（同潜变量）} & \textbf{参数量} & \multicolumn{1}{c}{\textbf{E $\lambda=.90$}} & \textbf{P $s=.85$} & \textbf{P $s=1.00$} & \textbf{P $s=1.50$} \\
 \midrule
 完整 SD-VAE / WikiArt 微调 SD-VAE & 49.49M & 57.33 / 59.47\% & 59.07 / 62.40\% & 64.00 / 68.67\% & 84.67 / 80.93\% \\
 \textbf{剪枝 \methoddec{}（解码 $3.43\times$）} & \textbf{10.66M} & \textbf{65.60\%} & \textbf{65.47\%} & \textbf{75.07\%} & \textbf{92.40\%} \\
@@ -203,20 +204,20 @@ E 草稿，无 A3 & 0.5951 & 0.5684 & 72.00\% & & 较色度起点 $+40.27$pp \\
 \end{tabular}
 \end{table*}
 
-\Cref{tab:ablation} 汇总四组受控机制实验，每组均固定各自检查点与随机种子对照；\cref{fig:mechanism} 突出展示三组决定性落差，\cref{fig:qualitative} 呈现代表性视觉对比。
+\Cref{tab:ablation} 按混合双核专用化到频域过滤器的顺序组织四组受控消融；\cref{fig:mechanism} 突出三组决定性落差，\cref{fig:qualitative} 呈现跨区间视觉对比。
 
-\textbf{1) 输入滤波器（$Q_{32}^{\mathrm{cnx}}$）。}在独立源图探针集上，Stiefel $Q_{32}$ 将 5 类 Gram 泄漏由 $91.33\%$ 压至 $20.67\%$；在 All750（$s=1.00$）上，两个 P 训练种子均显著超越普通白化（$+3.47/+5.60$\,pp Top-1）。
+\textbf{1) 全区间混合双核专用化与单一流对比。}将 \methodpcore{} 由 $22.29$M 扩至 $44.54$M 使 All750 $s=1.50$ Top-1 从 $78.93\%$ 升至 $93.07\%$；关键在于更大的 $58.04$M 共享单一流在超过 $C=.556$ 安全上限后崩溃，且在 $C=.50$ 仅得 $61.06\%$ Top-1，而混合 E+P 高达 $83.85\%$（$+22.79$\,pp）并安全覆盖至 $C=.924$。
 
-\textbf{2) 草稿播种与解析 A3。}固定 P 权重、噪声与 $s=1.00$ 调度，E 草稿将 All750 Top-1 从源色度起点的 $31.73\%$ 大幅拉升至 $72.00\%$，加入解析 A3 进一步达 $74.13\%$；仅替换草稿标签或仅替换 P 标签分别使 Top-1 跌落 $52.27$ 与 $12.80$\,pp，证实两核协同互补。
+\textbf{2) 非对称双核协同（草稿与 A3）。}固定 \methodpcore{} 权重与 $s=1.00$ 调度，\methodecore{} 草稿将 Top-1 由源色度起点 $31.73\%$ 提至 $72.00\%$，频段解耦 A3 进一步升至 $74.13\%$（合计 $+42.40$\,pp）；单改草稿标签或 P 标签分别跌落 $52.27$ 与 $12.80$\,pp。
 
-\textbf{3) 容量缩放与混合双核专用化。}在 Stiefel 条件与相同 3,500 步训练下，将 P 由 $22.29$M 加宽至 $44.54$M 使 $s=1.50$ Top-1 由 $78.93\%$ 升至 $93.07\%$；但在匹配内容 $C=.50$ 时，更大的 $58.04$M 共享单一流仅获 $61.06\%$ Top-1，远逊于 $55.67$M 混合双核 E+P 的 $83.85\%$。
+\textbf{3) 中频输入滤波器（$Q_{32}^{\mathrm{cnx}}$）。}在独立源图探针集上 Stiefel $Q_{32}$ 将 5 类 Gram 泄漏由 $91.33\%$ 压至 $20.67\%$；在 All750（$s=1.00$）上双种子均显著超越普通白化（$+3.47$/$+5.60$\,pp）。
 
-\textbf{4) 输出滤波器（解码器先验）。}在完全相同的风格化潜变量上，$10.66$M \methoddec{} 相比 $49.49$M 原版 SD-VAE 在 $s=.85/1.00/1.50$ 分别提升 $+6.40/+11.07/+7.73$\,pp Top-1 且解码提速 $3.43\times$，并在 $s=1.00$ 处优于全量 WikiArt 微调解码器（$75.07\%$ 对 $68.67\%$）。
+\textbf{4) 高频输出滤波器（同潜变量解码器）。}在完全相同的风格化潜变量上，$10.66$M \methoddec{} 较 $49.49$M SD-VAE 在 $s=.85/1.00/1.50$ 分别提升 $+6.40$/$+11.07$/$+7.73$\,pp 且提速 $3.43\times$，并在 $s=1.00$ 超越 WikiArt 全微调解码器（$75.07\%$ 对 $68.67\%$）。
 
-\textbf{选择性遗忘审计。}补充材料中的冻结权重减法审计表明，匹配内容下单一类均值风格库比场景路由原型再高 $+2.11$ 至 $+2.49$\,pp Top-1；高重绘强度下移除 P 的结构输入亦可继续提高目标特异性，证明训练后仍可进一步剥离残余源信息。
+\textbf{选择性遗忘审计。}补充材料中的冻结权重减法审计表明，匹配内容下类均值风格库比场景路由原型再高 $+2.11$ 至 $+2.49$\,pp Top-1；高重绘强度下移除 P 的结构输入亦可继续提高目标特异性，证明训练后仍可进一步剥离残余源信息。
 
 \begin{figure}[t]\centering
-\includegraphics[width=0.80\columnwidth]{figures/fig4_shanshui_comparison.pdf}
+\includegraphics[width=0.77\columnwidth]{figures/fig4_shanshui_comparison.pdf}
 \caption{\textbf{中国山水照片迁移。}水墨、浅绛、青绿三类画法对比；照片右下角插图为外部基线使用的参考图，\method{} 仅输入子风格标签。}
 \label{fig:shanshui}\end{figure}
 
@@ -225,7 +226,7 @@ E 草稿，无 A3 & 0.5951 & 0.5684 & 72.00\% & & 较色度起点 $+40.27$pp \\
 
 \textbf{未见源画家泛化。}在作品不相交的 \emph{Holdout-750} 上，双种子 $s=0.85$ 取得 $65.73/65.47\%$ Top-1（$0.7154/0.7141$ DINO-C）。在包含 $38$ 位未见源画家的 \emph{Artist-Holdout-750} 上，闭集 \method{} 在 $s=0.85$ 与 $1.00$ 分别达 $63.07\%$ 与 $72.13\%$ Top-1（错误目标标签控制仅 $11.33\%$），匹配内容下领先 StyleGallery $+10.24$\,pp（bootstrap 置信区间 $[6.81,13.44]$\,pp），BSS 亦以 $0.6516$ 显著领先 StyleGallery 的 $0.5288$。
 
-\textbf{分布编译与开放参考扩展。}艺术流派本质上是分布而非单幅画作：离线聚合估计跨作品统计均值，避免单张范例带来的色调与母题偏差。独立开放参考原型 \methodone{}（在其余 $131$ 个 WikiArt 画派上训练风格编码器）在未见 Core-5 上取得 $61.20\%$ Top-1；匹配 $C=.6304$ 时为 $55.54\%$ Top-1 与 $.5181$ DINO-S（闭集系统为 $70.55\%$ 与 $.5645$）。面向新画派的少样本分布编译是自然的后续方向。
+\textbf{分布编译：超越单张参考图的稳定性与实用性。}在实际多媒体编辑中，要求用户自备代表性参考名画既繁琐又脆弱：单张参考图 $x_r$ 必然携带有局部色调与母题偏差（$\epsilon_r=f(x_r)-\mu_{y_t}$），会降低跨照片生成稳定性。通过在大量目标画作上离线编译流派均值 $\mu_{y_t}$，\method{} 消除了选图方差并提升了对任意源图的容忍度。为验证开放集可扩展性，我们在其余 $131$ 个非 Core-5 流派上训练了单参考图原型 \methodone{}：其在未见 Core-5 上峰值虽达 $61.20\%$ Top-1，但在对齐 $C=.6304$ 时单参考图条件由分布编译版 \method{} 的 \textbf{$70.55\%$（$.5645$ S）}跌至 \textbf{$55.54\%$（$.5181$ S）}——同理全局均值 $K=1$ 也较 $K=8$ 路由高 $+2.11$--$2.49$\,pp。多画作编译因而提供更稳定、纯粹的风格表征；将其拓展至快速少样本编译是自然的下一步。
 
 \section{部署效率与结论}
 \begin{table}[t]
@@ -246,8 +247,8 @@ E 草稿，无 A3 & 0.5951 & 0.5684 & 72.00\% & & 较色度起点 $+40.27$pp \\
 
 \textbf{硬件部署（\Cref{tab:system}）。}在单张消费级 RTX~3060 上，优化 PyTorch 达 $81.2/182.0$\,ms/图（B2/B4；B1 为 $111.8/221.4$\,ms），通过全部 6 项全基准质量门；通过质量门的 TensorRT FP16 进一步降至 $61.15/160.87$\,ms/图（B4）。编码器剪枝与单分支蒸馏代理均未通过质量门限。
 
-\textbf{结论。}\method{} 以非对称混合双核流（\methodecore{} 负责高效保结构编辑，\methodpcore{} 负责深度重绘）耦合 Stiefel 正交条件与紧凑剪枝解码，在消费级 RTX~3060 上以 $61.2$--$160.9$\,ms（TensorRT FP16；PyTorch $81.2$--$182.0$\,ms）打破源风格泄漏，无需测试期参考图即可推进艺术风格迁移的质量--速度前沿。
+\textbf{结论。}\method{} 以非对称混合双核流（\methodecore{} 与 \methodpcore{}）耦合跨频段选择性过滤，将高内容保持、均衡中段迁移与深度绘画重绘统一在实时框架中，在消费级 RTX~3060 上取得 $61.2$--$160.9$\,ms（TensorRT FP16；PyTorch $81.2$--$182.0$\,ms）端到端推理。All750 与未见画家实验表明，面向特定区间的专用核心与选择性剪枝无需测试期参考图即可统治完整质量--速度前沿。
 
 \bibliographystyle{IEEEtran}
-{\renewcommand{\footnotesize}{\fontsize{7.0pt}{7.9pt}\selectfont}\bibliography{refs}}
+{\renewcommand{\footnotesize}{\fontsize{6.8pt}{7.5pt}\selectfont}\bibliography{refs}}
 \end{document}

@@ -11,10 +11,10 @@ plt.rcParams["pdf.fonttype"] = 42
 
 OUT = Path(__file__).resolve().parents[1] / "figures"
 PANELS = (
-    ("(a) Escape source-lock", "Fixed P, $s=1.00$",
-     ("Source\nchroma", "E draft", "E+A3"), (31.73, 72.00, 74.13)),
-    ("(b) Hybrid E+P", "Matched $C=0.50$",
+    ("(a) Hybrid E+P", "Matched $C=0.50$",
      ("Shared\n58.0M", "Hybrid\nE+P"), (61.06, 83.85)),
+    ("(b) Escape source-lock", "Fixed P, $s=1.00$",
+     ("Source\nchroma", "E draft", "E+A3"), (31.73, 72.00, 74.13)),
     ("(c) Prune decoder", "Same latents, $s=1.00$",
      ("Full\nVAE", "WikiArt\nFT", "Pruned\nS10B"), (64.00, 68.67, 75.07)),
 )
@@ -23,7 +23,7 @@ PANELS = (
 def main() -> None:
     fig, axes = plt.subplots(
         1, 3, figsize=(6.8, 2.2), sharey=True, facecolor="white",
-        gridspec_kw={"width_ratios": [3, 2, 3], "wspace": 0.22},
+        gridspec_kw={"width_ratios": [2, 3, 3], "wspace": 0.22},
     )
     for idx, (ax, (title, protocol, labels, values)) in enumerate(zip(axes, PANELS)):
         colors = ["#94a3b8"] * (len(values) - 1) + ["#07836d"]
