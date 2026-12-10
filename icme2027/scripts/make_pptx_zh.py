@@ -210,35 +210,37 @@ def build():
 
     # 3. Hybrid P/E Inspiration
     s = prs.slides.add_slide(blank)
-    chrome(s, "核心设计直觉：异构计算 E/P-Core 全区间分工协同", "Different Regimes Deserve Asymmetric Generative Cores", 3,
-           notes="用混合 CPU 的 E/P-Core 分工说明我们为何设计双核：E-Core 守住高保真上限 (C<=.924)，P-Core 冲击深重绘极端 (C>=.382)，A3 负责中段无缝接力。")
-    add_pic_fit(s, FIG / "intel_pe_core.jpg", 0.45, 1.18, 5.95, 4.6)
-    add_text(s, 0.45, 5.85, 5.95, 0.4, [
+    chrome(s, "核心设计直觉：异构计算 E/P-Core 结构与职责分工", "E-Core Allows Gated Source Pass-Through; P-Core Blocks Penetration", 3,
+           notes="用混合 CPU 的 E/P-Core 类比引出架构核心差异：E-Core 允许 64^2 源结构经 g(lambda)=1-0.8*lambda 门控直通；P-Core 禁止高分辨率源结构穿透，仅在 16^2 瓶颈注入 Q32+Y16。")
+    add_pic_fit(s, FIG / "intel_pe_core.jpg", 0.45, 1.18, 5.75, 4.55)
+    add_text(s, 0.45, 5.82, 5.75, 0.4, [
         {"runs": [("图源：Intel 混合架构性能–能效示意（经 IndustrialPC 发布，仅作概念类比）", 9.5, False, SLATE)], "after": 0}
     ], align=PP_ALIGN.CENTER)
-    add_box(s, 6.65, 1.18, 6.23, 2.35, fill=TEAL_SOFT, border=TEAL, lw=1.2)
-    add_text(s, 6.82, 1.30, 5.9, 2.1, [
-        {"runs": [("能效核 E-Core（11.13M，1-NFE，61.2 ms TRT）", 15, True, TEAL_DARK)], "after": 8},
-        {"runs": [("• 统治高内容与快中段 (λ ≤ 0.90)：", 12, True, NAVY), ("门控 64² 高频跳连单步直出，0 次 P-Core 调用（λ=.50 获最佳 LPIPS，λ=.90 双轴超 StyleGallery）。", 11.8, False, NAVY)], "after": 6},
-        {"runs": [("• 破锁草稿播种：", 12, True, NAVY), ("经频段解耦 A3 初始化 P-Core，较源色度起点 +42.40 pp。", 11.8, False, NAVY)], "after": 0},
+    add_box(s, 6.42, 1.16, 6.46, 2.40, fill=TEAL_SOFT, border=TEAL, lw=1.2)
+    add_text(s, 6.60, 1.25, 6.12, 2.22, [
+        {"runs": [("能效核 E-Core（11.13M，1-NFE，61.2 ms TRT）", 14.5, True, TEAL_DARK)], "after": 5},
+        {"runs": [("• 64→32→16→32→64 残差 U-Net；", 11.4, True, NAVY), ("64² 源结构经 g(λ)=1−0.8λ 门控释放；", 11.2, False, NAVY)], "after": 4},
+        {"runs": [("• 16² Q32 + SPADE，32²/64² Spatial AdaGN 调制；", 11.2, False, NAVY)], "after": 4},
+        {"runs": [("• 残差输出 z_E = z₀ + λΔ_θ，保证零强度像素恒等。", 11.2, False, NAVY)], "after": 0},
     ])
-    add_box(s, 6.65, 3.75, 6.23, 2.35, fill=CRIM_SOFT, border=CRIMSON, lw=1.2)
-    add_text(s, 6.82, 3.87, 5.9, 2.1, [
-        {"runs": [("性能核 P-Core（44.54M，6 步 DPM-2M，合计 160.9 ms）", 15, True, CRIMSON)], "after": 8},
-        {"runs": [("• 统治中段至深重绘极端：", 12, True, NAVY), ("按需经 A3 唤醒覆盖 C ∈ [0.38, 0.78]（获最佳 BSS 0.6396 与最高 DINO-S 0.6047）。", 11.8, False, NAVY)], "after": 6},
-        {"runs": [("• 彻删 64²/32² 源跳连：", 12, True, NAVY), ("仅在 16×16 瓶颈层注入正交几何布局特征。", 11.8, False, NAVY)], "after": 0},
+    add_box(s, 6.42, 3.74, 6.46, 2.40, fill=CRIM_SOFT, border=CRIMSON, lw=1.2)
+    add_text(s, 6.60, 3.83, 6.12, 2.22, [
+        {"runs": [("性能核 P-Core（44.54M，6 步 DPM-2M，160.9 ms TRT）", 14.5, True, CRIMSON)], "after": 5},
+        {"runs": [("• Flow U-Net，移除外部高分辨率 source skips；", 11.4, True, NAVY)], "after": 4},
+        {"runs": [("• 仅在 16² bottleneck 注入 Q32 + Y16；", 11.2, False, NAVY)], "after": 4},
+        {"runs": [("• 6-step DPM-2M + 四分支解耦 CFG（获最佳 BSS 0.6396 / 最高 DINO-S）。", 11.2, False, NAVY)], "after": 0},
     ])
-    takeaway_bar(s, "E-Core 守住高保真上限（C ≤ .924），P-Core 冲击深重绘极端（C ≥ .382），A3 衔接中段实现真正全区间覆盖。")
+    takeaway_bar(s, "E-Core 允许源结构经门控直通；P-Core 不允许源结构直接穿透——经 A3 衔接覆盖 C ∈ [.38, .92]。")
 
     # 4. Architecture Overview
     s = prs.slides.add_slide(blank)
     chrome(s, "HELIOS 总体架构：混合双核主导 + 跨频段选择性过滤", "All-Regime Hybrid-Core Dispatch Across Low/Mid/High Bands", 4,
-           notes="顺序严格对应新版第 3 节：§3.1 混合生成双核（全区间主引擎）← §3.2 中高频输入过滤（Stiefel Q32 + C64 + 离线风格库）→ §3.3 高频输出过滤（剪枝 S10B）。")
+           notes="总体架构图保持不变，底部明确三大模块分工：Hybrid Cores (E单步+A3校准+P流匹配)、Input Filter (ConvNeXt-S3->Stiefel Q32+K8/417-D库)、Output Filter (S10B [64,128,192,256])。")
     add_pic_fit(s, FIG / "fig3_prism_architecture.png", 0.35, 0.98, 12.63, 4.95)
     cards = [
-        ("§3.1 混合生成双核（全区间引擎）", "高内容走 1-NFE E 直出；强重绘经低/高频解耦 A3 送入无源跳连 6 步 P-Core。", TEAL_SOFT, TEAL_DARK),
-        ("§3.2 中高频输入过滤（Stiefel+库）", "中频 16² Stiefel Q32 中和 Gram 协方差（91.3%→20.7%），高频 C64 门控轮廓，免参考图。", LIGHT_BG, NAVY),
-        ("§3.3 高频输出过滤（剪枝 S10B）", "Taylor 剪枝 78.5% 得 10.66M S10B，抑制自然照片高频回弹，解码快 3.43×。", CRIM_SOFT, CRIMSON),
+        ("Hybrid Cores（混合生成双核）", "E-Core 单步 residual editing，A3 低频解析校准，P-Core 条件 Flow Matching。", TEAL_SOFT, TEAL_DARK),
+        ("Input Filter（中高频输入过滤）", "灰度 ConvNeXt-S3 → Stiefel Q32；K8 / 417-D 离线风格条件。", LIGHT_BG, NAVY),
+        ("Output Filter（高频输出过滤）", "S10B 采用 [64, 128, 192, 256] 通道宽度，抑制高频自然纹理恢复。", CRIM_SOFT, CRIMSON),
     ]
     for i, (ct, cb, bg, bd) in enumerate(cards):
         cx = 0.45 + i * 4.21
@@ -250,16 +252,16 @@ def build():
 
     # 5. Hybrid Generative Cores (§3.1)
     s = prs.slides.add_slide(blank)
-    chrome(s, "§3.1 非对称混合生成双核：全区间调度与打破轨迹源锁定", "All-Regime Dispatch & Frequency-Decoupled A3", 5,
-           notes="讲清楚新 §3.1 第一顺位：1-NFE E-Core 独立覆盖高内容、频段解耦 A3 透传高频结构 L_high、P-Core 在校准时刻 tau_0=f_tau(s)（s=1.00 时 0.585）起步并把安全上限从 0.556 扩展到 0.924。")
+    chrome(s, "§3.1 非对称混合生成双核：双套训练目标与打破轨迹源锁定", "Distinct Training Objectives for E-Core & P-Core + Decoupled A3", 5,
+           notes="讲清楚我们不仅设计了双核网络，更专门设计了两套不同的训练目标：E-Core 是一致双档教师蒸馏+连续强度+Smooth-L1/Haar/感知/Projected GAN；P-Core 是 Noise-to-Data Flow Matching+Pseudo-Huber/Patch-SWD/独立dropout。")
     add_box(s, 0.45, 1.12, 6.25, 5.08, fill=LIGHT_BG, border=CARD_BD)
-    add_text(s, 0.62, 1.24, 5.9, 4.85, [
-        {"runs": [("为什么单一流重绘会“源锁定”？", 14.5, True, CRIMSON)], "after": 5},
-        {"runs": [("类 SDEdit 从 z_τ0 = (1−τ0)ε + τ0 z_s 起步时，τ0 → 1 使分离目标分布的似然按 τ0²/(1−τ0)² 指数级衰减，微小类源残余即可主导后验。", 11.4, False, NAVY)], "after": 9},
-        {"runs": [("跨频段协同非对称接力", 14.5, True, TEAL_DARK)], "after": 6},
-        {"runs": [("1) 1-NFE E-Core（11.13M）：", 11.8, True, NAVY), ("门控释放源亮度与高频 C64，由离线 P 教师目标 z* 与解码损失监督，λ=0 严格像素恒等。", 11.4, False, NAVY)], "after": 5},
-        {"runs": [("2) 频段解耦 A3（0 参数）：", 11.8, True, NAVY), ("19×19 高斯分离高频亮度 L_high 原封透传，解析校准目标类低频亮度与色度统计矩。", 11.4, False, NAVY)], "after": 5},
-        {"runs": [("3) 6 步 P-Core（44.54M）：", 11.8, True, NAVY), ("在校准调度时刻 τ0 = f_τ(s) ∈ (0,1)（如 s=1.00 时 τ0=0.585）初始化轨迹，剥离 64²/32² 源跳连，四分支解耦 CFG（7 次前向）。", 11.4, False, NAVY)], "after": 0},
+    add_text(s, 0.62, 1.22, 5.9, 4.88, [
+        {"runs": [("为什么单一流重绘会“源锁定”？", 14.0, True, CRIMSON)], "after": 4},
+        {"runs": [("类 SDEdit 从 z_τ0 = (1−τ0)ε + τ0 z_s 起步时，τ0 → 1 使分离目标分布的似然按 τ0²/(1−τ0)² 指数衰减，微小类源残余即可锁死轨迹。", 11.0, False, NAVY)], "after": 8},
+        {"runs": [("双核两套专门训练目标 + A3 校准", 14.0, True, TEAL_DARK)], "after": 5},
+        {"runs": [("E-Core 训练：", 11.6, True, NAVY), ("一致双档教师蒸馏 + 连续强度训练，联合 latent Smooth-L1、Haar 高频约束、解码感知损失与 Projected GAN。", 11.1, False, NAVY)], "after": 5},
+        {"runs": [("A3 校准（0 参数）：", 11.6, True, NAVY), ("19×19 高斯分离高频亮度 L_high 原封透传，仅对齐低频亮度与色度目标统计矩。", 11.1, False, NAVY)], "after": 5},
+        {"runs": [("P-Core 训练：", 11.6, True, NAVY), ("Noise-to-Data Flow Matching，采用 Pseudo-Huber、稀疏 Patch-SWD 与独立内容/风格 dropout。", 11.1, False, NAVY)], "after": 0},
     ])
     add_table(s, 6.95, 1.12, 5.93, 3.85, [
         ["固定 P 权重受控起点干预 (s=1.00)", "DINO-C↑", "DINO-S↑", "Top-1↑"],
@@ -273,45 +275,43 @@ def build():
     add_text(s, 7.10, 5.23, 5.65, 0.9, [
         {"runs": [("安全内容上限对比（Group 1）：", 11.5, True, TEAL_DARK), ("58.04M 单一流超过 C=.556 即崩塌；混合 E+P 在 C=.50 高 +22.79 pp 并安全覆盖至 C=.924。", 11.2, False, NAVY)], "after": 0}
     ])
-    takeaway_bar(s, "E-Core 独立守住高内容区间，并与频段解耦 A3 共同把 P-Core 起点迁入目标流形，兼得全区间安全覆盖。")
+    takeaway_bar(s, "不仅设计了双核结构，更专门定制了两套互补训练目标，配合 A3 彻底打破轨迹源锁定。")
 
     # 6. Input Filter (§3.2)
     s = prs.slides.add_slide(blank)
-    chrome(s, "§3.2 中高频输入滤波器：Stiefel 极分解商与离线风格库", "Mid-Band Gram Neutralization & High-Band Contours", 6,
-           notes="对应新 §3.2：讲清中频 16x16 处为何 PCA/对角白化仍保留 95.0%–95.67% 源 Gram 泄漏，以及 Stiefel 极分解 Q32（NS10 RMSE 5.12e-5）将其压到 20.67%。")
+    chrome(s, "§3.2 中高频输入滤波器：Stiefel Q32 + K8 路由 + Zero-DINO", "Zero-DINO ConvNeXt Conditioning, Gram Neutralization & K8 Routing", 6,
+           notes="突出两项核心工程特色：Zero-DINO generation 用冻结 ConvNeXt-S3 替代推理路径中的 DINOv2 特征以降低成本；K8 场景自适应路由为每个画派离线编译 8 个子风格原型。")
     add_box(s, 0.45, 1.12, 6.55, 5.05, fill=LIGHT_BG, border=CARD_BD)
-    add_text(s, 0.65, 1.25, 6.15, 4.8, [
-        {"runs": [("1) 中频二阶协方差泄漏诊断", 14.5, True, NAVY)], "after": 6},
-        {"runs": [("• 灰度图经截断 ConvNeXt-S3（12.35M，无 DINOv2）于 16×16 瓶颈投影并中心化得 Z ∈ R^(32×256)。\n• 标准 PCA 或对角白化保留跨通道相关，5 类 Gram 探针仍达 ", 11.6, False, NAVY), ("95.0%–95.67%", 11.6, True, CRIMSON), ("。", 11.6, False, NAVY)], "after": 10},
-        {"runs": [("2) Stiefel 极分解投影（命题 1）", 14.5, True, TEAL_DARK)], "after": 6},
-        {"runs": [("Q_32(x) = √N · U Vᵀ = (Z Zᵀ / N)^(-1/2) Z", 14, True, TEAL_DARK)], "after": 6},
-        {"runs": [("• 满足零均值与严格单位样本 Gram 协方差（Q Qᵀ / N = I_32）的唯一 Frobenius 最近矩阵；推理用 10 步 Newton–Schulz（RMSE 5.12×10⁻⁵）。", 11.6, False, NAVY)], "after": 10},
-        {"runs": [("3) 高频轮廓 C64 & 417-D 离线库", 14.5, True, AMBER)], "after": 4},
-        {"runs": [("• LCN5/13+Sobel+Laplacian 供给 E-Core；Oklab+Haar+CNX 417-D 库免除选参考图。", 11.6, False, NAVY)], "after": 0},
+    add_text(s, 0.65, 1.24, 6.15, 4.82, [
+        {"runs": [("1) Zero-DINO generation 与中频协方差泄漏", 14.0, True, NAVY)], "after": 5},
+        {"runs": [("• Zero-DINO 推理：用冻结灰度 ConvNeXt-S3（12.35M）替代推理路径中的 DINOv2 特征以降低推理成本，中心化投影得 Z ∈ R^(32×256)。\n• 标准 PCA 或对角白化保留跨通道相关，5 类 Gram 探针仍达 ", 11.3, False, NAVY), ("95.0%–95.67%", 11.3, True, CRIMSON), ("。", 11.3, False, NAVY)], "after": 8},
+        {"runs": [("2) Stiefel 极分解投影（命题 1）", 14.0, True, TEAL_DARK)], "after": 5},
+        {"runs": [("Q_32(x) = √N · U Vᵀ = (Z Zᵀ / N)^(-1/2) Z", 13.5, True, TEAL_DARK)], "after": 5},
+        {"runs": [("• 满足零均值与严格单位样本 Gram 协方差（Q Qᵀ / N = I_32）的唯一 Frobenius 最近矩阵；推理用 10 步 Newton–Schulz（RMSE 5.12×10⁻⁵），配合高频轮廓 C64。", 11.3, False, NAVY)], "after": 0},
     ])
-    add_table(s, 7.25, 1.15, 5.63, 2.85, [
+    add_table(s, 7.25, 1.12, 5.63, 2.75, [
         ["源条件特征表示", "5 类 Gram 探针↓", "All750 Top-1 (s=1.0)↑"],
         ["原始 CNX-S3 / PCA-32", "91.33% / 95.00%", "69.33%"],
         ["Whiten-32（双种子）", "95.67%", "70.67% / 69.20%"],
         ["Stiefel Q32（双种子）", "*20.67% (近 20% 随机)", "*74.13% / 74.80%"],
     ], [2.15, 1.70, 1.78], highlight_rows=(3,))
-    add_box(s, 7.25, 4.25, 5.63, 1.92, fill=GRN_SOFT, border=GRN)
-    add_text(s, 7.42, 4.38, 5.3, 1.65, [
-        {"runs": [("去风格同时完整保留几何构图", 14, True, GRN)], "after": 6},
-        {"runs": [("• 中频 Gram 探针从 91.33% 压至 20.67%（接近 5 类随机 20%）；\n• 空间排布探针仍高达 76.33%；\n• 两个 P-Core 训练随机种子分别比白化提升 +3.47 / +5.60 pp。", 11.5, False, NAVY)], "after": 0},
+    add_box(s, 7.25, 4.02, 5.63, 2.15, fill=AMB_SOFT, border=AMBER)
+    add_text(s, 7.42, 4.12, 5.3, 1.95, [
+        {"runs": [("K8 场景自适应路由（417-D 离线库）", 13.2, True, AMBER)], "after": 4},
+        {"runs": [("每个画派离线编译 8 个子风格原型，通过源图粗布局选择目标风格统计，避免单一类别均值无法覆盖风格多模态。\n（且空间布局探针仍达 76.33%，双种子稳胜白化 +3.47/+5.60 pp）", 11.0, False, NAVY)], "after": 0},
     ])
-    takeaway_bar(s, "中频 Stiefel 极分解精确切断二阶统计泄漏通道，在无迭代注意力的前提下为双核提供纯净结构条件。")
+    takeaway_bar(s, "Zero-DINO 条件 + Stiefel 中频正交过滤 + K8 场景路由：兼顾低推理成本、零风格泄漏与风格多模态。")
 
     # 7. Output Filter (§3.3)
     s = prs.slides.add_slide(blank)
-    chrome(s, "§3.3 高频输出滤波器：解码器并非中性渲染器", "Compact S10B Pruned Decoder", 7,
-           notes="展示相同潜变量重解码实验：只换解码器，10.66M S10B 比 49.49M 原版 SD-VAE 高出最多 11.07 pp，且 Haar-HH 高频能量降低 1.78–2.03 倍。")
+    chrome(s, "§3.3 高频输出滤波器：S10B 工程剪枝与高频响应重塑", "Taylor Importance Pruning → L1+LPIPS Recovery → Same-Latent Verification", 7,
+           notes="突出 S10B 的完整设计链路（Taylor 通道重要性剪枝 -> L1+LPIPS 感知恢复 -> 同 latent 验证），强调它不只是模型瘦身，还改变了风格化 latent 的解码高频响应。")
     add_box(s, 0.45, 1.15, 5.65, 5.0, fill=LIGHT_BG, border=CARD_BD)
-    add_text(s, 0.62, 1.28, 5.3, 4.75, [
-        {"runs": [("完整解码器的自然图像高频先验", 14.5, True, CRIMSON)], "after": 6},
-        {"runs": [("• 49.49M 原版 SD-VAE 解码器在四个相同潜变量点上输出的 Haar-HH 高频能量是 S10B 的 ", 11.8, False, NAVY), ("1.78–2.03×", 11.8, True, CRIMSON), ("，把风格化潜变量拉回照片质感。", 11.8, False, NAVY)], "after": 10},
-        {"runs": [("S10B Taylor 通道剪枝（−78.5% 参数）", 14.5, True, TEAL_DARK)], "after": 6},
-        {"runs": [("• 裁剪为 [64, 128, 192, 256] 窄通道（10.66M），用 L1+LPIPS 恢复结构重建而不复原冗余自然高频。\n• 全量 WikiArt 微调完整解码器会过度平滑细节（68.67%），不如选择性剪枝（75.07%）。", 11.8, False, NAVY)], "after": 0},
+    add_text(s, 0.62, 1.26, 5.3, 4.78, [
+        {"runs": [("S10B 工程设计链路", 14.0, True, TEAL_DARK)], "after": 5},
+        {"runs": [("Taylor 通道重要性剪枝 → L1 + LPIPS 感知恢复 → 同 latent 验证", 11.8, True, NAVY)], "after": 8},
+        {"runs": [("改变对风格化 latent 的高频响应", 14.0, True, CRIMSON)], "after": 5},
+        {"runs": [("• S10B 不只是把 49.49M 压缩为 ", 11.4, False, NAVY), ("10.66M", 11.4, True, TEAL_DARK), ("（宽度 [64,128,192,256]，独立解码快 3.43×），更在同潜变量上将 Haar-HH 自然高频恢复能量压低 ", 11.4, False, NAVY), ("1.78–2.03×", 11.4, True, CRIMSON), ("。\n• 全量 WikiArt 微调完整解码器会过度平滑细节（68.67%），不如选择性剪枝（75.07%）。", 11.4, False, NAVY)], "after": 0},
     ])
     add_table(s, 6.35, 1.15, 6.53, 3.35, [
         ["解码器（完全同一批潜变量）", "参数量", "E λ=.90", "P s=.85", "P s=1.00", "P s=1.50"],

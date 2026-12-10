@@ -145,34 +145,34 @@
 \end{frame}
 
 % ==================== SLIDE 3: HYBRID CPU INSPIRATION ====================
-\begin{frame}{核心设计直觉：异构计算 E/P-Core 全区间分工协同}{Different Regimes Deserve Asymmetric Generative Cores}
+\begin{frame}{核心设计直觉：异构计算 E/P-Core 结构与职责分工}{E-Core Allows Gated Source Pass-Through; P-Core Blocks High-Res Source Penetration}
   \begin{columns}[T]
-    \column{0.46\textwidth}
+    \column{0.44\textwidth}
     \centering
     \includegraphics[width=0.92\textwidth]{figures/intel_pe_core.jpg}\\[1pt]
     {\tiny\color{slate}图源：Intel 混合架构能效--性能示意（经 IndustrialPC 发布，仅作概念类比）}
 
-    \column{0.52\textwidth}
+    \column{0.54\textwidth}
     \begin{tikzpicture}
-      \node[draw=teal,fill=tealsoft,rounded corners=4pt,inner sep=4.5pt,text width=0.95\textwidth] {%
+      \node[draw=teal,fill=tealsoft,rounded corners=4pt,inner sep=4pt,text width=0.95\textwidth] {%
         {\small\bfseries\color{tealdark}能效核 E-Core（11.13M，1-NFE，61.2\,ms TRT）}\\[1pt]
-        \footnotesize
-        $\bullet$ \textbf{统治高内容与快中段（$\lambda\le 0.90$）}：门控 $64^2$ 高频跳连单步直出，0 次 P 调用（$.50$ 获最佳 LPIPS，$.90$ 超 StyleGallery）。\\
-        $\bullet$ \textbf{破锁草稿播种}：经频段解耦 A3 初始化 P，较源色度 \textbf{+42.40\,pp}。
+        \scriptsize
+        $\bullet$ \textbf{64$\to$32$\to$16$\to$32$\to$64 残差 U-Net}；$64^2$ 源结构经 $g(\lambda){=}1{-}0.8\lambda$ 门控释放；\\
+        $\bullet$ $16^2$ \texttt{Q32 + SPADE}、$32^2/64^2$ \texttt{Spatial AdaGN} 调制；$z_{\mathrm{E}}{=}z_0{+}\lambda\Delta_\theta$ 保零强度恒等。
       };
     \end{tikzpicture}
     \vspace{2pt}
     \begin{tikzpicture}
-      \node[draw=crimson,fill=crimsoft,rounded corners=4pt,inner sep=4.5pt,text width=0.95\textwidth] {%
-        {\small\bfseries\color{crimson}性能核 P-Core（44.54M，6 步 DPM-2M，合计 160.9\,ms）}\\[1pt]
-        \footnotesize
-        $\bullet$ \textbf{统治中段至深重绘极端}：经 A3 唤醒，覆盖 $C\in[.38, .78]$（获最佳 BSS 0.6396 与最高 DINO-S 0.6047）。\\
-        $\bullet$ \textbf{彻删 $64^2/32^2$ 源跳连}：仅在 $16{\times}16$ 瓶颈层接收正交几何布局。
+      \node[draw=crimson,fill=crimsoft,rounded corners=4pt,inner sep=4pt,text width=0.95\textwidth] {%
+        {\small\bfseries\color{crimson}性能核 P-Core（44.54M，6 步 DPM-2M，160.9\,ms TRT）}\\[1pt]
+        \scriptsize
+        $\bullet$ \textbf{Flow U-Net 移除高分辨率 source skips}，仅在 $16^2$ bottleneck 注入 \texttt{Q32 + Y16}；\\
+        $\bullet$ \textbf{6-step DPM-2M + 四分支解耦 CFG}（获最佳 BSS 0.6396 / 最高 DINO-S 0.6047）。
       };
     \end{tikzpicture}
   \end{columns}
   \vspace{-3pt}
-  \takeaway{E-Core 守住高保真上限（$C\le .924$），P-Core 冲击深重绘下限（$C\ge .382$），A3 无缝衔接中段——实现真正的全区间覆盖。}
+  \takeaway{\textbf{E-Core 允许源结构经门控直通；P-Core 禁止源结构直接穿透}——经 A3 衔接实现 $C\in[.38,.92]$ 全区间覆盖。}
 \end{frame}
 
 % ==================== SLIDE 4: SYSTEM ARCHITECTURE ====================
@@ -183,25 +183,25 @@
   \vspace{-4pt}
   \begin{columns}[T]
     \column{0.34\textwidth}
-    \begin{tikzpicture}\node[draw=teal,fill=tealsoft,rounded corners=3pt,inner sep=4.2pt,text width=0.94\textwidth]{\scriptsize\textbf{§3.1 混合生成双核（全区间引擎）}\\高内容走 1-NFE E 直出；强重绘经低/高频解耦 A3 送入 6 步 P-Core。};\end{tikzpicture}
+    \begin{tikzpicture}\node[draw=teal,fill=tealsoft,rounded corners=3pt,inner sep=4.2pt,text width=0.94\textwidth]{\scriptsize\textbf{Hybrid Cores（混合双核）}\\E-Core 单步 residual editing，A3 低频解析校准，P-Core 条件 Flow Matching。};\end{tikzpicture}
     \column{0.34\textwidth}
-    \begin{tikzpicture}\node[draw=navy!60,fill=lightbg,rounded corners=3pt,inner sep=4.2pt,text width=0.94\textwidth]{\scriptsize\textbf{§3.2 中高频输入过滤（Stiefel + 库）}\\中频 $16^2$ Stiefel $Q_{32}$ 中和 Gram 协方差，高频 $C_{64}$ 门控轮廓，免参考图。};\end{tikzpicture}
+    \begin{tikzpicture}\node[draw=navy!60,fill=lightbg,rounded corners=3pt,inner sep=4.2pt,text width=0.94\textwidth]{\scriptsize\textbf{Input Filter（中高频输入过滤）}\\灰度 ConvNeXt-S3 $\to$ Stiefel $Q_{32}$；K8 / 417-D 离线风格条件。};\end{tikzpicture}
     \column{0.30\textwidth}
-    \begin{tikzpicture}\node[draw=crimson!70,fill=crimsoft,rounded corners=3pt,inner sep=4.2pt,text width=0.94\textwidth]{\scriptsize\textbf{§3.3 高频输出过滤（S10B）}\\剪枝 78.5\% 得 10.66M S10B，抑制自然高频回弹，快 $3.43\times$。};\end{tikzpicture}
+    \begin{tikzpicture}\node[draw=crimson!70,fill=crimsoft,rounded corners=3pt,inner sep=4.2pt,text width=0.94\textwidth]{\scriptsize\textbf{Output Filter（输出过滤）}\\S10B 采用 $[64,128,192,256]$ 通道宽度，抑制高频自然纹理恢复。};\end{tikzpicture}
   \end{columns}
 \end{frame}
 
 % ==================== SLIDE 5: HYBRID GENERATIVE CORES (§3.1) ====================
-\begin{frame}{§3.1 非对称混合生成双核：全区间调度与打破轨迹源锁定}{All-Regime Dispatch, Posterior Concentration, and Frequency-Decoupled A3}
+\begin{frame}{§3.1 非对称混合生成双核：双套训练目标与打破轨迹源锁定}{Distinct Training Objectives for E-Core \& P-Core + Frequency-Decoupled A3}
   \begin{columns}[T]
     \column{0.52\textwidth}
-    \footnotesize
-    \textbf{为什么单一流重绘会“源锁定”？}类 SDEdit 从 $z_{\tau_0}=(1-\tau_0)\epsilon+\tau_0 z_s$ 起步，$\tau_0\to 1$ 使分离目标的似然按 $\tau_0^2/(1-\tau_0)^2$ \textbf{指数衰减}，微小类源质量即锁死轨迹。\\[4pt]
-    \textbf{三阶段跨频段协同（eqs. 1–5）：}
-    \begin{itemize}\setlength\itemsep{3pt}
-      \item \textbf{1) 1-NFE E-Core（11.13M）}：门控释放源亮度与高频 $C_{64}$，以离线 P 教师目标 $z^*$ 与解码风格损失训练，$\lambda{=}0$ 严格像素恒等。
-      \item \textbf{2) 频段解耦 A3（0 参数）}：$19{\times}19$ 高斯分离高频 $L_{\mathrm{high}}$ 原封透传，仅对齐低频亮度与色度目标统计矩。
-      \item \textbf{3) 6 步 P-Core（44.54M）}：在校准调度时刻 $\tau_0{=}f_\tau(s)\in(0,1)$（如 $s{=}1.00$ 时 $\tau_0{=}0.585$）起步，删全部 $64^2/32^2$ 源跳连，四分支解耦 CFG（7 次批量前向）。
+    \scriptsize
+    \textbf{为什么单一流重绘会“源锁定”？}类 SDEdit 从 $z_{\tau_0}=(1-\tau_0)\epsilon+\tau_0 z_s$ 起步，$\tau_0\to 1$ 使分离目标似然按 $\tau_0^2/(1-\tau_0)^2$ 指数衰减，微小类源质量即锁死轨迹。\\[4pt]
+    \textbf{双核两套专门训练目标 + A3 校准：}
+    \begin{itemize}\setlength\itemsep{2.5pt}
+      \item \textbf{E-Core 训练}：一致双档教师蒸馏 + 连续强度训练，联合 latent Smooth-L1、Haar 高频约束、解码感知损失与 Projected GAN。
+      \item \textbf{A3 校准（0 参数）}：$19{\times}19$ 高斯分离高频 $L_{\mathrm{high}}$ 原封透传，仅对齐低频亮度与色度目标统计矩。
+      \item \textbf{P-Core 训练}：Noise-to-Data Flow Matching，采用 Pseudo-Huber、稀疏 Patch-SWD 与独立内容/风格 dropout。
     \end{itemize}
 
     \column{0.46\textwidth}
@@ -225,17 +225,17 @@
       };
     \end{tikzpicture}
   \end{columns}
-  \takeaway{E-Core 独立覆盖高内容与中段，同时与零参数频段解耦 A3 共同将 P-Core 起点迁入目标流形，彻底解除源锁定。}
+  \takeaway{不仅拆解了双核结构，更专门设计了两套互补训练目标，配合 A3 彻底打破轨迹源锁定。}
 \end{frame}
 
 % ==================== SLIDE 6: INPUT FILTER (§3.2) ====================
-\begin{frame}{§3.2 中高频输入滤波器：Stiefel 极分解商与离线风格库}{Mid-Band Gram Neutralization ($Q_{32}$) + High-Band Contours ($C_{64}$) + Style Bank}
+\begin{frame}{§3.2 中高频输入滤波器：Stiefel $Q_{32}$ + K8 自适应路由 + Zero-DINO}{Zero-DINO ConvNeXt Conditioning, Mid-Band Gram Neutralization \& K8 Routing}
   \begin{columns}[T]
-    \column{0.56\textwidth}
-    \footnotesize
-    \textbf{1) 中频协方差为何是隐蔽泄漏源？}
-    \begin{itemize}\setlength\itemsep{3pt}
-      \item 灰度截断 ConvNeXt-S3（12.35M，无 DINOv2）于 $16\times16$ 瓶颈输出特征经主成分基投影中心化得 $Z\in\mathbb{R}^{32\times 256}$。
+    \column{0.55\textwidth}
+    \scriptsize
+    \textbf{1) Zero-DINO generation 与中频协方差泄漏}
+    \begin{itemize}\setlength\itemsep{2.5pt}
+      \item \textbf{Zero-DINO 推理}：用冻结灰度 ConvNeXt-S3（12.35M）替代推理路径中的 DINOv2 特征，大幅降低推理成本；经主成分基投影中心化得 $Z\in\mathbb{R}^{32\times 256}$。
       \item 普通 PCA 与对角白化残留通道间相关性，5 类线性源风格 Gram 探针仍高达 \textbf{95.0\%--95.67\%}。
     \end{itemize}
     \vspace{2pt}
@@ -243,15 +243,14 @@
     \[
       Q_{32}^{\mathrm{cnx}}(x)=\sqrt{N}\,UV^\top=\left(ZZ^\top/N\right)^{-1/2}Z
     \]
-    \begin{itemize}\setlength\itemsep{3pt}
-      \item 满足零空间均值（$Q\mathbf{1}=\mathbf{0}$）与\textbf{严格单位样本 Gram 协方差}（$\tfrac{1}{N}QQ^\top=I_{32}$）的唯一最近矩阵；推理采用 10 步 Newton--Schulz（RMSE $5.12\times 10^{-5}$）。
-      \item 与高频 $C_{64}$（LCN5/13+Sobel+Laplacian）及 417-D 离线库配合。
+    \begin{itemize}\setlength\itemsep{2.5pt}
+      \item 满足零空间均值与\textbf{严格单位 Gram 协方差}（$\tfrac{1}{N}QQ^\top{=}I_{32}$）的唯一最近矩阵；推理用 10 步 Newton--Schulz（RMSE $5.12\times 10^{-5}$），配合高频 $C_{64}$ 轮廓。
     \end{itemize}
 
-    \column{0.42\textwidth}
+    \column{0.43\textwidth}
     \begin{tikzpicture}
-      \node[draw=cardbd,fill=lightbg,rounded corners=4pt,inner sep=6.5pt,text width=0.93\textwidth] {%
-        {\small\bfseries\color{navy}中频去泄漏与下游增益实证}\\[4pt]
+      \node[draw=cardbd,fill=lightbg,rounded corners=4pt,inner sep=5.5pt,text width=0.93\textwidth] {%
+        {\small\bfseries\color{navy}中频去泄漏与下游增益实证}\\[3pt]
         \resizebox{\linewidth}{!}{%
         \begin{tabular}{@{}lcc@{}}
           \toprule
@@ -261,28 +260,28 @@
           Whiten-32 (双种子) & 95.67\% & 70.67 / 69.20\% \\
           \textbf{Stiefel $Q_{32}$ (双种子)} & $\color{grn}\mathbf{20.67\%}$ {\scriptsize(近随机 20\%)} & $\color{grn}\mathbf{74.13 / 74.80\%}$ \\
           \bottomrule
-        \end{tabular}}\\[5pt]
+        \end{tabular}}\\[4pt]
         {\scriptsize\color{tealdark}$\blacktriangleright$ 空间布局探针仍达 \textbf{76.33\%}；双种子较白化稳定提升 \textbf{+3.47 / +5.60\,pp}。}
       };
     \end{tikzpicture}
-    \vspace{4pt}
+    \vspace{3pt}
     \begin{tikzpicture}
-      \node[draw=amber!70,fill=ambersoft,rounded corners=4pt,inner sep=6pt,text width=0.93\textwidth] {%
-        {\footnotesize\bfseries\color{amber}预烘焙离线风格库（417-D）}\\
-        {\scriptsize 27-D Oklab + 6-D Haar 能量比 + 384-D ConvNeXt 均值离线编译 8 子流派原型，免除测试参考图方差。}
+      \node[draw=amber!70,fill=ambersoft,rounded corners=4pt,inner sep=5.5pt,text width=0.93\textwidth] {%
+        {\footnotesize\bfseries\color{amber}K8 场景自适应路由（417-D 离线风格库）}\\[1pt]
+        {\scriptsize 每个画派离线编译 8 个子风格原型，通过源图粗布局选择目标风格统计，避免单一类别均值无法覆盖风格多模态。}
       };
     \end{tikzpicture}
   \end{columns}
 \end{frame}
 
 % ==================== SLIDE 7: OUTPUT FILTER (§3.3) ====================
-\begin{frame}{§3.3 高频输出滤波器：解码器并非中性渲染器}{Pruning 78.5\% of SD-VAE Suppresses High-Band Photographic Texture Restoration}
+\begin{frame}{§3.3 高频输出滤波器：S10B 工程剪枝与高频响应重塑}{Taylor Importance Pruning $\to$ L1+LPIPS Recovery $\to$ Same-Latent Verification}
   \begin{columns}[T]
     \column{0.46\textwidth}
     \footnotesize
-    \begin{itemize}\setlength\itemsep{5pt}
-      \item \textbf{高频先验回弹}：49.49M 完整 SD-VAE 在自然照片上预训练，解码同一批风格化潜变量时输出 Haar-HH 高频能量达 S10B 的 \textbf{1.78--2.03$\times$}。
-      \item \textbf{S10B Taylor 剪枝}：裁去 \textbf{78.5\%} 参数（宽度 $[64,128,192,256]$，仅 \textbf{10.66M}），L1+LPIPS 恢复结构而不恢复冗余照片高频。
+    \begin{itemize}\setlength\itemsep{4.5pt}
+      \item \textbf{设计流程}：\textbf{Taylor 通道重要性剪枝 $\to$ L1 + LPIPS 感知恢复 $\to$ 同 latent 验证}。
+      \item \textbf{改变解码响应}：S10B 不仅把 49.49M 压至 \textbf{10.66M}（宽度 $[64,128,192,256]$，独立解码快 $3.43\times$），还显著改变解码器对风格化 latent 的响应——Haar-HH 高频恢复能量较原版降低 \textbf{1.78--2.03$\times$}。
       \item \textbf{剪枝胜过全量微调}：WikiArt 微调 49.49M 全解码器易过平滑（$s{=}1.00$ 仅 68.67\%），剪枝 S10B 达 \textbf{75.07\%}。
     \end{itemize}
 
