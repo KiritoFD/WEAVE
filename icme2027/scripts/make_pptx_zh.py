@@ -219,13 +219,13 @@ def build():
     add_box(s, 6.65, 1.18, 6.23, 2.35, fill=TEAL_SOFT, border=TEAL, lw=1.2)
     add_text(s, 6.82, 1.30, 5.9, 2.1, [
         {"runs": [("能效核 E-Core（11.13M，1-NFE，61.2 ms TRT）", 15, True, TEAL_DARK)], "after": 8},
-        {"runs": [("• 统治高内容与快中段 (λ ≤ 0.90)：", 12, True, NAVY), ("门控 64² 高频跳连单步直出，0 次 P-Core 调用（λ=.50 夺 #1 LPIPS，λ=.90 双轴超 StyleGallery）。", 11.8, False, NAVY)], "after": 6},
+        {"runs": [("• 统治高内容与快中段 (λ ≤ 0.90)：", 12, True, NAVY), ("门控 64² 高频跳连单步直出，0 次 P-Core 调用（λ=.50 获最佳 LPIPS，λ=.90 双轴超 StyleGallery）。", 11.8, False, NAVY)], "after": 6},
         {"runs": [("• 破锁草稿播种：", 12, True, NAVY), ("经频段解耦 A3 初始化 P-Core，较源色度起点 +42.40 pp。", 11.8, False, NAVY)], "after": 0},
     ])
     add_box(s, 6.65, 3.75, 6.23, 2.35, fill=CRIM_SOFT, border=CRIMSON, lw=1.2)
     add_text(s, 6.82, 3.87, 5.9, 2.1, [
         {"runs": [("性能核 P-Core（44.54M，6 步 DPM-2M，合计 160.9 ms）", 15, True, CRIMSON)], "after": 8},
-        {"runs": [("• 统治中段至深重绘极端：", 12, True, NAVY), ("按需经 A3 唤醒覆盖 C ∈ [0.38, 0.78]（夺 #1 BSS 0.6396 与 #1 DINO-S 0.6047）。", 11.8, False, NAVY)], "after": 6},
+        {"runs": [("• 统治中段至深重绘极端：", 12, True, NAVY), ("按需经 A3 唤醒覆盖 C ∈ [0.38, 0.78]（获最佳 BSS 0.6396 与最高 DINO-S 0.6047）。", 11.8, False, NAVY)], "after": 6},
         {"runs": [("• 彻删 64²/32² 源跳连：", 12, True, NAVY), ("仅在 16×16 瓶颈层注入正交几何布局特征。", 11.8, False, NAVY)], "after": 0},
     ])
     takeaway_bar(s, "E-Core 守住高保真上限（C ≤ .924），P-Core 冲击深重绘极端（C ≥ .382），A3 衔接中段实现真正全区间覆盖。")
@@ -353,12 +353,12 @@ def build():
     chrome(s, "All750 全区间质量–速度帕累托前沿：三区间同时领跑", "Deep-Redraw · Balanced Midrange · High-Content on RTX 3060", 9,
            notes="指着图 (a)(b) 上的三大工作区间与图 (c) 的 BSS-吞吐率说明：一个框架同时在左端深重绘、中段均衡区、右端高内容保持领跑，RTX 3060 仅需 61.2/160.9 ms。")
     add_pic_fit(s, FIG / "fig1_cleave_pareto.png", 0.35, 1.05, 12.63, 5.15)
-    takeaway_bar(s, "高内容端 E (λ=.50) 夺 #1 LPIPS；均衡中段对齐 SG 内容达 70.55% (+9.35 pp)、#1 BSS (0.6396)；深重绘端 s=1.50 夺 #1 DINO-S。")
+    takeaway_bar(s, "高内容端 E (λ=.50) 获最佳 LPIPS；均衡中段对齐 SG 内容达 70.55% (+9.35 pp)、最佳 BSS (0.6396)；深重绘端 s=1.50 获最高 DINO-S。")
 
     # 10. Main Table
     s = prs.slides.add_slide(blank)
     chrome(s, "All750 主表定量对比（BSS 位于速度前一列）", "512×512 WikiArt All750 Benchmark", 10,
-           notes="主表重点看三行：E-Core λ=0.50（61.2 ms #1 LPIPS）、E-Core λ=0.90（61.2 ms 双轴超 StyleGallery）、E→P s=1.00（BSS 0.6396 在倒数第二列全场第一）、E→P s=1.50（#1 DINO-S 0.6047）。")
+           notes="主表重点看三行：E-Core λ=0.50（61.2 ms 最佳 LPIPS）、E-Core λ=0.90（61.2 ms 双轴超 StyleGallery）、E→P s=1.00（BSS 0.6396 在倒数第二列全场第一）、E→P s=1.50（最高 DINO-S 0.6047）。")
     add_table(s, 0.35, 1.05, 12.63, 5.00, [
         ["方法", "参考图", "参数", "CSD Top-1↑", "DINO-S↑", "DINO-C↑", "CLIP-S↑", "LPIPS↓", "BSS↑", "ms/图↓"],
         ["Identity 原图直通", "—", "0", "20.00%", "0.4116", "1.0000", "0.6581", "0.0000", "0.0804", "0"],
@@ -418,7 +418,7 @@ def build():
            notes="重点讲透为什么 Ref.=No 是 ICME 多媒体系统优势：用户不必自备高清名画，而且单参考图带偏差 epsilon_r=f(x_r)-mu，定量验证比闭集跌 15.01 pp。")
     g_cards = [
         ("1. 未见源画家与跨数据集稳健性（Holdout & R5-WikiArt）",
-         "• Artist-Holdout-750：s=1.00 达 72.13%（错标签 11.33%），匹配内容领先 SG +10.24 pp，BSS 0.6516 vs 0.5288；\n• R5-WikiArt（4,400 张严格零重叠）：复现相同前沿，s=1.25 达 48.50%（较 StyTr²/AesPA +16.50/+20.83 pp）。",
+         "• Artist-Holdout-750：s=1.00 达 72.13%（错标签 11.33%），匹配内容领先 SG +10.24 pp，BSS 0.6516 vs 0.5288；\n• R5-WikiArt（4,400 张源图不相交）：复现相同前沿，s=1.25 达 48.50%（较 StyTr²/AesPA +16.50/+20.83 pp）。",
          TEAL_SOFT, TEAL_DARK, 1.56),
         ("2. 为什么不用参考图反而是优势？（抗单图方差 ε_r）",
          "• 真实修图用户难备典型高清参考名画，且单张参考图 x_r 携个体色调/母题方差 ε_r = f(x_r)−μ_yt；\n• 定量铁证：131 流派单参考原型 HELIOS-One 在对齐 C=.6304 下从 70.55% (.5645 S) 跌至 55.54% (.5181 S)（且均值 K=1 > K=8 +2.11–2.49 pp）。",

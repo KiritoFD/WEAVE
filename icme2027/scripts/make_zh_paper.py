@@ -78,7 +78,7 @@ header = header.replace(
 )
 
 doc = header + r"""\begin{abstract}
-艺术风格迁移方法长期割裂于不同工作区间：快速前馈模型集中于高内容保持但风格弱的区间，而扩散编辑器以数秒乃至数十秒代价占据中度至深度重绘区间。本文提出 \textbf{\method}（\textbf{H}ybrid \textbf{E}fficiency--Performance \textbf{L}atent \textbf{I}nference with \textbf{O}rthogonalized \textbf{S}tatistics），一种无需测试期参考图的非对称混合双核流架构，实现\textbf{全区间（高内容 $\to$ 均衡中段 $\to$ 深度重绘）}实时高质量迁移。架构以 1-NFE 能效核（\methodecore{}）负责保轮廓编辑，并以低、中、高空间频段选择性信息过滤协同多步性能核（\methodpcore{}）执行深度重绘。在单张消费级 RTX~3060 的 WikiArt All750 基准上（TensorRT FP16 B4；括号内为 PyTorch B2/B4），独立 \methodecore{} 仅需 \textbf{$61.2$\,ms}（$81.2$\,ms），E$\to$A3$\to$P 仅需 \textbf{$160.9$\,ms}（$182.0$\,ms）——在高内容端夺得 \#1 LPIPS（$0.3478$），在中段平衡区间以 \#1 BSS（$0.6396$）及内容对齐下（$C=.6304$）反超 StyleGallery $+9.35$\,pp Top-1 并保留 $97.4\%$ DINO-S，在深重绘极值端夺得 \#1 DINO-S（$0.6047$，$92.40\%$ Top-1）。消融证实了混合双核的必要性：匹配内容 $C=.50$ 下 E+P 专用化超越 $58.04$M 单一统一流 $+22.79$\,pp（安全内容上限由 $C=.556$ 拓宽至 $.924$），且固定 P 权重下 E 草稿播种与解析 A3 合计提升 $+42.40$\,pp。同一全区间前沿在严格不相交的 R5-WikiArt 划分上稳定复现（$s=1.25$ 达 $48.50\%$ Top-1，超越 StyTr$^2$/AesPA-Net $+16.50/+20.83$\,pp）。
+艺术风格迁移方法长期割裂于不同工作区间：快速前馈模型集中于高内容保持但风格弱的区间，而扩散编辑器以数秒乃至数十秒代价占据中度至深度重绘区间。本文提出 \textbf{\method}（\textbf{H}ybrid \textbf{E}fficiency--Performance \textbf{L}atent \textbf{I}nference with \textbf{O}rthogonalized \textbf{S}tatistics），一种无需测试期参考图的非对称混合双核流架构，实现\textbf{全区间（高内容 $\to$ 均衡中段 $\to$ 深度重绘）}实时高质量迁移。架构以 1-NFE 能效核（\methodecore{}）负责保轮廓编辑，并以低、中、高空间频段选择性信息过滤协同多步性能核（\methodpcore{}）执行深度重绘。在单张消费级 RTX~3060 的 WikiArt All750 基准上（TensorRT FP16 B4；括号内为 PyTorch B2/B4），独立 \methodecore{} 仅需 \textbf{$61.2$\,ms}（$81.2$\,ms），E$\to$A3$\to$P 仅需 \textbf{$160.9$\,ms}（$182.0$\,ms）——在高内容端取得最佳 LPIPS（$0.3478$），在中段平衡区间以最佳 BSS（$0.6396$）及内容对齐下（$C=.6304$）反超 StyleGallery $+9.35$\,pp Top-1 并保留 $97.4\%$ DINO-S，在深重绘极值端取得最高 DINO-S（$0.6047$，$92.40\%$ Top-1）。消融证实了混合双核的必要性：匹配内容 $C=.50$ 下 E+P 专用化超越 $58.04$M 单一统一流 $+22.79$\,pp（安全内容上限由 $C=.556$ 拓宽至 $.924$），且固定 P 权重下 E 草稿播种与解析 A3 合计提升 $+42.40$\,pp。同一全区间前沿在源图不相交的 R5-WikiArt 划分上稳定复现（$s=1.25$ 达 $48.50\%$ Top-1，超越 StyTr$^2$/AesPA-Net $+16.50/+20.83$\,pp）。
 \end{abstract}
 
 \begin{figure*}[b]\centering
@@ -95,7 +95,7 @@ doc = header + r"""\begin{abstract}
 \begin{enumerate}
 \item \textbf{全区间混合生成双核（\methodecore{} 与 \methodpcore{}）：}带门控 $64^2$ 高频跳连的 1-NFE \textbf{能效核（\methodecore{}，$11.13$M）}统筹高内容及快中段编辑（$\lambda\le 0.90$）；面向中段至深度重绘，\methodecore{} 经零参数解析校准（\textbf{A3}，对齐低频矩并透传高频亮度）为剥离全部 $64^2/32^2$ 源跳连的 6 步\textbf{性能核（\methodpcore{}，$44.54$M）}播种。固定 P 权重下 E+A3 较源色度起点提升 $+42.40$\,pp；双核专用化较 $58.04$M 单一流提升 $+22.79$\,pp（$C=.556\to.924$）。
 \item \textbf{跨频域选择性过滤（Stiefel 条件与剪枝 \methoddec{}）：}在中频 $16\times16$ 瓶颈处，Stiefel 极分解商将中心化特征 Gram 协方差钳制为单位阵（5 类探针 $91.33\%\to20.67\%$）并保留空间布局，配合离线流派风格库；输出端 $10.66$M 剪枝解码器（\textbf{\methoddec{}}）压制自然图像高频纹理恢复（Haar-HH 能量降 $1.78$--$2.03\times$），同潜变量上最高增 $+11.07$\,pp 并提速 $3.43\times$。
-\item \textbf{两端极值与中段全区间实时统治力：}在消费级 RTX~3060 上，\method{} 在 \textbf{$61.2$--$160.9$\,ms}（TensorRT FP16；PyTorch $81.2$--$182.0$\,ms）内横扫 WikiArt All750 $C\in[0.38,0.92]$——揽获高内容端 \#1 LPIPS（$.3478$）、均衡中段 \#1 BSS（$.6396$，反超 StyleGallery $+9.35$\,pp）与深重绘端 \#1 DINO-S（$.6047$），并干净迁移至中国山水画（\cref{fig:shanshui}）。
+\item \textbf{两端极值与中段全区间实时统治力：}在消费级 RTX~3060 上，\method{} 在 \textbf{$61.2$--$160.9$\,ms}（TensorRT FP16；PyTorch $81.2$--$182.0$\,ms）内横扫 WikiArt All750 $C\in[0.38,0.92]$——取得高内容端最佳 LPIPS（$.3478$）、均衡中段最佳 BSS（$.6396$，反超 StyleGallery $+9.35$\,pp）与深重绘端最高 DINO-S（$.6047$），并在中国山水画上重训后保持有效（\cref{fig:shanshui}）。
 \end{enumerate}
 
 \section{相关工作}
@@ -156,7 +156,7 @@ $\mathcal{M}_Y,\mathcal{M}_C$ 校准低频亮度与色度统计矩，而高频�
 
 \begin{table*}[t]
 \centering\footnotesize\renewcommand{\arraystretch}{0.88}\setlength{\tabcolsep}{4.6pt}
-\caption{\textbf{$512\times512$ 下 All750 WikiArt 主对比。}“参考图”表示测试期参考画作条件，\method{} 则采用离线画派分布编译；所有方法均在相同冻结源--目标配对与统一输出空间指标下评测。参数量含冻结 VAE 编码器与 ConvNeXt-S3。非锚点最佳/次佳分别以粗体/下划线标出（并列共享名次）。$^*$RTX~3060 TensorRT FP16 B4 单图时间（PyTorch B2/B4：$81.2/182.0$\,ms；B1：$111.8/221.4$\,ms），外部方法采用各自报告设置。StyleShot 有效输出 745 张，Seedream 为 720 张。}
+\caption{\textbf{$512\times512$ 下 All750 WikiArt 主对比。}“参考图”表示测试期参考画作条件，\method{} 则采用离线画派分布编译；所有方法均在相同冻结源--目标配对与统一输出空间指标下评测。HELIOS 参数量含冻结 VAE 编码器与 ConvNeXt-S3。非锚点最佳/次佳分别以粗体/下划线标出（并列共享名次）。$^*$RTX~3060 TensorRT FP16 B4 单图时间（PyTorch B2/B4：$81.2/182.0$\,ms；B1：$111.8/221.4$\,ms），外部方法采用各自报告设置。StyleShot 有效输出 745 张，Seedream 为 720 张。}
 \label{tab:main}
 """ + main_tab + r"""
 \end{table*}
@@ -211,7 +211,7 @@ $\mathcal{M}_Y,\mathcal{M}_C$ 校准低频亮度与色度统计矩，而高频�
 
 \textbf{未见源画家泛化。}在作品不相交的 \emph{Holdout-750} 上，双种子 $s=0.85$ 取得 $65.73/65.47\%$ Top-1（$0.7154/0.7141$ DINO-C）。在包含 $38$ 位未见源画家的 \emph{Artist-Holdout-750} 上，闭集 \method{} 在 $s=0.85$ 与 $1.00$ 分别达 $63.07\%$ 与 $72.13\%$ Top-1（错误目标标签控制仅 $11.33\%$），匹配内容下领先 StyleGallery $+10.24$\,pp（bootstrap 置信区间 $[6.81,13.44]$\,pp），BSS 亦以 $0.6516$ 显著领先 StyleGallery 的 $0.5288$。
 
-\textbf{跨数据集稳健性。}我们在严格不相交的 R5-WikiArt 划分（$4{,}400$ 张训练画作，零源图重叠）上不改动混合双核结构重新训练 \method{}，成功复现相同的内容--风格前沿并在 $s=1.25$ 达到 $48.50\%$ Top-1，超越 StyTr$^2$/AesPA-Net $+16.50/+20.83$\,pp。
+\textbf{跨数据集稳健性。}我们在源图不相交的 R5-WikiArt 划分（$4{,}400$ 张训练画作，零源图重叠）上不改动混合双核结构重新训练 \method{}，成功复现相同的内容--风格前沿并在 $s=1.25$ 达到 $48.50\%$ Top-1，超越 StyTr$^2$/AesPA-Net $+16.50/+20.83$\,pp。
 
 \textbf{分布编译：超越单张参考图的稳定性与实用性。}在实际多媒体编辑中，要求用户自备代表性参考名画既繁琐又脆弱：单张参考图 $x_r$ 必然携带有局部色调与母题偏差（$\epsilon_r=f(x_r)-\mu_{y_t}$），会降低跨照片生成稳定性。通过在大量目标画作上离线编译流派均值 $\mu_{y_t}$，\method{} 消除了选图方差并提升了对任意源图的容忍度。为验证开放集可扩展性，我们在其余 $131$ 个非 Core-5 流派上训练了单参考图原型 \methodone{}：其在未见 Core-5 上峰值虽达 $61.20\%$ Top-1，但在对齐 $C=.6304$ 时单参考图条件由分布编译版 \method{} 的 \textbf{$70.55\%$（$.5645$ S）}跌至 \textbf{$55.54\%$（$.5181$ S）}——同理全局均值 $K=1$ 也较 $K=8$ 路由高 $+2.11$--$2.49$\,pp。多画作编译因而提供更稳定、纯粹的风格表征；将其拓展至快速少样本编译是自然的下一步。
 
