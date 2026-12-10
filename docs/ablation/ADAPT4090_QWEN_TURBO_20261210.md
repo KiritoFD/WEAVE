@@ -35,17 +35,17 @@ CPU audit results:
 - All ten fixed references have zero path, byte-SHA, or RGB-pixel-SHA overlap with their respective Test750 banks.
 - R5's 4,400 training images have no path/byte/pixel duplicates against its 150 test sources. P2A's 9,357 training images contain 53 byte- and pixel-identical copies of test sources under different paths. None of the five selected P2A references are among those duplicates. This P2A split limitation must accompany any comparison claim.
 
-## GPU scheduling and current state
+## GPU scheduling and stop-state audit
 
-All inference and referee scoring run under remote `tmux`, serially on the 4090. The separate `WEAVE_24H_20261210` DAG failed before its first score because its artifact verifier looked under a duplicated nested run path; its own status and failure evidence are preserved. Its controller and shared GPU UUID lock exited, then two spaced checks showed only the known 2.6 GiB / 0% idle DiT service footprint. The Qwen smoke and queue now own that lock only while using the GPU; the DiT service remains untouched.
+Inference and referee scoring were configured to run under remote `tmux`, serially on the 4090. The separate `WEAVE_24H_20261210` DAG failed before its first score because its artifact verifier looked under a duplicated nested run path; its own status and failure evidence are preserved. Its controller and shared GPU UUID lock exited; the DiT service remains untouched.
 
-The resumable queue lives in `src/adapt/ops/qwen_turbo_queue.sh`, status in `runs/adapt_r5/ops/qwen_refs_20261210/queue.status`, and the task journal is flushed after each image. It runs P2A generation, P2A scoring and packaging, then R5 generation, scoring and packaging, acquiring the shared 4090 GPU lock separately for every stage. Each delivery tar contains only 750 verified 512×512 PNGs, the task journal, `eval.json`, and generation metadata; it excludes raw inputs, model weights, and referee features. The two smoke outputs were copied into the P2A journal before full generation. The completion table is a timestamped snapshot of the last audit, not a live view; the task journal and queue status are authoritative between hourly checks. Generation runs in `adapt4090_delivery:qwen_serial_queue` at about 40 seconds per image. Scoring uses `src.adapt.scoring` and the corresponding frozen Test750 bank.
+At launch, the resumable queue used `src/adapt/ops/qwen_turbo_queue.sh`, with status under `runs/adapt_r5/ops/qwen_refs_20261210/queue.status`; the task journal was flushed after each image. It was configured for P2A generation/scoring before R5 generation/scoring, acquiring the shared 4090 GPU lock per stage. The two smoke outputs were copied into the P2A journal before full generation. This launch design does not establish that those stages completed.
 
 ## Completion record
 
 | Dataset | Generated / 750 | Scored / 750 | PNGs recovered locally | Status |
 |---|---:|---:|---:|---|
-| P2A | 402 | 0 | 2 smoke PNGs | Generating in tmux; snapshot 2026-12-10 09:12 +08, full queue is resumable |
-| R5 | 0 | 0 | 0 | Queued after P2A scoring and packaging |
+| P2A | 424 | 0 | 2 smoke PNGs | Stopped at `p2a_0423`; 424 remote PNGs are present and unscored; no completion marker |
+| R5 | 0 | 0 | 0 | Not started; output directory absent |
 
-Update this table only from verified manifests and scorer output. The comparison report and artifacts belong in this dedicated baseline area; the main status and results documents are outside this work's write scope.
+Final read-only stop-state verification is recorded in [`qwen_stop_state_20261210.json`](adapt_baseline_evidence_20261210/qwen_stop_state_20261210.json): queue status `FAILED p2a_generate`, timestamp 2026-12-10 09:22:10 +08. The remote journal had 424 unique, consecutive task IDs (`p2a_0000`–`p2a_0423`), 339 Cross and 85 Same tasks over 85 sources; all 424 PNG files existed. Neither `generation.json` nor `eval.json` existed. Qwen tmux and workers were absent; GPU utilization was 0% with 2,619 MiB resident for the preserved DiT service. The checked-in older progress snapshot under `adapt_baseline_evidence_20261210/qwen_queue_progress/` is stale (422 tasks, RUNNING) and must not be used as the final status. `FAILED` alone does not identify a software cause. The hourly automation is disabled. No Qwen quality conclusion follows from these partial, unscored outputs. An inadvertently created remote CPU tar was not fully transferred; SCP was cancelled and an incomplete 54 MB local archive remains, unscored.

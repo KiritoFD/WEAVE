@@ -1,0 +1,39 @@
+{
+  "audit_date": "2026-12-10",
+  "audit_type": "read_only_stop_state_verification",
+  "gpu_work_authorized_after_audit": false,
+  "queue": {
+    "status": "FAILED p2a_generate",
+    "status_timestamp": "2026-12-10T09:22:10+08:00",
+    "tmux_window_present": false,
+    "qwen_or_scorer_worker_present": false,
+    "hourly_automation_enabled": false
+  },
+  "p2a": {
+    "task_count": 424,
+    "task_id_first": "p2a_0000",
+    "task_id_last": "p2a_0423",
+    "task_ids_unique_and_contiguous": true,
+    "cross": 339,
+    "same": 85,
+    "source_count": 85,
+    "png_count": 424,
+    "missing_png_count": 0,
+    "generation_complete_marker_present": false,
+    "eval_json_present": false,
+    "journal_sha256": "53e34089fb80ce9d967043d4c333744a0285e391fe2278e363b4348bbea82b62",
+    "last_logged_task": "p2a_0423"
+  },
+  "r5": {
+    "task_count": 0,
+    "png_count": 0,
+    "output_directory_present": false,
+    "eval_json_present": false
+  },
+  "gpu": {
+    "utilization_percent": 0,
+    "memory_used_mib": 2619,
+    "attributed_residual_service": "preserved DiT service"
+  },
+  "interpretation": "The partial Qwen queue has no scored quality result. FAILED is the recorded queue state and does not, on its own, establish a software failure."
+}
