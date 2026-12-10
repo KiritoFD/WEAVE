@@ -72,6 +72,37 @@
 
 ## 释放量分层结论
 
+### 按用户新贴方案过滤规则的只读 dry-run
+
+对方案中指定的 9 个归档快照做了文件级模拟，规则按 basename 包含 `resume`/`optimizer`/`step_` 排除；保留 `.json/.csv/.md/.yaml/.yml/.log/.txt`，以及文件名含 `final/ema/best/decoder` 的 `.pt/.pth/.ckpt/.safetensors`。结果如下。该规则只模拟命名/后缀，不验证“文件是否为过程废料”，因此估算删量不能作为安全释放量。
+
+| 目标快照 | 总大小 | 规则留底 | 规则会排除 | 关键问题 |
+|---|---:|---:|---:|---|
+| R63 online | 108.48 GB | 0.224 GB | 108.26 GB | 排除约70.66 GB在线逐步权重轨迹和37.50 GB其他.pt；step快照可能是早停/EMA研究证据 |
+| R61 b128/e96 | 94.17 GB | 0.063 GB | 94.10 GB | 排除79.22 GB .pt与14.87 GB名称命中resume；含P111完整恢复点、checkpoint曲线、锁/queue state |
+| R61 e101 resume | 71.77 GB | 0.167 GB | 71.60 GB | 留下评测JSON，却会丢60.49 GB其他.pt及11.10 GB恢复文件；快照内还有指向 sibling 的symlink |
+| R4 day | 55.37 GB | 8.77 GB | 46.60 GB | 留末态权重和json，但排除完整resume与约21.42 GB评测raw batch；不能称保留全部证据 |
+| P V4 small-batch | 54.19 GB | 0.001 GB | 54.19 GB | 基本只留配置JSON，删除约38.49 GB final_resume和15.70 GB其他权重 |
+| E small-batch | 27.22 GB | 0.002 GB | 27.22 GB | `resume_final.pt`命中`resume`排除规则，几乎所有权重/训练状态都会被删 |
+| R4 continuation | 11.40 GB | 0.508 GB | 10.89 GB | 过滤掉恢复状态和4.99 GB raw评测tensor，当前保存metrics仍不足以复现图片 |
+| VAE snapshot | 53.70 GB | 2.965 GB | 50.73 GB | 排除12.05 GB resume，也排除模型、HF referee/权重、latent训练数据、图片和缓存；留底JSON不构成可运行闭包 |
+| 旧 24H snapshot | 26.14 GB | 0.367 GB | 25.78 GB | 过滤规则会删除resume、20.14 GB轨迹/过程权重和PNG；旧snapshot与当前活动队列不可仅按目录名视为可替代 |
+| **合计** | **500.43 GB** | **13.34 GB** | **487.10 GB** | 这是错误/不完整留底规则的过滤算术，不是推荐执行量；可能丢模型、数据、证据与恢复状态 |
+
+特别风险：快照内部有大量symlink，`rsync -aR`默认复制链接本身，不会把完整目标内容留到 `archives_slim`；随后删除快照会留下悬空链接。R63 的 `step_*.pt`、R61/R4/VAE 的 full-state/checkpoint、raw评测tensor都被简单 basename规则误判。故该 487.10 GB 不能写成可安全回收；当前 confirmed safe deletion 仍是 **0 B**。
+
+### 按实验轨迹筛选后的第二种估算（仍须接受证据损失）
+
+只比较 named training trajectory 文件夹内每个训练臂的 step tensor：保留每个臂最大 step 的 checkpoint，移除同一臂其余较小 step。该口径比简单删除所有 `step_*.pt` 窄，但仍会丢掉密集 EMA/online 轨迹，故属于科研证据删减，不能自动执行。
+
+| 快照 | 训练臂数 | 轨迹总量 | 只留每臂末 step | 算术差额 | 主要代价 |
+|---|---:|---:|---:|---:|---|
+| R63 | 18 | 70,663,248,296 B | 2,272,237,068 B | **68,391,011,228 B（63.74 GiB）** | 每100 step 的 online/EMA 轨迹用于训练动力学、早停和失败重审；最后一步不保留中间曲线 |
+| R61 b128/e96 | 8 个 P step-folder | 47,756,884,962 B | 2,851,223,408 B | **44,905,661,554 B（41.82 GiB）** | `P111` 有 checkpoint-curve/lock/queue state，步骤点本身即研究对象；另外 `P256_dense100_stepfiles` 两个均为测试曲线点 |
+| R61 e101 resume | symlink 目标 | 未在本轮解析目标测量 | 未知 | 未知 | 快照中的子树为 symlink，本轮没有跟随；不能按文件名或链接字节估算 |
+
+上述R63/R61算术差额合计约 **113.30 GB（105.52 GiB）**，是“每臂只留末step”造成的轨迹损失上限，不是无损容量。它与上一节按附件 rsync include/exclude 规则的487.10 GB过滤量不可相加：两者针对同一批文件且删除规则互相重叠。
+
 | 类别 | 量 | 决策 |
 |---|---:|---|
 | 已完成历史释放（不是当前待删空间） | 4090 既有 75 项 resume/smoke 约42.42 GB，及 V28 34 个 EMA 1.44 GB | 仅作历史回执；这些路径已删，不能再次计入本次候选 |
@@ -92,6 +123,7 @@
 1. 先解决 `archives/workspace_consolidated_20261210` 每个快照的 run/checkpoint/caches/数据身份映射；将真正同内容且无活性 consumer 的重复文件按文件级形成候选清单。不要先移除 symlink/junction 或快照根目录。
 2. R4 若有新候选，仅基于当前现存末态与一两个复测点、保留 resume/online/tail-SWA/RNG 需求及全套结果记录逐实验臂判定；step 200/400 的旧20点已删除，候选表不能重复计数。
 3. V35 raw 若考虑压缩，先证明对应 arm 的逐任务 PNG 和 z_final 替代闭包、所有老 reader 兼容、已有评分可复现，且评测/校准/holdout 协议逐臂映射完整；任何 raw arm 被测量脚本直接依赖时不可先删除。
-4. 把“只保指标、删非最优图像”的约 17 GB 上限单独作为有损选择呈现；如决策是保留全部视觉审查证据，则该项回收为0。按用户当前指示，这轮只出空间决策清单，不修改磁盘数据。
+4. 方案声称可释放约500–600 GB，但其留底过滤会丢失轨迹/恢复权重、raw评测图和重建资产，且symlink目标不会随`rsync -aR`复制。要安全达到该数字，须先逐快照比较内容哈希、去向及现役引用，按真正独有文件/恢复合同制定保留清单；当前不能承诺500 GB。
+5. 历史图库按每族只保留两组约17 GB也是有损方案；若要保留完整非最优与失败视觉证据，其回收空间为0。本轮按用户所需提供决策依据，不执行抽离、压缩或删除。
 
 **本轮无删除、无转码、无备份移动。** R5/P2A、正在进行的 24h 评分、V35 生产 raw 与归档 snapshot 均未变更。历史 R5 receipt 所列替代 `final_resume` 目前有10个路径缺失；本只读盘点未追溯其迁移/归档目标，不能宣称R5恢复闭包当前完整。
