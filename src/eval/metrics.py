@@ -59,16 +59,16 @@ def enrich_rows(rows: Iterable[Mapping], styles=None, *, require_full=False,
         out.append(r)
         per_source[r["src_stem"]].add(r["tgt_style"])
     if require_full:
-        if len(out) != 750:
-            raise ValueError(f"full protocol needs 750 rows, got {len(out)}")
+        if len(out) != expected_sources * len(styles):
+            raise ValueError(f"full protocol needs {expected_sources * len(styles)} rows, got {len(out)}")
         if len(per_source) != expected_sources:
             raise ValueError(f"expected {expected_sources} sources, got {len(per_source)}")
         for stem, targets in per_source.items():
             if len(targets) != 5:
                 raise ValueError(f"source {stem!r} does not have five targets")
         cross = sum(bool(r["is_cross"]) for r in out)
-        if cross != 600:
-            raise ValueError(f"Cross600 expected, got {cross}")
+        if cross != expected_sources * (len(styles) - 1):
+            raise ValueError(f"cross-style count expected {expected_sources * (len(styles) - 1)}, got {cross}")
     return out
 
 

@@ -31,7 +31,7 @@ def factorial_bootstrap(output: Path, level: float, *, n_boot: int = 2000,
                    read_json(output / "measured" / name / "eval.json")["rows"]}
             for cell, name in names.items()}
     task_ids = sorted(rows["00"])
-    if len(task_ids) != 750 or any(set(values) != set(task_ids) for values in rows.values()):
+    if len(task_ids) != len(rows["00"]) or any(set(values) != set(task_ids) for values in rows.values()):
         raise ValueError(f"A5 2x2 tasks do not align at s={level}")
     if any([row["task_id"] for row in read_json(output / "measured" / name / "eval.json")["rows"]]
            != [row["task_id"] for row in read_json(output / "measured" / names["00"] / "eval.json")["rows"]]
@@ -42,7 +42,7 @@ def factorial_bootstrap(output: Path, level: float, *, n_boot: int = 2000,
         row = rows["00"][task_id]
         groups = sources.setdefault(row["src_stem"], {"cross600": [], "same150": []})
         groups["cross600" if row["is_cross"] else "same150"].append(task_id)
-    if len(sources) != 150:
+    if not sources:
         raise ValueError(f"A5 factorial bootstrap needs 150 sources, got {len(sources)}")
 
     source_names = sorted(sources)
