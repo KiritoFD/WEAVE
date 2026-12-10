@@ -25,6 +25,20 @@ P0单次文件metadata census及来源覆盖为[清单](data/source_inventory.cs
 
 ## 文档与清理进展
 
+### 3060 本轮实际执行（2026-12-10 15:00–17:00 北京时间）
+
+本轮在 `I:\Latent_Style\WEAVE` 上完成了逐文件校验后删除或压缩，确认的逻辑删除量为 **9,197,912,525 B**；各批回执记录的 I 盘可用空间增量合计 **9,212,834,560 B**。保留了 R5/P2A、生产权重、训练依赖、完整评测结果、已验收备份 junction 以及其他项目。具体执行批次如下：
+
+- 删除 27 个历史周期 checkpoint（`blog_sbflow` 五组与 V15 S1–S6 中间步），逻辑 **7,383,652,833 B**；terminal/final、评测目录和指标账保留。
+- 删除两处编译缓存和 4 个过期 `.stage1-part`，逻辑 **180,941,622 B**；正式 V36 cache/checkpoint 未动。
+- 删除部署 bundle 的 9 个完全同 SHA 副本（**522,193,733 B**）与 V36 stage1 transfer 的 2 个完全同 SHA 权重副本（**369,326,196 B**）。
+- 删除 V8 `L0.r25` 的 750 张完全重复 PNG（**328,583,779 B**）、V15 `eval_measure` 的 750 张完全重复 PNG（**304,444,722 B**）、V4 的 260 张完全重复 PNG（**88,476,944 B**），对应 `eval.json`、`features.pt`、指标 CSV 和规范图库保留。
+- 删除 V25 24 个旧格式裸名缓存（**20,292,696 B**）；role-prefixed cache、训练 latent 和其他 V25 缓存保留。
+- V22 的 150 个重复 PNG 路径改为 NTFS hardlink，保留两个图库路径；逻辑重复 **61,495,154 B**，实际释放 **0 B**。
+- V16 `B_adapter` 与 `B_base` 各 750 tasks/94 batches 改为内嵌 `rgb_png_v1` payload；任务 ID 顺序、RGB 解码和 `z_final` 均逐 batch 校验通过，合计实测释放 **555,544,576 B**。其余 V16 raw arm 未动。
+
+本机已镜像逐批回执到 `.work/weave_consolidation/3060_receipts/`，包含删除文件、SHA/替代项、前后余量和 V16 转换记录。归档迁移另行记账：`E:\WEAVE_COLD_ARCHIVE_20261210\migration_receipt_20261210.jsonl` 已记录 `I:\cleave_r6_3060`、旧训练备份、`I:\WEAVE` 和 `paper_evidence_r3` 共 **88,705,310,693 B** 的复制后移除；该空间来自已校验的 HDD 归档，不计入上面的清理删除量。另有针对 `blog_sbflow`/`v23`/`v24`/`v15` 的 Robocopy 归档仍在运行，待各自回执完成后再更新，不把并行迁移的中间盘差归因于本轮删除。
+
 `README.md`已改成77行，凝练6项科学发现并链接权威证据；docs/README仍为全局职责导航。架构/模型文档合并7份重复页，源字节减6,294；方法/理论合并4份重复页，净减7,144字节；训练V35单一配方已并入commands/resume/Production vs candidate并删除`system/TRAINING_RECIPE.md`和`reproduction/TRAINING.md`两份正文，`BEST_RECIPES.md`缩为配方索引。方法、模型、训练入口、实验总览/台账均删除重复职责，不搬archive树。
 
 固定Git树口径与工作树终态分列。收尾文件已提交至本地`72e528d7`及后续进度台账`df76c2d3`，均未push。起始A4 census为837 docs/511,354,987 B、158 Markdown/1,708,897 B（active/archive为129/29；旧128/30统计将`docs/archive/README.md`错列入archive）。截至`bafeba21`并排除12项adapt-baseline新增后为848 docs/492,418,035 B、145 Markdown/1,685,397 B；截至`a413d599`为848 docs/492,417,810 B、145 Markdown/1,685,172 B。相对A4固定提交快照少13篇Markdown/23,725 B。最终工作树metadata snapshot（UTC 2026-12-10 02:24:12，HEAD `092f525a`）共享树为863 docs/496,984,490 B、144 Markdown/1,683,454 B；本任务scope排除12项adapt-baseline、6项Qwen新增及其他线程文件后为845 docs/494,047,017 B、142 Markdown/1,668,653 B；稳定scope再排除3份进度页后为842 docs/494,012,274 B、139 Markdown/1,633,910 B。active/archive分别为本任务scope 113/29、稳定scope 110/29。相对A4稳定scope减少16篇Markdown/74,987 B；结构化记录在这期间增加，故不以全docs字节下降作为瘦身指标。tracked Markdown与ignored archive分项报告；archive沿用回执为1119→1117份、净减5,442 B，没有整树搬迁。
