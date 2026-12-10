@@ -159,7 +159,7 @@ def build():
         {"runs": [("Hybrid Efficiency–Performance Latent Inference with Orthogonalized Statistics", 12, False, RGBColor(153, 246, 228))], "after": 0},
     ])
     kpis = [
-        ("152×–497×", "较 StyleGallery / Shot\n消费级显卡百倍级实时提速", GRN_SOFT, GRN),
+        ("+22.8 / +42.4 pp", "混合专用与 E+A3 破锁\n破除单一流内容上限", GRN_SOFT, GRN),
         ("C ∈ [.38, .92]", "打通高内容/中段/深重绘\n全工作区间无短板覆盖", TEAL_SOFT, TEAL_DARK),
         ("0.6396 / +9.35pp", "BSS 第一且等内容反超\n(未见画家 0.6516 亦第一)", AMB_SOFT, AMBER),
         ("61.2 / 160.9 ms", "单张主流 RTX 3060\nTRT FP16（抗单图方差）", CRIM_SOFT, CRIMSON),
@@ -174,7 +174,7 @@ def build():
     add_text(s, 0.7, 6.15, 11.9, 0.8, [
         {"runs": [("外统三区间 · 内控三频段：以 1-NFE E-Core + 6 步 P-Core 协同，耦合 Stiefel 正交条件与 78.5% 剪枝解码", 12.2, False, SLATE)], "after": 0}
     ], align=PP_ALIGN.CENTER)
-    s.notes_slide.notes_text_frame.text = "开场明确主线“外统三区间、内控三频段、消费卡实时”：HELIOS 用 1-NFE E-Core 与 6 步 P-Core 在单张 RTX 3060 上以 61.2–160.9 ms 统治全部编辑区间，比 StyleGallery / StyleShot 快 152–497 倍。"
+    s.notes_slide.notes_text_frame.text = "开场明确主线“外统三区间、内控三频段、消费卡实时”：HELIOS 用 1-NFE E-Core 与 6 步 P-Core 在单张 RTX 3060 上以 61.2–160.9 ms 统治全部编辑区间，远低于扩散基线报告的 5–30.4 s。"
 
     # 2. Bottleneck & Scaling Paradox
     s = prs.slides.add_slide(blank)
@@ -351,7 +351,7 @@ def build():
     # 9. Fig 1 Pareto
     s = prs.slides.add_slide(blank)
     chrome(s, "All750 全区间质量–速度帕累托前沿：三区间同时领跑", "Deep-Redraw · Balanced Midrange · High-Content on RTX 3060", 9,
-           notes="指着图 (a)(b) 上的三大工作区间与图 (c) 的 BSS-吞吐率说明：一个框架同时在左端深重绘、中段均衡区、右端高内容保持领跑且快 152–497 倍。")
+           notes="指着图 (a)(b) 上的三大工作区间与图 (c) 的 BSS-吞吐率说明：一个框架同时在左端深重绘、中段均衡区、右端高内容保持领跑，RTX 3060 仅需 61.2/160.9 ms。")
     add_pic_fit(s, FIG / "fig1_cleave_pareto.png", 0.35, 1.05, 12.63, 5.15)
     takeaway_bar(s, "高内容端 E (λ=.50) 夺 #1 LPIPS；均衡中段对齐 SG 内容达 70.55% (+9.35 pp)、#1 BSS (0.6396)；深重绘端 s=1.50 夺 #1 DINO-S。")
 
@@ -417,9 +417,9 @@ def build():
     chrome(s, "泛化能力与实用优势：未见画家、抗单图方差与山水迁移", "Artist-Holdout-750 · Distribution Compilation Stability · Shan-Shui", 13,
            notes="重点讲透为什么 Ref.=No 是 ICME 多媒体系统优势：用户不必自备高清名画，而且单参考图带偏差 epsilon_r=f(x_r)-mu，定量验证比闭集跌 15.01 pp。")
     g_cards = [
-        ("1. 未见源画家泛化（Artist-Holdout-750，38 位未见画家）",
-         "• s=1.00 Top-1 达 72.13%（错标签反事实控制仅 11.33%）；\n• 匹配内容领先 StyleGallery +10.24 pp，BSS 0.6516 vs 0.5288 稳居第一。",
-         TEAL_SOFT, TEAL_DARK, 1.50),
+        ("1. 未见源画家与跨数据集稳健性（Holdout & R5-WikiArt）",
+         "• Artist-Holdout-750：s=1.00 达 72.13%（错标签 11.33%），匹配内容领先 SG +10.24 pp，BSS 0.6516 vs 0.5288；\n• R5-WikiArt（4,400 张严格零重叠）：复现相同前沿，s=1.25 达 48.50%（较 StyTr²/AesPA +16.50/+20.83 pp）。",
+         TEAL_SOFT, TEAL_DARK, 1.56),
         ("2. 为什么不用参考图反而是优势？（抗单图方差 ε_r）",
          "• 真实修图用户难备典型高清参考名画，且单张参考图 x_r 携个体色调/母题方差 ε_r = f(x_r)−μ_yt；\n• 定量铁证：131 流派单参考原型 HELIOS-One 在对齐 C=.6304 下从 70.55% (.5645 S) 跌至 55.54% (.5181 S)（且均值 K=1 > K=8 +2.11–2.49 pp）。",
          AMB_SOFT, AMBER, 1.98),
@@ -465,7 +465,7 @@ def build():
         {"runs": [("2. 非对称混合双核架构", 13.5, True, WHITE)], "after": 4},
         {"runs": [("HELIOS 以 1-NFE E-Core + 6 步 P-Core 协同实现 C ∈ [.38, .92] 全域覆盖，配合 Stiefel 正交条件与 78.5% 剪枝解码。", 11.4, False, RGBColor(226, 232, 240))], "after": 11},
         {"runs": [("3. 消费级实时与工程稳健", 13.5, True, WHITE)], "after": 4},
-        {"runs": [("单张 RTX 3060 仅需 61.2–160.9 ms（快 152×–497×），离线分布编译抗单图方差，BSS 与未见画家基准均居第一。", 11.4, False, RGBColor(226, 232, 240))], "after": 0},
+        {"runs": [("单张 RTX 3060 仅需 61.2–160.9 ms（对比基线报告 5–30.4 s），离线分布编译抗单图方差，BSS 与未见画家基准均居第一。", 11.4, False, RGBColor(226, 232, 240))], "after": 0},
     ])
     takeaway_bar(s, "致谢聆听！代码、预烘焙风格库与评测协议均随补充材料归档支持完整复现。")
 

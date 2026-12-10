@@ -89,7 +89,7 @@
 
   \vspace{0.92cm}
   \begin{center}
-    \kpicard{152$\times$--497$\times$}{较 StyleGallery / Shot\\消费级显卡百倍级实时提速}{grnsoft}{grn}\hfill
+    \kpicard{+22.8 / +42.4\,pp}{混合专用与 E+A3 破锁\\破除单一流内容上限}{grnsoft}{grn}\hfill
     \kpicard{C $\in$ [.38, .92]}{打通高内容/中段/深重绘\\全工作区间无短板覆盖}{tealsoft}{tealdark}\hfill
     \kpicard{0.6396 / +9.35pp}{BSS 第一且等内容反超\\(未见画家 0.6516 亦第一)}{ambersoft}{amber}\hfill
     \kpicard{61.2 / 160.9\,ms}{单张主流 \textbf{RTX 3060}\\TRT FP16（抗单图方差）}{crimsoft}{crimson}
@@ -346,7 +346,7 @@
     \includegraphics[width=0.99\textwidth]{figures/fig1_cleave_pareto.pdf}
   \end{center}
   \vspace{-5pt}
-  \takeaway{\textbf{高内容端} E ($\lambda{=}.50$) 夺 \#1 LPIPS；\textbf{均衡中段} P 对齐 SG 内容 ($C{=}.6304$) 达 \textbf{70.55\% (+9.35\,pp)}、快 \textbf{189$\times$}、\#1 BSS (0.6396)；\textbf{深重绘端} $s{=}1.50$ 夺 \#1 DINO-S。}
+  \takeaway{\textbf{高内容端} E ($\lambda{=}.50$) 夺 \#1 LPIPS；\textbf{均衡中段} P 对齐 SG 内容 ($C{=}.6304$) 达 \textbf{70.55\% (+9.35\,pp)}（$160.9$\,ms 对报告 $30.4$\,s）、\#1 BSS (0.6396)；\textbf{深重绘端} $s{=}1.50$ 夺 \#1 DINO-S（$160.9$\,ms 对 $24.5$\,s）。}
 \end{frame}
 
 % ==================== SLIDE 10: MAIN TABLE ====================
@@ -432,10 +432,10 @@
     \column{0.52\textwidth}
     \begin{tikzpicture}
       \node[draw=teal,fill=tealsoft,rounded corners=4pt,inner sep=5.5pt,text width=0.94\textwidth] {%
-        {\footnotesize\bfseries\color{tealdark}1. 未见源画家泛化（Artist-Holdout-750，38 位未见画家）}\\[2pt]
+        {\footnotesize\bfseries\color{tealdark}1. 未见源画家与跨数据集稳健性（Holdout \& R5-WikiArt）}\\[2pt]
         \scriptsize
-        $\bullet$ $s{=}1.00$ Top-1 达 \textbf{72.13\%}（错标签控制仅 11.33\%）；\\
-        $\bullet$ 匹配内容领先 StyleGallery \textbf{+10.24\,pp}，\textbf{BSS 0.6516} vs 0.5288 稳居第一。
+        $\bullet$ \textbf{Artist-Holdout-750}：$s{=}1.00$ 达 \textbf{72.13\%}（错标签 11.33\%），匹配内容领先 SG \textbf{+10.24\,pp}，BSS \textbf{0.6516} vs 0.5288；\\
+        $\bullet$ \textbf{R5-WikiArt}（4,400 张严格零重叠）：复现全区间前沿，$s{=}1.25$ 达 \textbf{48.50\%}（较 StyTr$^2$/AesPA \textbf{+16.50/+20.83\,pp}）。
       };
     \end{tikzpicture}
     \vspace{4pt}

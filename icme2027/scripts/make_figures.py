@@ -296,9 +296,6 @@ def plot_fig1_all750_pareto() -> None:
             ax.axhline(0.0804, color=CRIMSON, lw=1.05, ls=(0, (5, 3)), alpha=0.78, zorder=2)
             ax.annotate("Identity BSS 0.080", xy=(0.02, 0.0804), xycoords=("axes fraction", "data"),
                         xytext=(4, 4), textcoords="offset points", ha="left", fontsize=7.0, color=CRIMSON)
-            ax.text(0.46, 0.865, "189×–497× Faster than StyleGallery\n#1 BSS: 0.6396 vs. 0.5944",
-                    transform=ax.transAxes, ha="center", va="center", fontsize=6.9, fontweight="bold",
-                    color=FINAL_DARK, bbox=dict(boxstyle="round,pad=0.22", fc="#ecfdf5", ec="#a7f3d0", lw=0.7), zorder=7)
             ax.set_xscale("log")
             all_x = [p[xkey] for p in avail] + [p[xkey] for p in disp_ours]
             all_y = [p[ykey] for p in avail] + [p[ykey] for p in disp_ours] + [0.0804]
