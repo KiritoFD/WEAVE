@@ -118,6 +118,18 @@
 
 最后现场读数为 2026-12-11 00:04（北京时间）：`weave_eval_12h` 存在，P04 attempt4 正在评分，PID 3470231/3470376 使用 CUDA 0，显存约 18,123/24,564 MiB，GPU 利用率 100%；活动目录约 84.68 GB。读取期间队列状态推进、目录继续写入。**`exp/WEAVE_4090_24H_20261210` 和其锁、manifest、输出都不动。** ShanShui CLPD 下载进程也在运行，独立项目保护。
 
+## 方案执行预检结论
+
+附件方案中的正则过滤不能直接执行。只保留 `*.json/*.csv/*.md/*.yaml/*.log` 与带 `final/ema/best/decoder` 文件名的权重，会漏掉 `.jsonl`、脚本、SVG/HTML、NPY、PNG、数据清单和 symlink 目标；同时会把 R63/R61 的 online 轨迹、P111 checkpoint curve、raw eval batches、VAE 依赖和完整恢复点误判为“过程文件”。九个目标快照合计约 502.43 GB 的文件筛选 dry-run 只保留约 13.06 GB，结果与“保留所有结果、日志和终态权重”相矛盾，不能作为执行计划。
+
+当前发现的活动依赖包括：
+
+- `exp/WEAVE_4090_24H_20261210/eval_cache` 和 `assets_manifest.json` 指向 `_workspace_archive/WEAVE_24H_20261210`。
+- 活动代码 `code/runs/weave24h` 指向旧 24H 快照，`code/eval_cache/hf` 指向 `WEAVE_VAE/eval_cache/hf`，`pseudo_gt_24h/csd_proto.pt` 指向 VAE 快照。队列脚本还引用 E/P small-batch 释放快照。
+- R61 b128/e96 有 `.matrix.lock`、queue state、P111 full resumes 和 checkpoint curves；R61 e101 含无法解析的 symlink；R4/P small-batch 快照包含 live data/deliver/runs 链接；R63 轨迹包含 online step 序列与 queue/run plans。
+
+因此本次只读预检确认：**整目录抽离、按文件名过滤删除和先删原目录再保留 slim 目录均禁止执行，确认安全释放量仍为 0 B。** 若要实施 500 GB 级回收，必须先完成 P0/P1 冷备闭包，把源码、配置、全量记录、symlink 目标、终态权重、训练池和评测图/latent 写入独立可解包归档并逐文件验收；当前本机 G: 可用空间约 117 GB，不能容纳方案要求的数百 GB 闭包。
+
 ## 后续可执行审计顺序
 
 1. 先解决 `archives/workspace_consolidated_20261210` 每个快照的 run/checkpoint/caches/数据身份映射；将真正同内容且无活性 consumer 的重复文件按文件级形成候选清单。不要先移除 symlink/junction 或快照根目录。
