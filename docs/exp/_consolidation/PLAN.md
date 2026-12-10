@@ -25,7 +25,7 @@
 
 **仍有科研完整性限制**：V4–V11仍缺原始run与逐任务数据，新增恢复的是5份忽略文档里的二手报告事实；训练seed/init与unique training-run数未知。W34 16个phase-space行标作candidate report-level，不视作经核实的WEAVE runs。原189条source JSON引用中，8条有界本地引用的全部selector通过；其他5条引用合计含7个未解析selector，另181条未验证。不得把source pointer计作实验或直接遍历引用路径。详见progress，不以文件库存行或候选资产数补足。
 
-**Git交付边界**：共享工作树含并行baseline、Qwen和训练代码改动，均不纳入本任务提交。已有本地提交`bafeba21`不push。初始scope snapshot曾为820 docs/487,976,349 B、142 Markdown/1,664,190 B；该数不是终态。终态metadata以[当前scope审计](../../../.work/weave_consolidation/git_scope_audit_current.json)和唯一progress中的最终采样为准。本轮修改只在边界清楚的权威文档、规范化索引生成器和研究索引；清理回执保存在台账并可复核。
+**Git交付边界**：共享工作树中并行baseline、Qwen、论文及训练/评测代码不纳入本任务提交。已建立本地提交`72e528d7`（未push）；此前`bafeba21`为研究总览与初次整理提交。初始scope snapshot曾为820 docs/487,976,349 B、142 Markdown/1,664,190 B；该数非终态。最终scope和差异见[当前scope审计](../../../.work/weave_consolidation/git_scope_audit_current.json)及progress。提交只含收尾文档、研究索引与norm generator，以及迁移/清理回执，不含大型权重或本地备份。
 
 ## 完成判定
 
