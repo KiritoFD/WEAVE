@@ -83,12 +83,27 @@ class PCoreConfig:
     trajectory_interval: int = 0
     resume_interval_updates: int = 200
     posthoc_beta: float = 0.996
+    drop_content_prob: float = 0.30
+    style_instance_prob: float = 0.75
+    style_bank_mode: str = "k8"
     fused_adamw: bool = True
 
     def validate(self) -> None:
         _validate_optimization(self)
         if not 0 <= self.posthoc_beta < 1:
             raise ValueError("posthoc_beta must be in [0,1)")
+        if (isinstance(self.drop_content_prob, bool)
+                or not isinstance(self.drop_content_prob, (int, float))
+                or not math.isfinite(self.drop_content_prob)
+                or not 0 <= self.drop_content_prob <= 1):
+            raise ValueError("P drop_content_prob must be finite and in [0,1]")
+        if (isinstance(self.style_instance_prob, bool)
+                or not isinstance(self.style_instance_prob, (int, float))
+                or not math.isfinite(self.style_instance_prob)
+                or not 0 <= self.style_instance_prob <= 1):
+            raise ValueError("P style_instance_prob must be finite and in [0,1]")
+        if not isinstance(self.style_bank_mode, str) or self.style_bank_mode not in {"k8", "k1"}:
+            raise ValueError("P style_bank_mode must be k8 or k1")
         if self.online_only and self.ema_weights:
             raise ValueError("online-only P cannot maintain EMA weights")
         if self.resume_interval_updates < 0 or self.online_only and self.trajectory_interval <= 0:

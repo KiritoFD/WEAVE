@@ -26,6 +26,8 @@ def test_json_cli_alias_and_matrix_selection():
 def test_request_defaults_disable_p_swd_and_roundtrip_scratch_recipe():
     default = TrainingRequest.from_dict({"run_name": "P00"})
     assert default.p.disable_s10_swd is True
+    assert (default.p.drop_content_prob, default.p.style_instance_prob,
+            default.p.style_bank_mode) == (0.30, 0.75, "k8")
     assert default.scratch is False
     request = TrainingRequest.from_dict({
         "run_name": "E03", "cores": ["E"], "scratch": True, "seed": 42,
@@ -194,6 +196,45 @@ def test_default_r5_matrix_uses_larger_batches_and_separates_muon_followup():
     assert p_muon.disable_s10_swd and p_muon.muon_control_arm == "P00"
     assert e_muon.disable_patch_swd and e_muon.muon_control_arm == "E00"
     assert not e_muon.disable_moment_matching and e_muon.include_vgg_discriminator
+
+
+@pytest.mark.parametrize("p", [
+    {"drop_content_prob": -0.01}, {"drop_content_prob": 1.01},
+    {"style_instance_prob": -0.01}, {"style_instance_prob": 1.01},
+    {"style_bank_mode": "k16"}, {"style_bank_mode": True},
+])
+def test_p_style_distribution_contract_rejects_invalid_fields(p):
+    with pytest.raises(ValueError):
+        TrainingRequest.from_dict({"run_name": "bad_style_contract", "p": p})
+
+
+def test_p_style_distribution_options_enter_the_frozen_recipe(monkeypatch, tmp_path):
+    from src.train.core.recipes.p_core import train_pcore_v35
+
+    observed = {}
+
+    def capture(*args, **kwargs):
+        observed.update(kwargs)
+        return kwargs
+
+    monkeypatch.setattr("src.train.core.p_core._train_pcore_v34_impl", capture, raising=False)
+    request = TrainingRequest.from_dict({
+        "run_name": "P11", "scratch": True, "seed": 42,
+        "p": {"drop_content_prob": .65, "style_instance_prob": .75,
+              "style_bank_mode": "k8"},
+    })
+    kwargs = {
+        "r5_recipe": {"drop_content_prob": .65, "style_instance_prob": .75,
+                      "style_bank_mode": "k8", "run_seed": 42},
+        "r5_init_path": tmp_path / "step0.pt",
+        "r7_online_only": True, "r7_trajectory_interval": 100,
+    }
+    train_pcore_v35("P11", tmp_path, **kwargs)
+    assert observed["drop_content_prob"] == .65
+    assert observed["style_instance_prob"] == .75
+    assert observed["style_bank_mode"] == "k8"
+    assert observed["r5_recipe"]["drop_content_prob"] == .65
+    assert request.p.style_bank_mode == "k8"
 
 
 def test_r6_1_matrix_is_18_seed42_4090_runs_with_108_selected_ema_tracks():

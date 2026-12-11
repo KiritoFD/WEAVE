@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "cores": ["P"],
+  "device": "cuda:0",
+  "evaluate": false,
+  "scratch": true,
+  "seed": 42,
+  "shared_init_dir": "runs/tuning_24h_seed42/init/P_seed42",
+  "run_name": "P11_dc65_k8_20261212e",
+  "output_dir": "runs/p_2b_aligned_10h_20261212",
+  "p": {
+    "updates": 3500,
+    "lr": 0.0003,
+    "batch_size": 64,
+    "micro": 32,
+    "seed_offset": 0,
+    "checkpoint_interval": 200,
+    "disable_s10_swd": false,
+    "swd_policy": "first6",
+    "pool_c_fraction": 0.15,
+    "paired_rng": true,
+    "online_only": true,
+    "trajectory_interval": 100,
+    "resume_interval_updates": 0,
+    "posthoc_beta": 0.996,
+    "drop_content_prob": 0.65,
+    "style_instance_prob": 0.75,
+    "style_bank_mode": "k8"
+  },
+  "assets": {
+    "convnext": "@asset/eval_cache/torch/hub/checkpoints/convnext_tiny-983f1562.pth",
+    "vgg16": "@asset/eval_cache/torch/hub/checkpoints/vgg16-397923af.pth",
+    "s10": "deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt",
+    "pool_c": "runs/v28_unified/pools/pool_C.pt"
+  }
+}

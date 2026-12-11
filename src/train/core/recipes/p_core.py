@@ -59,6 +59,9 @@ def train_pcore_v35(
     r7_online_only: bool = False,
     r7_trajectory_interval: int = 0,
     resume_interval_updates: int = 200,
+    drop_content_prob: float = 0.30,
+    style_instance_prob: float = 0.75,
+    style_bank_mode: str = "k8",
     r4_seed: int = 42,
     r4_paired_rng: bool = False,
 ) -> dict[str, Any]:
@@ -72,7 +75,8 @@ def train_pcore_v35(
                "muon_ns_steps", "muon_weight_decay", "muon_weight_decay_mode",
                "muon_scale", "muon_calibration_sha256", "muon_calibration", "muon_control_lr",
                "muon_control_arm", "provenance", "paired_rng", "seed", "run_seed", "pool_c_fraction",
-        "resume_interval_updates", "posthoc_beta", "y16_coefficient"}
+        "resume_interval_updates", "posthoc_beta", "y16_coefficient",
+        "drop_content_prob", "style_instance_prob", "style_bank_mode"}
     if set(values) - allowed:
         raise ValueError(f"unknown R5 P recipe fields: {sorted(set(values) - allowed)}")
     if values and r5_init_path is None:
@@ -114,12 +118,22 @@ def train_pcore_v35(
     elif not paired_rng:
         r4_seed = int(seed)
     pool_c_fraction = float(values.get("pool_c_fraction", pool_c_fraction))
+    drop_content_prob = float(values.get("drop_content_prob", drop_content_prob))
+    style_instance_prob = float(values.get("style_instance_prob", style_instance_prob))
+    style_bank_mode = str(values.get("style_bank_mode", style_bank_mode))
+    if not 0.0 <= drop_content_prob <= 1.0:
+        raise ValueError("P drop_content_prob must be in [0,1]")
+    if not 0.0 <= style_instance_prob <= 1.0:
+        raise ValueError("P style_instance_prob must be in [0,1]")
+    if style_bank_mode not in {"k8", "k1"}:
+        raise ValueError("P style_bank_mode must be k8 or k1")
     return _train_pcore_v34_impl(
         arm_name,
         run_dir,
         base_dim=208,
         cond_dim=384,
         style_mode="k8",
+        style_bank_mode=style_bank_mode,
         use_adapter=False,
         y16_input=y16_input, q32_input=q32_input,
         source32_adapter=source32_adapter, source32_input=source32_input,
@@ -174,6 +188,8 @@ def train_pcore_v35(
         r7_online_only=r7_online_only,
         r7_trajectory_interval=r7_trajectory_interval,
         resume_interval_updates=resume_interval_updates,
+        drop_content_prob=drop_content_prob,
+        style_instance_prob=style_instance_prob,
         smoke_steps=smoke_steps,
         device=device,
     )

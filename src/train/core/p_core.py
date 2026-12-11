@@ -181,6 +181,9 @@ def _train_pcore_v34_impl(
     r7_online_only: bool = False,
     r7_trajectory_interval: int = 0,
     resume_interval_updates: int = 200,
+    drop_content_prob: float = 0.30,
+    style_instance_prob: float = 0.75,
+    style_bank_mode: str = "k8",
     smoke_steps: int = 0,
     device: str = "cuda",
 ) -> dict[str, Any]:
@@ -207,6 +210,12 @@ def _train_pcore_v34_impl(
         raise ValueError("synthetic Q32 replacement requires r4_pool_synthetic_q_cache")
     if float(r4_coarse_noise_power) <= 0:
         raise ValueError("coarse noise power must be positive")
+    if not 0.0 <= float(drop_content_prob) <= 1.0:
+        raise ValueError("P drop_content_prob must be in [0,1]")
+    if not 0.0 <= float(style_instance_prob) <= 1.0:
+        raise ValueError("P style_instance_prob must be in [0,1]")
+    if style_bank_mode not in {"k8", "k1"}:
+        raise ValueError("P style_bank_mode must be k8 or k1")
 
     r5_enabled = r5_init_path is not None
     if r5_enabled and r5_recipe is not None:
@@ -371,6 +380,7 @@ def _train_pcore_v34_impl(
         core_cls = [indices.to(device) for indices in core_cls]
     else:
         y16_all = coarse_y16_lcn(tr["y_64"].float()).half()
+    k1_bank = sub_raw417.float().mean(dim=1) if style_bank_mode == "k1" else None
     all_cls = [(sid_all == style).nonzero(as_tuple=True)[0] for style in range(5)]
 
     pool_c, pc_y16, pc_zreal, pc_y16_real, pc_tid, pc_ridx, pc_q16, pc_q32_hi = load_pool_conditions(
@@ -583,6 +593,9 @@ def _train_pcore_v34_impl(
                   "run_seed": int(r5_recipe.get("run_seed", r4_seed)) if r5_recipe else int(r4_seed),
                   **({"paired_rng": True, "rng_contract": "sha256_stream_step_pool_prefix_v2"} if r4_paired_rng else {}),
                   "y16_full_batch": r5_y16_full_batch, "swd_policy": r5_swd_policy,
+                  "drop_content_prob": float(drop_content_prob),
+                  "style_instance_prob": float(style_instance_prob),
+                  "style_bank_mode": style_bank_mode,
                   "pixel_cap_ratio": r5_pixel_cap_ratio, "disable_s10_swd": bool(disable_s10_swd),
                   "updates": updates,
                   "lr": lr, "betas": list(p_betas), "weight_decay": p_weight_decay,
@@ -1128,12 +1141,16 @@ def _train_pcore_v34_impl(
             u_ex = norm417_all[real_indices].to(device, non_blocking=True).float()
             sub_k = torch.randint(0, 8, (batch_size,), device=device,
                                   generator=style_rng)
-            if r6_zero_copy:
+            if style_bank_mode == "k1" and r6_zero_copy:
+                u_sub = k1_bank[tid].float()
+            elif style_bank_mode == "k1":
+                u_sub = k1_bank[tid_cpu].to(device, non_blocking=True).float()
+            elif r6_zero_copy:
                 u_sub = sub_raw417[tid, sub_k].float()
             else:
                 u_sub = sub_raw417[tid_cpu, sub_k.cpu()].to(device, non_blocking=True).float()
             u_in = torch.where(torch.rand(batch_size, 1, device=device,
-                                          generator=style_rng) < 0.75,
+                                          generator=style_rng) < float(style_instance_prob),
                                u_ex, u_sub)
         else:
             assert u_inst_all is not None and knn8_all is not None
@@ -1174,7 +1191,7 @@ def _train_pcore_v34_impl(
                                else _blur_or_drop_y16(y16, drop_prob=0.40))
 
         ds = torch.rand(batch_size, device=device, generator=drop_rng) < 0.15
-        dc = torch.rand(batch_size, device=device, generator=drop_rng) < 0.30
+        dc = torch.rand(batch_size, device=device, generator=drop_rng) < float(drop_content_prob)
         lscale = torch.where(dc, torch.zeros(batch_size, device=device), 0.25 + 0.75 * torch.rand(
             batch_size, device=device, generator=drop_rng))
         gamma_b = torch.where(

@@ -121,6 +121,9 @@ def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path
                 "updates", "lr", "batch_size", "micro", "betas", "weight_decay", "ema_decay",
                 "warmup_steps", "min_lr", "grad_clip", "seed_offset", "checkpoint_interval",
                 "disable_s10_swd")}
+            kwargs.update(drop_content_prob=cfg["drop_content_prob"],
+                          style_instance_prob=cfg["style_instance_prob"],
+                          style_bank_mode=cfg["style_bank_mode"])
             if cfg["run_seed"] is not None:
                 kwargs["r4_seed"] = int(cfg["run_seed"])
                 kwargs["r4_paired_rng"] = False
