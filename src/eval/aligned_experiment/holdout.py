@@ -215,6 +215,47 @@ def _validate_legacy_assets(loaded: dict) -> dict:
     return {"measured_arms": measured, "raw_arms": raw}
 
 
+class _HoldoutPipeline:
+    """Load only the E-Core, P-Core, and S10 assets used by cached-latent Holdout."""
+
+    def __init__(self, bundle_dir: Path, device: str):
+        from exp.deploy_v35.bundle import load_ecore_from_file, load_pcore_from_file, load_s10b_from_file
+        from exp.deploy_v35.torch_opt import FastECore, FastS10BDecoder
+
+        self.device = device
+        self.pcore_dtype = torch.float16
+        ecore, self.raw_stats, priors_ec = load_ecore_from_file(bundle_dir / "ecore.pt", device)
+        self.fast_ecore = FastECore(ecore, self.raw_stats, priors_ec, dtype=self.pcore_dtype)
+        self.fast_ecore.eval().requires_grad_(False)
+        self.fast_s10 = FastS10BDecoder(load_s10b_from_file(bundle_dir / "s10b_decoder.pt", device),
+                                        dtype=torch.float16, channels_last=True)
+        self.fast_s10.eval().requires_grad_(False)
+        self.priors_a = {key: value.to(device=device, dtype=torch.float32)
+                         for key, value in torch.load(bundle_dir / "a3_priors.pt", map_location="cpu",
+                                                      weights_only=False).items()}
+        self.sub_raw417 = torch.load(bundle_dir / "k8_bank.pt", map_location="cpu",
+                                     weights_only=False)["sub_raw417"].to(device=device, dtype=torch.float32)
+        self.fast_pcore = None
+        self._load_pcore = load_pcore_from_file
+
+    def load_pcore(self, path: Path) -> None:
+        from exp.deploy_v35.torch_opt import HoistedPCoreStep
+
+        pcore, _ = self._load_pcore(path, device=self.device, dtype=torch.float32)
+        self.fast_pcore = HoistedPCoreStep(pcore, dtype=self.pcore_dtype).to(self.device)
+        self.fast_pcore.eval().requires_grad_(False)
+
+    def _run_ecore(self, z_src, c64, q32, tid, lam, eps):
+        lam_t = torch.full((len(tid),), float(lam), device=self.device, dtype=torch.float32)
+        return self.fast_ecore(z_src, c64, q32, tid, lam_t, eps)
+
+    def _decode_s10(self, latent):
+        return self.fast_s10(latent)
+
+    def _get_callable(self, name, batch, module):
+        return module
+
+
 def cpu_smoke(config_path: Path | None = None) -> dict:
     if not config_path.is_file():
         raise FileNotFoundError(config_path)
@@ -338,9 +379,6 @@ def _validate_config(config_path: Path, config: dict, arm_names: set[str] | None
 
 
 def generate(config_path: Path, arm_names: list[str]) -> None:
-    from exp.deploy_v35.bundle import load_pcore_from_file
-    from exp.deploy_v35.pipeline import CleaveDeployPipeline
-    from exp.deploy_v35.torch_opt import HoistedPCoreStep
     from exp.v20.slf_flow import project_latent_y16_lcn
     from exp.v35_final.common import build_pcore_startpoint
     from src.eval.aligned_experiment.sweep import integrate_k1_nostruct
@@ -353,11 +391,7 @@ def generate(config_path: Path, arm_names: list[str]) -> None:
         raise ValueError("Complete the sweep selection and P11 checkpoint hash before Holdout generation")
     config, selected = _validate_config(config_path, config, set(arm_names))
     loaded = _load_holdout(config["spec_path"], config["latent_cache"], config["stiefel_cache"])
-    pipeline = CleaveDeployPipeline(bundle_dir=config["bundle_dir"], device=config["device"],
-        load_pcore=False, profile="optimized", a0_dtype=torch.float16, pcore_dtype=torch.float16,
-        ecore_dtype=torch.float16, s10_dtype=torch.float16, use_host_grid=True,
-        use_torch_opt=True, use_newton_schulz_stiefel=True, ns_steps=10, cnx_fp16=True,
-        channels_last_s10=True, compile_mode="")
+    pipeline = _HoldoutPipeline(config["bundle_dir"], config["device"])
     schedule = config["schedule"]
     cache, source_idx = loaded["cache"], loaded["source_idx"]
     ho = cache["holdout"]
@@ -386,21 +420,7 @@ def generate(config_path: Path, arm_names: list[str]) -> None:
                 raise ValueError(f"Existing Holdout arm identity differs: {raw_dir}")
             _read_raw_ids(raw_dir, tasks)
             continue
-        if "P00" in {entry["name"] for entry in selected}:
-            checkpoint_parent = Path(arm["checkpoint"]).resolve().parent
-            bundle_dir = checkpoint_parent if (checkpoint_parent / "manifest.json").is_file() else _make_p00_bundle(config["output_root"])
-        else:
-            bundle_dir = config["bundle_dir"]
-        pipeline = CleaveDeployPipeline(bundle_dir=bundle_dir, device=config["device"],
-            load_pcore=False, profile="optimized", a0_dtype=torch.float16, pcore_dtype=torch.float16,
-            ecore_dtype=torch.float16, s10_dtype=torch.float16, use_host_grid=True,
-            use_torch_opt=True, use_newton_schulz_stiefel=True, ns_steps=10, cnx_fp16=True,
-            channels_last_s10=True, compile_mode="")
-        pcore, _ = load_pcore_from_file(checkpoint, device=config["device"], dtype=torch.float32)
-        pipeline.fast_pcore = HoistedPCoreStep(pcore, dtype=torch.float16).to(config["device"])
-        pipeline.fast_pcore.eval().requires_grad_(False)
-        del pcore
-        pipeline.pcore = None
+        pipeline.load_pcore(checkpoint)
         writer = PNGWriter(arm["name"], output_root, kind="aligned_holdout_750", expected_tasks=750)
         traces = []
         for offset in range(0, 750, 16):
