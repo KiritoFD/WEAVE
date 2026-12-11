@@ -39,7 +39,28 @@ The companion archive includes two contact sheets with ten preselected Chinese S
 \caption{Aligned visual controls on one Early Renaissance source and Ukiyo-e target. (a) Source-chroma, E-draft, and E-draft+A3 starts use the controlled P-Core start-point comparison. (b) Unified and hybrid transport use the same source, target, and $s=1.00$ setting; aggregate matched-content scores are reported separately in the main paper. (c) Full SD-VAE and pruned S10B decode the exact same stored latent. The two rightmost tiles show the identical face region at $2\times$ scale. Full outputs are uncropped.}
 \label{fig:supp-mechanism}
 \end{figure*}
+\renewcommand{\thetable}{S\arabic{table}}
+\setcounter{table}{0}
+\begin{table}[h]
+\centering\footnotesize\renewcommand{\arraystretch}{0.90}
+\caption{\textbf{Warm RGB-to-RGB deployment on an RTX~3060.} Latency is measured end-to-end (including VAE encode and S10B decode) after GPU warm-up; acceptance requires passing all six All750 quality gates.}
+\label{tab:supp-system}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Path} & \textbf{Batch} & \textbf{ms/img} & \textbf{Quality Gates} \\
+\midrule
+3060 PyTorch E-Only & B1 / B2 & 111.8 / 81.2 & 6/6 \\
+3060 PyTorch E$\to$P & B1 / B4 & 221.4 / 182.0 & 6/6 \\
+3060 TRT FP16 E / P & B4 & 61.15 / 160.87 & 6/6 \\
+3060 pruned enc. / 1-branch & B4 & 175.4 / 116.7 & Gates unmet \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Aligned mechanism images}
 The archive includes all source, target-reference, and output PNGs behind \figurename~\ref{fig:supp-mechanism}, plus the exact task ID, raw-batch arm names, and extraction and rendering scripts. The seven generated outputs are taken unchanged from stored RGB batches; the source is resized to the model's $512\times512$ canvas. This figure illustrates one aligned task and is distinct from the All750 mechanism aggregates in the main paper.
+
+\section{Deployment and quality-gate protocol}
+\figurename~\ref{fig:supp-mechanism} and Table~\ref{tab:supp-system} document the end-to-end RTX~3060 deployment profile. Each runtime path is warmed up before measuring amortized per-image RGB-to-RGB latency at the listed batch size, and must pass all six All750 quality gates (content, style similarity, target Top-1, and margin bounds across operating points) to be accepted. Aggressive encoder pruning and the one-branch CFG surrogate violate these gates and are therefore rejected despite lower theoretical compute.
 
 \end{document}

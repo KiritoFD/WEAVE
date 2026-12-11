@@ -66,13 +66,13 @@ Why cannot a single fast flow model simply be scaled up to cover all regimes? Co
 \label{sec:related}
 
 \textbf{Style--Content Separation.}
-Gram optimization~\cite{gatys2016image,simonyan2014vgg}, AdaIN~\cite{huang2017arbitrary}, and WCT~\cite{li2017universal} exploit feature statistics. ArtFlow~\cite{an2021artflow} addresses content loss under repeated stylization; we study retained source style in a single edit. Feed-forward and transformer models~\cite{deng2022stytr2,hong2023aespa,park2020cut,galor2026hist2style,liu2024samam} speed up single-pass inference, whereas diffusion editors~\cite{chung2024style,gao2024styleshot,he2026stylegallery,seedream2025,qwenimage21turbo} inject test-time exemplar attention over seconds. Unlike reference-conditioned diffusion stylizers, \method{} targets movement-conditioned editing with offline-compiled style statistics, explicitly separating contour-preserving editing from painterly redrawing.
+Classical statistical methods such as Gram optimization~\cite{gatys2016image,simonyan2014vgg}, AdaIN~\cite{huang2017arbitrary}, and WCT~\cite{li2017universal} match global feature moments, while ArtFlow~\cite{an2021artflow} uses reversible flows to prevent content drift across repeated edits. Subsequent feed-forward and transformer stylizers---including CUT~\cite{park2020cut}, Hist2Style~\cite{galor2026hist2style}, SaMam~\cite{liu2024samam}, StyTr$^2$~\cite{deng2022stytr2}, and AesPA-Net~\cite{hong2023aespa}---fuse content and style features in a single pass, whereas diffusion editors such as StyleID~\cite{chung2024style}, StyleShot~\cite{gao2024styleshot}, StyleGallery~\cite{he2026stylegallery}, Seedream~4.5~\cite{seedream2025}, and Qwen-Img-2.1T~\cite{qwenimage21turbo} inject reference attention iteratively over seconds. These families trade off structural fidelity against stylization strength in opposite directions, leaving open how one compact generator can span high-content, balanced, and deep-redraw regimes in real time.
 
 \textbf{Offline Style Knowledge.}
-ArtBank~\cite{zhang2024artbank}, LSAST~\cite{zhang2024lsast}, and SaMST~\cite{liu2024samst} learn reusable style banks or single-reference conditioning. While prior style banks primarily encode reusable artistic attributes, our approach additionally filters source-style covariance and controls the spatial scales at which source information enters generation.
+Several recent methods amortize stylization via reusable style banks or compact reference representations, including ArtBank~\cite{zhang2024artbank}, LSAST~\cite{zhang2024lsast}, and SaMST~\cite{liu2024samst}, reducing test-time optimization overhead. Moving from single-exemplar conditioning to movement-level distribution compilation with sub-school prototypes eliminates exemplar-selection variance, yet simultaneously raises two design questions: how to strip source-style covariance from spatial conditioning and at which spatial scales source features should enter generation.
 
 \textbf{Latent Transport and Decoding.}
-Flow matching~\cite{lipman2022flow,liu2022rectified} and latent bridges~\cite{chadebec2025lbm,kim2024latentsb} enable fast transport, while SDEdit-like starts~\cite{meng2021sdedit} suffer from source-lock. Unlike conventional source-initialized diffusion editing, we address trajectory source-lock through an asymmetric draft-to-redraw pipeline. Moreover, rather than compressing VAEs~\cite{sadat2024litevae,lin2023favae,molchanov2019importance} solely for reconstruction efficiency, we study how decoder capacity affects the restoration of unwanted photographic textures.
+Flow matching~\cite{lipman2022flow,liu2022rectified} and latent bridges~\cite{chadebec2025lbm,kim2024latentsb} enable deterministic few-step transport, whereas SDEdit-like editing~\cite{meng2021sdedit} starts from noisy source latents where high starting $\tau_0$ preserves geometry at the cost of source-neighborhood attraction. Separately, prior VAE compression and pruning~\cite{sadat2024litevae,lin2023favae,molchanov2019importance} optimize reconstruction fidelity or latency, leaving unexamined how trajectory initialization interacts with decoder capacity in restoring photographic high-frequency priors onto stylized latents.
 
 \section{Methodology}
 \label{sec:method}
@@ -239,7 +239,7 @@ We evaluate at $512\times 512$ across five movements ($5{,}000$ training paintin
 
 \begin{table*}[t]
 \centering\scriptsize\renewcommand{\arraystretch}{0.88}
-\caption{All750 controlled WikiArt mechanisms ordered from hybrid-core design to frequency filters. Group~4 re-decodes stored latents independently of \cref{tab:main}.}
+\caption{\textbf{Ablation study of \method{} on WikiArt All750.} Controlled comparisons evaluate hybrid-core specialization, \methodecore{} initialization with A3, Stiefel conditioning, and decoder pruning. Group~4 uses identical stored latents.}
 \label{tab:ablation}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
@@ -313,24 +313,8 @@ In practical multimedia editing, requiring users to curate a representative pain
 \section{Efficiency and conclusion}
 \label{sec:discussion}
 
-\begin{table}[t]
-\centering\footnotesize\renewcommand{\arraystretch}{0.88}
-\caption{Warm RGB-to-RGB deployment on an RTX~3060.}
-\label{tab:system}
-\begin{tabular}{@{}lccc@{}}
-\toprule
-\textbf{Path} & \textbf{Batch} & \textbf{ms/img} & \textbf{Quality} \\
-\midrule
-3060 PyTorch E-Only & B1 / B2 & 111.8 / 81.2 & 6/6 \\
-3060 PyTorch E$\to$P & B1 / B4 & 221.4 / 182.0 & 6/6 \\
-3060 TRT FP16 E / P & B4 & 61.15 / 160.87 & 6/6 \\
-3060 pruned enc. / 1-branch & B4 & 175.4 / 116.7 & Gates unmet \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\textbf{Hardware Deployment (\Cref{tab:system}).}
-On an RTX~3060, optimized PyTorch reaches $81.2/182.0$\,ms per image (B2/B4; $111.8/221.4$\,ms at B1), passing all six full-benchmark quality gates; accepted TensorRT FP16 reaches $61.15/160.87$\,ms (B4). Encoder pruning and single-branch CFG fail quality acceptance.
+\textbf{Hardware Deployment.}
+On an RTX~3060, optimized PyTorch reaches $81.2/182.0$\,ms per image (B2/B4; $111.8/221.4$\,ms at B1), passing all six full-benchmark quality gates; accepted TensorRT FP16 reaches $61.15/160.87$\,ms (B4). Encoder pruning ($175.4$\,ms) and single-branch CFG ($116.7$\,ms) fail quality acceptance. Full warm-deployment timings and gate outcomes appear in Supplementary Table~S1.
 
 \textbf{Conclusion.}
 \method{} unifies high-content preservation, balanced midrange transfer, and deep painterly redrawing through an asymmetric hybrid-core flow (\methodecore{} and \methodpcore{}) coordinated by cross-frequency selective filtering, running in $61.2$--$160.9$\,ms TensorRT FP16 ($81.2$--$182.0$\,ms PyTorch) on an RTX~3060. All750 and artist-holdout results confirm that regime-specific cores and selective pruning dominate the full quality--speed frontier without test-time references.

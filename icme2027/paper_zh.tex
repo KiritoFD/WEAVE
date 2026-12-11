@@ -62,11 +62,11 @@
 \end{enumerate}
 
 \section{相关工作}
-\textbf{风格--内容分离。}Gram 优化~\cite{gatys2016image,simonyan2014vgg}、AdaIN~\cite{huang2017arbitrary} 与 WCT~\cite{li2017universal} 利用特征统计量；ArtFlow~\cite{an2021artflow} 解决重复风格化下的内容退化，本文则研究单次编辑中的源风格残留。前馈与变换器模型~\cite{deng2022stytr2,hong2023aespa,park2020cut,galor2026hist2style,liu2024samam} 提升单步推理效率，扩散编辑器~\cite{chung2024style,gao2024styleshot,he2026stylegallery,seedream2025,qwenimage21turbo} 则在数秒代价下注入测试期范例注意力。不同于依赖参考图的扩散风格化方法，\method{} 面向画派条件编辑采用离线编译风格统计，显式分离保轮廓编辑与深度绘画重绘。
+\textbf{风格--内容分离。}以 Gram 优化~\cite{gatys2016image,simonyan2014vgg}、AdaIN~\cite{huang2017arbitrary} 与 WCT~\cite{li2017universal} 为代表的经典统计方法通过匹配全局特征矩完成迁移；ArtFlow~\cite{an2021artflow} 则借助可逆流缓解多次编辑中的内容漂移。随后的前馈与变换器方法——包括 CUT~\cite{park2020cut}、Hist2Style~\cite{galor2026hist2style}、SaMam~\cite{liu2024samam}、StyTr$^2$~\cite{deng2022stytr2} 与 AesPA-Net~\cite{hong2023aespa}——在单次前向中融合内容与风格特征；而 StyleID~\cite{chung2024style}、StyleShot~\cite{gao2024styleshot}、StyleGallery~\cite{he2026stylegallery}、Seedream~4.5~\cite{seedream2025} 与 Qwen-Img-2.1T~\cite{qwenimage21turbo} 等扩散编辑器则在数秒内迭代注入参考注意力。两类路线在结构保真与风格强度间向相反方向折中，使得单一紧凑生成器如何在实时下同时跨越全区间仍属开放问题。
 
-\textbf{离线风格知识。}ArtBank~\cite{zhang2024artbank}、LSAST~\cite{zhang2024lsast} 与 SaMST~\cite{liu2024samst} 学习可复用风格库或单参考条件化。既有风格库主要编码可复用的艺术属性，而本文方法在此之外进一步滤除源风格协方差，并精细控制源信息进入生成的空间尺度。
+\textbf{离线风格知识。}近年来 ArtBank~\cite{zhang2024artbank}、LSAST~\cite{zhang2024lsast} 与 SaMST~\cite{liu2024samst} 等方法通过可复用风格库或紧凑参考表征分摊优化代价。由单范例条件化走向带子流派原型的画派级分布编译虽能消除选图方差，但也引出两项核心设计问题：如何清除空间条件中的源风格协方差，以及源特征应在哪些空间尺度进入生成。
 
-\textbf{潜空间传输与解码。}流匹配~\cite{lipman2022flow,liu2022rectified} 与潜空间桥~\cite{chadebec2025lbm,kim2024latentsb} 支持高效传输，而类 SDEdit 起点~\cite{meng2021sdedit} 受困于源锁定。不同于传统从源图初始化的扩散编辑，本文通过非对称“草稿到重绘”双核管线解决轨迹源锁定；此外，我们并非仅以重建效率为目标压缩 VAE~\cite{sadat2024litevae,lin2023favae,molchanov2019importance}，而是揭示解码器容量如何干预不期望的自然照片纹理恢复。
+\textbf{潜空间传输与解码。}流匹配~\cite{lipman2022flow,liu2022rectified} 与潜空间桥~\cite{chadebec2025lbm,kim2024latentsb} 支持少步确定性传输，而类 SDEdit 编辑~\cite{meng2021sdedit} 从带噪源潜变量起步，高起始 $\tau_0$ 在保留几何的同时引发源邻域吸引。另一方面，既有 VAE 压缩与剪枝~\cite{sadat2024litevae,lin2023favae,molchanov2019importance} 主要面向重建保真或延迟优化，轨迹初始化与解码器容量如何共同左右照片级高频先验的恢复尚待系统考察。
 
 \section{方法}
 给定由冻结 SD-VAE~\cite{rombach2022high} 编码器 $\mathcal{E}$ 映射为 $z_s=\mathcal{E}(x_s)\in\R^{4\times64\times64}$ 的源图 $x_s\in[0,1]^{3\times512\times512}$ 及目标画派 $y_t\in\{1,\dots,5\}$，\method{} 通过非对称混合双核调度覆盖全部编辑区间（\cref{fig:arch}）：
@@ -172,7 +172,7 @@ E$\to$P ($s=1.50$) & 否 & 112.84M & \underline{92.40\%} & \textbf{0.6047} & 0.3
 
 \begin{table*}[t]
 \centering\scriptsize\renewcommand{\arraystretch}{0.88}
-\caption{按“双核设计到频域过滤”顺序整理的 All750 受控 WikiArt 机制消融。第 4 组对已保存潜变量独立重解码，与主表属不同导出批次。}
+\caption{\textbf{WikiArt All750 上的 \method{} 消融实验。}受控对比评估混合双核专用化、带 A3 的 \methodecore{} 初始化、Stiefel 条件过滤与解码器剪枝；第 4 组使用相同已存潜变量。}
 \label{tab:ablation}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
@@ -231,23 +231,7 @@ Whiten-32（种子 1 / 2） & & 70.67 / 69.20\% & 0.5631 / 0.5615 & 87.07 / 91.7
 \textbf{分布编译：超越单张参考图的稳定性与实用性。}在实际多媒体编辑中，要求用户自备代表性参考名画既繁琐又脆弱：单张参考图 $x_r$ 必然携带有局部色调与母题偏差（$\epsilon_r=f(x_r)-\mu_{y_t}$），会降低跨照片生成稳定性。通过在大量目标画作上离线编译流派均值 $\mu_{y_t}$，\method{} 消除了选图方差并提升了对任意源图的容忍度。为验证开放集可扩展性，我们在其余 $131$ 个非 Core-5 流派上训练了单参考图原型 \methodone{}：其在未见 Core-5 上峰值虽达 $61.20\%$ Top-1，但在对齐 $C=.6304$ 时单参考图条件由分布编译版 \method{} 的 \textbf{$70.55\%$（$.5645$ S）}跌至 \textbf{$55.54\%$（$.5181$ S）}——同理全局均值 $K=1$ 也较 $K=8$ 路由高 $+2.11$--$2.49$\,pp。多画作编译因而提供更稳定、纯粹的风格表征；将其拓展至快速少样本编译是自然的下一步。
 
 \section{部署效率与结论}
-\begin{table}[t]
-\centering\footnotesize\renewcommand{\arraystretch}{0.88}
-\caption{RTX~3060 预热常驻 RGB 到 RGB 端到端部署实测。}
-\label{tab:system}
-\begin{tabular}{@{}lccc@{}}
-\toprule
-\textbf{部署路径} & \textbf{批大小} & \textbf{ms/img} & \textbf{质量门} \\
-\midrule
-3060 PyTorch E-Only & B1 / B2 & 111.8 / 81.2 & 6/6 \\
-3060 PyTorch E$\to$P & B1 / B4 & 221.4 / 182.0 & 6/6 \\
-3060 TRT FP16 E / P & B4 & 61.15 / 160.87 & 6/6 \\
-3060 剪枝编码器 / 单分支 & B4 & 175.4 / 116.7 & 未过门限 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\textbf{硬件部署（\Cref{tab:system}）。}在单张消费级 RTX~3060 上，优化 PyTorch 达 $81.2/182.0$\,ms/图（B2/B4；B1 为 $111.8/221.4$\,ms），通过全部 6 项全基准质量门；通过质量门的 TensorRT FP16 进一步降至 $61.15/160.87$\,ms/图（B4）。编码器剪枝与单分支蒸馏代理均未通过质量门限。
+\textbf{硬件部署。}在单张消费级 RTX~3060 上，优化 PyTorch 达 $81.2/182.0$\,ms/图（B2/B4；B1 为 $111.8/221.4$\,ms），通过全部 6 项全基准质量门；通过质量门的 TensorRT FP16 进一步降至 $61.15/160.87$\,ms/图（B4）。编码器剪枝（$175.4$\,ms）与单分支代理（$116.7$\,ms）均未通过质量门限；完整预热部署耗时与门限结果见补充材料表~S1。
 
 \textbf{结论。}\method{} 以非对称混合双核流（\methodecore{} 与 \methodpcore{}）耦合跨频段选择性过滤，将高内容保持、均衡中段迁移与深度绘画重绘统一在实时框架中，在消费级 RTX~3060 上取得 $61.2$--$160.9$\,ms（TensorRT FP16；PyTorch $81.2$--$182.0$\,ms）端到端推理。All750 与未见画家实验表明，面向特定区间的专用核心与选择性剪枝无需测试期参考图即可统治完整质量--速度前沿。
 
