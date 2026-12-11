@@ -1,0 +1,31 @@
+{
+  "status": "COMPLETE",
+  "input_csv": "/tmp/weave_internal_stop_20261212/all_ckpts_metrics_20261211.csv",
+  "input_sha256": "c81ce98d832706d1b203e3abd4f67d33dd8463392fde1c544266ac42a4a69a25",
+  "input_rows_all_groups": 305,
+  "single_arm_rows": 266,
+  "single_arm_count": 20,
+  "unique_weight_files": 68,
+  "files_by_component": {
+    "E": 32,
+    "P": 36
+  },
+  "files_by_weight_type": {
+    "online": 30,
+    "posthoc_snapshot_ema": 38
+  },
+  "exact_online_ema_pairs": 38,
+  "wall_sec": 36.72632282599807,
+  "cpu_sec": 62.899313158999995,
+  "peak_rss_kib": 948120,
+  "cuda_visible_devices": "",
+  "cuda_initialized": false,
+  "threads": 2,
+  "limits": [
+    "Only unique single_arm checkpoint files are loaded; knob rows are aggregated and never treated as independent weights.",
+    "Joint/fine_sweep excluded because checkpoint path names shared P weights while E varies.",
+    "Parameter norms are descriptive and confounded across initialization, training recipe, architecture, and step.",
+    "EMA-online comparisons require same arm, step, init hash, and tensor schema.",
+    "Only model parameter/state tensors are summarized; optimizer/RNG histories and all750 quality are not re-evaluated."
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "status": "COMPLETE",
+  "panel_count": 21,
+  "states": 2,
+  "conditions_per_state": 9,
+  "preflight_sec": 15.724024224095047,
+  "projected_sec": 188.68829068914056,
+  "forward_wall_sec": 163.54285042593256,
+  "wall_sec": 182.22815627185628,
+  "cpu_sec": 360.98369312899996,
+  "peak_rss_kib": 1078272,
+  "cuda_initialized": false,
+  "threads": 2,
+  "checkpoints": [
+    {
+      "arm": "P05_pool25_frozen",
+      "step": 3000,
+      "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003000.pt",
+      "sha256": "95934da2a3bb34de056d135dc7c67f077fb8d04c60829e638a1b340a574dbc22",
+      "contract_sha256": "5329e845caca1185b04d6c5d15ddd0cd91f3d76e0d5d97772aaff56c8ed299f5"
+    },
+    {
+      "arm": "P05_pool25_frozen",
+      "step": 3500,
+      "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003500.pt",
+      "sha256": "40cec338d1096c785a6bbed845f9c636915d238894999427e2d376f92f140e96",
+      "contract_sha256": "5329e845caca1185b04d6c5d15ddd0cd91f3d76e0d5d97772aaff56c8ed299f5"
+    }
+  ],
+  "source_sha256": "39a6b44a488819abb6c795a9062381c417b268b291a0fd4be7e44b3818239a3b",
+  "model_source_sha256": "64f223c7840cb34853dbcc91be800fed8d39aae7bcdfcd1026bd1f9c6639e46b",
+  "limits": [
+    "train-domain diagnostic panel, not held-out quality",
+    "response magnitude is not image quality",
+    "fixed target-class exemplar vectors are not the full production K8 mix or source-scene retrieval",
+    "null_layout jointly drops Q32/Y16 and changes global conditioning flags; interpret as a combined content-path ablation",
+    "flow comparison varies latent and tau, not numerical integrator error",
+    "no E draft or A3 for these intermediate P checkpoints"
+  ],
+  "response_means_by_step": {
+    "3000": {
+      "null_style_response_ratio": 0.04801734931365029,
+      "q32_off_response_ratio": 0.18591974304661782,
+      "y16_off_response_ratio": 0.11327915498507457,
+      "null_layout_response_ratio": 0.19657246573902468,
+      "phuber_train_bridge_diagnostic": 0.7659753362337748
+    },
+    "3500": {
+      "null_style_response_ratio": 0.04746533956267016,
+      "q32_off_response_ratio": 0.19630149678536732,
+      "y16_off_response_ratio": 0.11507419440791311,
+      "null_layout_response_ratio": 0.2017726212660411,
+      "phuber_train_bridge_diagnostic": 0.7625392618633452
+    }
+  },
+  "flow_means_by_step_delta_t": {
+    "3000": {"0.01": 0.019305, "0.02": 0.034791},
+    "3500": {"0.01": 0.019701, "0.02": 0.034495}
+  }
+}

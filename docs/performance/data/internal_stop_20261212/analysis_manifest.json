@@ -1,0 +1,461 @@
+{
+  "schema": "weave_internal_stop_analysis_v1",
+  "date": "2026-12-12",
+  "source_csv": {
+    "path": "docs/performance/all_ckpts_metrics_20261211.csv",
+    "bytes": 116150,
+    "sha256": "c81ce98d832706d1b203e3abd4f67d33dd8463392fde1c544266ac42a4a69a25"
+  },
+  "analysis_code": [
+    {
+      "path": "src/eval/analysis/internal_stop/__init__.py",
+      "bytes": 88,
+      "sha256": "301137a7fe4bbe3c9752dc6ab0cf154cf5b4b4e81e8de8584d203e8630fc8192"
+    },
+    {
+      "path": "src/eval/analysis/internal_stop/alias_identity.py",
+      "bytes": 5222,
+      "sha256": "077752bb9c962fa4ea2596b8aa0ecf67457919dae284fdba963a8ff8f491012a"
+    },
+    {
+      "path": "src/eval/analysis/internal_stop/oracle.py",
+      "bytes": 27146,
+      "sha256": "ae02567637c65ada666c8a4d133d93b278a851b388b8af5ad8bbeba1893b3c50"
+    },
+    {
+      "path": "src/eval/analysis/internal_stop/signals.py",
+      "bytes": 33989,
+      "sha256": "b9bb5152225e3e5714acee4a7359a37dc5da501d0bb88f16e829159dacc598c8"
+    },
+    {
+      "path": "src/eval/analysis/internal_stop/single_arm_probe.py",
+      "bytes": 11547,
+      "sha256": "e988a092eb35a89591bb341739e7f4567ba87453a35fd78690779867306a8620"
+    },
+    {
+      "path": "src/eval/analysis/internal_stop/weights.py",
+      "bytes": 12304,
+      "sha256": "e02255b495544d5cb001b6db0a29d0e137b8d6c998b1dcf929e72f62e02ee56c"
+    },
+    {
+      "path": "src/eval/analysis/internal_stop/weights_summary.py",
+      "bytes": 10370,
+      "sha256": "4d9140e0c8451fccc8f3b7f88f36fd6e66956bd0e913d9a483c9cb4474d25a9a"
+    },
+    {
+      "path": "tests/analysis/internal_stop/test_signals.py",
+      "bytes": 6629,
+      "sha256": "d7e836c112cc16dd7fc439a9d9695c7ad881d43d17ce4795945a64d46c19c826"
+    }
+  ],
+  "remote_code_root": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code",
+  "remote_source_sha256": {
+    "src/train/core/e_core.py": "9ee00d1970bcf9c3623e4b5dfaa3ca8b16bc44122a7bf32b4b89f88bee2e647a",
+    "src/train/core/p_core.py": "d2e2896734a11f00f47db09dc661877a171d9bd228c35056cee359e03782ee0a",
+    "src/train/core/training/p_step.py": "924bea2552e248c808e8e8951813ba21baf90cdb0356c9bb577a53a965a08808",
+    "src/train/core/optim.py": "2aa2c5ed6c44b5f3a9382835bc5897c4640e6b38d2028ac6bf53f7a9f42edc0c",
+    "src/train/core/recipes/e_core.py": "2dfa0dd922798ad75c1b47d68bdf93afd9a340ad31d5d5150ae4fe577b200965",
+    "src/train/core/recipes/p_core.py": "65fc1735fce43323f8664081b1dff163b0c72bd49699458588ffbfcf4b5e0a69",
+    "src/train/core/support/pcore_helpers.py": "e970bca5832773e92441dadaaa587922938001288e6553393928c663fabbaffa",
+    "src/train/trajectory/posthoc.py": "b0a183bdeafeee01d4341f4b2488d5c900ab0d4a2c9d0be3b262f7ee132df9bf",
+    "src/train/trajectory/storage.py": "87c12abd38fdfcf51fd28323a6cf7bb46b5f15245ef0a8719f5a7da39809bc52",
+    "train.py": "d54c579b81277221719fc96d3abeb1d647fb08f68ade8d4e0845647db2088159",
+    "paths.py": "a7ce9ffe1f5018c4b191b03fdf6d4ecb3aa980fe6fd121a37007c237880270a6"
+  },
+  "reproduction_commands": [
+    "python -m src.eval.analysis.internal_stop.oracle --csv docs/performance/all_ckpts_metrics_20261211.csv --output docs/performance/data/internal_stop_20261212 --figures docs/performance/figures/internal_stop_20261212",
+    "python -m src.eval.analysis.internal_stop.weights --runs-root <read-only-4090-mirror>/runs/tuning_24h_seed42 --arms E01_pixel8_attempt4 E06_adv075_frozen P00_b64_frozen P05_pool25_frozen --output docs/performance/data/internal_stop_20261212",
+    "python -m src.eval.analysis.internal_stop.single_arm_probe --metrics docs/performance/all_ckpts_metrics_20261211.csv --code-root <read-only-4090-mirror> --output docs/performance/data/internal_stop_20261212",
+    "python -m src.eval.analysis.internal_stop.alias_identity --runs-root <read-only-4090-mirror>/runs/tuning_24h_seed42 --output docs/performance/data/internal_stop_20261212/weights_alias_identity.json",
+    "python -m src.eval.analysis.internal_stop.signals --inputs docs/performance/data/internal_stop_20261212/log_inputs/remote_training_inputs.json --points docs/performance/data/internal_stop_20261212/oracle_points.csv --future-windows docs/performance/data/internal_stop_20261212/oracle_future_windows.csv --weights docs/performance/data/internal_stop_20261212/weights_dynamics.csv --output docs/performance/data/internal_stop_20261212 --figures docs/performance/figures/internal_stop_20261212",
+    "python -m pytest tests/analysis/internal_stop/test_signals.py -q"
+  ],
+  "outputs": [
+    {
+      "path": "docs/performance/EARLY_STOP_INTERNAL_SIGNALS_20261212.md",
+      "bytes": 23784,
+      "sha256": "fc7d3d403adbd95439437dd26de587763b07f842bf45e993c0f29b4dae386a13"
+    },
+    {
+      "path": "docs/performance/INTERNAL_FUNCTIONAL_CHECKPOINT_STUDY_20261212.md",
+      "bytes": 11250,
+      "sha256": "1cdd891bcfce0c1c4d8be1a46af26b347d1ff37b25990a9aa887b29c5560f562"
+    },
+    {
+      "path": "docs/performance/README.md",
+      "bytes": 6329,
+      "sha256": "d3fff0eb0b086984c110487773a28be8da07e03aa472b0ef9f15676f566fa3ff"
+    },
+    {
+      "path": "docs/performance/data/internal_function_20261212/candidates/candidate_manifest.json",
+      "bytes": 37083,
+      "sha256": "3854f6fc80bc037302c580b7e481b16f2a1698bd6a734f0a83a8e5326f4b409b"
+    },
+    {
+      "path": "docs/performance/data/internal_function_20261212/candidates/candidates.py",
+      "bytes": 12363,
+      "sha256": "e2b471fe1669a18fa7325a11e08c9ac7f7d76a1fedc2ae8ae7f34d168ebb3389"
+    },
+    {
+      "path": "docs/performance/data/internal_function_20261212/layers/module_dynamics.csv",
+      "bytes": 1005609,
+      "sha256": "98885c488bcd1e7d7b53555a1d38e52a32cef7574ae8259202d22827803b8692"
+    },
+    {
+      "path": "docs/performance/data/internal_function_20261212/layers/module_windows500.csv",
+      "bytes": 85323,
+      "sha256": "60b46bcd5b3bdfd411b1e4407068ff7d2432b7a5205e9a6d57f500df01ec4164"
+    },
+    {
+      "path": "docs/performance/data/internal_function_20261212/layers/summary.json",
+      "bytes": 6423,
+      "sha256": "d02dc7651aaa5e56adc36e40e5b314053ce1493c4f8cc215a50b58f4122036be"
+    },
+    {
+      "path": "docs/performance/data/internal_function_20261212/production_probe_candidates/candidate_summary.csv",
+      "bytes": 5065,
+      "sha256": "f3a5a1a9c47dede18c00e47341586363388f16aa7cdcc48093355e9f3b8b2061"
+    },
+    {
+      "path": "docs/performance/data/internal_function_20261212/production_probe_candidates/flow.csv",
+      "bytes": 15681,
+      "sha256": "f308ef8d6d986981b7de0ffaa332626bd5e683e8e2b376329a26e021aae18a4b"
+    },
+    {
+      "path": "docs/performance/data/internal_function_20261212/production_probe_candidates/panel.json",
+      "bytes": 2918,
+      "sha256": "289579011411767744578c8bdd01c1a8b59442b403e186fb6db0c4702bee7daa"
+    },
+    {
+      "path": "docs/performance/data/internal_function_20261212/production_probe_candidates/responses.csv",
+      "bytes": 69889,
+      "sha256": "152893102e8cfafc55764e89c77c090478aca0d6879af715afeb5dfcaf690f85"
+    },
+    {
+      "path": "docs/performance/data/internal_function_20261212/production_probe_candidates/source_snapshot/src/utils/structure.py.b64",
+      "bytes": 10476,
+      "sha256": "076fa587eb4d094ca514515210f5fa52167dde79b2dd3030f5ab07f3b6ec8222"
+    },
+    {
+      "path": "docs/performance/data/internal_function_20261212/production_probe_candidates/summary_verified.json",
+      "bytes": 8560,
+      "sha256": "a12b07354a93f47752ca1034697203606f8d1ed93346e22a968d6e1acb46d95c"
+    },
+    {
+      "path": "docs/performance/data/internal_function_20261212/production_probe_candidates/verification.json",
+      "bytes": 16018,
+      "sha256": "39ead97c9130f9e6119bd8c446579caae220566ff182af60c4d9d235e1f97a8d"
+    },
+    {
+      "path": "docs/performance/data/internal_function_20261212/production_probe_tau/cache_manifest.json",
+      "bytes": 533,
+      "sha256": "e3d92bc69ca1ade5d02772736791e3a376e8b9b9f7552579cecd3255bd5487b6"
+    },
+    {
+      "path": "docs/performance/data/internal_function_20261212/production_probe_tau/flow.csv",
+      "bytes": 24338,
+      "sha256": "7bc204ad99c4c91742e1f738acbf23e7db7538a2def37efd031bcf95113130e0"
+    },
+    {
+      "path": "docs/performance/data/internal_function_20261212/production_probe_tau/panel.json",
+      "bytes": 6366,
+      "sha256": "598008725bed4cb0d84c8a99221467cda68b6c49a1d390b89a358d870f9642a1"
+    },
+    {
+      "path": "docs/performance/data/internal_function_20261212/production_probe_tau/panel.pt",
+      "bytes": 6964462,
+      "sha256": "da1c1547eda611c33fb64991083f12e35ab0c07ba9831e10fb09d977870bcdb0"
+    },
+    {
+      "path": "docs/performance/data/internal_function_20261212/production_probe_tau/responses.csv",
+      "bytes": 104686,
+      "sha256": "1a083beecdf2907121997de9a4906f8ce6c24e8022f8d8f43febeda0daf85765"
+    },
+    {
+      "path": "docs/performance/data/internal_function_20261212/production_probe_tau/source_manifest.json",
+      "bytes": 3779,
+      "sha256": "b876a8d810ce38ac73a079b4a3dd92008332f3c2554e2932617dde988525710f"
+    },
+    {
+      "path": "docs/performance/data/internal_function_20261212/production_probe_tau/source_snapshot/src/utils/structure.py.b64",
+      "bytes": 10476,
+      "sha256": "076fa587eb4d094ca514515210f5fa52167dde79b2dd3030f5ab07f3b6ec8222"
+    },
+    {
+      "path": "docs/performance/data/internal_function_20261212/production_probe_tau/summary.json",
+      "bytes": 4251,
+      "sha256": "1b8e1c1c53e27d1a3199195bfe2201c4076dfc89686c8a39276e58f693575baa"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/README.md",
+      "bytes": 4563,
+      "sha256": "a412d5f24b8cf3c686bc5e133d3995641792c673110619f3ce9a0a2d57073159"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/log_inputs/remote_training_inputs.json",
+      "bytes": 239044,
+      "sha256": "0318e53d86b4a686e540aaa8d6552ebaa966c170aa12beb0a742fbffaff1a919"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/oracle_audit.json",
+      "bytes": 2932,
+      "sha256": "4b8f631ff31cfce1ab827b1d8e084addb4a8b518a2751cd56581244ef36b9806"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/oracle_coverage.csv",
+      "bytes": 2067,
+      "sha256": "e0de48c5010165935a170a3e7b381ec4f5390d1eeb0c11019a955acf6c3a2706"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/oracle_ema_gaps.csv",
+      "bytes": 10532,
+      "sha256": "25495261053bc0566269c2c6b4e720bd5e42c5165464c664a53e1e88e594181e"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/oracle_fixed_steps.csv",
+      "bytes": 6347,
+      "sha256": "8f10fb1ae5e090a935bc8eb1b0b5ff9f92ff9fa7a3ba1018b682a6eea81321c6"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/oracle_future_windows.csv",
+      "bytes": 13041,
+      "sha256": "1664ff35af71a440d25745c20b1a69a3ecbb56c551ae4fa54324e2d5a02d537a"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/oracle_points.csv",
+      "bytes": 27893,
+      "sha256": "132bde5205f61a3d8f42560ebd19441e29b382fb9aface604db612fc7d3b20af"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/oracle_repeat_scores.csv",
+      "bytes": 4048,
+      "sha256": "dab1a9988e78d710f34217747e64f562b096e1319fc7f559ecc0f4dec548e2c0"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/oracle_robust_tolerances.csv",
+      "bytes": 3536,
+      "sha256": "273e961f587451b1ddd59bcce3d883a58dd141ca31c7b290e1fe43d2db111c79"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/oracle_selections.csv",
+      "bytes": 3181,
+      "sha256": "40cedf867dd51bb818dca0c0addaba123d91de72803d28a6f8db425e4f45c7fa"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/oracle_summary.json",
+      "bytes": 26395,
+      "sha256": "24d692f38d5d6af8e641771707bc1256f728d5a327bb7d1363e81a3b5529bc1e"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/oracle_tolerances.csv",
+      "bytes": 6486,
+      "sha256": "6b797d8082596c1dcbe27ba5b399ee3123569fcf9fa689ced2b14f30adf381d2"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/signals_features.csv",
+      "bytes": 8924,
+      "sha256": "f32f0679be45688c0e685ebe8218b548e0978ba369127cefab3107533910fa36"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/signals_model_scores.csv",
+      "bytes": 1902,
+      "sha256": "720a90daceee9164d3a9b58a83aff419af9efd9b57a746d243afdfd8c2e4ed79"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/signals_model_scores_historical.csv",
+      "bytes": 24926,
+      "sha256": "59e5baf6b01a035ba08ce3c7b6ed63fc494be272d450441e5dafa6d56916c568"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/signals_predictions.csv",
+      "bytes": 11271,
+      "sha256": "67d68793d63125b1b9ed28beb4c244e51499a6f934d4220689a1afab5a3f3701"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/signals_predictions_historical.csv",
+      "bytes": 112860,
+      "sha256": "bd26e35a0ac5b71e34543b3ef14b726a836f4e50f9c9644efaafc280d9969fdb"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/signals_rules.csv",
+      "bytes": 24443,
+      "sha256": "2c5be44a884c3762dfed62e0cee3a28dfb42439fddb1d9875b090ded20c8372b"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/signals_scalars.csv",
+      "bytes": 10307,
+      "sha256": "6dd66721cb1f0f4b1feb7dff8cc24082aef07a2f88bbd535433000e9d60448e4"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/signals_summary.json",
+      "bytes": 11269,
+      "sha256": "0e1af85899df24b2e00363f1c07fac7c3b373105057a9308a553a86b56c3ba82"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/signals_summary_historical.json",
+      "bytes": 59717,
+      "sha256": "8a61296e402b36bb2959e8eb3eb5251a708fca6be429a075224cad56dcb62578"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/signals_targets.csv",
+      "bytes": 4825,
+      "sha256": "6f975fc7abb6b77af29f475ef5250d32625a1b914fa1ecd3b8ff580e99497ca6"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/single_arm_checkpoint_probe.csv",
+      "bytes": 41351,
+      "sha256": "8d52bf0b2312fc0cd689eecdea0ca0f7e792335d960b2f46cc8c59b7ebc9a3fb"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/single_arm_checkpoint_probe_audit.json",
+      "bytes": 1211,
+      "sha256": "7e36825ac013ec8dd5db27985197c7f0f72556e3e0d27cf09750dd57779ef219"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/single_arm_checkpoint_probe_command.txt",
+      "bytes": 460,
+      "sha256": "d5fd74b334dfdec841a138f954f3b847e133f707c7400ace41909e5190a719b2"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/single_arm_ema_pairs.csv",
+      "bytes": 19311,
+      "sha256": "8cb4dd670ff28f5605f90ba3ec3d5127f4eb16a63d7c17c8fd83428e577b8335"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/weights_alias_identity.json",
+      "bytes": 7757,
+      "sha256": "586852c450894ef6f8e05b6a19715f5b066bdafe106b52849f592d99274ac2e5"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/weights_audit.json",
+      "bytes": 15118,
+      "sha256": "333007adc7a167ded079bdc2191da5c08abf2cf44482636ddf6c645e16501857"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/weights_dynamics.csv",
+      "bytes": 113936,
+      "sha256": "43462bdb281bba1623ad3ce811ec85a88693019687b18c099a967823e14cb2b7"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/weights_inputs.csv",
+      "bytes": 40004,
+      "sha256": "2452003e73e731ac531e5ca0de78a262c5e92110e06f782006485d470a922365"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/weights_layers.csv",
+      "bytes": 2336590,
+      "sha256": "820f6155e74c7285f260e0bd0c631582ccac2e535c3cfbd42e43b991c9ff1c61"
+    },
+    {
+      "path": "docs/performance/data/internal_stop_20261212/weights_summary.json",
+      "bytes": 52659,
+      "sha256": "ebb8710f87e22fdbf8e1e2057840a7ed3005dfc638cd7e40fc4661f25324c168"
+    },
+    {
+      "path": "docs/performance/figures/internal_stop_20261212/oracle_E_quality.png",
+      "bytes": 351191,
+      "sha256": "a647679ffa5b47731ceb4d776eda0ac309fbdcebe2872254aaada50f4a70e0ff"
+    },
+    {
+      "path": "docs/performance/figures/internal_stop_20261212/oracle_E_quality.svg",
+      "bytes": 91047,
+      "sha256": "fe6c1c42274941e87f9b5d0d6f86647843e6c6f9000e2c6b8980972f30c17797"
+    },
+    {
+      "path": "docs/performance/figures/internal_stop_20261212/oracle_P_quality.png",
+      "bytes": 429999,
+      "sha256": "b452c081312725d2c16a937d081466a5fbe9f80223046b2d421679cfc06ee955"
+    },
+    {
+      "path": "docs/performance/figures/internal_stop_20261212/oracle_P_quality.svg",
+      "bytes": 95494,
+      "sha256": "d8e9806e635df4707f152f4e0e9bb5018822227bee984e721d2184d209334f5c"
+    },
+    {
+      "path": "docs/performance/figures/internal_stop_20261212/oracle_online_ema.png",
+      "bytes": 368711,
+      "sha256": "4b9a193692616109c8c30ccfbcea23ba8514c006f278e2e5328514cb1cd61f6d"
+    },
+    {
+      "path": "docs/performance/figures/internal_stop_20261212/oracle_online_ema.svg",
+      "bytes": 83598,
+      "sha256": "8ae6d73703b6e5dec60d91a6d5ac2017494f71716618594b986f560c96b870eb"
+    },
+    {
+      "path": "docs/performance/figures/internal_stop_20261212/oracle_quality_pareto.png",
+      "bytes": 337098,
+      "sha256": "126d7b6efc2b9d5852dd6e4b896a2d0f0bd56adae1c9d8f743f464471838a277"
+    },
+    {
+      "path": "docs/performance/figures/internal_stop_20261212/oracle_quality_pareto.svg",
+      "bytes": 126242,
+      "sha256": "b2d9c02b07b073ca5e700eba20b3e699e4fd8dcfa1572083b873d58b9b872c9c"
+    },
+    {
+      "path": "docs/performance/figures/internal_stop_20261212/oracle_savings_regret.png",
+      "bytes": 263289,
+      "sha256": "0fc4f1ded5f4dc6c67a3a047c14c81d7edf63d45de108812c5c5a9649176308c"
+    },
+    {
+      "path": "docs/performance/figures/internal_stop_20261212/oracle_savings_regret.svg",
+      "bytes": 49151,
+      "sha256": "64f35ffc57356ec0651cabcf81740e4f87a175ca0661006a7a4a79f27a4b7713"
+    },
+    {
+      "path": "docs/performance/figures/internal_stop_20261212/signals_internal_future.png",
+      "bytes": 330514,
+      "sha256": "c4ce6c6ae34dd42c440add0e80ba80e4ef42cbdd7470a805144703511aa014a8"
+    },
+    {
+      "path": "docs/performance/figures/internal_stop_20261212/signals_internal_future.svg",
+      "bytes": 142343,
+      "sha256": "54a9d695b9198900b71c4be534b75557a74e5f24f5af957e4d0bb679fbf640d3"
+    },
+    {
+      "path": "src/eval/analysis/internal_stop/alias_identity.py",
+      "bytes": 5222,
+      "sha256": "077752bb9c962fa4ea2596b8aa0ecf67457919dae284fdba963a8ff8f491012a"
+    },
+    {
+      "path": "src/eval/analysis/internal_stop/functional/production_probe.py",
+      "bytes": 15840,
+      "sha256": "f0d49b2656f0ce2a930a6a5f6e00ce7af50d71ba89599b65d3e2c01b99da4899"
+    },
+    {
+      "path": "src/eval/analysis/internal_stop/layer_dynamics.py",
+      "bytes": 16398,
+      "sha256": "cfdfe4193498d715bd335d9fe71811c235927fefffdfcea9b1d5741ed32a366b"
+    },
+    {
+      "path": "src/eval/analysis/internal_stop/oracle.py",
+      "bytes": 27146,
+      "sha256": "ae02567637c65ada666c8a4d133d93b278a851b388b8af5ad8bbeba1893b3c50"
+    },
+    {
+      "path": "src/eval/analysis/internal_stop/signals.py",
+      "bytes": 33989,
+      "sha256": "b9bb5152225e3e5714acee4a7359a37dc5da501d0bb88f16e829159dacc598c8"
+    },
+    {
+      "path": "src/eval/analysis/internal_stop/single_arm_probe.py",
+      "bytes": 11547,
+      "sha256": "e988a092eb35a89591bb341739e7f4567ba87453a35fd78690779867306a8620"
+    },
+    {
+      "path": "src/eval/analysis/internal_stop/weights.py",
+      "bytes": 12304,
+      "sha256": "e02255b495544d5cb001b6db0a29d0e137b8d6c998b1dcf929e72f62e02ee56c"
+    },
+    {
+      "path": "tests/analysis/internal_stop/test_signals.py",
+      "bytes": 6629,
+      "sha256": "d7e836c112cc16dd7fc439a9d9695c7ad881d43d17ce4795945a64d46c19c826"
+    }
+  ],
+  "followup_scope": {
+    "historical_replay": "complete-other-arm leave-whole-arm-out; alpha1; same heldout rows vs step/LR; no tuning",
+    "functional_cpu": "13 states,390 response/130 flow rows, CUDA false",
+    "tau_cpu": "6 states,540 response/180 flow rows, CUDA false",
+    "derived_candidates_quality": "UNEVALUATED"
+  }
+}

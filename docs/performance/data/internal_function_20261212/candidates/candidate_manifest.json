@@ -1,0 +1,875 @@
+{
+  "schema": "p05_same_trajectory_cpu_candidates_v1",
+  "arm": "P05_pool25_frozen",
+  "source_contract_sha256": "5329e845caca1185b04d6c5d15ddd0cd91f3d76e0d5d97772aaff56c8ed299f5",
+  "init_sha256": "76b42a0c2cb27fa53bbe018153be557c76ad2d7c9e0124c9497142504b95678c",
+  "source_manifest": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/manifest.json",
+  "source_manifest_sha256": "a4909a9a727b1183982f1ac7fbe37512bd81d1e98abf204cac8cef042509db50",
+  "source_files": [
+    {
+      "step": 2800,
+      "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_002800.pt",
+      "bytes": 178208668,
+      "sha256": "5bca559752d004682c5dee8bac07786a5798391029900539a80e373e7a612957"
+    },
+    {
+      "step": 2900,
+      "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_002900.pt",
+      "bytes": 178208668,
+      "sha256": "bcc6875b86f91c9f9f3374e675bc7a519627fdb5583533af833dc4e0f8235673"
+    },
+    {
+      "step": 3000,
+      "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003000.pt",
+      "bytes": 178208668,
+      "sha256": "95934da2a3bb34de056d135dc7c67f077fb8d04c60829e638a1b340a574dbc22"
+    },
+    {
+      "step": 3100,
+      "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003100.pt",
+      "bytes": 178208668,
+      "sha256": "0ab6dda5eec5b42e1f704f469b9b9af65603a2b4e876838efbde221f3009850e"
+    },
+    {
+      "step": 3200,
+      "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003200.pt",
+      "bytes": 178208668,
+      "sha256": "987b0ad5bb3d6fa00accae902358145b8fa927192b1ec437ee575b769bff870f"
+    },
+    {
+      "step": 3300,
+      "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003300.pt",
+      "bytes": 178208668,
+      "sha256": "a2b1a503b39eff41d8028e12e22b606a09246ea045358080e3d882e70398d5c9"
+    },
+    {
+      "step": 3400,
+      "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003400.pt",
+      "bytes": 178208668,
+      "sha256": "d2bb9a27ced5d2c95e9cb68e5a256923482fd4ebfac31bcb109d88de71f8d025"
+    },
+    {
+      "step": 3500,
+      "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003500.pt",
+      "bytes": 178208668,
+      "sha256": "40cec338d1096c785a6bbed845f9c636915d238894999427e2d376f92f140e96"
+    }
+  ],
+  "module_contract": {
+    "rollback_cond_mlp": [
+      "cond_mlp.0.weight",
+      "cond_mlp.0.bias",
+      "cond_mlp.2.weight",
+      "cond_mlp.2.bias"
+    ],
+    "rollback_dino_proj": [
+      "dino_proj.0.weight",
+      "dino_proj.0.bias",
+      "dino_proj.1.weight",
+      "dino_proj.1.bias",
+      "dino_proj.3.weight",
+      "dino_proj.3.bias"
+    ],
+    "rollback_mid_film": [
+      "mid1.film.weight",
+      "mid1.film.bias",
+      "mid2.film.weight",
+      "mid2.film.bias"
+    ],
+    "rollback_mid_spade": [
+      "mid1.spade.0.weight",
+      "mid1.spade.0.bias",
+      "mid1.spade.2.weight",
+      "mid1.spade.2.bias",
+      "mid2.spade.0.weight",
+      "mid2.spade.0.bias",
+      "mid2.spade.2.weight",
+      "mid2.spade.2.bias"
+    ]
+  },
+  "cpu_only": true,
+  "cuda_initialized": false,
+  "threads": 2,
+  "wall_seconds": 9.192102549597621,
+  "peak_rss_kib": 3139276,
+  "quality_status": "UNEVALUATED",
+  "candidate_count": 7,
+  "candidates": [
+    {
+      "candidate_id": "swa_2800_3200",
+      "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/internal_function_20261212/candidates/swa_2800_3200.pt",
+      "bytes": 178209808,
+      "sha256": "36ab5fe0600e125e7bb907337b68eaaa966c33916da91fb5ff7dfc0bdc956355",
+      "quality_status": "UNEVALUATED",
+      "method": "uniform SWA mean across same-trajectory online snapshots",
+      "steps": [
+        2800,
+        2900,
+        3000,
+        3100,
+        3200
+      ],
+      "source_inputs": [
+        {
+          "step": 2800,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_002800.pt",
+          "bytes": 178208668,
+          "sha256": "5bca559752d004682c5dee8bac07786a5798391029900539a80e373e7a612957"
+        },
+        {
+          "step": 2900,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_002900.pt",
+          "bytes": 178208668,
+          "sha256": "bcc6875b86f91c9f9f3374e675bc7a519627fdb5583533af833dc4e0f8235673"
+        },
+        {
+          "step": 3000,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003000.pt",
+          "bytes": 178208668,
+          "sha256": "95934da2a3bb34de056d135dc7c67f077fb8d04c60829e638a1b340a574dbc22"
+        },
+        {
+          "step": 3100,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003100.pt",
+          "bytes": 178208668,
+          "sha256": "0ab6dda5eec5b42e1f704f469b9b9af65603a2b4e876838efbde221f3009850e"
+        },
+        {
+          "step": 3200,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003200.pt",
+          "bytes": 178208668,
+          "sha256": "987b0ad5bb3d6fa00accae902358145b8fa927192b1ec437ee575b769bff870f"
+        },
+        {
+          "step": 3300,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003300.pt",
+          "bytes": 178208668,
+          "sha256": "a2b1a503b39eff41d8028e12e22b606a09246ea045358080e3d882e70398d5c9"
+        },
+        {
+          "step": 3400,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003400.pt",
+          "bytes": 178208668,
+          "sha256": "d2bb9a27ced5d2c95e9cb68e5a256923482fd4ebfac31bcb109d88de71f8d025"
+        },
+        {
+          "step": 3500,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003500.pt",
+          "bytes": 178208668,
+          "sha256": "40cec338d1096c785a6bbed845f9c636915d238894999427e2d376f92f140e96"
+        }
+      ],
+      "source_contract_sha256": "5329e845caca1185b04d6c5d15ddd0cd91f3d76e0d5d97772aaff56c8ed299f5",
+      "init_sha256": "76b42a0c2cb27fa53bbe018153be557c76ad2d7c9e0124c9497142504b95678c",
+      "selected_parameter_count": 44540532,
+      "parameter_count": 44540532,
+      "distance_from_step3500": {
+        "global": {
+          "tensor_count": 118,
+          "parameter_count": 44540532,
+          "relative_l2_from_3500": 0.013760384287181023
+        },
+        "cond_mlp": {
+          "tensor_count": 4,
+          "parameter_count": 341760,
+          "relative_l2_from_3500": 0.007187293429463781
+        },
+        "dino_proj": {
+          "tensor_count": 6,
+          "parameter_count": 18480,
+          "relative_l2_from_3500": 0.002534332415562811
+        },
+        "mid_film": {
+          "tensor_count": 4,
+          "parameter_count": 960960,
+          "relative_l2_from_3500": 0.008011700342345959
+        },
+        "mid_spade": {
+          "tensor_count": 8,
+          "parameter_count": 1533632,
+          "relative_l2_from_3500": 0.007822379962555524
+        },
+        "mid_core": {
+          "tensor_count": 14,
+          "parameter_count": 15581280,
+          "relative_l2_from_3500": 0.017692223310722625
+        },
+        "encoder_decoder": {
+          "tensor_count": 78,
+          "parameter_count": 26096512,
+          "relative_l2_from_3500": 0.01378976892756861
+        },
+        "output": {
+          "tensor_count": 4,
+          "parameter_count": 7908,
+          "relative_l2_from_3500": 0.0006001454015523631
+        }
+      },
+      "notes": "No model forward, image generation, All750 scoring, or quality inference was run."
+    },
+    {
+      "candidate_id": "swa_3000_3500",
+      "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/internal_function_20261212/candidates/swa_3000_3500.pt",
+      "bytes": 178209808,
+      "sha256": "03a0ae94848ca82efcc50a0262592ac359fd839f2fb21de29cbf7466701a2ba6",
+      "quality_status": "UNEVALUATED",
+      "method": "uniform SWA mean across same-trajectory online snapshots",
+      "steps": [
+        3000,
+        3100,
+        3200,
+        3300,
+        3400,
+        3500
+      ],
+      "source_inputs": [
+        {
+          "step": 2800,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_002800.pt",
+          "bytes": 178208668,
+          "sha256": "5bca559752d004682c5dee8bac07786a5798391029900539a80e373e7a612957"
+        },
+        {
+          "step": 2900,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_002900.pt",
+          "bytes": 178208668,
+          "sha256": "bcc6875b86f91c9f9f3374e675bc7a519627fdb5583533af833dc4e0f8235673"
+        },
+        {
+          "step": 3000,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003000.pt",
+          "bytes": 178208668,
+          "sha256": "95934da2a3bb34de056d135dc7c67f077fb8d04c60829e638a1b340a574dbc22"
+        },
+        {
+          "step": 3100,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003100.pt",
+          "bytes": 178208668,
+          "sha256": "0ab6dda5eec5b42e1f704f469b9b9af65603a2b4e876838efbde221f3009850e"
+        },
+        {
+          "step": 3200,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003200.pt",
+          "bytes": 178208668,
+          "sha256": "987b0ad5bb3d6fa00accae902358145b8fa927192b1ec437ee575b769bff870f"
+        },
+        {
+          "step": 3300,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003300.pt",
+          "bytes": 178208668,
+          "sha256": "a2b1a503b39eff41d8028e12e22b606a09246ea045358080e3d882e70398d5c9"
+        },
+        {
+          "step": 3400,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003400.pt",
+          "bytes": 178208668,
+          "sha256": "d2bb9a27ced5d2c95e9cb68e5a256923482fd4ebfac31bcb109d88de71f8d025"
+        },
+        {
+          "step": 3500,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003500.pt",
+          "bytes": 178208668,
+          "sha256": "40cec338d1096c785a6bbed845f9c636915d238894999427e2d376f92f140e96"
+        }
+      ],
+      "source_contract_sha256": "5329e845caca1185b04d6c5d15ddd0cd91f3d76e0d5d97772aaff56c8ed299f5",
+      "init_sha256": "76b42a0c2cb27fa53bbe018153be557c76ad2d7c9e0124c9497142504b95678c",
+      "selected_parameter_count": 44540532,
+      "parameter_count": 44540532,
+      "distance_from_step3500": {
+        "global": {
+          "tensor_count": 118,
+          "parameter_count": 44540532,
+          "relative_l2_from_3500": 0.011581847741800703
+        },
+        "cond_mlp": {
+          "tensor_count": 4,
+          "parameter_count": 341760,
+          "relative_l2_from_3500": 0.005943384234204981
+        },
+        "dino_proj": {
+          "tensor_count": 6,
+          "parameter_count": 18480,
+          "relative_l2_from_3500": 0.0021894142154318974
+        },
+        "mid_film": {
+          "tensor_count": 4,
+          "parameter_count": 960960,
+          "relative_l2_from_3500": 0.006895581294220298
+        },
+        "mid_spade": {
+          "tensor_count": 8,
+          "parameter_count": 1533632,
+          "relative_l2_from_3500": 0.006486585827695086
+        },
+        "mid_core": {
+          "tensor_count": 14,
+          "parameter_count": 15581280,
+          "relative_l2_from_3500": 0.014756249509853589
+        },
+        "encoder_decoder": {
+          "tensor_count": 78,
+          "parameter_count": 26096512,
+          "relative_l2_from_3500": 0.011694529128509707
+        },
+        "output": {
+          "tensor_count": 4,
+          "parameter_count": 7908,
+          "relative_l2_from_3500": 0.0005785363545177357
+        }
+      },
+      "notes": "No model forward, image generation, All750 scoring, or quality inference was run."
+    },
+    {
+      "candidate_id": "rollback_cond_mlp",
+      "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/internal_function_20261212/candidates/rollback_cond_mlp.pt",
+      "bytes": 178209784,
+      "sha256": "daeacbd711d9df5366f0f3a924668776889ed95cdc5e4bb383e178fcb8136d71",
+      "quality_status": "UNEVALUATED",
+      "method": "step3500 base with selected named module restored from step3000",
+      "steps": [
+        3000,
+        3500
+      ],
+      "source_inputs": [
+        {
+          "step": 2800,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_002800.pt",
+          "bytes": 178208668,
+          "sha256": "5bca559752d004682c5dee8bac07786a5798391029900539a80e373e7a612957"
+        },
+        {
+          "step": 2900,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_002900.pt",
+          "bytes": 178208668,
+          "sha256": "bcc6875b86f91c9f9f3374e675bc7a519627fdb5583533af833dc4e0f8235673"
+        },
+        {
+          "step": 3000,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003000.pt",
+          "bytes": 178208668,
+          "sha256": "95934da2a3bb34de056d135dc7c67f077fb8d04c60829e638a1b340a574dbc22"
+        },
+        {
+          "step": 3100,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003100.pt",
+          "bytes": 178208668,
+          "sha256": "0ab6dda5eec5b42e1f704f469b9b9af65603a2b4e876838efbde221f3009850e"
+        },
+        {
+          "step": 3200,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003200.pt",
+          "bytes": 178208668,
+          "sha256": "987b0ad5bb3d6fa00accae902358145b8fa927192b1ec437ee575b769bff870f"
+        },
+        {
+          "step": 3300,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003300.pt",
+          "bytes": 178208668,
+          "sha256": "a2b1a503b39eff41d8028e12e22b606a09246ea045358080e3d882e70398d5c9"
+        },
+        {
+          "step": 3400,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003400.pt",
+          "bytes": 178208668,
+          "sha256": "d2bb9a27ced5d2c95e9cb68e5a256923482fd4ebfac31bcb109d88de71f8d025"
+        },
+        {
+          "step": 3500,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003500.pt",
+          "bytes": 178208668,
+          "sha256": "40cec338d1096c785a6bbed845f9c636915d238894999427e2d376f92f140e96"
+        }
+      ],
+      "source_contract_sha256": "5329e845caca1185b04d6c5d15ddd0cd91f3d76e0d5d97772aaff56c8ed299f5",
+      "init_sha256": "76b42a0c2cb27fa53bbe018153be557c76ad2d7c9e0124c9497142504b95678c",
+      "selected_parameter_count": 341760,
+      "parameter_count": 44540532,
+      "distance_from_step3500": {
+        "global": {
+          "tensor_count": 118,
+          "parameter_count": 44540532,
+          "relative_l2_from_3500": 0.001873115736112921
+        },
+        "cond_mlp": {
+          "tensor_count": 4,
+          "parameter_count": 341760,
+          "relative_l2_from_3500": 0.012362221028153096
+        },
+        "dino_proj": {
+          "tensor_count": 6,
+          "parameter_count": 18480,
+          "relative_l2_from_3500": 0.0
+        },
+        "mid_film": {
+          "tensor_count": 4,
+          "parameter_count": 960960,
+          "relative_l2_from_3500": 0.0
+        },
+        "mid_spade": {
+          "tensor_count": 8,
+          "parameter_count": 1533632,
+          "relative_l2_from_3500": 0.0
+        },
+        "mid_core": {
+          "tensor_count": 14,
+          "parameter_count": 15581280,
+          "relative_l2_from_3500": 0.0
+        },
+        "encoder_decoder": {
+          "tensor_count": 78,
+          "parameter_count": 26096512,
+          "relative_l2_from_3500": 0.0
+        },
+        "output": {
+          "tensor_count": 4,
+          "parameter_count": 7908,
+          "relative_l2_from_3500": 0.0
+        }
+      },
+      "notes": "No model forward, image generation, All750 scoring, or quality inference was run."
+    },
+    {
+      "candidate_id": "rollback_dino_proj",
+      "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/internal_function_20261212/candidates/rollback_dino_proj.pt",
+      "bytes": 178209906,
+      "sha256": "d125405c42f98d13c25e09e9145e0d9111c1494e4bd595369928c88eee06261d",
+      "quality_status": "UNEVALUATED",
+      "method": "step3500 base with selected named module restored from step3000",
+      "steps": [
+        3000,
+        3500
+      ],
+      "source_inputs": [
+        {
+          "step": 2800,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_002800.pt",
+          "bytes": 178208668,
+          "sha256": "5bca559752d004682c5dee8bac07786a5798391029900539a80e373e7a612957"
+        },
+        {
+          "step": 2900,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_002900.pt",
+          "bytes": 178208668,
+          "sha256": "bcc6875b86f91c9f9f3374e675bc7a519627fdb5583533af833dc4e0f8235673"
+        },
+        {
+          "step": 3000,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003000.pt",
+          "bytes": 178208668,
+          "sha256": "95934da2a3bb34de056d135dc7c67f077fb8d04c60829e638a1b340a574dbc22"
+        },
+        {
+          "step": 3100,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003100.pt",
+          "bytes": 178208668,
+          "sha256": "0ab6dda5eec5b42e1f704f469b9b9af65603a2b4e876838efbde221f3009850e"
+        },
+        {
+          "step": 3200,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003200.pt",
+          "bytes": 178208668,
+          "sha256": "987b0ad5bb3d6fa00accae902358145b8fa927192b1ec437ee575b769bff870f"
+        },
+        {
+          "step": 3300,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003300.pt",
+          "bytes": 178208668,
+          "sha256": "a2b1a503b39eff41d8028e12e22b606a09246ea045358080e3d882e70398d5c9"
+        },
+        {
+          "step": 3400,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003400.pt",
+          "bytes": 178208668,
+          "sha256": "d2bb9a27ced5d2c95e9cb68e5a256923482fd4ebfac31bcb109d88de71f8d025"
+        },
+        {
+          "step": 3500,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003500.pt",
+          "bytes": 178208668,
+          "sha256": "40cec338d1096c785a6bbed845f9c636915d238894999427e2d376f92f140e96"
+        }
+      ],
+      "source_contract_sha256": "5329e845caca1185b04d6c5d15ddd0cd91f3d76e0d5d97772aaff56c8ed299f5",
+      "init_sha256": "76b42a0c2cb27fa53bbe018153be557c76ad2d7c9e0124c9497142504b95678c",
+      "selected_parameter_count": 18480,
+      "parameter_count": 44540532,
+      "distance_from_step3500": {
+        "global": {
+          "tensor_count": 118,
+          "parameter_count": 44540532,
+          "relative_l2_from_3500": 0.000612930700695469
+        },
+        "cond_mlp": {
+          "tensor_count": 4,
+          "parameter_count": 341760,
+          "relative_l2_from_3500": 0.0
+        },
+        "dino_proj": {
+          "tensor_count": 6,
+          "parameter_count": 18480,
+          "relative_l2_from_3500": 0.004630882692547464
+        },
+        "mid_film": {
+          "tensor_count": 4,
+          "parameter_count": 960960,
+          "relative_l2_from_3500": 0.0
+        },
+        "mid_spade": {
+          "tensor_count": 8,
+          "parameter_count": 1533632,
+          "relative_l2_from_3500": 0.0
+        },
+        "mid_core": {
+          "tensor_count": 14,
+          "parameter_count": 15581280,
+          "relative_l2_from_3500": 0.0
+        },
+        "encoder_decoder": {
+          "tensor_count": 78,
+          "parameter_count": 26096512,
+          "relative_l2_from_3500": 0.0
+        },
+        "output": {
+          "tensor_count": 4,
+          "parameter_count": 7908,
+          "relative_l2_from_3500": 0.0
+        }
+      },
+      "notes": "No model forward, image generation, All750 scoring, or quality inference was run."
+    },
+    {
+      "candidate_id": "rollback_mid_film",
+      "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/internal_function_20261212/candidates/rollback_mid_film.pt",
+      "bytes": 178209784,
+      "sha256": "3565f6d18e7e279db20e1c0b99328e8f5152d6c6fd99f8dd51024e80eea7d716",
+      "quality_status": "UNEVALUATED",
+      "method": "step3500 base with selected named module restored from step3000",
+      "steps": [
+        3000,
+        3500
+      ],
+      "source_inputs": [
+        {
+          "step": 2800,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_002800.pt",
+          "bytes": 178208668,
+          "sha256": "5bca559752d004682c5dee8bac07786a5798391029900539a80e373e7a612957"
+        },
+        {
+          "step": 2900,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_002900.pt",
+          "bytes": 178208668,
+          "sha256": "bcc6875b86f91c9f9f3374e675bc7a519627fdb5583533af833dc4e0f8235673"
+        },
+        {
+          "step": 3000,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003000.pt",
+          "bytes": 178208668,
+          "sha256": "95934da2a3bb34de056d135dc7c67f077fb8d04c60829e638a1b340a574dbc22"
+        },
+        {
+          "step": 3100,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003100.pt",
+          "bytes": 178208668,
+          "sha256": "0ab6dda5eec5b42e1f704f469b9b9af65603a2b4e876838efbde221f3009850e"
+        },
+        {
+          "step": 3200,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003200.pt",
+          "bytes": 178208668,
+          "sha256": "987b0ad5bb3d6fa00accae902358145b8fa927192b1ec437ee575b769bff870f"
+        },
+        {
+          "step": 3300,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003300.pt",
+          "bytes": 178208668,
+          "sha256": "a2b1a503b39eff41d8028e12e22b606a09246ea045358080e3d882e70398d5c9"
+        },
+        {
+          "step": 3400,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003400.pt",
+          "bytes": 178208668,
+          "sha256": "d2bb9a27ced5d2c95e9cb68e5a256923482fd4ebfac31bcb109d88de71f8d025"
+        },
+        {
+          "step": 3500,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003500.pt",
+          "bytes": 178208668,
+          "sha256": "40cec338d1096c785a6bbed845f9c636915d238894999427e2d376f92f140e96"
+        }
+      ],
+      "source_contract_sha256": "5329e845caca1185b04d6c5d15ddd0cd91f3d76e0d5d97772aaff56c8ed299f5",
+      "init_sha256": "76b42a0c2cb27fa53bbe018153be557c76ad2d7c9e0124c9497142504b95678c",
+      "selected_parameter_count": 960960,
+      "parameter_count": 44540532,
+      "distance_from_step3500": {
+        "global": {
+          "tensor_count": 118,
+          "parameter_count": 44540532,
+          "relative_l2_from_3500": 0.0039043448102280866
+        },
+        "cond_mlp": {
+          "tensor_count": 4,
+          "parameter_count": 341760,
+          "relative_l2_from_3500": 0.0
+        },
+        "dino_proj": {
+          "tensor_count": 6,
+          "parameter_count": 18480,
+          "relative_l2_from_3500": 0.0
+        },
+        "mid_film": {
+          "tensor_count": 4,
+          "parameter_count": 960960,
+          "relative_l2_from_3500": 0.014599547185460882
+        },
+        "mid_spade": {
+          "tensor_count": 8,
+          "parameter_count": 1533632,
+          "relative_l2_from_3500": 0.0
+        },
+        "mid_core": {
+          "tensor_count": 14,
+          "parameter_count": 15581280,
+          "relative_l2_from_3500": 0.0
+        },
+        "encoder_decoder": {
+          "tensor_count": 78,
+          "parameter_count": 26096512,
+          "relative_l2_from_3500": 0.0
+        },
+        "output": {
+          "tensor_count": 4,
+          "parameter_count": 7908,
+          "relative_l2_from_3500": 0.0
+        }
+      },
+      "notes": "No model forward, image generation, All750 scoring, or quality inference was run."
+    },
+    {
+      "candidate_id": "rollback_mid_spade",
+      "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/internal_function_20261212/candidates/rollback_mid_spade.pt",
+      "bytes": 178209970,
+      "sha256": "cbfcd5d1b5e0a751c8c517c32ffb9d88fd8e16b48cd15ba039815d8fe957fb94",
+      "quality_status": "UNEVALUATED",
+      "method": "step3500 base with selected named module restored from step3000",
+      "steps": [
+        3000,
+        3500
+      ],
+      "source_inputs": [
+        {
+          "step": 2800,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_002800.pt",
+          "bytes": 178208668,
+          "sha256": "5bca559752d004682c5dee8bac07786a5798391029900539a80e373e7a612957"
+        },
+        {
+          "step": 2900,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_002900.pt",
+          "bytes": 178208668,
+          "sha256": "bcc6875b86f91c9f9f3374e675bc7a519627fdb5583533af833dc4e0f8235673"
+        },
+        {
+          "step": 3000,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003000.pt",
+          "bytes": 178208668,
+          "sha256": "95934da2a3bb34de056d135dc7c67f077fb8d04c60829e638a1b340a574dbc22"
+        },
+        {
+          "step": 3100,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003100.pt",
+          "bytes": 178208668,
+          "sha256": "0ab6dda5eec5b42e1f704f469b9b9af65603a2b4e876838efbde221f3009850e"
+        },
+        {
+          "step": 3200,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003200.pt",
+          "bytes": 178208668,
+          "sha256": "987b0ad5bb3d6fa00accae902358145b8fa927192b1ec437ee575b769bff870f"
+        },
+        {
+          "step": 3300,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003300.pt",
+          "bytes": 178208668,
+          "sha256": "a2b1a503b39eff41d8028e12e22b606a09246ea045358080e3d882e70398d5c9"
+        },
+        {
+          "step": 3400,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003400.pt",
+          "bytes": 178208668,
+          "sha256": "d2bb9a27ced5d2c95e9cb68e5a256923482fd4ebfac31bcb109d88de71f8d025"
+        },
+        {
+          "step": 3500,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003500.pt",
+          "bytes": 178208668,
+          "sha256": "40cec338d1096c785a6bbed845f9c636915d238894999427e2d376f92f140e96"
+        }
+      ],
+      "source_contract_sha256": "5329e845caca1185b04d6c5d15ddd0cd91f3d76e0d5d97772aaff56c8ed299f5",
+      "init_sha256": "76b42a0c2cb27fa53bbe018153be557c76ad2d7c9e0124c9497142504b95678c",
+      "selected_parameter_count": 1533632,
+      "parameter_count": 44540532,
+      "distance_from_step3500": {
+        "global": {
+          "tensor_count": 118,
+          "parameter_count": 44540532,
+          "relative_l2_from_3500": 0.004507832672971079
+        },
+        "cond_mlp": {
+          "tensor_count": 4,
+          "parameter_count": 341760,
+          "relative_l2_from_3500": 0.0
+        },
+        "dino_proj": {
+          "tensor_count": 6,
+          "parameter_count": 18480,
+          "relative_l2_from_3500": 0.0
+        },
+        "mid_film": {
+          "tensor_count": 4,
+          "parameter_count": 960960,
+          "relative_l2_from_3500": 0.0
+        },
+        "mid_spade": {
+          "tensor_count": 8,
+          "parameter_count": 1533632,
+          "relative_l2_from_3500": 0.01368109863888331
+        },
+        "mid_core": {
+          "tensor_count": 14,
+          "parameter_count": 15581280,
+          "relative_l2_from_3500": 0.0
+        },
+        "encoder_decoder": {
+          "tensor_count": 78,
+          "parameter_count": 26096512,
+          "relative_l2_from_3500": 0.0
+        },
+        "output": {
+          "tensor_count": 4,
+          "parameter_count": 7908,
+          "relative_l2_from_3500": 0.0
+        }
+      },
+      "notes": "No model forward, image generation, All750 scoring, or quality inference was run."
+    },
+    {
+      "candidate_id": "interp_3000_3500_alpha050",
+      "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/internal_function_20261212/candidates/interp_3000_3500_alpha050.pt",
+      "bytes": 178211336,
+      "sha256": "821dcd0e421988d2bd432c82a622add6d01469e1f3b6b4c536146c03409f5e1c",
+      "quality_status": "UNEVALUATED",
+      "method": "0.5 linear interpolation of same-trajectory online states",
+      "steps": [
+        3000,
+        3500
+      ],
+      "source_inputs": [
+        {
+          "step": 2800,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_002800.pt",
+          "bytes": 178208668,
+          "sha256": "5bca559752d004682c5dee8bac07786a5798391029900539a80e373e7a612957"
+        },
+        {
+          "step": 2900,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_002900.pt",
+          "bytes": 178208668,
+          "sha256": "bcc6875b86f91c9f9f3374e675bc7a519627fdb5583533af833dc4e0f8235673"
+        },
+        {
+          "step": 3000,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003000.pt",
+          "bytes": 178208668,
+          "sha256": "95934da2a3bb34de056d135dc7c67f077fb8d04c60829e638a1b340a574dbc22"
+        },
+        {
+          "step": 3100,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003100.pt",
+          "bytes": 178208668,
+          "sha256": "0ab6dda5eec5b42e1f704f469b9b9af65603a2b4e876838efbde221f3009850e"
+        },
+        {
+          "step": 3200,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003200.pt",
+          "bytes": 178208668,
+          "sha256": "987b0ad5bb3d6fa00accae902358145b8fa927192b1ec437ee575b769bff870f"
+        },
+        {
+          "step": 3300,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003300.pt",
+          "bytes": 178208668,
+          "sha256": "a2b1a503b39eff41d8028e12e22b606a09246ea045358080e3d882e70398d5c9"
+        },
+        {
+          "step": 3400,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003400.pt",
+          "bytes": 178208668,
+          "sha256": "d2bb9a27ced5d2c95e9cb68e5a256923482fd4ebfac31bcb109d88de71f8d025"
+        },
+        {
+          "step": 3500,
+          "path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/step_003500.pt",
+          "bytes": 178208668,
+          "sha256": "40cec338d1096c785a6bbed845f9c636915d238894999427e2d376f92f140e96"
+        }
+      ],
+      "source_contract_sha256": "5329e845caca1185b04d6c5d15ddd0cd91f3d76e0d5d97772aaff56c8ed299f5",
+      "init_sha256": "76b42a0c2cb27fa53bbe018153be557c76ad2d7c9e0124c9497142504b95678c",
+      "selected_parameter_count": 44540532,
+      "parameter_count": 44540532,
+      "distance_from_step3500": {
+        "global": {
+          "tensor_count": 118,
+          "parameter_count": 44540532,
+          "relative_l2_from_3500": 0.012083881549368987
+        },
+        "cond_mlp": {
+          "tensor_count": 4,
+          "parameter_count": 341760,
+          "relative_l2_from_3500": 0.006181110418720026
+        },
+        "dino_proj": {
+          "tensor_count": 6,
+          "parameter_count": 18480,
+          "relative_l2_from_3500": 0.0023154413012667317
+        },
+        "mid_film": {
+          "tensor_count": 4,
+          "parameter_count": 960960,
+          "relative_l2_from_3500": 0.00729977365527683
+        },
+        "mid_spade": {
+          "tensor_count": 8,
+          "parameter_count": 1533632,
+          "relative_l2_from_3500": 0.00684054924497984
+        },
+        "mid_core": {
+          "tensor_count": 14,
+          "parameter_count": 15581280,
+          "relative_l2_from_3500": 0.015457000490515798
+        },
+        "encoder_decoder": {
+          "tensor_count": 78,
+          "parameter_count": 26096512,
+          "relative_l2_from_3500": 0.012145023956969458
+        },
+        "output": {
+          "tensor_count": 4,
+          "parameter_count": 7908,
+          "relative_l2_from_3500": 0.0006166724413292973
+        }
+      },
+      "notes": "No model forward, image generation, All750 scoring, or quality inference was run."
+    }
+  ],
+  "limitations": [
+    "Same P05 trajectory only; no cross-arm averaging.",
+    "Candidate construction is parameter-space interpolation, not evidence of functional improvement.",
+    "Optimizer and RNG state are not preserved for resumed training.",
+    "No model forward, training, image generation, GPU kernel, or All750 evaluation was run."
+  ]
+}

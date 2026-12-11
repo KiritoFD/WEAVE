@@ -1,0 +1,1415 @@
+{
+  "status": "COMPLETE",
+  "inputs": {
+    "dynamics": "docs\\performance\\data\\internal_stop_20261212\\weights_dynamics.csv",
+    "dynamics_sha256": "43462bdb281bba1623ad3ce811ec85a88693019687b18c099a967823e14cb2b7",
+    "quality": "docs\\performance\\data\\internal_stop_20261212\\oracle_points.csv",
+    "quality_sha256": "132bde5205f61a3d8f42560ebd19441e29b382fb9aface604db612fc7d3b20af",
+    "audit": "docs\\performance\\data\\internal_stop_20261212\\weights_audit.json",
+    "audit_sha256": "333007adc7a167ded079bdc2191da5c08abf2cf44482636ddf6c645e16501857"
+  },
+  "lr_schedules": {
+    "E": {
+      "peak_lr": 0.00045,
+      "warmup_steps": 150,
+      "total_steps": 2800,
+      "min_ratio": 0.08
+    },
+    "P": {
+      "peak_lr": 0.0003,
+      "warmup_steps": 200,
+      "total_steps": 3500,
+      "min_lr": 2e-05
+    }
+  },
+  "formula": {
+    "relative_drift_per_100": "||theta_t-theta_(t-100)|| / ||theta_(t-100)||",
+    "lr_normalized_drift": "relative_drift_per_100 / sum_{k=t-99..t} lr_k",
+    "last1000_path_length": "sum of ten adjacent 100-step relative drift norms; path length, not net endpoint displacement",
+    "quality_association": "next observed mean BSS minus current mean BSS, after averaging weight types and knob values per arm/step"
+  },
+  "unique_decision_states": 10,
+  "association_rows": [
+    {
+      "arm": "E01_pixel8_attempt4",
+      "core": "E",
+      "seed": 42,
+      "step": 2000,
+      "observed_weight_states_in_mean_bss": 4,
+      "mean_bss_current": 0.5045875,
+      "next_observed_step": 2500,
+      "next_observed_gap": 500,
+      "mean_bss_next": 0.529543,
+      "next_observed_delta_bss": 0.02495550000000002,
+      "n_weight_knob_bss_states_next": 4,
+      "global_relative_drift_last100": 0.04475307263789242,
+      "lr_sum_last100": 0.013245957749773976,
+      "drift_per_lr_sum_last100": 3.3786211222556606,
+      "global_relative_path_length_last1000": 0.7567595597566228,
+      "lr_sum_last1000": 0.2371032639936502,
+      "path_length_per_lr_sum_last1000": 3.1916876512374346,
+      "beyond_final_unknown": false,
+      "association_scope": "one row per arm x decision step; BSS averaged jointly over knob and weight type"
+    },
+    {
+      "arm": "E01_pixel8_attempt4",
+      "core": "E",
+      "seed": 42,
+      "step": 2500,
+      "observed_weight_states_in_mean_bss": 4,
+      "mean_bss_current": 0.529543,
+      "next_observed_step": 2800,
+      "next_observed_gap": 300,
+      "mean_bss_next": 0.53561775,
+      "next_observed_delta_bss": 0.006074750000000018,
+      "n_weight_knob_bss_states_next": 4,
+      "global_relative_drift_last100": 0.019372733086364533,
+      "lr_sum_last100": 0.00536263577754245,
+      "drift_per_lr_sum_last100": 3.6125394097233525,
+      "global_relative_path_length_last1000": 0.43566724143225444,
+      "lr_sum_last1000": 0.12917295160355624,
+      "path_length_per_lr_sum_last1000": 3.372743566078428,
+      "beyond_final_unknown": false,
+      "association_scope": "one row per arm x decision step; BSS averaged jointly over knob and weight type"
+    },
+    {
+      "arm": "E06_adv075_frozen",
+      "core": "E",
+      "seed": 42,
+      "step": 2000,
+      "observed_weight_states_in_mean_bss": 4,
+      "mean_bss_current": 0.52602675,
+      "next_observed_step": 2500,
+      "next_observed_gap": 500,
+      "mean_bss_next": 0.533139,
+      "next_observed_delta_bss": 0.007112250000000042,
+      "n_weight_knob_bss_states_next": 4,
+      "global_relative_drift_last100": 0.04625266295352881,
+      "lr_sum_last100": 0.013245957749773976,
+      "drift_per_lr_sum_last100": 3.491832287802522,
+      "global_relative_path_length_last1000": 0.8092054845459755,
+      "lr_sum_last1000": 0.2371032639936502,
+      "path_length_per_lr_sum_last1000": 3.4128820958265957,
+      "beyond_final_unknown": false,
+      "association_scope": "one row per arm x decision step; BSS averaged jointly over knob and weight type"
+    },
+    {
+      "arm": "E06_adv075_frozen",
+      "core": "E",
+      "seed": 42,
+      "step": 2500,
+      "observed_weight_states_in_mean_bss": 4,
+      "mean_bss_current": 0.533139,
+      "next_observed_step": 2800,
+      "next_observed_gap": 300,
+      "mean_bss_next": 0.545324,
+      "next_observed_delta_bss": 0.012185000000000001,
+      "n_weight_knob_bss_states_next": 4,
+      "global_relative_drift_last100": 0.02045049057014824,
+      "lr_sum_last100": 0.00536263577754245,
+      "drift_per_lr_sum_last100": 3.813514737620339,
+      "global_relative_path_length_last1000": 0.4554453325652529,
+      "lr_sum_last1000": 0.12917295160355624,
+      "path_length_per_lr_sum_last1000": 3.525856821504372,
+      "beyond_final_unknown": false,
+      "association_scope": "one row per arm x decision step; BSS averaged jointly over knob and weight type"
+    },
+    {
+      "arm": "P00_b64_frozen",
+      "core": "P",
+      "seed": 42,
+      "step": 2000,
+      "observed_weight_states_in_mean_bss": 4,
+      "mean_bss_current": 0.5874857499999999,
+      "next_observed_step": 2500,
+      "next_observed_gap": 500,
+      "mean_bss_next": 0.62214725,
+      "next_observed_delta_bss": 0.03466150000000012,
+      "n_weight_knob_bss_states_next": 4,
+      "global_relative_drift_last100": 0.04662266131925975,
+      "lr_sum_last100": 0.014663086670115994,
+      "drift_per_lr_sum_last100": 3.1795939264465205,
+      "global_relative_path_length_last1000": 0.6161360002838826,
+      "lr_sum_last1000": 0.20401924550349404,
+      "path_length_per_lr_sum_last1000": 3.019989603252065,
+      "beyond_final_unknown": false,
+      "association_scope": "one row per arm x decision step; BSS averaged jointly over knob and weight type"
+    },
+    {
+      "arm": "P00_b64_frozen",
+      "core": "P",
+      "seed": 42,
+      "step": 2500,
+      "observed_weight_states_in_mean_bss": 4,
+      "mean_bss_current": 0.62214725,
+      "next_observed_step": 3000,
+      "next_observed_gap": 500,
+      "mean_bss_next": 0.63147325,
+      "next_observed_delta_bss": 0.009325999999999945,
+      "n_weight_knob_bss_states_next": 4,
+      "global_relative_drift_last100": 0.02978966013395266,
+      "lr_sum_last100": 0.008428283051686858,
+      "drift_per_lr_sum_last100": 3.5344873862524686,
+      "global_relative_path_length_last1000": 0.45336238972140785,
+      "lr_sum_last1000": 0.1407563304053615,
+      "path_length_per_lr_sum_last1000": 3.2209023097986287,
+      "beyond_final_unknown": false,
+      "association_scope": "one row per arm x decision step; BSS averaged jointly over knob and weight type"
+    },
+    {
+      "arm": "P00_b64_frozen",
+      "core": "P",
+      "seed": 42,
+      "step": 3000,
+      "observed_weight_states_in_mean_bss": 4,
+      "mean_bss_current": 0.63147325,
+      "next_observed_step": 3500,
+      "next_observed_gap": 500,
+      "mean_bss_next": 0.6344730000000001,
+      "next_observed_delta_bss": 0.0029997500000000787,
+      "n_weight_knob_bss_states_next": 4,
+      "global_relative_drift_last100": 0.014594590566980165,
+      "lr_sum_last100": 0.003876892468200007,
+      "drift_per_lr_sum_last100": 3.7645074467995894,
+      "global_relative_path_length_last1000": 0.28287070164449585,
+      "lr_sum_last1000": 0.08177184310067072,
+      "path_length_per_lr_sum_last1000": 3.459267773825874,
+      "beyond_final_unknown": false,
+      "association_scope": "one row per arm x decision step; BSS averaged jointly over knob and weight type"
+    },
+    {
+      "arm": "P05_pool25_frozen",
+      "core": "P",
+      "seed": 42,
+      "step": 2000,
+      "observed_weight_states_in_mean_bss": 4,
+      "mean_bss_current": 0.6134805,
+      "next_observed_step": 2500,
+      "next_observed_gap": 500,
+      "mean_bss_next": 0.628531,
+      "next_observed_delta_bss": 0.015050499999999967,
+      "n_weight_knob_bss_states_next": 4,
+      "global_relative_drift_last100": 0.04500162571827951,
+      "lr_sum_last100": 0.014663086670115994,
+      "drift_per_lr_sum_last100": 3.0690417870880333,
+      "global_relative_path_length_last1000": 0.5814070751903866,
+      "lr_sum_last1000": 0.20401924550349404,
+      "path_length_per_lr_sum_last1000": 2.849765833392563,
+      "beyond_final_unknown": false,
+      "association_scope": "one row per arm x decision step; BSS averaged jointly over knob and weight type"
+    },
+    {
+      "arm": "P05_pool25_frozen",
+      "core": "P",
+      "seed": 42,
+      "step": 2500,
+      "observed_weight_states_in_mean_bss": 4,
+      "mean_bss_current": 0.628531,
+      "next_observed_step": 3000,
+      "next_observed_gap": 500,
+      "mean_bss_next": 0.63801775,
+      "next_observed_delta_bss": 0.0094867500000001,
+      "n_weight_knob_bss_states_next": 4,
+      "global_relative_drift_last100": 0.02886363850729674,
+      "lr_sum_last100": 0.008428283051686858,
+      "drift_per_lr_sum_last100": 3.4246166544584544,
+      "global_relative_path_length_last1000": 0.4343955975777399,
+      "lr_sum_last1000": 0.1407563304053615,
+      "path_length_per_lr_sum_last1000": 3.086153186337923,
+      "beyond_final_unknown": false,
+      "association_scope": "one row per arm x decision step; BSS averaged jointly over knob and weight type"
+    },
+    {
+      "arm": "P05_pool25_frozen",
+      "core": "P",
+      "seed": 42,
+      "step": 3000,
+      "observed_weight_states_in_mean_bss": 4,
+      "mean_bss_current": 0.63801775,
+      "next_observed_step": 3500,
+      "next_observed_gap": 500,
+      "mean_bss_next": 0.63238975,
+      "next_observed_delta_bss": -0.005628000000000077,
+      "n_weight_knob_bss_states_next": 4,
+      "global_relative_drift_last100": 0.014481438658060756,
+      "lr_sum_last100": 0.003876892468200007,
+      "drift_per_lr_sum_last100": 3.7353212081180858,
+      "global_relative_path_length_last1000": 0.2736038504653558,
+      "lr_sum_last1000": 0.08177184310067072,
+      "path_length_per_lr_sum_last1000": 3.3459420760336465,
+      "beyond_final_unknown": false,
+      "association_scope": "one row per arm x decision step; BSS averaged jointly over knob and weight type"
+    }
+  ],
+  "descriptive_correlations": [
+    {
+      "core": "E",
+      "signal": "global_relative_drift_last100",
+      "n_arm_time_states": 4,
+      "independent_arm_count": 2,
+      "pearson_with_next_observed_delta_bss": 0.4329245099910338,
+      "interpretation": "descriptive only; repeated timepoints and very small arm count"
+    },
+    {
+      "core": "E",
+      "signal": "drift_per_lr_sum_last100",
+      "n_arm_time_states": 4,
+      "independent_arm_count": 2,
+      "pearson_with_next_observed_delta_bss": -0.47830919665467203,
+      "interpretation": "descriptive only; repeated timepoints and very small arm count"
+    },
+    {
+      "core": "E",
+      "signal": "global_relative_path_length_last1000",
+      "n_arm_time_states": 4,
+      "independent_arm_count": 2,
+      "pearson_with_next_observed_delta_bss": 0.3767284871709034,
+      "interpretation": "descriptive only; repeated timepoints and very small arm count"
+    },
+    {
+      "core": "E",
+      "signal": "path_length_per_lr_sum_last1000",
+      "n_arm_time_states": 4,
+      "independent_arm_count": 2,
+      "pearson_with_next_observed_delta_bss": -0.6981571224706559,
+      "interpretation": "descriptive only; repeated timepoints and very small arm count"
+    },
+    {
+      "core": "P",
+      "signal": "global_relative_drift_last100",
+      "n_arm_time_states": 6,
+      "independent_arm_count": 2,
+      "pearson_with_next_observed_delta_bss": 0.8807071216428523,
+      "interpretation": "descriptive only; repeated timepoints and very small arm count"
+    },
+    {
+      "core": "P",
+      "signal": "drift_per_lr_sum_last100",
+      "n_arm_time_states": 6,
+      "independent_arm_count": 2,
+      "pearson_with_next_observed_delta_bss": -0.7907581711822514,
+      "interpretation": "descriptive only; repeated timepoints and very small arm count"
+    },
+    {
+      "core": "P",
+      "signal": "global_relative_path_length_last1000",
+      "n_arm_time_states": 6,
+      "independent_arm_count": 2,
+      "pearson_with_next_observed_delta_bss": 0.8953758126000088,
+      "interpretation": "descriptive only; repeated timepoints and very small arm count"
+    },
+    {
+      "core": "P",
+      "signal": "path_length_per_lr_sum_last1000",
+      "n_arm_time_states": 6,
+      "independent_arm_count": 2,
+      "pearson_with_next_observed_delta_bss": -0.6629427986843318,
+      "interpretation": "descriptive only; repeated timepoints and very small arm count"
+    }
+  ],
+  "arms": [
+    {
+      "arm": "E01_pixel8_attempt4",
+      "core": "E",
+      "schedule": {
+        "peak_lr": 0.00045,
+        "warmup_steps": 150,
+        "total_steps": 2800,
+        "min_ratio": 0.08
+      },
+      "cumulative_100_step_relative_path_length": 2.116661254117408,
+      "cumulative_lr_sum": 0.677718,
+      "trajectory_metrics": [
+        {
+          "step": 0,
+          "previous_step": null,
+          "relative_drift": null,
+          "lr_sum_for_interval": null,
+          "relative_drift_per_lr_sum": null,
+          "lr_at_step": 0.0
+        },
+        {
+          "step": 100,
+          "previous_step": 0,
+          "relative_drift": 0.08498882108286658,
+          "lr_sum_for_interval": 0.01515,
+          "relative_drift_per_lr_sum": 5.609823173786573,
+          "lr_at_step": 0.0003
+        },
+        {
+          "step": 200,
+          "previous_step": 100,
+          "relative_drift": 0.12483581987208732,
+          "lr_sum_for_interval": 0.04131875717962746,
+          "relative_drift_per_lr_sum": 3.0212869019603183,
+          "lr_at_step": 0.0004496364524752145
+        },
+        {
+          "step": 300,
+          "previous_step": 200,
+          "relative_drift": 0.10920975308035784,
+          "lr_sum_for_interval": 0.04484122131664791,
+          "relative_drift_per_lr_sum": 2.4354767750229014,
+          "lr_at_step": 0.0004467357296351525
+        },
+        {
+          "step": 400,
+          "previous_step": 300,
+          "relative_drift": 0.11193081945600604,
+          "lr_sum_for_interval": 0.04440621100614281,
+          "relative_drift_per_lr_sum": 2.5206118000142457,
+          "lr_at_step": 0.00044097500374524015
+        },
+        {
+          "step": 500,
+          "previous_step": 400,
+          "relative_drift": 0.12450935508016889,
+          "lr_sum_for_interval": 0.043688953566469534,
+          "relative_drift_per_lr_sum": 2.849904722271204,
+          "lr_at_step": 0.0004324351427693048
+        },
+        {
+          "step": 600,
+          "previous_step": 500,
+          "relative_drift": 0.1597380516362151,
+          "lr_sum_for_interval": 0.04269951771983341,
+          "relative_drift_per_lr_sum": 3.7409802303696447,
+          "lr_at_step": 0.0004212360276358426
+        },
+        {
+          "step": 700,
+          "previous_step": 600,
+          "relative_drift": 0.14053380552837108,
+          "lr_sum_for_interval": 0.041451792976651074,
+          "relative_drift_per_lr_sum": 3.390294977289181,
+          "lr_at_step": 0.00040753486937256415
+        },
+        {
+          "step": 800,
+          "previous_step": 700,
+          "relative_drift": 0.10663018433539552,
+          "lr_sum_for_interval": 0.03996329465727044,
+          "relative_drift_per_lr_sum": 2.668203041062244,
+          "lr_at_step": 0.00039152400220817654
+        },
+        {
+          "step": 900,
+          "previous_step": 800,
+          "relative_drift": 0.09994023111623973,
+          "lr_sum_for_interval": 0.038254918015267064,
+          "relative_drift_per_lr_sum": 2.6124805986083888,
+          "lr_at_step": 0.0003734281836214142
+        },
+        {
+          "step": 1000,
+          "previous_step": 900,
+          "relative_drift": 0.11244257747768634,
+          "lr_sum_for_interval": 0.03635064491388688,
+          "relative_drift_per_lr_sum": 3.0932759994783585,
+          "lr_at_step": 0.0003535014392387117
+        },
+        {
+          "step": 1100,
+          "previous_step": 1000,
+          "relative_drift": 0.10631272012082164,
+          "lr_sum_for_interval": 0.03427720717325515,
+          "relative_drift_per_lr_sum": 3.1015572413312693,
+          "lr_at_step": 0.0003320234968712397
+        },
+        {
+          "step": 1200,
+          "previous_step": 1100,
+          "relative_drift": 0.09654739878345586,
+          "lr_sum_for_interval": 0.03206371131421877,
+          "relative_drift_per_lr_sum": 3.011111154205083,
+          "lr_at_step": 0.00030929585974960735
+        },
+        {
+          "step": 1300,
+          "previous_step": 1200,
+          "relative_drift": 0.09281371802035276,
+          "lr_sum_for_interval": 0.02974122996659584,
+          "relative_drift_per_lr_sum": 3.1207087980086037,
+          "lr_at_step": 0.0002856375740794074
+        },
+        {
+          "step": 1400,
+          "previous_step": 1300,
+          "relative_drift": 0.08717607747756995,
+          "lr_sum_for_interval": 0.027342365677565088,
+          "relative_drift_per_lr_sum": 3.188315104318114,
+          "lr_at_step": 0.0002613807503318475
+        },
+        {
+          "step": 1500,
+          "previous_step": 1400,
+          "relative_drift": 0.08016993117114819,
+          "lr_sum_for_interval": 0.024900793243369135,
+          "relative_drift_per_lr_sum": 3.2195733841730827,
+          "lr_at_step": 0.00023686590114073013
+        },
+        {
+          "step": 1600,
+          "previous_step": 1500,
+          "relative_drift": 0.07386735164644623,
+          "lr_sum_for_interval": 0.022450786988991313,
+          "relative_drift_per_lr_sum": 3.2901898576057445,
+          "lr_at_step": 0.00021243716125148642
+        },
+        {
+          "step": 1700,
+          "previous_step": 1600,
+          "relative_drift": 0.06497837432867028,
+          "lr_sum_for_interval": 0.02002673963176314,
+          "relative_drift_per_lr_sum": 3.244580771680489,
+          "lr_at_step": 0.00018843745662370305
+        },
+        {
+          "step": 1800,
+          "previous_step": 1700,
+          "relative_drift": 0.060730370975158716,
+          "lr_sum_for_interval": 0.01766267948300276,
+          "relative_drift_per_lr_sum": 3.438344167067125,
+          "lr_at_step": 0.00016520369050235275
+        },
+        {
+          "step": 1900,
+          "previous_step": 1800,
+          "relative_drift": 0.04941054459510676,
+          "lr_sum_for_interval": 0.015391792765115018,
+          "relative_drift_per_lr_sum": 3.210187750649431,
+          "lr_at_step": 0.00014306201403473584
+        },
+        {
+          "step": 2000,
+          "previous_step": 1900,
+          "relative_drift": 0.04475307263789242,
+          "lr_sum_for_interval": 0.013245957749773976,
+          "relative_drift_per_lr_sum": 3.3786211222556606,
+          "lr_at_step": 0.00012232324782330433
+        },
+        {
+          "step": 2100,
+          "previous_step": 2000,
+          "relative_drift": 0.03990873664543411,
+          "lr_sum_for_interval": 0.011255297256866663,
+          "relative_drift_per_lr_sum": 3.5457736685796086,
+          "lr_at_step": 0.00010327851868573047
+        },
+        {
+          "step": 2200,
+          "previous_step": 2100,
+          "relative_drift": 0.031665513245131,
+          "lr_sum_for_interval": 0.009447755796131878,
+          "relative_drift_per_lr_sum": 3.3516439171824874,
+          "lr_at_step": 8.619517287254463e-05
+        },
+        {
+          "step": 2300,
+          "previous_step": 2200,
+          "relative_drift": 0.027597838009546564,
+          "lr_sum_for_interval": 0.007848707287498593,
+          "relative_drift_per_lr_sum": 3.5162271949553214,
+          "lr_at_step": 7.131302311180823e-05
+        },
+        {
+          "step": 2400,
+          "previous_step": 2300,
+          "relative_drift": 0.023382706262503817,
+          "lr_sum_for_interval": 0.006480598866870459,
+          "relative_drift_per_lr_sum": 3.608108871240096,
+          "lr_at_step": 5.884098216408733e-05
+        },
+        {
+          "step": 2500,
+          "previous_step": 2400,
+          "relative_drift": 0.019372733086364533,
+          "lr_sum_for_interval": 0.00536263577754245,
+          "relative_drift_per_lr_sum": 3.6125394097233525,
+          "lr_at_step": 4.895413014523697e-05
+        },
+        {
+          "step": 2600,
+          "previous_step": 2500,
+          "relative_drift": 0.01641267423800769,
+          "lr_sum_for_interval": 0.00451051177068342,
+          "relative_drift_per_lr_sum": 3.638760981555068,
+          "lr_at_step": 4.179125678535497e-05
+        },
+        {
+          "step": 2700,
+          "previous_step": 2600,
+          "relative_drift": 0.01353306752043776,
+          "lr_sum_for_interval": 0.0039361887994708075,
+          "relative_drift_per_lr_sum": 3.438114432482808,
+          "lr_at_step": 3.7452913125202e-05
+        },
+        {
+          "step": 2800,
+          "previous_step": 2700,
+          "relative_drift": 0.013269006687965053,
+          "lr_sum_for_interval": 0.0036477290994889606,
+          "relative_drift_per_lr_sum": 3.637607488402583,
+          "lr_at_step": 3.6e-05
+        }
+      ]
+    },
+    {
+      "arm": "E06_adv075_frozen",
+      "core": "E",
+      "schedule": {
+        "peak_lr": 0.00045,
+        "warmup_steps": 150,
+        "total_steps": 2800,
+        "min_ratio": 0.08
+      },
+      "cumulative_100_step_relative_path_length": 2.2178263419860196,
+      "cumulative_lr_sum": 0.677718,
+      "trajectory_metrics": [
+        {
+          "step": 0,
+          "previous_step": null,
+          "relative_drift": null,
+          "lr_sum_for_interval": null,
+          "relative_drift_per_lr_sum": null,
+          "lr_at_step": 0.0
+        },
+        {
+          "step": 100,
+          "previous_step": 0,
+          "relative_drift": 0.09641861702835196,
+          "lr_sum_for_interval": 0.01515,
+          "relative_drift_per_lr_sum": 6.3642651503862675,
+          "lr_at_step": 0.0003
+        },
+        {
+          "step": 200,
+          "previous_step": 100,
+          "relative_drift": 0.10215444586263052,
+          "lr_sum_for_interval": 0.04131875717962746,
+          "relative_drift_per_lr_sum": 2.472350400534278,
+          "lr_at_step": 0.0004496364524752145
+        },
+        {
+          "step": 300,
+          "previous_step": 200,
+          "relative_drift": 0.09388072575630729,
+          "lr_sum_for_interval": 0.04484122131664791,
+          "relative_drift_per_lr_sum": 2.0936255302540747,
+          "lr_at_step": 0.0004467357296351525
+        },
+        {
+          "step": 400,
+          "previous_step": 300,
+          "relative_drift": 0.1122179373367811,
+          "lr_sum_for_interval": 0.04440621100614281,
+          "relative_drift_per_lr_sum": 2.527077514477823,
+          "lr_at_step": 0.00044097500374524015
+        },
+        {
+          "step": 500,
+          "previous_step": 400,
+          "relative_drift": 0.1674416720317228,
+          "lr_sum_for_interval": 0.043688953566469534,
+          "relative_drift_per_lr_sum": 3.8325860054526735,
+          "lr_at_step": 0.0004324351427693048
+        },
+        {
+          "step": 600,
+          "previous_step": 500,
+          "relative_drift": 0.13751639919377498,
+          "lr_sum_for_interval": 0.04269951771983341,
+          "relative_drift_per_lr_sum": 3.2205609462867604,
+          "lr_at_step": 0.0004212360276358426
+        },
+        {
+          "step": 700,
+          "previous_step": 600,
+          "relative_drift": 0.13355092795461915,
+          "lr_sum_for_interval": 0.041451792976651074,
+          "relative_drift_per_lr_sum": 3.2218371839752646,
+          "lr_at_step": 0.00040753486937256415
+        },
+        {
+          "step": 800,
+          "previous_step": 700,
+          "relative_drift": 0.13051309134415162,
+          "lr_sum_for_interval": 0.03996329465727044,
+          "relative_drift_per_lr_sum": 3.2658241134382457,
+          "lr_at_step": 0.00039152400220817654
+        },
+        {
+          "step": 900,
+          "previous_step": 800,
+          "relative_drift": 0.13312494927277557,
+          "lr_sum_for_interval": 0.038254918015267064,
+          "relative_drift_per_lr_sum": 3.4799433949811904,
+          "lr_at_step": 0.0003734281836214142
+        },
+        {
+          "step": 1000,
+          "previous_step": 900,
+          "relative_drift": 0.110198195439668,
+          "lr_sum_for_interval": 0.03635064491388688,
+          "relative_drift_per_lr_sum": 3.031533434983693,
+          "lr_at_step": 0.0003535014392387117
+        },
+        {
+          "step": 1100,
+          "previous_step": 1000,
+          "relative_drift": 0.10514520706742615,
+          "lr_sum_for_interval": 0.03427720717325515,
+          "relative_drift_per_lr_sum": 3.067496325939468,
+          "lr_at_step": 0.0003320234968712397
+        },
+        {
+          "step": 1200,
+          "previous_step": 1100,
+          "relative_drift": 0.11147296997245651,
+          "lr_sum_for_interval": 0.03206371131421877,
+          "relative_drift_per_lr_sum": 3.476608458704012,
+          "lr_at_step": 0.00030929585974960735
+        },
+        {
+          "step": 1300,
+          "previous_step": 1200,
+          "relative_drift": 0.10486523134716384,
+          "lr_sum_for_interval": 0.02974122996659584,
+          "relative_drift_per_lr_sum": 3.5259211359094524,
+          "lr_at_step": 0.0002856375740794074
+        },
+        {
+          "step": 1400,
+          "previous_step": 1300,
+          "relative_drift": 0.0893063762812101,
+          "lr_sum_for_interval": 0.027342365677565088,
+          "relative_drift_per_lr_sum": 3.2662271192754773,
+          "lr_at_step": 0.0002613807503318475
+        },
+        {
+          "step": 1500,
+          "previous_step": 1400,
+          "relative_drift": 0.09057346691316331,
+          "lr_sum_for_interval": 0.024900793243369135,
+          "relative_drift_per_lr_sum": 3.637372754672474,
+          "lr_at_step": 0.00023686590114073013
+        },
+        {
+          "step": 1600,
+          "previous_step": 1500,
+          "relative_drift": 0.07799648649478633,
+          "lr_sum_for_interval": 0.022450786988991313,
+          "relative_drift_per_lr_sum": 3.474109238710951,
+          "lr_at_step": 0.00021243716125148642
+        },
+        {
+          "step": 1700,
+          "previous_step": 1600,
+          "relative_drift": 0.06582332337455851,
+          "lr_sum_for_interval": 0.02002673963176314,
+          "relative_drift_per_lr_sum": 3.286771815326361,
+          "lr_at_step": 0.00018843745662370305
+        },
+        {
+          "step": 1800,
+          "previous_step": 1700,
+          "relative_drift": 0.06525069694679674,
+          "lr_sum_for_interval": 0.01766267948300276,
+          "relative_drift_per_lr_sum": 3.6942694345775293,
+          "lr_at_step": 0.00016520369050235275
+        },
+        {
+          "step": 1900,
+          "previous_step": 1800,
+          "relative_drift": 0.05251906319488521,
+          "lr_sum_for_interval": 0.015391792765115018,
+          "relative_drift_per_lr_sum": 3.412147239528712,
+          "lr_at_step": 0.00014306201403473584
+        },
+        {
+          "step": 2000,
+          "previous_step": 1900,
+          "relative_drift": 0.04625266295352881,
+          "lr_sum_for_interval": 0.013245957749773976,
+          "relative_drift_per_lr_sum": 3.491832287802522,
+          "lr_at_step": 0.00012232324782330433
+        },
+        {
+          "step": 2100,
+          "previous_step": 2000,
+          "relative_drift": 0.04257809837574845,
+          "lr_sum_for_interval": 0.011255297256866663,
+          "relative_drift_per_lr_sum": 3.782938593627306,
+          "lr_at_step": 0.00010327851868573047
+        },
+        {
+          "step": 2200,
+          "previous_step": 2100,
+          "relative_drift": 0.03281629473229873,
+          "lr_sum_for_interval": 0.009447755796131878,
+          "relative_drift_per_lr_sum": 3.4734486623515877,
+          "lr_at_step": 8.619517287254463e-05
+        },
+        {
+          "step": 2300,
+          "previous_step": 2200,
+          "relative_drift": 0.027645666810635506,
+          "lr_sum_for_interval": 0.007848707287498593,
+          "relative_drift_per_lr_sum": 3.5223210393728754,
+          "lr_at_step": 7.131302311180823e-05
+        },
+        {
+          "step": 2400,
+          "previous_step": 2300,
+          "relative_drift": 0.024112549111866378,
+          "lr_sum_for_interval": 0.006480598866870459,
+          "relative_drift_per_lr_sum": 3.720728532533067,
+          "lr_at_step": 5.884098216408733e-05
+        },
+        {
+          "step": 2500,
+          "previous_step": 2400,
+          "relative_drift": 0.02045049057014824,
+          "lr_sum_for_interval": 0.00536263577754245,
+          "relative_drift_per_lr_sum": 3.813514737620339,
+          "lr_at_step": 4.895413014523697e-05
+        },
+        {
+          "step": 2600,
+          "previous_step": 2500,
+          "relative_drift": 0.016926828142766078,
+          "lr_sum_for_interval": 0.00451051177068342,
+          "relative_drift_per_lr_sum": 3.752751129657594,
+          "lr_at_step": 4.179125678535497e-05
+        },
+        {
+          "step": 2700,
+          "previous_step": 2600,
+          "relative_drift": 0.01403540189351207,
+          "lr_sum_for_interval": 0.0039361887994708075,
+          "relative_drift_per_lr_sum": 3.5657339138303095,
+          "lr_at_step": 3.7452913125202e-05
+        },
+        {
+          "step": 2800,
+          "previous_step": 2700,
+          "relative_drift": 0.013038566582285619,
+          "lr_sum_for_interval": 0.0036477290994889606,
+          "relative_drift_per_lr_sum": 3.5744339085137367,
+          "lr_at_step": 3.6e-05
+        }
+      ]
+    },
+    {
+      "arm": "P00_b64_frozen",
+      "core": "P",
+      "schedule": {
+        "peak_lr": 0.0003,
+        "warmup_steps": 200,
+        "total_steps": 3500,
+        "min_lr": 2e-05
+      },
+      "cumulative_100_step_relative_path_length": 1.7858538300192566,
+      "cumulative_lr_sum": 0.55801,
+      "trajectory_metrics": [
+        {
+          "step": 0,
+          "previous_step": null,
+          "relative_drift": null,
+          "lr_sum_for_interval": null,
+          "relative_drift_per_lr_sum": null,
+          "lr_at_step": 0.0
+        },
+        {
+          "step": 100,
+          "previous_step": 0,
+          "relative_drift": 0.06135757480623846,
+          "lr_sum_for_interval": 0.007574999999999999,
+          "relative_drift_per_lr_sum": 8.100009875411018,
+          "lr_at_step": 0.00015
+        },
+        {
+          "step": 200,
+          "previous_step": 100,
+          "relative_drift": 0.11889125381824345,
+          "lr_sum_for_interval": 0.022574999999999998,
+          "relative_drift_per_lr_sum": 5.2665007228457785,
+          "lr_at_step": 0.0003
+        },
+        {
+          "step": 300,
+          "previous_step": 200,
+          "relative_drift": 0.10344658531896174,
+          "lr_sum_for_interval": 0.029978544565085745,
+          "relative_drift_per_lr_sum": 3.4506873772464566,
+          "lr_at_step": 0.0002993660691602318
+        },
+        {
+          "step": 400,
+          "previous_step": 300,
+          "relative_drift": 0.09053371833992006,
+          "lr_sum_for_interval": 0.029851318770033386,
+          "relative_drift_per_lr_sum": 3.032821398524056,
+          "lr_at_step": 0.0002974700176167789
+        },
+        {
+          "step": 500,
+          "previous_step": 400,
+          "relative_drift": 0.08303580880035981,
+          "lr_sum_for_interval": 0.029598653287269832,
+          "relative_drift_per_lr_sum": 2.8053914478626942,
+          "lr_at_step": 0.0002943290163060296
+        },
+        {
+          "step": 600,
+          "previous_step": 500,
+          "relative_drift": 0.07881011585930589,
+          "lr_sum_for_interval": 0.029222836294533205,
+          "relative_drift_per_lr_sum": 2.6968674452058274,
+          "lr_at_step": 0.00028997151062225014
+        },
+        {
+          "step": 700,
+          "previous_step": 600,
+          "relative_drift": 0.0774919105561514,
+          "lr_sum_for_interval": 0.028727271248706433,
+          "relative_drift_per_lr_sum": 2.697503354400248,
+          "lr_at_step": 0.00028443696281168926
+        },
+        {
+          "step": 800,
+          "previous_step": 700,
+          "relative_drift": 0.07488780759793741,
+          "lr_sum_for_interval": 0.02811644606358467,
+          "relative_drift_per_lr_sum": 2.663487676521436,
+          "lr_at_step": 0.00027777549459636534
+        },
+        {
+          "step": 900,
+          "previous_step": 800,
+          "relative_drift": 0.07682917949838698,
+          "lr_sum_for_interval": 0.02739589246663299,
+          "relative_drift_per_lr_sum": 2.8044050615237883,
+          "lr_at_step": 0.0002700474332639902
+        },
+        {
+          "step": 1000,
+          "previous_step": 900,
+          "relative_drift": 0.0714417630156019,
+          "lr_sum_for_interval": 0.026572135902805882,
+          "relative_drift_per_lr_sum": 2.6885969301420745,
+          "lr_at_step": 0.0002613227653347098
+        },
+        {
+          "step": 1100,
+          "previous_step": 1000,
+          "relative_drift": 0.07511530229090412,
+          "lr_sum_for_interval": 0.02565263643910722,
+          "relative_drift_per_lr_sum": 2.9281708517254583,
+          "lr_at_step": 0.0002516805027523399
+        },
+        {
+          "step": 1200,
+          "previous_step": 1100,
+          "relative_drift": 0.07050461155214302,
+          "lr_sum_for_interval": 0.02464572120506827,
+          "relative_drift_per_lr_sum": 2.8607242192467917,
+          "lr_at_step": 0.00024120796733996774
+        },
+        {
+          "step": 1300,
+          "previous_step": 1200,
+          "relative_drift": 0.06830017175678559,
+          "lr_sum_for_interval": 0.02356050898097317,
+          "relative_drift_per_lr_sum": 2.8989259872077873,
+          "lr_at_step": 0.00022999999999999998
+        },
+        {
+          "step": 1400,
+          "previous_step": 1300,
+          "relative_drift": 0.06675972457033992,
+          "lr_sum_for_interval": 0.022406827616772606,
+          "relative_drift_per_lr_sum": 2.9794367017117143,
+          "lr_at_step": 0.0002181581018202641
+        },
+        {
+          "step": 1500,
+          "previous_step": 1400,
+          "relative_drift": 0.0646883372273358,
+          "lr_sum_for_interval": 0.021195125029552748,
+          "relative_drift_per_lr_sum": 3.0520384822990985,
+          "lr_at_step": 0.00020578951486443904
+        },
+        {
+          "step": 1600,
+          "previous_step": 1500,
+          "relative_drift": 0.061819386123336206,
+          "lr_sum_for_interval": 0.019936374585580244,
+          "relative_drift_per_lr_sum": 3.100833898257985,
+          "lr_at_step": 0.0001930062509713198
+        },
+        {
+          "step": 1700,
+          "previous_step": 1600,
+          "relative_drift": 0.0597137645835307,
+          "lr_sum_for_interval": 0.018641975723798044,
+          "relative_drift_per_lr_sum": 3.2031886248677535,
+          "lr_at_step": 0.00017992407735825991
+        },
+        {
+          "step": 1800,
+          "previous_step": 1700,
+          "relative_drift": 0.052232927904569855,
+          "lr_sum_for_interval": 0.017323650720741067,
+          "relative_drift_per_lr_sum": 3.0151224327117725,
+          "lr_at_step": 0.00016666146821532393
+        },
+        {
+          "step": 1900,
+          "previous_step": 1800,
+          "relative_drift": 0.050379112955677686,
+          "lr_sum_for_interval": 0.015993338531784675,
+          "relative_drift_per_lr_sum": 3.150006038798952,
+          "lr_at_step": 0.00015333853178467607
+        },
+        {
+          "step": 2000,
+          "previous_step": 1900,
+          "relative_drift": 0.04662266131925975,
+          "lr_sum_for_interval": 0.014663086670115994,
+          "relative_drift_per_lr_sum": 3.1795939264465205,
+          "lr_at_step": 0.00014007592264174008
+        },
+        {
+          "step": 2100,
+          "previous_step": 2000,
+          "relative_drift": 0.044182265040365445,
+          "lr_sum_for_interval": 0.013344942102588894,
+          "relative_drift_per_lr_sum": 3.3107873155773504,
+          "lr_at_step": 0.00012699374902868017
+        },
+        {
+          "step": 2200,
+          "previous_step": 2100,
+          "relative_drift": 0.039122573637676857,
+          "lr_sum_for_interval": 0.012050842150526635,
+          "relative_drift_per_lr_sum": 3.246459720324787,
+          "lr_at_step": 0.00011421048513556096
+        },
+        {
+          "step": 2300,
+          "previous_step": 2200,
+          "relative_drift": 0.035772837347294015,
+          "lr_sum_for_interval": 0.010792506383491428,
+          "relative_drift_per_lr_sum": 3.314599600516644,
+          "lr_at_step": 0.00010184189817973591
+        },
+        {
+          "step": 2400,
+          "previous_step": 2300,
+          "relative_drift": 0.033727200675744674,
+          "lr_sum_for_interval": 0.009581330485047657,
+          "relative_drift_per_lr_sum": 3.520095745405959,
+          "lr_at_step": 9.000000000000002e-05
+        },
+        {
+          "step": 2500,
+          "previous_step": 2400,
+          "relative_drift": 0.02978966013395266,
+          "lr_sum_for_interval": 0.008428283051686858,
+          "relative_drift_per_lr_sum": 3.5344873862524686,
+          "lr_at_step": 7.879203266003227e-05
+        },
+        {
+          "step": 2600,
+          "previous_step": 2500,
+          "relative_drift": 0.026234049432432203,
+          "lr_sum_for_interval": 0.007343806259519359,
+          "relative_drift_per_lr_sum": 3.5722687262380455,
+          "lr_at_step": 6.83194972476601e-05
+        },
+        {
+          "step": 2700,
+          "previous_step": 2600,
+          "relative_drift": 0.022730398094855574,
+          "lr_sum_for_interval": 0.006337721298310412,
+          "relative_drift_per_lr_sum": 3.5865253495629927,
+          "lr_at_step": 5.8677234665290164e-05
+        },
+        {
+          "step": 2800,
+          "previous_step": 2700,
+          "relative_drift": 0.019831706680108696,
+          "lr_sum_for_interval": 0.005419139429264838,
+          "relative_drift_per_lr_sum": 3.6595675270896417,
+          "lr_at_step": 4.995256673600978e-05
+        },
+        {
+          "step": 2900,
+          "previous_step": 2800,
+          "relative_drift": 0.016885420035085558,
+          "lr_sum_for_interval": 0.004596379472034633,
+          "relative_drift_per_lr_sum": 3.673634898471744,
+          "lr_at_step": 4.2224505403634614e-05
+        },
+        {
+          "step": 3000,
+          "previous_step": 2900,
+          "relative_drift": 0.014594590566980165,
+          "lr_sum_for_interval": 0.003876892468200007,
+          "relative_drift_per_lr_sum": 3.7645074467995894,
+          "lr_at_step": 3.5563037188310724e-05
+        },
+        {
+          "step": 3100,
+          "previous_step": 3000,
+          "relative_drift": 0.012671920216187654,
+          "lr_sum_for_interval": 0.003267194203483003,
+          "relative_drift_per_lr_sum": 3.8785329022311292,
+          "lr_at_step": 3.0028489377749842e-05
+        },
+        {
+          "step": 3200,
+          "previous_step": 3100,
+          "relative_drift": 0.011164693667818894,
+          "lr_sum_for_interval": 0.0027728061997830122,
+          "relative_drift_per_lr_sum": 4.026496214806716,
+          "lr_at_step": 2.5670983693970386e-05
+        },
+        {
+          "step": 3300,
+          "previous_step": 3200,
+          "relative_drift": 0.009593729967113692,
+          "lr_sum_for_interval": 0.0023982057114194165,
+          "relative_drift_per_lr_sum": 4.000378250052407,
+          "lr_at_step": 2.2529982383221063e-05
+        },
+        {
+          "step": 3400,
+          "previous_step": 3300,
+          "relative_drift": 0.008738353819508852,
+          "lr_sum_for_interval": 0.002146785178423158,
+          "relative_drift_per_lr_sum": 4.070436999163227,
+          "lr_at_step": 2.063393083976816e-05
+        },
+        {
+          "step": 3500,
+          "previous_step": 3400,
+          "relative_drift": 0.007952712809141902,
+          "lr_sum_for_interval": 0.002020821504074483,
+          "relative_drift_per_lr_sum": 3.9353860759632844,
+          "lr_at_step": 2e-05
+        }
+      ]
+    },
+    {
+      "arm": "P05_pool25_frozen",
+      "core": "P",
+      "schedule": {
+        "peak_lr": 0.0003,
+        "warmup_steps": 200,
+        "total_steps": 3500,
+        "min_lr": 2e-05
+      },
+      "cumulative_100_step_relative_path_length": 1.7065526402913838,
+      "cumulative_lr_sum": 0.55801,
+      "trajectory_metrics": [
+        {
+          "step": 0,
+          "previous_step": null,
+          "relative_drift": null,
+          "lr_sum_for_interval": null,
+          "relative_drift_per_lr_sum": null,
+          "lr_at_step": 0.0
+        },
+        {
+          "step": 100,
+          "previous_step": 0,
+          "relative_drift": 0.0629827277045549,
+          "lr_sum_for_interval": 0.007574999999999999,
+          "relative_drift_per_lr_sum": 8.314551512152462,
+          "lr_at_step": 0.00015
+        },
+        {
+          "step": 200,
+          "previous_step": 100,
+          "relative_drift": 0.11534803490649165,
+          "lr_sum_for_interval": 0.022574999999999998,
+          "relative_drift_per_lr_sum": 5.109547504163529,
+          "lr_at_step": 0.0003
+        },
+        {
+          "step": 300,
+          "previous_step": 200,
+          "relative_drift": 0.10068410910811232,
+          "lr_sum_for_interval": 0.029978544565085745,
+          "relative_drift_per_lr_sum": 3.3585389340539633,
+          "lr_at_step": 0.0002993660691602318
+        },
+        {
+          "step": 400,
+          "previous_step": 300,
+          "relative_drift": 0.08714319808843683,
+          "lr_sum_for_interval": 0.029851318770033386,
+          "relative_drift_per_lr_sum": 2.9192411484318277,
+          "lr_at_step": 0.0002974700176167789
+        },
+        {
+          "step": 500,
+          "previous_step": 400,
+          "relative_drift": 0.07913130781141635,
+          "lr_sum_for_interval": 0.029598653287269832,
+          "relative_drift_per_lr_sum": 2.6734766289333223,
+          "lr_at_step": 0.0002943290163060296
+        },
+        {
+          "step": 600,
+          "previous_step": 500,
+          "relative_drift": 0.07473085213286904,
+          "lr_sum_for_interval": 0.029222836294533205,
+          "relative_drift_per_lr_sum": 2.5572758023781947,
+          "lr_at_step": 0.00028997151062225014
+        },
+        {
+          "step": 700,
+          "previous_step": 600,
+          "relative_drift": 0.07169650798421681,
+          "lr_sum_for_interval": 0.028727271248706433,
+          "relative_drift_per_lr_sum": 2.495764646892637,
+          "lr_at_step": 0.00028443696281168926
+        },
+        {
+          "step": 800,
+          "previous_step": 700,
+          "relative_drift": 0.07169641925591524,
+          "lr_sum_for_interval": 0.02811644606358467,
+          "relative_drift_per_lr_sum": 2.549981569284237,
+          "lr_at_step": 0.00027777549459636534
+        },
+        {
+          "step": 900,
+          "previous_step": 800,
+          "relative_drift": 0.0702187487470178,
+          "lr_sum_for_interval": 0.02739589246663299,
+          "relative_drift_per_lr_sum": 2.56311229256507,
+          "lr_at_step": 0.0002700474332639902
+        },
+        {
+          "step": 1000,
+          "previous_step": 900,
+          "relative_drift": 0.06930338689103782,
+          "lr_sum_for_interval": 0.026572135902805882,
+          "relative_drift_per_lr_sum": 2.60812255155295,
+          "lr_at_step": 0.0002613227653347098
+        },
+        {
+          "step": 1100,
+          "previous_step": 1000,
+          "relative_drift": 0.0684323053107385,
+          "lr_sum_for_interval": 0.02565263643910722,
+          "relative_drift_per_lr_sum": 2.667651937966659,
+          "lr_at_step": 0.0002516805027523399
+        },
+        {
+          "step": 1200,
+          "previous_step": 1100,
+          "relative_drift": 0.06664407549198903,
+          "lr_sum_for_interval": 0.02464572120506827,
+          "relative_drift_per_lr_sum": 2.7040829902061865,
+          "lr_at_step": 0.00024120796733996774
+        },
+        {
+          "step": 1300,
+          "previous_step": 1200,
+          "relative_drift": 0.06556431317355599,
+          "lr_sum_for_interval": 0.02356050898097317,
+          "relative_drift_per_lr_sum": 2.7828054659813994,
+          "lr_at_step": 0.00022999999999999998
+        },
+        {
+          "step": 1400,
+          "previous_step": 1300,
+          "relative_drift": 0.061956935714360714,
+          "lr_sum_for_interval": 0.022406827616772606,
+          "relative_drift_per_lr_sum": 2.7650918181734445,
+          "lr_at_step": 0.0002181581018202641
+        },
+        {
+          "step": 1500,
+          "previous_step": 1400,
+          "relative_drift": 0.06014241110520883,
+          "lr_sum_for_interval": 0.021195125029552748,
+          "relative_drift_per_lr_sum": 2.8375586849028336,
+          "lr_at_step": 0.00020578951486443904
+        },
+        {
+          "step": 1600,
+          "previous_step": 1500,
+          "relative_drift": 0.05777613171658502,
+          "lr_sum_for_interval": 0.019936374585580244,
+          "relative_drift_per_lr_sum": 2.898025991063282,
+          "lr_at_step": 0.0001930062509713198
+        },
+        {
+          "step": 1700,
+          "previous_step": 1600,
+          "relative_drift": 0.05532202092211641,
+          "lr_sum_for_interval": 0.018641975723798044,
+          "relative_drift_per_lr_sum": 2.9676050297336896,
+          "lr_at_step": 0.00017992407735825991
+        },
+        {
+          "step": 1800,
+          "previous_step": 1700,
+          "relative_drift": 0.05196947022746758,
+          "lr_sum_for_interval": 0.017323650720741067,
+          "relative_drift_per_lr_sum": 2.999914455978159,
+          "lr_at_step": 0.00016666146821532393
+        },
+        {
+          "step": 1900,
+          "previous_step": 1800,
+          "relative_drift": 0.04859778581008495,
+          "lr_sum_for_interval": 0.015993338531784675,
+          "relative_drift_per_lr_sum": 3.0386267203375446,
+          "lr_at_step": 0.00015333853178467607
+        },
+        {
+          "step": 2000,
+          "previous_step": 1900,
+          "relative_drift": 0.04500162571827951,
+          "lr_sum_for_interval": 0.014663086670115994,
+          "relative_drift_per_lr_sum": 3.0690417870880333,
+          "lr_at_step": 0.00014007592264174008
+        },
+        {
+          "step": 2100,
+          "previous_step": 2000,
+          "relative_drift": 0.04199230336231577,
+          "lr_sum_for_interval": 0.013344942102588894,
+          "relative_drift_per_lr_sum": 3.146683068349119,
+          "lr_at_step": 0.00012699374902868017
+        },
+        {
+          "step": 2200,
+          "previous_step": 2100,
+          "relative_drift": 0.038435589560731204,
+          "lr_sum_for_interval": 0.012050842150526635,
+          "relative_drift_per_lr_sum": 3.189452577723087,
+          "lr_at_step": 0.00011421048513556096
+        },
+        {
+          "step": 2300,
+          "previous_step": 2200,
+          "relative_drift": 0.03506794924169122,
+          "lr_sum_for_interval": 0.010792506383491428,
+          "relative_drift_per_lr_sum": 3.24928686586948,
+          "lr_at_step": 0.00010184189817973591
+        },
+        {
+          "step": 2400,
+          "previous_step": 2300,
+          "relative_drift": 0.03136908251117147,
+          "lr_sum_for_interval": 0.009581330485047657,
+          "relative_drift_per_lr_sum": 3.273979804801133,
+          "lr_at_step": 9.000000000000002e-05
+        },
+        {
+          "step": 2500,
+          "previous_step": 2400,
+          "relative_drift": 0.02886363850729674,
+          "lr_sum_for_interval": 0.008428283051686858,
+          "relative_drift_per_lr_sum": 3.4246166544584544,
+          "lr_at_step": 7.879203266003227e-05
+        },
+        {
+          "step": 2600,
+          "previous_step": 2500,
+          "relative_drift": 0.025422329783020895,
+          "lr_sum_for_interval": 0.007343806259519359,
+          "relative_drift_per_lr_sum": 3.4617375356365607,
+          "lr_at_step": 6.83194972476601e-05
+        },
+        {
+          "step": 2700,
+          "previous_step": 2600,
+          "relative_drift": 0.021949319177392426,
+          "lr_sum_for_interval": 0.006337721298310412,
+          "relative_drift_per_lr_sum": 3.463282486600341,
+          "lr_at_step": 5.8677234665290164e-05
+        },
+        {
+          "step": 2800,
+          "previous_step": 2700,
+          "relative_drift": 0.019359599014352604,
+          "lr_sum_for_interval": 0.005419139429264838,
+          "relative_drift_per_lr_sum": 3.5724489592951723,
+          "lr_at_step": 4.995256673600978e-05
+        },
+        {
+          "step": 2900,
+          "previous_step": 2800,
+          "relative_drift": 0.016662600649322703,
+          "lr_sum_for_interval": 0.004596379472034633,
+          "relative_drift_per_lr_sum": 3.6251577465919795,
+          "lr_at_step": 4.2224505403634614e-05
+        },
+        {
+          "step": 3000,
+          "previous_step": 2900,
+          "relative_drift": 0.014481438658060756,
+          "lr_sum_for_interval": 0.003876892468200007,
+          "relative_drift_per_lr_sum": 3.7353212081180858,
+          "lr_at_step": 3.5563037188310724e-05
+        },
+        {
+          "step": 3100,
+          "previous_step": 3000,
+          "relative_drift": 0.012334453793152672,
+          "lr_sum_for_interval": 0.003267194203483003,
+          "relative_drift_per_lr_sum": 3.775243534652298,
+          "lr_at_step": 3.0028489377749842e-05
+        },
+        {
+          "step": 3200,
+          "previous_step": 3100,
+          "relative_drift": 0.010608791791613876,
+          "lr_sum_for_interval": 0.0027728061997830122,
+          "relative_drift_per_lr_sum": 3.8260127204144574,
+          "lr_at_step": 2.5670983693970386e-05
+        },
+        {
+          "step": 3300,
+          "previous_step": 3200,
+          "relative_drift": 0.009268270645433719,
+          "lr_sum_for_interval": 0.0023982057114194165,
+          "relative_drift_per_lr_sum": 3.8646687401758144,
+          "lr_at_step": 2.2529982383221063e-05
+        },
+        {
+          "step": 3400,
+          "previous_step": 3300,
+          "relative_drift": 0.008441541293248115,
+          "lr_sum_for_interval": 0.002146785178423158,
+          "relative_drift_per_lr_sum": 3.9321779272989663,
+          "lr_at_step": 2.063393083976816e-05
+        },
+        {
+          "step": 3500,
+          "previous_step": 3400,
+          "relative_drift": 0.007953364482124383,
+          "lr_sum_for_interval": 0.002020821504074483,
+          "relative_drift_per_lr_sum": 3.9357085552031217,
+          "lr_at_step": 2e-05
+        }
+      ]
+    }
+  ],
+  "inference_limits": [
+    "LR is a deterministic function of step under each fixed schedule; LR normalization is descriptive and is not an independent control.",
+    "Only two recipes per core, all seed 42 and same core initialization; timepoints within arms are correlated.",
+    "Knob and weight variants are averaged into one arm/step quality value before association and are not counted as independent trials.",
+    "Next-observed gaps are not uniformly 400 or 800 steps; missing future beyond the terminal checkpoint stays unknown.",
+    "This summary does not claim predictive lift or validate a stopping threshold."
+  ]
+}

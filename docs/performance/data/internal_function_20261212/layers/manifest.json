@@ -1,0 +1,63 @@
+{
+  "status": "COMPLETE",
+  "remote_tmux_session": "weave_layer_dynamics_20261212",
+  "remote_pane_pid": 3627082,
+  "remote_root": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code",
+  "source_code": {
+    "path": "src/eval/analysis/internal_stop/layer_dynamics.py",
+    "sha256": "cfdfe4193498d715bd335d9fe71811c235927fefffdfcea9b1d5741ed32a366b",
+    "bytes": 16398
+  },
+  "scope": "E01,E06,P00,P05 130 online snapshots only; CPU map_location; no forward/GPU/training",
+  "snapshot_count": 130,
+  "module_rows": 3814,
+  "window_rows": 230,
+  "validations": {
+    "all_130_snapshots_manifest_sha_schema_finite": true,
+    "adjacent_cosine_has_4_internal_comparisons_per_500_window": true,
+    "global_parameter_sum_matches_module_schema": true,
+    "resume_files_found": 2
+  },
+  "outputs": [
+    {
+      "path": "checkpoint_contents.json",
+      "bytes": 3732,
+      "sha256": "29d850538828b7aa9f74bc72e96f6a776000d20b244871f32f3206f1bb50d3ef"
+    },
+    {
+      "path": "inputs.csv",
+      "bytes": 31195,
+      "sha256": "63a4ff7170ee5214e92abc469e4cd10c7cc44b6704b028cdd68909541a3d6d76"
+    },
+    {
+      "path": "layer_dynamics.py",
+      "bytes": 16398,
+      "sha256": "cfdfe4193498d715bd335d9fe71811c235927fefffdfcea9b1d5741ed32a366b"
+    },
+    {
+      "path": "module_dynamics.csv",
+      "bytes": 1005609,
+      "sha256": "98885c488bcd1e7d7b53555a1d38e52a32cef7574ae8259202d22827803b8692"
+    },
+    {
+      "path": "module_schema.json",
+      "bytes": 33790,
+      "sha256": "0da80b8778c55194e09991fc282225d367ac113fbacddb5d1ddc6a23f1e34157"
+    },
+    {
+      "path": "module_windows500.csv",
+      "bytes": 85323,
+      "sha256": "60b46bcd5b3bdfd411b1e4407068ff7d2432b7a5205e9a6d57f500df01ec4164"
+    },
+    {
+      "path": "p_focus2500_3500.csv",
+      "bytes": 178330,
+      "sha256": "84fe32454139bbb269f1251c02abddb3c092b521374831bda6b6eb4a43c9962b"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 6423,
+      "sha256": "d02dc7651aaa5e56adc36e40e5b314053ce1493c4f8cc215a50b58f4122036be"
+    }
+  ]
+}

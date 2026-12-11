@@ -1,0 +1,1556 @@
+[
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "stats",
+    "parameter_tensors": 2,
+    "parameters": 26752,
+    "parameter_names": [
+      "stats.weight",
+      "stats.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "cond",
+    "parameter_tensors": 4,
+    "parameters": 56640,
+    "parameter_names": [
+      "cond.0.weight",
+      "cond.0.bias",
+      "cond.2.weight",
+      "cond.2.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "in_conv",
+    "parameter_tensors": 2,
+    "parameters": 18560,
+    "parameter_names": [
+      "in_conv.weight",
+      "in_conv.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "enc64.film",
+    "parameter_tensors": 8,
+    "parameters": 197632,
+    "parameter_names": [
+      "enc64.0.film1.weight",
+      "enc64.0.film1.bias",
+      "enc64.0.film2.weight",
+      "enc64.0.film2.bias",
+      "enc64.1.film1.weight",
+      "enc64.1.film1.bias",
+      "enc64.1.film2.weight",
+      "enc64.1.film2.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "enc64.conv",
+    "parameter_tensors": 8,
+    "parameters": 590336,
+    "parameter_names": [
+      "enc64.0.conv1.weight",
+      "enc64.0.conv1.bias",
+      "enc64.0.conv2.weight",
+      "enc64.0.conv2.bias",
+      "enc64.1.conv1.weight",
+      "enc64.1.conv1.bias",
+      "enc64.1.conv2.weight",
+      "enc64.1.conv2.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "down32",
+    "parameter_tensors": 2,
+    "parameters": 221376,
+    "parameter_names": [
+      "down32.weight",
+      "down32.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "enc32.film",
+    "parameter_tensors": 8,
+    "parameters": 296448,
+    "parameter_names": [
+      "enc32.0.film1.weight",
+      "enc32.0.film1.bias",
+      "enc32.0.film2.weight",
+      "enc32.0.film2.bias",
+      "enc32.1.film1.weight",
+      "enc32.1.film1.bias",
+      "enc32.1.film2.weight",
+      "enc32.1.film2.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "enc32.conv",
+    "parameter_tensors": 8,
+    "parameters": 1327872,
+    "parameter_names": [
+      "enc32.0.conv1.weight",
+      "enc32.0.conv1.bias",
+      "enc32.0.conv2.weight",
+      "enc32.0.conv2.bias",
+      "enc32.1.conv1.weight",
+      "enc32.1.conv1.bias",
+      "enc32.1.conv2.weight",
+      "enc32.1.conv2.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "down16",
+    "parameter_tensors": 2,
+    "parameters": 497952,
+    "parameter_names": [
+      "down16.weight",
+      "down16.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "q_proj",
+    "parameter_tensors": 6,
+    "parameters": 9568,
+    "parameter_names": [
+      "q_proj.0.weight",
+      "q_proj.0.bias",
+      "q_proj.1.weight",
+      "q_proj.1.bias",
+      "q_proj.3.weight",
+      "q_proj.3.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "mid1.spatial.conv",
+    "parameter_tensors": 4,
+    "parameters": 369280,
+    "parameter_names": [
+      "mid1.spade.0.weight",
+      "mid1.spade.0.bias",
+      "mid1.spade.2.weight",
+      "mid1.spade.2.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "mid1.conv",
+    "parameter_tensors": 4,
+    "parameters": 1493568,
+    "parameter_names": [
+      "mid1.conv1.weight",
+      "mid1.conv1.bias",
+      "mid1.conv2.weight",
+      "mid1.conv2.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "mid1.film",
+    "parameter_tensors": 2,
+    "parameters": 111168,
+    "parameter_names": [
+      "mid1.film.weight",
+      "mid1.film.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "mid_attn.norm",
+    "parameter_tensors": 2,
+    "parameters": 576,
+    "parameter_names": [
+      "mid_attn.norm.weight",
+      "mid_attn.norm.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "mid_attn.attention",
+    "parameter_tensors": 4,
+    "parameters": 332928,
+    "parameter_names": [
+      "mid_attn.attn.in_proj_weight",
+      "mid_attn.attn.in_proj_bias",
+      "mid_attn.attn.out_proj.weight",
+      "mid_attn.attn.out_proj.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "mid2.spatial.conv",
+    "parameter_tensors": 4,
+    "parameters": 369280,
+    "parameter_names": [
+      "mid2.spade.0.weight",
+      "mid2.spade.0.bias",
+      "mid2.spade.2.weight",
+      "mid2.spade.2.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "mid2.conv",
+    "parameter_tensors": 4,
+    "parameters": 1493568,
+    "parameter_names": [
+      "mid2.conv1.weight",
+      "mid2.conv1.bias",
+      "mid2.conv2.weight",
+      "mid2.conv2.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "mid2.film",
+    "parameter_tensors": 2,
+    "parameters": 111168,
+    "parameter_names": [
+      "mid2.film.weight",
+      "mid2.film.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "route",
+    "parameter_tensors": 8,
+    "parameters": 8512,
+    "parameter_names": [
+      "route.0.norm.weight",
+      "route.0.norm.bias",
+      "route.0.attn.in_proj_weight",
+      "route.0.attn.in_proj_bias",
+      "route.0.attn.out_proj.weight",
+      "route.0.attn.out_proj.bias",
+      "route.1.weight",
+      "route.1.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "route_gate",
+    "parameter_tensors": 2,
+    "parameters": 24704,
+    "parameter_names": [
+      "route_gate.weight",
+      "route_gate.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "up32",
+    "parameter_tensors": 2,
+    "parameters": 497856,
+    "parameter_names": [
+      "up32.weight",
+      "up32.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "skip32",
+    "parameter_tensors": 2,
+    "parameters": 73920,
+    "parameter_names": [
+      "skip32.weight",
+      "skip32.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "dec32.film",
+    "parameter_tensors": 8,
+    "parameters": 296448,
+    "parameter_names": [
+      "dec32.0.film1.weight",
+      "dec32.0.film1.bias",
+      "dec32.0.film2.weight",
+      "dec32.0.film2.bias",
+      "dec32.1.film1.weight",
+      "dec32.1.film1.bias",
+      "dec32.1.film2.weight",
+      "dec32.1.film2.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "dec32.conv",
+    "parameter_tensors": 16,
+    "parameters": 1526016,
+    "parameter_names": [
+      "dec32.0.smod1.weight",
+      "dec32.0.smod1.bias",
+      "dec32.0.smod2.weight",
+      "dec32.0.smod2.bias",
+      "dec32.0.conv1.weight",
+      "dec32.0.conv1.bias",
+      "dec32.0.conv2.weight",
+      "dec32.0.conv2.bias",
+      "dec32.1.smod1.weight",
+      "dec32.1.smod1.bias",
+      "dec32.1.smod2.weight",
+      "dec32.1.smod2.bias",
+      "dec32.1.conv1.weight",
+      "dec32.1.conv1.bias",
+      "dec32.1.conv2.weight",
+      "dec32.1.conv2.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "up64",
+    "parameter_tensors": 2,
+    "parameters": 221312,
+    "parameter_names": [
+      "up64.weight",
+      "up64.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "skip64",
+    "parameter_tensors": 2,
+    "parameters": 32896,
+    "parameter_names": [
+      "skip64.weight",
+      "skip64.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "dec64.film",
+    "parameter_tensors": 8,
+    "parameters": 197632,
+    "parameter_names": [
+      "dec64.0.film1.weight",
+      "dec64.0.film1.bias",
+      "dec64.0.film2.weight",
+      "dec64.0.film2.bias",
+      "dec64.1.film1.weight",
+      "dec64.1.film1.bias",
+      "dec64.1.film2.weight",
+      "dec64.1.film2.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "dec64.conv",
+    "parameter_tensors": 16,
+    "parameters": 722432,
+    "parameter_names": [
+      "dec64.0.smod1.weight",
+      "dec64.0.smod1.bias",
+      "dec64.0.smod2.weight",
+      "dec64.0.smod2.bias",
+      "dec64.0.conv1.weight",
+      "dec64.0.conv1.bias",
+      "dec64.0.conv2.weight",
+      "dec64.0.conv2.bias",
+      "dec64.1.smod1.weight",
+      "dec64.1.smod1.bias",
+      "dec64.1.smod2.weight",
+      "dec64.1.smod2.bias",
+      "dec64.1.conv1.weight",
+      "dec64.1.conv1.bias",
+      "dec64.1.conv2.weight",
+      "dec64.1.conv2.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "out_norm",
+    "parameter_tensors": 2,
+    "parameters": 256,
+    "parameter_names": [
+      "out_norm.weight",
+      "out_norm.bias"
+    ]
+  },
+  {
+    "arm": "E01_pixel8_attempt4",
+    "core": "E",
+    "module": "out",
+    "parameter_tensors": 2,
+    "parameters": 4612,
+    "parameter_names": [
+      "out.weight",
+      "out.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "stats",
+    "parameter_tensors": 2,
+    "parameters": 26752,
+    "parameter_names": [
+      "stats.weight",
+      "stats.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "cond",
+    "parameter_tensors": 4,
+    "parameters": 56640,
+    "parameter_names": [
+      "cond.0.weight",
+      "cond.0.bias",
+      "cond.2.weight",
+      "cond.2.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "in_conv",
+    "parameter_tensors": 2,
+    "parameters": 18560,
+    "parameter_names": [
+      "in_conv.weight",
+      "in_conv.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "enc64.film",
+    "parameter_tensors": 8,
+    "parameters": 197632,
+    "parameter_names": [
+      "enc64.0.film1.weight",
+      "enc64.0.film1.bias",
+      "enc64.0.film2.weight",
+      "enc64.0.film2.bias",
+      "enc64.1.film1.weight",
+      "enc64.1.film1.bias",
+      "enc64.1.film2.weight",
+      "enc64.1.film2.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "enc64.conv",
+    "parameter_tensors": 8,
+    "parameters": 590336,
+    "parameter_names": [
+      "enc64.0.conv1.weight",
+      "enc64.0.conv1.bias",
+      "enc64.0.conv2.weight",
+      "enc64.0.conv2.bias",
+      "enc64.1.conv1.weight",
+      "enc64.1.conv1.bias",
+      "enc64.1.conv2.weight",
+      "enc64.1.conv2.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "down32",
+    "parameter_tensors": 2,
+    "parameters": 221376,
+    "parameter_names": [
+      "down32.weight",
+      "down32.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "enc32.film",
+    "parameter_tensors": 8,
+    "parameters": 296448,
+    "parameter_names": [
+      "enc32.0.film1.weight",
+      "enc32.0.film1.bias",
+      "enc32.0.film2.weight",
+      "enc32.0.film2.bias",
+      "enc32.1.film1.weight",
+      "enc32.1.film1.bias",
+      "enc32.1.film2.weight",
+      "enc32.1.film2.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "enc32.conv",
+    "parameter_tensors": 8,
+    "parameters": 1327872,
+    "parameter_names": [
+      "enc32.0.conv1.weight",
+      "enc32.0.conv1.bias",
+      "enc32.0.conv2.weight",
+      "enc32.0.conv2.bias",
+      "enc32.1.conv1.weight",
+      "enc32.1.conv1.bias",
+      "enc32.1.conv2.weight",
+      "enc32.1.conv2.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "down16",
+    "parameter_tensors": 2,
+    "parameters": 497952,
+    "parameter_names": [
+      "down16.weight",
+      "down16.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "q_proj",
+    "parameter_tensors": 6,
+    "parameters": 9568,
+    "parameter_names": [
+      "q_proj.0.weight",
+      "q_proj.0.bias",
+      "q_proj.1.weight",
+      "q_proj.1.bias",
+      "q_proj.3.weight",
+      "q_proj.3.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "mid1.spatial.conv",
+    "parameter_tensors": 4,
+    "parameters": 369280,
+    "parameter_names": [
+      "mid1.spade.0.weight",
+      "mid1.spade.0.bias",
+      "mid1.spade.2.weight",
+      "mid1.spade.2.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "mid1.conv",
+    "parameter_tensors": 4,
+    "parameters": 1493568,
+    "parameter_names": [
+      "mid1.conv1.weight",
+      "mid1.conv1.bias",
+      "mid1.conv2.weight",
+      "mid1.conv2.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "mid1.film",
+    "parameter_tensors": 2,
+    "parameters": 111168,
+    "parameter_names": [
+      "mid1.film.weight",
+      "mid1.film.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "mid_attn.norm",
+    "parameter_tensors": 2,
+    "parameters": 576,
+    "parameter_names": [
+      "mid_attn.norm.weight",
+      "mid_attn.norm.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "mid_attn.attention",
+    "parameter_tensors": 4,
+    "parameters": 332928,
+    "parameter_names": [
+      "mid_attn.attn.in_proj_weight",
+      "mid_attn.attn.in_proj_bias",
+      "mid_attn.attn.out_proj.weight",
+      "mid_attn.attn.out_proj.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "mid2.spatial.conv",
+    "parameter_tensors": 4,
+    "parameters": 369280,
+    "parameter_names": [
+      "mid2.spade.0.weight",
+      "mid2.spade.0.bias",
+      "mid2.spade.2.weight",
+      "mid2.spade.2.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "mid2.conv",
+    "parameter_tensors": 4,
+    "parameters": 1493568,
+    "parameter_names": [
+      "mid2.conv1.weight",
+      "mid2.conv1.bias",
+      "mid2.conv2.weight",
+      "mid2.conv2.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "mid2.film",
+    "parameter_tensors": 2,
+    "parameters": 111168,
+    "parameter_names": [
+      "mid2.film.weight",
+      "mid2.film.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "route",
+    "parameter_tensors": 8,
+    "parameters": 8512,
+    "parameter_names": [
+      "route.0.norm.weight",
+      "route.0.norm.bias",
+      "route.0.attn.in_proj_weight",
+      "route.0.attn.in_proj_bias",
+      "route.0.attn.out_proj.weight",
+      "route.0.attn.out_proj.bias",
+      "route.1.weight",
+      "route.1.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "route_gate",
+    "parameter_tensors": 2,
+    "parameters": 24704,
+    "parameter_names": [
+      "route_gate.weight",
+      "route_gate.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "up32",
+    "parameter_tensors": 2,
+    "parameters": 497856,
+    "parameter_names": [
+      "up32.weight",
+      "up32.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "skip32",
+    "parameter_tensors": 2,
+    "parameters": 73920,
+    "parameter_names": [
+      "skip32.weight",
+      "skip32.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "dec32.film",
+    "parameter_tensors": 8,
+    "parameters": 296448,
+    "parameter_names": [
+      "dec32.0.film1.weight",
+      "dec32.0.film1.bias",
+      "dec32.0.film2.weight",
+      "dec32.0.film2.bias",
+      "dec32.1.film1.weight",
+      "dec32.1.film1.bias",
+      "dec32.1.film2.weight",
+      "dec32.1.film2.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "dec32.conv",
+    "parameter_tensors": 16,
+    "parameters": 1526016,
+    "parameter_names": [
+      "dec32.0.smod1.weight",
+      "dec32.0.smod1.bias",
+      "dec32.0.smod2.weight",
+      "dec32.0.smod2.bias",
+      "dec32.0.conv1.weight",
+      "dec32.0.conv1.bias",
+      "dec32.0.conv2.weight",
+      "dec32.0.conv2.bias",
+      "dec32.1.smod1.weight",
+      "dec32.1.smod1.bias",
+      "dec32.1.smod2.weight",
+      "dec32.1.smod2.bias",
+      "dec32.1.conv1.weight",
+      "dec32.1.conv1.bias",
+      "dec32.1.conv2.weight",
+      "dec32.1.conv2.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "up64",
+    "parameter_tensors": 2,
+    "parameters": 221312,
+    "parameter_names": [
+      "up64.weight",
+      "up64.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "skip64",
+    "parameter_tensors": 2,
+    "parameters": 32896,
+    "parameter_names": [
+      "skip64.weight",
+      "skip64.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "dec64.film",
+    "parameter_tensors": 8,
+    "parameters": 197632,
+    "parameter_names": [
+      "dec64.0.film1.weight",
+      "dec64.0.film1.bias",
+      "dec64.0.film2.weight",
+      "dec64.0.film2.bias",
+      "dec64.1.film1.weight",
+      "dec64.1.film1.bias",
+      "dec64.1.film2.weight",
+      "dec64.1.film2.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "dec64.conv",
+    "parameter_tensors": 16,
+    "parameters": 722432,
+    "parameter_names": [
+      "dec64.0.smod1.weight",
+      "dec64.0.smod1.bias",
+      "dec64.0.smod2.weight",
+      "dec64.0.smod2.bias",
+      "dec64.0.conv1.weight",
+      "dec64.0.conv1.bias",
+      "dec64.0.conv2.weight",
+      "dec64.0.conv2.bias",
+      "dec64.1.smod1.weight",
+      "dec64.1.smod1.bias",
+      "dec64.1.smod2.weight",
+      "dec64.1.smod2.bias",
+      "dec64.1.conv1.weight",
+      "dec64.1.conv1.bias",
+      "dec64.1.conv2.weight",
+      "dec64.1.conv2.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "out_norm",
+    "parameter_tensors": 2,
+    "parameters": 256,
+    "parameter_names": [
+      "out_norm.weight",
+      "out_norm.bias"
+    ]
+  },
+  {
+    "arm": "E06_adv075_frozen",
+    "core": "E",
+    "module": "out",
+    "parameter_tensors": 2,
+    "parameters": 4612,
+    "parameter_names": [
+      "out.weight",
+      "out.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "dino_proj",
+    "parameter_tensors": 6,
+    "parameters": 18480,
+    "parameter_names": [
+      "dino_proj.0.weight",
+      "dino_proj.0.bias",
+      "dino_proj.1.weight",
+      "dino_proj.1.bias",
+      "dino_proj.3.weight",
+      "dino_proj.3.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "cond_mlp",
+    "parameter_tensors": 4,
+    "parameters": 341760,
+    "parameter_names": [
+      "cond_mlp.0.weight",
+      "cond_mlp.0.bias",
+      "cond_mlp.2.weight",
+      "cond_mlp.2.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "in_conv",
+    "parameter_tensors": 2,
+    "parameters": 7696,
+    "parameter_names": [
+      "in_conv.weight",
+      "in_conv.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "enc64.film",
+    "parameter_tensors": 8,
+    "parameters": 640640,
+    "parameter_names": [
+      "enc64.0.film1.weight",
+      "enc64.0.film1.bias",
+      "enc64.0.film2.weight",
+      "enc64.0.film2.bias",
+      "enc64.1.film1.weight",
+      "enc64.1.film1.bias",
+      "enc64.1.film2.weight",
+      "enc64.1.film2.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "enc64.conv",
+    "parameter_tensors": 8,
+    "parameters": 1558336,
+    "parameter_names": [
+      "enc64.0.conv1.weight",
+      "enc64.0.conv1.bias",
+      "enc64.0.conv2.weight",
+      "enc64.0.conv2.bias",
+      "enc64.1.conv1.weight",
+      "enc64.1.conv1.bias",
+      "enc64.1.conv2.weight",
+      "enc64.1.conv2.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "down32",
+    "parameter_tensors": 2,
+    "parameters": 779168,
+    "parameter_names": [
+      "down32.weight",
+      "down32.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "enc32.film",
+    "parameter_tensors": 8,
+    "parameters": 1281280,
+    "parameter_names": [
+      "enc32.0.film1.weight",
+      "enc32.0.film1.bias",
+      "enc32.0.film2.weight",
+      "enc32.0.film2.bias",
+      "enc32.1.film1.weight",
+      "enc32.1.film1.bias",
+      "enc32.1.film2.weight",
+      "enc32.1.film2.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "enc32.conv",
+    "parameter_tensors": 8,
+    "parameters": 6231680,
+    "parameter_names": [
+      "enc32.0.conv1.weight",
+      "enc32.0.conv1.bias",
+      "enc32.0.conv2.weight",
+      "enc32.0.conv2.bias",
+      "enc32.1.conv1.weight",
+      "enc32.1.conv1.bias",
+      "enc32.1.conv2.weight",
+      "enc32.1.conv2.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "down16",
+    "parameter_tensors": 2,
+    "parameters": 2336880,
+    "parameter_names": [
+      "down16.weight",
+      "down16.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "mid1.spatial.conv",
+    "parameter_tensors": 4,
+    "parameters": 766816,
+    "parameter_names": [
+      "mid1.spade.0.weight",
+      "mid1.spade.0.bias",
+      "mid1.spade.2.weight",
+      "mid1.spade.2.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "mid1.conv",
+    "parameter_tensors": 4,
+    "parameters": 7010016,
+    "parameter_names": [
+      "mid1.conv1.weight",
+      "mid1.conv1.bias",
+      "mid1.conv2.weight",
+      "mid1.conv2.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "mid1.film",
+    "parameter_tensors": 2,
+    "parameters": 480480,
+    "parameter_names": [
+      "mid1.film.weight",
+      "mid1.film.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "mid_attn.norm",
+    "parameter_tensors": 2,
+    "parameters": 1248,
+    "parameter_names": [
+      "mid_attn.norm.weight",
+      "mid_attn.norm.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "mid_attn.attention",
+    "parameter_tensors": 4,
+    "parameters": 1560000,
+    "parameter_names": [
+      "mid_attn.attn.in_proj_weight",
+      "mid_attn.attn.in_proj_bias",
+      "mid_attn.attn.out_proj.weight",
+      "mid_attn.attn.out_proj.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "mid2.spatial.conv",
+    "parameter_tensors": 4,
+    "parameters": 766816,
+    "parameter_names": [
+      "mid2.spade.0.weight",
+      "mid2.spade.0.bias",
+      "mid2.spade.2.weight",
+      "mid2.spade.2.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "mid2.conv",
+    "parameter_tensors": 4,
+    "parameters": 7010016,
+    "parameter_names": [
+      "mid2.conv1.weight",
+      "mid2.conv1.bias",
+      "mid2.conv2.weight",
+      "mid2.conv2.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "mid2.film",
+    "parameter_tensors": 2,
+    "parameters": 480480,
+    "parameter_names": [
+      "mid2.film.weight",
+      "mid2.film.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "up32",
+    "parameter_tensors": 2,
+    "parameters": 2336672,
+    "parameter_names": [
+      "up32.weight",
+      "up32.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "skip32",
+    "parameter_tensors": 2,
+    "parameters": 346528,
+    "parameter_names": [
+      "skip32.weight",
+      "skip32.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "dec32.film",
+    "parameter_tensors": 8,
+    "parameters": 1281280,
+    "parameter_names": [
+      "dec32.0.film1.weight",
+      "dec32.0.film1.bias",
+      "dec32.0.film2.weight",
+      "dec32.0.film2.bias",
+      "dec32.1.film1.weight",
+      "dec32.1.film1.bias",
+      "dec32.1.film2.weight",
+      "dec32.1.film2.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "dec32.conv",
+    "parameter_tensors": 8,
+    "parameters": 6231680,
+    "parameter_names": [
+      "dec32.0.conv1.weight",
+      "dec32.0.conv1.bias",
+      "dec32.0.conv2.weight",
+      "dec32.0.conv2.bias",
+      "dec32.1.conv1.weight",
+      "dec32.1.conv1.bias",
+      "dec32.1.conv2.weight",
+      "dec32.1.conv2.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "up64",
+    "parameter_tensors": 2,
+    "parameters": 778960,
+    "parameter_names": [
+      "up64.weight",
+      "up64.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "skip64",
+    "parameter_tensors": 2,
+    "parameters": 86736,
+    "parameter_names": [
+      "skip64.weight",
+      "skip64.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "dec64.film",
+    "parameter_tensors": 8,
+    "parameters": 640640,
+    "parameter_names": [
+      "dec64.0.film1.weight",
+      "dec64.0.film1.bias",
+      "dec64.0.film2.weight",
+      "dec64.0.film2.bias",
+      "dec64.1.film1.weight",
+      "dec64.1.film1.bias",
+      "dec64.1.film2.weight",
+      "dec64.1.film2.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "dec64.conv",
+    "parameter_tensors": 8,
+    "parameters": 1558336,
+    "parameter_names": [
+      "dec64.0.conv1.weight",
+      "dec64.0.conv1.bias",
+      "dec64.0.conv2.weight",
+      "dec64.0.conv2.bias",
+      "dec64.1.conv1.weight",
+      "dec64.1.conv1.bias",
+      "dec64.1.conv2.weight",
+      "dec64.1.conv2.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "out_norm",
+    "parameter_tensors": 2,
+    "parameters": 416,
+    "parameter_names": [
+      "out_norm.weight",
+      "out_norm.bias"
+    ]
+  },
+  {
+    "arm": "P00_b64_frozen",
+    "core": "P",
+    "module": "out_conv",
+    "parameter_tensors": 2,
+    "parameters": 7492,
+    "parameter_names": [
+      "out_conv.weight",
+      "out_conv.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "dino_proj",
+    "parameter_tensors": 6,
+    "parameters": 18480,
+    "parameter_names": [
+      "dino_proj.0.weight",
+      "dino_proj.0.bias",
+      "dino_proj.1.weight",
+      "dino_proj.1.bias",
+      "dino_proj.3.weight",
+      "dino_proj.3.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "cond_mlp",
+    "parameter_tensors": 4,
+    "parameters": 341760,
+    "parameter_names": [
+      "cond_mlp.0.weight",
+      "cond_mlp.0.bias",
+      "cond_mlp.2.weight",
+      "cond_mlp.2.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "in_conv",
+    "parameter_tensors": 2,
+    "parameters": 7696,
+    "parameter_names": [
+      "in_conv.weight",
+      "in_conv.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "enc64.film",
+    "parameter_tensors": 8,
+    "parameters": 640640,
+    "parameter_names": [
+      "enc64.0.film1.weight",
+      "enc64.0.film1.bias",
+      "enc64.0.film2.weight",
+      "enc64.0.film2.bias",
+      "enc64.1.film1.weight",
+      "enc64.1.film1.bias",
+      "enc64.1.film2.weight",
+      "enc64.1.film2.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "enc64.conv",
+    "parameter_tensors": 8,
+    "parameters": 1558336,
+    "parameter_names": [
+      "enc64.0.conv1.weight",
+      "enc64.0.conv1.bias",
+      "enc64.0.conv2.weight",
+      "enc64.0.conv2.bias",
+      "enc64.1.conv1.weight",
+      "enc64.1.conv1.bias",
+      "enc64.1.conv2.weight",
+      "enc64.1.conv2.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "down32",
+    "parameter_tensors": 2,
+    "parameters": 779168,
+    "parameter_names": [
+      "down32.weight",
+      "down32.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "enc32.film",
+    "parameter_tensors": 8,
+    "parameters": 1281280,
+    "parameter_names": [
+      "enc32.0.film1.weight",
+      "enc32.0.film1.bias",
+      "enc32.0.film2.weight",
+      "enc32.0.film2.bias",
+      "enc32.1.film1.weight",
+      "enc32.1.film1.bias",
+      "enc32.1.film2.weight",
+      "enc32.1.film2.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "enc32.conv",
+    "parameter_tensors": 8,
+    "parameters": 6231680,
+    "parameter_names": [
+      "enc32.0.conv1.weight",
+      "enc32.0.conv1.bias",
+      "enc32.0.conv2.weight",
+      "enc32.0.conv2.bias",
+      "enc32.1.conv1.weight",
+      "enc32.1.conv1.bias",
+      "enc32.1.conv2.weight",
+      "enc32.1.conv2.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "down16",
+    "parameter_tensors": 2,
+    "parameters": 2336880,
+    "parameter_names": [
+      "down16.weight",
+      "down16.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "mid1.spatial.conv",
+    "parameter_tensors": 4,
+    "parameters": 766816,
+    "parameter_names": [
+      "mid1.spade.0.weight",
+      "mid1.spade.0.bias",
+      "mid1.spade.2.weight",
+      "mid1.spade.2.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "mid1.conv",
+    "parameter_tensors": 4,
+    "parameters": 7010016,
+    "parameter_names": [
+      "mid1.conv1.weight",
+      "mid1.conv1.bias",
+      "mid1.conv2.weight",
+      "mid1.conv2.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "mid1.film",
+    "parameter_tensors": 2,
+    "parameters": 480480,
+    "parameter_names": [
+      "mid1.film.weight",
+      "mid1.film.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "mid_attn.norm",
+    "parameter_tensors": 2,
+    "parameters": 1248,
+    "parameter_names": [
+      "mid_attn.norm.weight",
+      "mid_attn.norm.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "mid_attn.attention",
+    "parameter_tensors": 4,
+    "parameters": 1560000,
+    "parameter_names": [
+      "mid_attn.attn.in_proj_weight",
+      "mid_attn.attn.in_proj_bias",
+      "mid_attn.attn.out_proj.weight",
+      "mid_attn.attn.out_proj.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "mid2.spatial.conv",
+    "parameter_tensors": 4,
+    "parameters": 766816,
+    "parameter_names": [
+      "mid2.spade.0.weight",
+      "mid2.spade.0.bias",
+      "mid2.spade.2.weight",
+      "mid2.spade.2.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "mid2.conv",
+    "parameter_tensors": 4,
+    "parameters": 7010016,
+    "parameter_names": [
+      "mid2.conv1.weight",
+      "mid2.conv1.bias",
+      "mid2.conv2.weight",
+      "mid2.conv2.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "mid2.film",
+    "parameter_tensors": 2,
+    "parameters": 480480,
+    "parameter_names": [
+      "mid2.film.weight",
+      "mid2.film.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "up32",
+    "parameter_tensors": 2,
+    "parameters": 2336672,
+    "parameter_names": [
+      "up32.weight",
+      "up32.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "skip32",
+    "parameter_tensors": 2,
+    "parameters": 346528,
+    "parameter_names": [
+      "skip32.weight",
+      "skip32.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "dec32.film",
+    "parameter_tensors": 8,
+    "parameters": 1281280,
+    "parameter_names": [
+      "dec32.0.film1.weight",
+      "dec32.0.film1.bias",
+      "dec32.0.film2.weight",
+      "dec32.0.film2.bias",
+      "dec32.1.film1.weight",
+      "dec32.1.film1.bias",
+      "dec32.1.film2.weight",
+      "dec32.1.film2.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "dec32.conv",
+    "parameter_tensors": 8,
+    "parameters": 6231680,
+    "parameter_names": [
+      "dec32.0.conv1.weight",
+      "dec32.0.conv1.bias",
+      "dec32.0.conv2.weight",
+      "dec32.0.conv2.bias",
+      "dec32.1.conv1.weight",
+      "dec32.1.conv1.bias",
+      "dec32.1.conv2.weight",
+      "dec32.1.conv2.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "up64",
+    "parameter_tensors": 2,
+    "parameters": 778960,
+    "parameter_names": [
+      "up64.weight",
+      "up64.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "skip64",
+    "parameter_tensors": 2,
+    "parameters": 86736,
+    "parameter_names": [
+      "skip64.weight",
+      "skip64.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "dec64.film",
+    "parameter_tensors": 8,
+    "parameters": 640640,
+    "parameter_names": [
+      "dec64.0.film1.weight",
+      "dec64.0.film1.bias",
+      "dec64.0.film2.weight",
+      "dec64.0.film2.bias",
+      "dec64.1.film1.weight",
+      "dec64.1.film1.bias",
+      "dec64.1.film2.weight",
+      "dec64.1.film2.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "dec64.conv",
+    "parameter_tensors": 8,
+    "parameters": 1558336,
+    "parameter_names": [
+      "dec64.0.conv1.weight",
+      "dec64.0.conv1.bias",
+      "dec64.0.conv2.weight",
+      "dec64.0.conv2.bias",
+      "dec64.1.conv1.weight",
+      "dec64.1.conv1.bias",
+      "dec64.1.conv2.weight",
+      "dec64.1.conv2.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "out_norm",
+    "parameter_tensors": 2,
+    "parameters": 416,
+    "parameter_names": [
+      "out_norm.weight",
+      "out_norm.bias"
+    ]
+  },
+  {
+    "arm": "P05_pool25_frozen",
+    "core": "P",
+    "module": "out_conv",
+    "parameter_tensors": 2,
+    "parameters": 7492,
+    "parameter_names": [
+      "out_conv.weight",
+      "out_conv.bias"
+    ]
+  }
+]

@@ -1,0 +1,13 @@
+component,weight_type,model,n_states,n_train_arms,mean_mature_train_states,mae,sign_accuracy,validation,mae_minus_step,mae_minus_lr
+E,online,zero_gain,4,2,0.5,0.012945375000000009,0.0,leave-one-whole-arm-out; exploratory recipes sharing seed/init,,
+E,online,train_mean,2,2,1.0,0.006115249999999961,1.0,leave-one-whole-arm-out; exploratory recipes sharing seed/init,,
+E,posthoc_snapshot_ema,zero_gain,4,2,0.5,0.012218374999999983,0.0,leave-one-whole-arm-out; exploratory recipes sharing seed/init,,
+E,posthoc_snapshot_ema,train_mean,2,2,1.0,0.01392824999999999,1.0,leave-one-whole-arm-out; exploratory recipes sharing seed/init,,
+P,online,zero_gain,6,2,1.0,0.013909583333333355,0.16666666666666666,leave-one-whole-arm-out; exploratory recipes sharing seed/init,0.009921833333333317,0.007215039925093711
+P,online,train_mean,4,2,1.5,0.020718125000000004,0.75,leave-one-whole-arm-out; exploratory recipes sharing seed/init,0.016730374999999967,0.01402358159176036
+P,online,step,2,2,2.0,0.003987750000000037,1.0,leave-one-whole-arm-out; exploratory recipes sharing seed/init,0.0,-0.002706793408239607
+P,online,lr,2,2,2.0,0.006694543408239644,1.0,leave-one-whole-arm-out; exploratory recipes sharing seed/init,0.002706793408239607,0.0
+P,posthoc_snapshot_ema,zero_gain,6,2,1.0,0.011807916666666687,0.16666666666666666,leave-one-whole-arm-out; exploratory recipes sharing seed/init,0.008727791666666724,0.0064422503522822035
+P,posthoc_snapshot_ema,train_mean,4,2,1.5,0.01317681250000001,0.75,leave-one-whole-arm-out; exploratory recipes sharing seed/init,0.010096687500000045,0.007811146185615526
+P,posthoc_snapshot_ema,step,2,2,2.0,0.003080124999999964,0.5,leave-one-whole-arm-out; exploratory recipes sharing seed/init,0.0,-0.0022855413143845196
+P,posthoc_snapshot_ema,lr,2,2,2.0,0.0053656663143844836,0.5,leave-one-whole-arm-out; exploratory recipes sharing seed/init,0.0022855413143845196,0.0

@@ -1,0 +1,3 @@
+python -m src.eval.analysis.internal_stop.single_arm_probe --metrics <local-all_ckpts_metrics.csv> --code-root <local-mirror-of-remote-code-root> --output docs/performance/data/internal_stop_20261212
+
+The completed read-only collection ran on 4090 in tmux `weave_internal_stop_single_20261212` with a CPU-only environment, 2 Torch threads, CUDA_VISIBLE_DEVICES='', Python 3.10.18 / PyTorch 2.5.1+cu121. Inventory audit: single_arm_checkpoint_probe_audit.json.

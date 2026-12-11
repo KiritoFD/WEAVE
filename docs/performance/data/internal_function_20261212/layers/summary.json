@@ -1,0 +1,128 @@
+{
+  "status": "COMPLETE",
+  "arms": [
+    {
+      "arm": "E01_pixel8_attempt4",
+      "core": "E",
+      "manifest_path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/E01_pixel8_attempt4/e/ecore/E01_pixel8_attempt4/online/manifest.json",
+      "manifest_sha256": "9d4d0cdb57e2816e8e08bf68ef7c166b4684f6200933a4d9bf468ecfc7245e05",
+      "recipe_path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/E01_pixel8_attempt4/e/ecore/E01_pixel8_attempt4/recipe.json",
+      "recipe_sha256": "bcb7854fc66432f39a8e70d665e8882491dbbcd7686d0c42547dbd514a512f46",
+      "snapshots": 29,
+      "first_step": 0,
+      "last_step": 2800,
+      "parameters": 11131268,
+      "modules": 30,
+      "buffer_count": 0,
+      "resume_files_found_in_run_resume_dir": 0
+    },
+    {
+      "arm": "E06_adv075_frozen",
+      "core": "E",
+      "manifest_path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/E06_adv075_frozen/e/ecore/E06_adv075_frozen/online/manifest.json",
+      "manifest_sha256": "dc9a09bbd29822bb322158fd75ad3a9ca4e5b936accd183e0574951ff68b5650",
+      "recipe_path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/E06_adv075_frozen/e/ecore/E06_adv075_frozen/recipe.json",
+      "recipe_sha256": "eeb642fca74dee3edc76a8c91324bf0d437f1c7010a196e084691d824401e3f0",
+      "snapshots": 29,
+      "first_step": 0,
+      "last_step": 2800,
+      "parameters": 11131268,
+      "modules": 30,
+      "buffer_count": 0,
+      "resume_files_found_in_run_resume_dir": 0
+    },
+    {
+      "arm": "P00_b64_frozen",
+      "core": "P",
+      "manifest_path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P00_b64_frozen/p/P00_b64_frozen/online/manifest.json",
+      "manifest_sha256": "abac88e52ec5266a4eadc4feccf75c7bb3365e2dbcd3ddaba892d7fe24c7ef80",
+      "recipe_path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P00_b64_frozen/p/P00_b64_frozen/recipe.json",
+      "recipe_sha256": "0fd9d5c7b1af061bff8c2d299d44bf395d39443e7bd3eb36a116911b0b1e6475",
+      "snapshots": 36,
+      "first_step": 0,
+      "last_step": 3500,
+      "parameters": 44540532,
+      "modules": 27,
+      "buffer_count": 0,
+      "resume_files_found_in_run_resume_dir": 2
+    },
+    {
+      "arm": "P05_pool25_frozen",
+      "core": "P",
+      "manifest_path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/online/manifest.json",
+      "manifest_sha256": "a4909a9a727b1183982f1ac7fbe37512bd81d1e98abf204cac8cef042509db50",
+      "recipe_path": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/P05_pool25_frozen/p/P05_pool25_frozen/recipe.json",
+      "recipe_sha256": "edeaf794ff7274df402723cf225e4f87aabe54de1e74804e03f9a997f7264661",
+      "snapshots": 36,
+      "first_step": 0,
+      "last_step": 3500,
+      "parameters": 44540532,
+      "modules": 27,
+      "buffer_count": 0,
+      "resume_files_found_in_run_resume_dir": 0
+    }
+  ],
+  "snapshot_count": 130,
+  "module_rows": 3814,
+  "focus_rows": 616,
+  "window_rows": 230,
+  "threads": 2,
+  "cuda_initialized": false,
+  "wall_sec": 70.72641998482868,
+  "cpu_sec": 125.84214931199999,
+  "peak_rss_kib": 2161280,
+  "source_path": "/tmp/layer_dynamics_20261212.py",
+  "source_sha256": "6738e85c6e0a6d84e0f8c015971770ba61902f06d5aa28fd7a3be6072d3c8bc9",
+  "formulas": {
+    "adjacent_update_cosine": "cos(delta(t-100,t),delta(t-200,t-100)); centered at t-100, available only at t",
+    "path_efficiency500": "||theta_t-theta_(t-500)|| / sum of 5 successive absolute 100-update norm lengths",
+    "relative_drift100": "||theta_t-theta_(t-100)|| / ||theta_(t-100)||",
+    "lr_normalized_drift100": "relative_drift100 / sum scheduled_lr(t-99..t)"
+  },
+  "limits": [
+    "Parameter updates are AdamW-preconditioned optimizer trajectories, not observed historical gradients or loss-gradient conflict.",
+    "Forward-centered cosine a_l(t) requires theta_(t+100); path efficiency at3500 diagnoses3000-3500 only after3500.",
+    "Module partition is exclusive; global is an aggregate and must not be added to module counts.",
+    "No function probe, image generation, scorer, training, or GPU use; parameter motion alone cannot attribute a quality change.",
+    "Online checkpoints use key ema for saved online parameter tensors; sparse EMA checkpoints are not analyzed here."
+  ],
+  "outputs": [
+    {
+      "path": "docs\\performance\\data\\internal_function_20261212\\layers\\checkpoint_contents.json",
+      "bytes": 3732,
+      "sha256": "29d850538828b7aa9f74bc72e96f6a776000d20b244871f32f3206f1bb50d3ef"
+    },
+    {
+      "path": "docs\\performance\\data\\internal_function_20261212\\layers\\inputs.csv",
+      "bytes": 31195,
+      "sha256": "63a4ff7170ee5214e92abc469e4cd10c7cc44b6704b028cdd68909541a3d6d76"
+    },
+    {
+      "path": "docs\\performance\\data\\internal_function_20261212\\layers\\layer_dynamics.py",
+      "bytes": 16221,
+      "sha256": "6738e85c6e0a6d84e0f8c015971770ba61902f06d5aa28fd7a3be6072d3c8bc9"
+    },
+    {
+      "path": "docs\\performance\\data\\internal_function_20261212\\layers\\module_dynamics.csv",
+      "bytes": 1005609,
+      "sha256": "98885c488bcd1e7d7b53555a1d38e52a32cef7574ae8259202d22827803b8692"
+    },
+    {
+      "path": "docs\\performance\\data\\internal_function_20261212\\layers\\module_schema.json",
+      "bytes": 33790,
+      "sha256": "0da80b8778c55194e09991fc282225d367ac113fbacddb5d1ddc6a23f1e34157"
+    },
+    {
+      "path": "docs\\performance\\data\\internal_function_20261212\\layers\\module_windows500.csv",
+      "bytes": 85323,
+      "sha256": "60b46bcd5b3bdfd411b1e4407068ff7d2432b7a5205e9a6d57f500df01ec4164"
+    },
+    {
+      "path": "docs\\performance\\data\\internal_function_20261212\\layers\\p_focus2500_3500.csv",
+      "bytes": 178330,
+      "sha256": "84fe32454139bbb269f1251c02abddb3c092b521374831bda6b6eb4a43c9962b"
+    }
+  ],
+  "window_cosine_note": "exact five centers [end-500,end-100], requiring both adjacent 100-step deltas",
+  "cosine_window_note": "500-update window has 5 deltas and 4 internal adjacent-direction comparisons; centered comparison row s compares [s-200,s-100] with [s-100,s]."
+}

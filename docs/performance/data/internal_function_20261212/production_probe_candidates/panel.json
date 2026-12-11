@@ -1,0 +1,101 @@
+{
+  "schema": "training_valid_k8_cross_tau05_v1",
+  "seed": 20261212,
+  "cases": [
+    {
+      "target_style": 0,
+      "source_style": 0,
+      "source_index": 596,
+      "tau": 0.5,
+      "condition_kind": "source_exemplar",
+      "substyle": 4
+    },
+    {
+      "target_style": 0,
+      "source_style": 0,
+      "source_index": 596,
+      "tau": 0.5,
+      "condition_kind": "target_substyle",
+      "substyle": 4
+    },
+    {
+      "target_style": 1,
+      "source_style": 1,
+      "source_index": 1168,
+      "tau": 0.5,
+      "condition_kind": "source_exemplar",
+      "substyle": 3
+    },
+    {
+      "target_style": 1,
+      "source_style": 1,
+      "source_index": 1168,
+      "tau": 0.5,
+      "condition_kind": "target_substyle",
+      "substyle": 3
+    },
+    {
+      "target_style": 2,
+      "source_style": 2,
+      "source_index": 2093,
+      "tau": 0.5,
+      "condition_kind": "source_exemplar",
+      "substyle": 2
+    },
+    {
+      "target_style": 2,
+      "source_style": 2,
+      "source_index": 2093,
+      "tau": 0.5,
+      "condition_kind": "target_substyle",
+      "substyle": 2
+    },
+    {
+      "target_style": 3,
+      "source_style": 3,
+      "source_index": 3460,
+      "tau": 0.5,
+      "condition_kind": "source_exemplar",
+      "substyle": 1
+    },
+    {
+      "target_style": 3,
+      "source_style": 3,
+      "source_index": 3460,
+      "tau": 0.5,
+      "condition_kind": "target_substyle",
+      "substyle": 1
+    },
+    {
+      "target_style": 4,
+      "source_style": 4,
+      "source_index": 4192,
+      "tau": 0.5,
+      "condition_kind": "source_exemplar",
+      "substyle": 0
+    },
+    {
+      "target_style": 4,
+      "source_style": 4,
+      "source_index": 4192,
+      "tau": 0.5,
+      "condition_kind": "target_substyle",
+      "substyle": 0
+    }
+  ],
+  "tensor_sha256": {
+    "z1": "7c9c12896c0a3aba4fbc495507e62680aeaf2f3c1f1ea14a19dffd5dfb180c96",
+    "noise": "16333e2422f3b52e7bde162cd773a6444aee580b04d15e23fa4f9e691c3c1753",
+    "z_tau": "5d49ec757f1dcd2322e71c612e448d56ff14df0cfe5efbfd2875357e055c1388",
+    "y16": "445ec4e6e292e5007e37410e5d050aad0e84f6a8b93d31cedc06b0c420165511",
+    "q32": "09c382c63f9e80993c629b6fe8468e8815229b050cc357e0ec08543d403fa4d6",
+    "u_style": "b6cfd72361f4265b7dee84e61f18afaeaa8cd84872e4cfd4bd37c46a77ca2e91",
+    "tau": "333d97444fd2b9376c30c7dab9caca9915839522948b459df64d71e014695b87"
+  },
+  "contract": "one source row per target class; the exact same source, noise, tau, Q32 and Y16 are paired with both legal K8 vectors: its source exemplar and a fixed target substyle; no convex interpolation",
+  "limits": [
+    "ten fixed training-domain rows, two valid K8 branches for each of five styles; not a held-out quality set",
+    "balanced branch panel is not the production 75/25 frequency and does not reproduce its sampling variance",
+    "no Pool-C, E draft, A3, decoder, images, or external quality labels"
+  ]
+}
