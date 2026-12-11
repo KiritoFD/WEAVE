@@ -170,39 +170,75 @@ E$\to$P ($s=1.50$) & 否 & 112.84M & \underline{92.40\%} & \textbf{0.6047} & 0.3
 \caption{\textbf{混合双核生成与跨频域过滤的核心证据。}(a) 匹配 DINO-C 下混合双核 E+P 优于更大的共享流；(b) 固定 P 权重下 E-Core 播种与解析 A3 打破轨迹源锁定；(c) 剪枝解码器在同潜变量上避免自然高频恢复（数值见\cref{tab:ablation}）。}
 \label{fig:mechanism}\end{figure}
 
-\begin{table*}[t]
-\centering\scriptsize\renewcommand{\arraystretch}{0.88}
-\caption{\textbf{WikiArt All750 上的 \method{} 消融实验。}受控对比评估混合双核专用化、带 A3 的 \methodecore{} 初始化、Stiefel 条件过滤与解码器剪枝；第 4 组使用相同已存潜变量。}
+\begin{table}[t]
+\centering
+\caption{\textbf{WikiArt All750 上的 \method{} 消融实验。}四组受控实验分别评估双核专用化、草稿校准、Stiefel 条件过滤与解码器剪枝；第 (d) 组使用相同已存潜变量，Top-1 单位为 \%。}
 \label{tab:ablation}
-\begin{tabular}{@{}lccccc@{}}
+\begin{minipage}{\columnwidth}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{1.04}
+
+\noindent\textbf{(a) 混合双核专用化}
+\par\vspace{1.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
-\textbf{第 1 组：全区间专用化与单一流对比} & \textbf{参数量} & \multicolumn{1}{c}{\textbf{$C=.50$ 时 Top-1}} & \textbf{DINO-S} & \textbf{$s=1.50$ Top-1} & \textbf{最大安全内容 $C$} \\
+\textbf{模型（参数）} & \textbf{T1@.5} & \textbf{DINO-S} & \textbf{T1@1.5} & \textbf{安全 C} \\
 \midrule
-较小 22.3M P & 22.29M & 75.82\% & 0.5820 & 78.93\% & 0.742 ($s=.75$) \\
-共享单一流 & 58.04M & 61.06\% & 0.5852 & 77.73\% & 0.556 (自草稿 $s=.65$) \\
-\textbf{混合双核 E+P} & 11.13+44.54M & \textbf{83.85\%} & \textbf{0.5925} & \textbf{93.07\%} & \textbf{0.924 (E $\lambda=.25$)} \\
-\midrule
-\textbf{第 2 组：双核协同（固定 P，$s=1.00$）} & \textbf{DINO-C}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \multicolumn{1}{c}{\textbf{Top-1}$\uparrow$} & & \textbf{备注} \\
-\midrule
-源潜变量 / 色度起点 & 0.7885 / 0.7634 & 0.5008 / 0.5046 & 25.87 / 31.73\% & & 源锁定 \\
-E 草稿，无 A3 & 0.5951 & 0.5684 & 72.00\% & & 较色度起点 $+40.27$\,pp \\
-\textbf{E 草稿 + 解析 A3} & 0.6011 & \textbf{0.5750} & \textbf{74.13\%} & & 较无 A3 $+2.13$\,pp \\
-目标草稿 / 错误 P 条件 & 0.6101 & 0.5610 & 61.33\% & & $-12.80$\,pp \\
-错误草稿 / 目标 P 条件 & 0.6159 & 0.5362 & 21.87\% & & $-52.27$\,pp \\
-\midrule
-\textbf{第 3 组：中频输入滤波器 ($Q_{32}^{\mathrm{cnx}}$)} & & \multicolumn{1}{c}{\textbf{$s=1.00$ Top-1}} & \textbf{$s=1.00$ S} & \textbf{$s=1.50$ Top-1} & \\
-\midrule
-原始 CNX-S3 / PCA-32 & & 69.33\% & 0.5595 & 88.93\% & \\
-Whiten-32（种子 1 / 2） & & 70.67 / 69.20\% & 0.5631 / 0.5615 & 87.07 / 91.73\% & \\
-\textbf{Stiefel $Q_{32}$（种子 1 / 2）} & & \textbf{74.13 / 74.80\%} & \textbf{0.5750 / 0.5755} & \textbf{93.07 / 92.40\%} & \\
-\midrule
-\textbf{第 4 组：高频输出滤波器（同潜变量）} & \textbf{参数量} & \multicolumn{1}{c}{\textbf{E $\lambda=.90$}} & \textbf{P $s=.85$} & \textbf{P $s=1.00$} & \textbf{P $s=1.50$} \\
-\midrule
-完整 SD-VAE / WikiArt 微调 SD-VAE & 49.49M & 57.33 / 59.47\% & 59.07 / 62.40\% & 64.00 / 68.67\% & 84.67 / 80.93\% \\
-\textbf{剪枝 \methoddec{}（解码 $3.43\times$）} & \textbf{10.66M} & \textbf{65.60\%} & \textbf{65.47\%} & \textbf{75.07\%} & \textbf{92.40\%} \\
+较小 P (22.29M) & 75.82 & 0.5820 & 78.93 & 0.742 \\
+共享单流 (58.04M) & 61.06 & 0.5852 & 77.73 & 0.556 \\
+\textbf{混合 E+P (55.67M)} & \textbf{83.85} & \textbf{0.5925} & \textbf{93.07} & \textbf{0.924} \\
 \bottomrule
-\end{tabular}
-\end{table*}
+\end{tabular*}
+
+\vspace{4.5pt}
+
+\noindent\textbf{(b) 草稿初始化（固定 P，$s=1.00$）}
+\par\vspace{1.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{初始化起点} & \textbf{DINO-C}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \textbf{Top-1 (\%)}$\uparrow$ \\
+\midrule
+源潜变量起点 & 0.7885 & 0.5008 & 25.87 \\
+源色度起点 & 0.7634 & 0.5046 & 31.73 \\
+E 草稿，无 A3 & 0.5951 & 0.5684 & 72.00 \\
+\textbf{E 草稿 + 解析 A3} & 0.6011 & \textbf{0.5750} & \textbf{74.13} \\
+目标草稿 / 错误 P & 0.6101 & 0.5610 & 61.33 \\
+错误草稿 / 目标 P & 0.6159 & 0.5362 & 21.87 \\
+\bottomrule
+\end{tabular*}
+
+\vspace{4.5pt}
+
+\noindent\textbf{(c) Stiefel 条件过滤（$Q_{32}^{\mathrm{cnx}}$）}
+\par\vspace{1.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{条件表示} & \textbf{T1@$s{=}1$} & \textbf{DINO-S} & \textbf{T1@$s{=}1.5$} \\
+\midrule
+PCA-32 (原始 CNX-S3) & 69.33 & 0.5595 & 88.93 \\
+Whiten-32 (种子 1) & 70.67 & 0.5631 & 87.07 \\
+Whiten-32 (种子 2) & 69.20 & 0.5615 & 91.73 \\
+\textbf{Stiefel $Q_{32}$ (种子 1)} & \textbf{74.13} & \textbf{0.5750} & \textbf{93.07} \\
+\textbf{Stiefel $Q_{32}$ (种子 2)} & \textbf{74.80} & \textbf{0.5755} & \textbf{92.40} \\
+\bottomrule
+\end{tabular*}
+
+\vspace{4.5pt}
+
+\noindent\textbf{(d) 解码器剪枝（解码 $3.43\times$；同潜变量）}
+\par\vspace{1.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+\textbf{解码器（参数）} & \textbf{E .90} & \textbf{P .85} & \textbf{P 1.00} & \textbf{P 1.50} \\
+\midrule
+完整 SD-VAE (49.49M) & 57.33 & 59.07 & 64.00 & 84.67 \\
+WikiArt 微调 VAE (49.49M) & 59.47 & 62.40 & 68.67 & 80.93 \\
+\textbf{剪枝 \methoddec{} (10.66M)} & \textbf{65.60} & \textbf{65.47} & \textbf{75.07} & \textbf{92.40} \\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\end{table}
 
 \Cref{tab:ablation} 按混合双核专用化到频域过滤器的顺序组织四组受控消融；\cref{fig:mechanism} 突出三组决定性落差，\cref{fig:qualitative} 呈现跨区间视觉对比。
 

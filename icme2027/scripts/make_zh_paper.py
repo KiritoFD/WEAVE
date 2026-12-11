@@ -5,9 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 en = (ROOT / "paper.tex").read_text(encoding="utf8")
-tabs = re.findall(r"\\begin\{tabular\}.*?\\end\{tabular\}", en, flags=re.S)
-assert len(tabs) == 2, f"Expected 2 tables in paper.tex, got {len(tabs)}"
-main_tab, abl_tab = tabs
+main_tab = re.search(r"\\begin\{tabular\}.*?\\end\{tabular\}", en, flags=re.S).group(0)
+abl_block = re.search(r"\\begin\{minipage\}\{\\columnwidth\}.*?\\end\{minipage\}", en, flags=re.S).group(0)
 
 TR = {
     "Identity source": "原图直通",
@@ -15,50 +14,42 @@ TR = {
     r"\textbf{Ref.}": r"\textbf{参考图}",
     "Yes": "是",
     "No": "否",
-    r"\textbf{Group 1 — All-Regime Specialization vs.\ Monolithic}": r"\textbf{第 1 组：全区间专用化与单一流对比}",
-    r"\textbf{Group 2 — Core Cooperation (Fixed P, $s=1.00$)}": r"\textbf{第 2 组：双核协同（固定 P，$s=1.00$）}",
-    r"\textbf{Group 3 — Mid-Band Input Filter ($Q_{32}^{\mathrm{cnx}}$)}": r"\textbf{第 3 组：中频输入滤波器 ($Q_{32}^{\mathrm{cnx}}$)}",
-    r"\textbf{Group 4 — High-Band Output Filter (Same Latents)}": r"\textbf{第 4 组：高频输出滤波器（同潜变量）}",
-    r"\textbf{Max Safe C}": r"\textbf{最大安全内容 $C$}",
-    r"0.556 (self $s=.65$)": r"0.556 (自草稿 $s=.65$)",
-    r"\textbf{Notes}": r"\textbf{备注}",
-    "Source-locked": "源锁定",
-    r"$+40.27$\,pp vs chroma": r"较色度起点 $+40.27$\,pp",
-    r"$+2.13$\,pp vs no A3": r"较无 A3 $+2.13$\,pp",
-    "Source latent / chroma start": "源潜变量 / 色度起点",
-    "E draft, no A3": "E 草稿，无 A3",
-    r"\textbf{E draft + analytic A3}": r"\textbf{E 草稿 + 解析 A3}",
-    "Target draft / wrong P condition": "目标草稿 / 错误 P 条件",
-    "Wrong draft / target P condition": "错误草稿 / 目标 P 条件",
-    "Smaller 22.3M P": "较小 22.3M P",
-    "Shared single flow": "共享单一流",
-    r"\textbf{Hybrid E+P}": r"\textbf{混合双核 E+P}",
-    "Full SD-VAE / WikiArt-tuned SD-VAE": "完整 SD-VAE / WikiArt 微调 SD-VAE",
-    r"\textbf{Pruned \methoddec{} ($3.43\times$ decode)}": r"\textbf{剪枝 \methoddec{}（解码 $3.43\times$）}",
-    r"\textbf{At $C=.50$: Top-1}": r"\textbf{$C=.50$ 时 Top-1}",
-    "Raw CNX-S3 / PCA-32": "原始 CNX-S3 / PCA-32",
-    "Whiten-32 (seeds 1 / 2)": "Whiten-32（种子 1 / 2）",
-    r"\textbf{Stiefel $Q_{32}$ (seeds 1 / 2)}": r"\textbf{Stiefel $Q_{32}$（种子 1 / 2）}",
     r"\textbf{Params}": r"\textbf{参数量}",
     r"\textbf{Method}": r"\textbf{方法}",
     r"\textbf{ms/img}$\downarrow$": r"\textbf{ms/图}$\downarrow$",
-    r"\textbf{Path}": r"\textbf{部署路径}",
-    r"\textbf{Batch}": r"\textbf{批大小}",
-    r"\textbf{Quality}": r"\textbf{质量门}",
-    "Gates unmet": "未过门限",
-    "3060 pruned enc. / 1-branch": "3060 剪枝编码器 / 单分支",
+    r"\textbf{(a) Core Specialization}": r"\textbf{(a) 混合双核专用化}",
+    r"\textbf{(b) Draft Initialization (Fixed P, $s=1.00$)}": r"\textbf{(b) 草稿初始化（固定 P，$s=1.00$）}",
+    r"\textbf{(c) Stiefel Conditioning ($Q_{32}^{\mathrm{cnx}}$)}": r"\textbf{(c) Stiefel 条件过滤（$Q_{32}^{\mathrm{cnx}}$）}",
+    r"\textbf{(d) Decoder Pruning ($3.43\times$ decode; Same Latents)}": r"\textbf{(d) 解码器剪枝（解码 $3.43\times$；同潜变量）}",
+    r"\textbf{Model (Params)}": r"\textbf{模型（参数）}",
+    r"\textbf{Max C}": r"\textbf{安全 C}",
+    r"\textbf{Initialization}": r"\textbf{初始化起点}",
+    r"\textbf{Condition}": r"\textbf{条件表示}",
+    r"\textbf{Decoder (Params)}": r"\textbf{解码器（参数）}",
+    "Smaller P (22.29M)": "较小 P (22.29M)",
+    "Shared flow (58.04M)": "共享单流 (58.04M)",
+    r"\textbf{Hybrid E+P (55.67M)}": r"\textbf{混合 E+P (55.67M)}",
+    "Source latent start": "源潜变量起点",
+    "Source chroma start": "源色度起点",
+    "E draft, no A3": "E 草稿，无 A3",
+    r"\textbf{E draft + analytic A3}": r"\textbf{E 草稿 + 解析 A3}",
+    "Target draft / wrong P": "目标草稿 / 错误 P",
+    "Wrong draft / target P": "错误草稿 / 目标 P",
+    "PCA-32 (Raw CNX-S3)": "PCA-32 (原始 CNX-S3)",
+    "Whiten-32 (seed 1)": "Whiten-32 (种子 1)",
+    "Whiten-32 (seed 2)": "Whiten-32 (种子 2)",
+    r"\textbf{Stiefel $Q_{32}$ (seed 1)}": r"\textbf{Stiefel $Q_{32}$ (种子 1)}",
+    r"\textbf{Stiefel $Q_{32}$ (seed 2)}": r"\textbf{Stiefel $Q_{32}$ (种子 2)}",
+    "Full SD-VAE (49.49M)": "完整 SD-VAE (49.49M)",
+    "WikiArt SD-VAE (49.49M)": "WikiArt 微调 VAE (49.49M)",
+    r"\textbf{Pruned \methoddec{} (10.66M)}": r"\textbf{剪枝 \methoddec{} (10.66M)}",
 }
-# Protect "Notes" before replacing standalone "No"
-for tag, placeholder in ((r"\textbf{Notes}", "__NOTES_HDR__"),):
-    main_tab, abl_tab = (x.replace(tag, placeholder) for x in (main_tab, abl_tab))
 for k, v in TR.items():
-    if k == r"\textbf{Notes}":
-        continue
     if k in ("Yes", "No"):
         main_tab = re.sub(rf"(?<=&\s){k}(?=\s*&)", v, main_tab)
     else:
-        main_tab, abl_tab = (x.replace(k, v) for x in (main_tab, abl_tab))
-main_tab, abl_tab = (x.replace("__NOTES_HDR__", TR[r"\textbf{Notes}"]) for x in (main_tab, abl_tab))
+        main_tab = main_tab.replace(k, v)
+        abl_block = abl_block.replace(k, v)
 
 header = en[:en.index(r"\begin{abstract}")]
 header = header.replace(
@@ -182,12 +173,12 @@ $\mathcal{M}_Y,\mathcal{M}_C$ 校准低频亮度与色度统计矩，而高频�
 \caption{\textbf{混合双核生成与跨频域过滤的核心证据。}(a) 匹配 DINO-C 下混合双核 E+P 优于更大的共享流；(b) 固定 P 权重下 E-Core 播种与解析 A3 打破轨迹源锁定；(c) 剪枝解码器在同潜变量上避免自然高频恢复（数值见\cref{tab:ablation}）。}
 \label{fig:mechanism}\end{figure}
 
-\begin{table*}[t]
-\centering\scriptsize\renewcommand{\arraystretch}{0.88}
-\caption{\textbf{WikiArt All750 上的 \method{} 消融实验。}受控对比评估混合双核专用化、带 A3 的 \methodecore{} 初始化、Stiefel 条件过滤与解码器剪枝；第 4 组使用相同已存潜变量。}
+\begin{table}[t]
+\centering
+\caption{\textbf{WikiArt All750 上的 \method{} 消融实验。}四组受控实验分别评估双核专用化、草稿校准、Stiefel 条件过滤与解码器剪枝；第 (d) 组使用相同已存潜变量，Top-1 单位为 \%。}
 \label{tab:ablation}
-""" + abl_tab + r"""
-\end{table*}
+""" + abl_block + r"""
+\end{table}
 
 \Cref{tab:ablation} 按混合双核专用化到频域过滤器的顺序组织四组受控消融；\cref{fig:mechanism} 突出三组决定性落差，\cref{fig:qualitative} 呈现跨区间视觉对比。
 

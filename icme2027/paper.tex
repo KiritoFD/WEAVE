@@ -237,39 +237,75 @@ We evaluate at $512\times 512$ across five movements ($5{,}000$ training paintin
 \label{fig:mechanism}
 \end{figure}
 
-\begin{table*}[t]
-\centering\scriptsize\renewcommand{\arraystretch}{0.88}
-\caption{\textbf{Ablation study of \method{} on WikiArt All750.} Controlled comparisons evaluate hybrid-core specialization, \methodecore{} initialization with A3, Stiefel conditioning, and decoder pruning. Group~4 uses identical stored latents.}
+\begin{table}[t]
+\centering
+\caption{\textbf{Ablation study of \method{} on WikiArt All750.} Four controlled experiments examine core specialization, draft calibration, Stiefel conditioning, and decoder pruning. Group~(d) uses identical stored latents; Top-1 is reported in \%.}
 \label{tab:ablation}
-\begin{tabular}{@{}lccccc@{}}
+\begin{minipage}{\columnwidth}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{1.04}
+
+\noindent\textbf{(a) Core Specialization}
+\par\vspace{1.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
-\textbf{Group 1 — All-Regime Specialization vs.\ Monolithic} & \textbf{Params} & \multicolumn{1}{c}{\textbf{At $C=.50$: Top-1}} & \textbf{DINO-S} & \textbf{$s=1.50$ Top-1} & \textbf{Max Safe C} \\
+\textbf{Model (Params)} & \textbf{T1@.5} & \textbf{DINO-S} & \textbf{T1@1.5} & \textbf{Max C} \\
 \midrule
-Smaller 22.3M P & 22.29M & 75.82\% & 0.5820 & 78.93\% & 0.742 ($s=.75$) \\
-Shared single flow & 58.04M & 61.06\% & 0.5852 & 77.73\% & 0.556 (self $s=.65$) \\
-\textbf{Hybrid E+P} & 11.13+44.54M & \textbf{83.85\%} & \textbf{0.5925} & \textbf{93.07\%} & \textbf{0.924 (E $\lambda=.25$)} \\
-\midrule
-\textbf{Group 2 — Core Cooperation (Fixed P, $s=1.00$)} & \textbf{DINO-C}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \multicolumn{1}{c}{\textbf{Top-1}$\uparrow$} & & \textbf{Notes} \\
-\midrule
-Source latent / chroma start & 0.7885 / 0.7634 & 0.5008 / 0.5046 & 25.87 / 31.73\% & & Source-locked \\
-E draft, no A3 & 0.5951 & 0.5684 & 72.00\% & & $+40.27$\,pp vs chroma \\
-\textbf{E draft + analytic A3} & 0.6011 & \textbf{0.5750} & \textbf{74.13\%} & & $+2.13$\,pp vs no A3 \\
-Target draft / wrong P condition & 0.6101 & 0.5610 & 61.33\% & & $-12.80$\,pp \\
-Wrong draft / target P condition & 0.6159 & 0.5362 & 21.87\% & & $-52.27$\,pp \\
-\midrule
-\textbf{Group 3 — Mid-Band Input Filter ($Q_{32}^{\mathrm{cnx}}$)} & & \multicolumn{1}{c}{\textbf{$s=1.00$ Top-1}} & \textbf{$s=1.00$ S} & \textbf{$s=1.50$ Top-1} & \\
-\midrule
-Raw CNX-S3 / PCA-32 & & 69.33\% & 0.5595 & 88.93\% & \\
-Whiten-32 (seeds 1 / 2) & & 70.67 / 69.20\% & 0.5631 / 0.5615 & 87.07 / 91.73\% & \\
-\textbf{Stiefel $Q_{32}$ (seeds 1 / 2)} & & \textbf{74.13 / 74.80\%} & \textbf{0.5750 / 0.5755} & \textbf{93.07 / 92.40\%} & \\
-\midrule
-\textbf{Group 4 — High-Band Output Filter (Same Latents)} & \textbf{Params} & \multicolumn{1}{c}{\textbf{E $\lambda=.90$}} & \textbf{P $s=.85$} & \textbf{P $s=1.00$} & \textbf{P $s=1.50$} \\
-\midrule
-Full SD-VAE / WikiArt-tuned SD-VAE & 49.49M & 57.33 / 59.47\% & 59.07 / 62.40\% & 64.00 / 68.67\% & 84.67 / 80.93\% \\
-\textbf{Pruned \methoddec{} ($3.43\times$ decode)} & \textbf{10.66M} & \textbf{65.60\%} & \textbf{65.47\%} & \textbf{75.07\%} & \textbf{92.40\%} \\
+Smaller P (22.29M) & 75.82 & 0.5820 & 78.93 & 0.742 \\
+Shared flow (58.04M) & 61.06 & 0.5852 & 77.73 & 0.556 \\
+\textbf{Hybrid E+P (55.67M)} & \textbf{83.85} & \textbf{0.5925} & \textbf{93.07} & \textbf{0.924} \\
 \bottomrule
-\end{tabular}
-\end{table*}
+\end{tabular*}
+
+\vspace{4.5pt}
+
+\noindent\textbf{(b) Draft Initialization (Fixed P, $s=1.00$)}
+\par\vspace{1.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{Initialization} & \textbf{DINO-C}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \textbf{Top-1 (\%)}$\uparrow$ \\
+\midrule
+Source latent start & 0.7885 & 0.5008 & 25.87 \\
+Source chroma start & 0.7634 & 0.5046 & 31.73 \\
+E draft, no A3 & 0.5951 & 0.5684 & 72.00 \\
+\textbf{E draft + analytic A3} & 0.6011 & \textbf{0.5750} & \textbf{74.13} \\
+Target draft / wrong P & 0.6101 & 0.5610 & 61.33 \\
+Wrong draft / target P & 0.6159 & 0.5362 & 21.87 \\
+\bottomrule
+\end{tabular*}
+
+\vspace{4.5pt}
+
+\noindent\textbf{(c) Stiefel Conditioning ($Q_{32}^{\mathrm{cnx}}$)}
+\par\vspace{1.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{Condition} & \textbf{T1@$s{=}1$} & \textbf{DINO-S} & \textbf{T1@$s{=}1.5$} \\
+\midrule
+PCA-32 (Raw CNX-S3) & 69.33 & 0.5595 & 88.93 \\
+Whiten-32 (seed 1) & 70.67 & 0.5631 & 87.07 \\
+Whiten-32 (seed 2) & 69.20 & 0.5615 & 91.73 \\
+\textbf{Stiefel $Q_{32}$ (seed 1)} & \textbf{74.13} & \textbf{0.5750} & \textbf{93.07} \\
+\textbf{Stiefel $Q_{32}$ (seed 2)} & \textbf{74.80} & \textbf{0.5755} & \textbf{92.40} \\
+\bottomrule
+\end{tabular*}
+
+\vspace{4.5pt}
+
+\noindent\textbf{(d) Decoder Pruning ($3.43\times$ decode; Same Latents)}
+\par\vspace{1.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+\textbf{Decoder (Params)} & \textbf{E .90} & \textbf{P .85} & \textbf{P 1.00} & \textbf{P 1.50} \\
+\midrule
+Full SD-VAE (49.49M) & 57.33 & 59.07 & 64.00 & 84.67 \\
+WikiArt SD-VAE (49.49M) & 59.47 & 62.40 & 68.67 & 80.93 \\
+\textbf{Pruned \methoddec{} (10.66M)} & \textbf{65.60} & \textbf{65.47} & \textbf{75.07} & \textbf{92.40} \\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\end{table}
 
 \Cref{tab:ablation} organizes four controlled mechanisms from hybrid-core specialization down to frequency filters; \cref{fig:mechanism} plots three decisive contrasts, and \cref{fig:qualitative} shows visual coverage across regimes.
 
