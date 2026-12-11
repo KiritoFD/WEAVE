@@ -56,17 +56,17 @@
 
 \textbf{不同编辑区间理应配备不同的生成核心，并跨空间频段协同过滤。}为此本文提出 \textbf{\method}（\cref{fig:arch}；生成+解码 $\genDecParams$，常驻总计 $\fullResidentParams$，推理零参考图、零 DINO）：
 \begin{enumerate}
-\item \textbf{全区间混合生成双核（\methodecore{} 与 \methodpcore{}）：}带门控 $64^2$ 高频跳连的 1-NFE \textbf{能效核（\methodecore{}，$11.13$M）}统筹高内容及快中段编辑（$\lambda\le 0.90$）；面向中段至深度重绘，\methodecore{} 经零参数解析校准（\textbf{A3}，对齐低频矩并透传高频亮度）为剥离全部 $64^2/32^2$ 源跳连的 6 步\textbf{性能核（\methodpcore{}，$44.54$M）}播种。固定 P 权重下 E+A3 较源色度起点提升 $+42.40$\,pp；双核专用化较 $58.04$M 单一流提升 $+22.79$\,pp（$C=.556\to.924$）。
-\item \textbf{跨频域选择性过滤（Stiefel 条件与剪枝 \methoddec{}）：}在中频 $16\times16$ 瓶颈处，Stiefel 极分解商将中心化特征 Gram 协方差钳制为单位阵（5 类探针 $91.33\%\to20.67\%$）并保留空间布局，配合离线流派风格库；输出端 $10.66$M 剪枝解码器（\textbf{\methoddec{}}）压制自然图像高频纹理恢复（Haar-HH 能量降 $1.78$--$2.03\times$），同潜变量上最高增 $+11.07$\,pp 并提速 $3.43\times$。
-\item \textbf{两端极值与中段全区间实时统治力：}在消费级 RTX~3060 上，\method{} 在 \textbf{$61.2$--$160.9$\,ms}（TensorRT FP16；PyTorch $81.2$--$182.0$\,ms）内横扫 WikiArt All750 $C\in[0.38,0.92]$——取得高内容端最佳 LPIPS（$.3478$）、均衡中段最佳 BSS（$.6396$，反超 StyleGallery $+9.35$\,pp）与深重绘端最高 DINO-S（$.6047$），并在中国山水画上重训后保持有效（\cref{fig:shanshui}）。
+\item \textbf{全区间混合生成双核（\methodecore{} 与 \methodpcore{}）：}带门控 $64^2$ 高频跳连的 1-NFE \textbf{能效核（\methodecore{}，$11.13$M）}统筹高内容及快中段编辑（$\lambda\le 0.90$）；面向深度重绘，\methodecore{} 经零参数解析校准（\textbf{A3}）为剥离 $64^2/32^2$ 源跳连的 6 步\textbf{性能核（\methodpcore{}，$44.54$M）}播种，在固定 P 权重下较源色度起点提升 $+42.40$\,pp。
+\item \textbf{跨频域选择性过滤（Stiefel 条件与剪枝 \methoddec{}）：}在中频 $16\times16$ 瓶颈处，Stiefel 极分解商将中心化 Gram 协方差钳制为单位阵（5 类探针 $91.33\%\to20.67\%$）并保留空间布局，配合离线流派库；输出端 $10.66$M 剪枝解码器（\textbf{\methoddec{}}）压制自然高频纹理恢复（Haar-HH 降 $1.78$--$2.03\times$），解码提速 $3.43\times$。
+\item \textbf{实时全区间前沿：}在消费级 RTX~3060 上，\method{} 在 \textbf{$61.2$--$160.9$\,ms}（TensorRT FP16；PyTorch $81.2$--$182.0$\,ms）内横扫 WikiArt All750 $C\in[0.38,0.92]$——跨区间取得最佳 LPIPS、最佳 BSS 与最高 DINO-S，并在中国山水画上重训后保持有效（\cref{fig:shanshui}）。
 \end{enumerate}
 
 \section{相关工作}
-\textbf{风格--内容分离。}Gram 优化~\cite{gatys2016image,simonyan2014vgg}、AdaIN~\cite{huang2017arbitrary} 与 WCT~\cite{li2017universal} 利用特征统计量；ArtFlow~\cite{an2021artflow} 解决重复风格化下的内容退化，本文则研究互补的单次编辑源风格残留问题。前馈方法~\cite{deng2022stytr2,hong2023aespa,park2020cut,galor2026hist2style,liu2024samam} 追求高效率，扩散方法~\cite{chung2024style,gao2024styleshot,he2026stylegallery,seedream2025,qwenimage21turbo} 则提供高表现力的参考条件编辑。
+\textbf{风格--内容分离。}Gram 优化~\cite{gatys2016image,simonyan2014vgg}、AdaIN~\cite{huang2017arbitrary} 与 WCT~\cite{li2017universal} 利用特征统计量；ArtFlow~\cite{an2021artflow} 解决重复风格化下的内容退化，本文则研究单次编辑中的源风格残留。前馈与变换器模型~\cite{deng2022stytr2,hong2023aespa,park2020cut,galor2026hist2style,liu2024samam} 提升单步推理效率，扩散编辑器~\cite{chung2024style,gao2024styleshot,he2026stylegallery,seedream2025,qwenimage21turbo} 则在数秒代价下注入测试期范例注意力。不同于依赖参考图的扩散风格化方法，\method{} 面向画派条件编辑采用离线编译风格统计，显式分离保轮廓编辑与深度绘画重绘。
 
-\textbf{离线风格知识。}ArtBank~\cite{zhang2024artbank}、LSAST~\cite{zhang2024lsast} 与 SaMST~\cite{liu2024samst} 学习可复用风格表征；本文聚焦于同源信息选择性滤除相耦合的画派级分布编译，而非单参考图匹配。
+\textbf{离线风格知识。}ArtBank~\cite{zhang2024artbank}、LSAST~\cite{zhang2024lsast} 与 SaMST~\cite{liu2024samst} 学习可复用风格库或单参考条件化。既有风格库主要编码可复用的艺术属性，而本文方法在此之外进一步滤除源风格协方差，并精细控制源信息进入生成的空间尺度。
 
-\textbf{潜空间传输与解码。}流匹配~\cite{lipman2022flow,liu2022rectified} 与潜空间桥~\cite{chadebec2025lbm,kim2024latentsb} 支持高效传输，本文剖析了类 SDEdit 起点~\cite{meng2021sdedit} 中的源锁定效应；既有 VAE 压缩~\cite{sadat2024litevae,lin2023favae,molchanov2019importance} 面向保真重建，本文则揭示解码器先验对风格化潜变量的干预。
+\textbf{潜空间传输与解码。}流匹配~\cite{lipman2022flow,liu2022rectified} 与潜空间桥~\cite{chadebec2025lbm,kim2024latentsb} 支持高效传输，而类 SDEdit 起点~\cite{meng2021sdedit} 受困于源锁定。不同于传统从源图初始化的扩散编辑，本文通过非对称“草稿到重绘”双核管线解决轨迹源锁定；此外，我们并非仅以重建效率为目标压缩 VAE~\cite{sadat2024litevae,lin2023favae,molchanov2019importance}，而是揭示解码器容量如何干预不期望的自然照片纹理恢复。
 
 \section{方法}
 给定由冻结 SD-VAE~\cite{rombach2022high} 编码器 $\mathcal{E}$ 映射为 $z_s=\mathcal{E}(x_s)\in\R^{4\times64\times64}$ 的源图 $x_s\in[0,1]^{3\times512\times512}$ 及目标画派 $y_t\in\{1,\dots,5\}$，\method{} 通过非对称混合双核调度覆盖全部编辑区间（\cref{fig:arch}）：
@@ -140,9 +140,9 @@ StyleGallery~\cite{he2026stylegallery} & 是 & $\sim$1.2B & 61.20\% & 0.5797 & 0
 StyleID~\cite{chung2024style} & 是 & 1.1B & 78.27\% & 0.5361 & 0.4263 & \underline{0.7910} & 0.5468 & 0.5156 & 5040 \\
 StyleShot~\cite{gao2024styleshot} & 是 & 2.4B & \textbf{93.56\%} & \underline{0.5852} & 0.3924 & \textbf{0.8197} & 0.7591 & 0.5608 & 24480 \\
 \midrule
-\methodecore{} ($\lambda=.50$) & 否 & 68.30M & 45.07\% & 0.4599 & 0.8405 & 0.7102 & \textbf{0.3478} & 0.3204 & \textbf{61.2$^*$} \\
-\methodecore{} ($\lambda=.75$) & 否 & 68.30M & 55.87\% & 0.4972 & 0.7633 & 0.7298 & 0.4063 & 0.4547 & \textbf{61.2$^*$} \\
-\methodecore{} ($\lambda=.90$) & 否 & 68.30M & 64.27\% & 0.5139 & 0.7079 & 0.7393 & 0.4504 & 0.5215 & \textbf{61.2$^*$} \\
+\methodecore{} ($\lambda=.50$) & 否 & 68.30M & 45.73\% & 0.4618 & 0.8386 & 0.7100 & \textbf{0.3510} & 0.3279 & \textbf{61.2$^*$} \\
+\methodecore{} ($\lambda=.75$) & 否 & 68.30M & 57.20\% & 0.4965 & 0.7706 & 0.7260 & 0.3961 & 0.4591 & \textbf{61.2$^*$} \\
+\methodecore{} ($\lambda=.90$) & 否 & 68.30M & 62.93\% & 0.5084 & 0.7322 & 0.7309 & 0.4213 & 0.5063 & \textbf{61.2$^*$} \\
 E$\to$P ($s=1.00$) & 否 & 112.84M & 74.67\% & 0.5780 & 0.5845 & 0.7553 & 0.5574 & \textbf{0.6396} & \underline{160.9$^*$} \\
 E$\to$P ($s=1.50$) & 否 & 112.84M & \underline{92.40\%} & \textbf{0.6047} & 0.3822 & 0.7777 & 0.6929 & 0.5629 & \underline{160.9$^*$} \\
 \bottomrule
