@@ -1,0 +1,241 @@
+{
+  "schema": "weave_p2b_assets_audit_v1",
+  "audited_at": "2026-12-12",
+  "source_checkout": "G:/WEAVE",
+  "remote_checkout": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code",
+  "gpu_touched": false,
+  "p00": {
+    "path": "runs/tuning_24h_seed42/P00_b64_frozen/p/P00_b64_frozen/derived/snapshot_ema_b996.pt",
+    "bytes": 178214712,
+    "sha256": "cb7dbaaef610309452ec48a95b50a1153405920880eb61408abb33243effbd16",
+    "step": 3500,
+    "weight_type": "posthoc_snapshot_ema",
+    "beta": 0.996,
+    "seed": 42,
+    "paired_rng": true,
+    "lr": 0.0003,
+    "effective_batch": 64,
+    "micro": 32,
+    "pool_c_fraction": 0.15,
+    "parameter_count": 44540532,
+    "style_mode": "k8",
+    "analytic_mode": "A0",
+    "contract_sha256": "0aae69171bb23cbc2c461be135d117efe5bd3414df20ff48b6e0640cb7f998f3",
+    "remote_online_manifest_sha256": "abac88e52ec5266a4eadc4feccf75c7bb3365e2dbcd3ddaba892d7fe24c7ef80",
+    "remote_done_marker": false
+  },
+  "e00": {
+    "path": "runs/tuning_24h_seed42/E00_pixel4_frozen/e/ecore/E00_pixel4_frozen/derived/snapshot_ema_b994.pt",
+    "bytes": 44596946,
+    "sha256": "08ee440630b796dc5c8b81f04bcbd461c3f9e5dae0d30b606dbcffef0c79af35",
+    "step": 2800,
+    "weight_type": "posthoc_snapshot_ema",
+    "beta": 0.994,
+    "seed": 42,
+    "paired_rng": true,
+    "lr": 0.00045,
+    "micro": 32,
+    "pixel_micro": 4,
+    "contract_sha256": "41eac087a8f664fd4b41ca1238047849efa3e81d3426cdd3925ba0b3fa992841",
+    "remote_online_manifest_sha256": "97f0a5b7f4a420b26041351e58f38961981687b750a2f79eb009bfe91f2f536c",
+    "remote_done_marker": false
+  },
+  "bank_a3": {
+    "k8_bank": {
+      "path": "runs/v32_nodino/cache/k8_cnx417_bank.pt",
+      "bytes": 5552862,
+      "sha256": "481851e86278161bc7b77de2c514646e0d9f0ca0f5184412072783de710ff43a",
+      "k": 8,
+      "feature_dim": 417,
+      "fields": "Oklab(27)+Haar(6)+ConvNeXt Stage3 RGB mean(384)",
+      "k1_formula": "sub_raw417[tid].float().mean(1)",
+      "k1_label_boundary": "Unweighted mean of eight fitted sub-centres, not the direct mean over all 180 class exemplars."
+    },
+    "a3_priors": {
+      "path": "runs/v34_frontier/cache/v34_analytic_priors.pt",
+      "bytes": 3208,
+      "sha256": "ae88d1423af9643dcaf779a46c848c2cecb6260f86021d776a79590667af0571"
+    },
+    "a3_bridge_enabled_in_p00": false,
+    "reason": "P00 analytic_mode=A0; training code loads the E/A3 bridge only when analytic_mode is not A0."
+  },
+  "task_protocol": {
+    "path": "eval_protocol/tasks_750.json",
+    "bytes": 547742,
+    "sha256": "8b578c2bc421f954fba2d76c64ed763d1a91c01522c29181d88f1231b83bbb12",
+    "tasks": 750,
+    "cross": 600,
+    "same": 150,
+    "remote_4090_snapshot_sha256": "8b578c2bc421f954fba2d76c64ed763d1a91c01522c29181d88f1231b83bbb12"
+  },
+  "frozen_score_cache": {
+    "source_features": {
+      "path": "runs/v6_r2/cache/tasks750_source_features.pt",
+      "bytes": 482857209,
+      "sha256": "e5f14575030a7dc352d121afcb10613cdce82f49a1a93b4c48677aa022f634c6",
+      "groups": [
+        "z_src",
+        "raw_rgb",
+        "raw_csd",
+        "raw_dino",
+        "rt_rgb",
+        "rt_csd",
+        "rt_dino"
+      ],
+      "source_count": 150,
+      "schema": "raw_rgb[150] = float32 (3,512,512); raw_dino=(384,), raw_csd=(768,)"
+    },
+    "reference_features": {
+      "path": "eval_protocol/cache/references_v1_features.pt",
+      "bytes": 244917,
+      "sha256": "2cbbd306b4b59ba5922a85b6336a83ab1d82baaab6e5274d4007e2751394e5bc",
+      "schema": "5x30 DINO CLS [30,384] and five CLIP prototypes [512]."
+    },
+    "scorer_contract": "src/eval/measure.py uses these frozen source/reference features, tasks_750.json, generated PNGs, FeatureStack referee models and CSD prototypes. It does not read reference JPEG files while scoring.",
+    "source_cache_current_rgb_parity": {
+      "images": 150,
+      "preprocess": "RGB resize to 512 with BICUBIC only when needed, matching exp.deploy_v35.parity.load_rgb01_from_rel",
+      "max_absolute_difference": 0.0
+    },
+    "reference_rgb_file_hashes": {
+      "manifest_rows": 150,
+      "exact_file_hash_matches": 29,
+      "file_hash_drift": 121,
+      "per_style_exact_matches": {
+        "Early_Renaissance": 7,
+        "Impressionism": 6,
+        "Minimalism": 8,
+        "Rococo": 5,
+        "Ukiyo_e": 3
+      },
+      "boundary": "The 121 current JPEG byte mismatches do not alter score-cache-based All750 metrics. The cache lacks per-reference RGB/pixel hashes, so it cannot establish current JPEG pixel identity or justify claiming a fresh original-RGB reference rerun."
+    },
+    "required_extra_assets_for_fresh_referee_run": [
+      {
+        "path": "pseudo_gt_24h/csd_proto.pt",
+        "bytes": 24761,
+        "sha256": "915cf398d57daf8f26d6f8b5bf050e620e51bafe829d6672a364d68569e80a93"
+      },
+      {
+        "path": "eval_cache/hf/hub/models--tomg-group-umd--CSD-ViT-L/snapshots/5bc26a6fb0487f3f00a2a7313135103a005b1b67/pytorch_model.bin",
+        "bytes": 2438228893,
+        "sha256": "40e92fad63a361b8136100cd234c42d401ef9b34ff1748234318929ebcc7e7a1"
+      },
+      {
+        "path": "eval_cache/hf/hub/models--facebook--dinov2-small/snapshots/ed25f3a31f01632728cabb09d1542f84ab7b0056/model.safetensors",
+        "bytes": 88249960,
+        "sha256": "ae1e99fcefd534ed978cdeb8326f08030c96e28b7a81ffcbc98a857c84d14be1"
+      },
+      {
+        "path": "eval_cache/hf/hub/models--openai--clip-vit-base-patch32/snapshots/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268/pytorch_model.bin",
+        "bytes": 605247071,
+        "sha256": "a63082132ba4f97a80bea76823f544493bffa8082296d62d71581a4feff1576f"
+      },
+      {
+        "path": "/root/.cache/torch/hub/checkpoints/alexnet-owt-7be5be79.pth",
+        "bytes": 244408911,
+        "sha256": "7be5be791159472b1fbf3c69796f7cb30dca7ad8466c2df70058c37116cdee02"
+      }
+    ],
+    "cpu_cache_only_verification": "Local scoring inputs were inspected with CPU mmap; CUDA was never initialized. Full fresh FeatureStack loaded-state hash was not computed."
+  },
+  "internal_calibration_300": {
+    "remote_path": "runs/v35_final/calib/train_calib_300_spec.pt",
+    "local_path": null,
+    "remote_bytes": 47604354,
+    "remote_sha256": "7ecc832a3adf5b748673d07e6b08343e1a4a87b34fbf6d8dba7f6ddf2665afaa",
+    "sources": 60,
+    "references": 60,
+    "tasks": 300,
+    "source_reference_overlap": 0,
+    "style_balance": "60 source paintings and 60 references, 12 source paintings per Core-5 style, 60 target slots per source style.",
+    "status": "Verified remotely by CPU mmap and SHA. Exists only in the 4090 checkout.",
+    "boundary": "Uses train_4400 source/ref feature cache; this is an internal work-disjoint calibration split, not artist holdout.",
+    "source_counts_per_style": 12,
+    "usable_panel_derivation": "A 150-task stratified panel can be selected from 30 source paintings (6/style, each with five target-style tasks); 200 tasks can use 40 paintings (8/style). This is a task panel sourced from 60 cached training paintings, not 150-200 unique source paintings.",
+    "selection_boundary": "Freeze source positions, task IDs, source/ref indices and per-row hashes before tuning; do not reuse any selected row for final confirmation or call this artist-disjoint."
+  },
+  "work_holdout_750": {
+    "path": "runs/v34_frontier/holdout/holdout_750_spec.pt",
+    "bytes": 118976322,
+    "sha256": "176903a04cf128cae1a9cacb0d94130619dcee302c5819a62f98b90a2dea6527",
+    "sources": 150,
+    "references": 150,
+    "tasks": 750,
+    "cross": 600,
+    "same": 150,
+    "source_reference_overlap": 0,
+    "kind": "Work-disjoint holdout; not artist-disjoint OOD."
+  },
+  "artist_holdout_f1": {
+    "fresh_spec": "runs/paper_evidence_r3/f1/rebuilt_v1/artist_holdout_750_spec.pt",
+    "fresh_spec_exists_remote": false,
+    "fresh_spec_sha256": null,
+    "fresh_spec_exists_local": false,
+    "historical_summary": "docs/performance/data/r3_f1_points.json",
+    "historical_scope": {
+      "sources": 150,
+      "source_artists": 38,
+      "tasks": 750,
+      "all_cross": true
+    },
+    "status": "The historical F1 report exists, but its source spec/raw outputs are absent from the current local and remote working trees."
+  },
+  "existing_search_reuse": {
+    "search_set_150_200": null,
+    "separate_independent_search_set": null,
+    "existing_candidate": "P00 K1 + 2B No-Struct All750 sweep on Test750 is available for initialization and candidate guidance, but is already Test750 development evidence.",
+    "status": "The plan grid cannot be called a fresh independent 150-200-task calibration. This checkout has no separate task IDs/spec for that purpose."
+  },
+  "done_markers": {
+    "remote_weight_done_markers": false,
+    "local_asset_done_markers": false,
+    "note": "Existence checks only; identity was established by checkpoint metadata, SHA, contracts and evaluation records."
+  },
+  "overall": "P00/E00, K1/A3 and frozen All750 scoring caches are verified. P11d is configured as dc=.65, 75% instance/25% K8, K8/A0, SWD-on, paired RNG and exactly matches the P00 step-0 tensor state; training was still in progress at step 1100 of 3500 when audited. A balanced 150-200 task panel can be drawn from the remote 60-source internal calibration cache, but that is only 30-40 distinct paintings and is not artist-disjoint. All 150 current Test750 source RGB images match the frozen source cache after deployment preprocessing. Score-cache evaluation is usable under the locked cache contract despite 121/150 current reference JPEG byte-hash mismatches. No current F1 artist-OOD spec was found.",
+  "p11d_current_run": {
+    "run_name": "P11_dc65_k8_20261212d",
+    "remote_run_dir": "runs/p_2b_aligned_10h_20261212/P11_dc65_k8_20261212d/p/P11_dc65_k8_20261212d",
+    "config_check": "runs/p_2b_aligned_10h_20261212/P11d_check.json",
+    "config_check_status": "READY (preflight only)",
+    "recipe": {
+      "updates": 3500,
+      "lr": 0.0003,
+      "batch_size": 64,
+      "micro": 32,
+      "drop_content_prob": 0.65,
+      "style_instance_prob": 0.75,
+      "style_bank_mode": "k8",
+      "paired_rng": true,
+      "disable_s10_swd": false,
+      "pool_c_fraction": 0.15,
+      "posthoc_beta": 0.996,
+      "online_only": true,
+      "trajectory_interval": 100,
+      "target_mod32": false,
+      "draft_mismatch_prob": 0.0,
+      "analytic_mode": "A0"
+    },
+    "online_manifest": {
+      "path": "runs/p_2b_aligned_10h_20261212/P11_dc65_k8_20261212d/p/P11_dc65_k8_20261212d/online/manifest.json",
+      "bytes_at_audit": 26861,
+      "sha256_at_audit": "0c17fb50db3fd14ac3ec2b152a42cf3076378f98e2a3f6ffc4937aa5d8b531a1",
+      "contract_sha256": "c7946089fb8030ed288d8b9014e0053455729374b2c5bc31d983c17f68f11853",
+      "last_manifest_step_at_audit": 1100,
+      "trajectory_interval": 100
+    },
+    "initialization": {
+      "shared_step0_path": "runs/tuning_24h_seed42/init/P_seed42/P_step0.pt",
+      "shared_step0_file_bytes": 178203380,
+      "shared_step0_file_sha256": "3510d8771994934aa87613d60978494b0f9657b1089dfcd2f9a2018550ad3d0a",
+      "shared_initial_state_sha256": "76b42a0c2cb27fa53bbe018153be557c76ad2d7c9e0124c9497142504b95678c",
+      "p00_step0_file_sha256": "539a1587d88d0ede3e9f904bccd8f90e9ebdf013d203487196458835593d17c0",
+      "p11d_step0_path": "runs/p_2b_aligned_10h_20261212/P11_dc65_k8_20261212d/p/P11_dc65_k8_20261212d/online/step_000000.pt",
+      "p11d_step0_bytes": 178208732,
+      "p11d_step0_file_sha256": "0a074e84ddfb2d39aa05ecac20fe366474f37152d56840da3d36e0e274cbf1b6",
+      "comparison": "Loaded all three checkpoint payloads with CPU mmap. The 118/118 P00, P11d and shared-initial-state model tensors match exactly; max absolute difference is zero. File hashes differ because checkpoint envelopes/metadata differ.",
+      "cuda_initialized": false
+    },
+    "progress_boundary": "At audit, log reached 800 and the online manifest listed snapshots through step 1100. This is an in-progress arm, not a completed 3500-update training run; no final EMA or completion marker was found."
+  }
+}
