@@ -50,6 +50,10 @@
 \label{fig:page1}\end{figure*}
 
 \section{引言}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.87\textwidth]{figures/fig3_prism_architecture.pdf}
+\caption{\textbf{\method{} 全区间混合双核架构。}非对称 \methodecore{}（1-NFE）与 \methodpcore{}（名义 6 步）经零参数 A3 校准分工覆盖各编辑区间，并由中频 Stiefel 输入过滤与高频剪枝 \methoddec{} 解码协同支撑。}
+\label{fig:arch}\end{figure*}
 现有艺术风格迁移将内容--风格平面割裂为互不兼容的孤岛（\cref{fig:page1}）。快速前馈方法~\cite{deng2022stytr2,hong2023aespa,park2020cut,liu2024samam,galor2026hist2style} 耗时 $0.2$--$3.0$\,s，却困于\emph{高内容弱风格区间}（$C>.84$ 时 CUT/Hist2Style 的 Top-1 低于 $29\%$）或止步于\emph{均衡中段}（StyTr$^2$ 仅 $50.53\%$）；相反，在线参考扩散编辑器~\cite{chung2024style,gao2024styleshot,he2026stylegallery,seedream2025,qwenimage21turbo} 虽能触及中段（StyleGallery $61.20\%$）或\emph{深度重绘极值端}（StyleID/StyleShot 在 $C\approx .39$--.43 达 $78.27\%$--$93.56\%$），却需耗时 $5$--$30.4$\,s 迭代注意力，且仍受制于单张用户参考画作的代表性波动。受评方法中尚无系统能在实时延迟下覆盖完整内容--风格工作域（高内容 $\to$ 均衡 $\to$ 深度重绘）。
 
 为何不能直接放大单一快速流模型以覆盖全区间？受控扩容实验揭示了\textbf{缩放悖论}：将自配对单一流由 $3.16$M 扩至 $34.19$M，All750 无条件生成 Top-1 虽从 $36.67\%$ 升至 $49.33\%$，跨风格编辑却陷入停滞（$19.87\%\to19.47\%$，源风格锁定率反从 $58.4\%$ 恶化至 $71.2\%$）。即便扩至 $58.04$M，单一流在 $C=.50$ 仅得 $61.06\%$ Top-1（且安全内容上限卡死于 $C=.556$），而 $55.67$M 混合双核流高达 $83.85\%$ 并上探至 $C=.924$。同理，剪除 $78.5\%$ 解码器参数反而在同潜变量上最高提升 $11.07$\,pp。单一管线无法统筹全区间，根源在于不同区间对空间频段存在结构冲突：高内容保持依赖高频 $64^2$ 源轮廓，而深度重绘会被高分辨率源跳连、中频条件 Gram 协方差及自然图像高频解码先验所污染。
@@ -62,6 +66,10 @@
 \end{enumerate}
 
 \section{相关工作}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.83\textwidth]{figures/fig5_qualitative.pdf}
+\caption{\textbf{WikiArt 视觉对比。}源图与目标风格范例，以及匹配的洛可可$\to$印象派、早期文艺复兴$\to$浮世绘输出。}
+\label{fig:qualitative}\end{figure*}
 \textbf{风格--内容分离。}以 Gram 优化~\cite{gatys2016image,simonyan2014vgg}、AdaIN~\cite{huang2017arbitrary} 与 WCT~\cite{li2017universal} 为代表的经典统计方法通过匹配全局特征矩完成迁移；ArtFlow~\cite{an2021artflow} 则借助可逆流缓解多次编辑中的内容漂移。随后的前馈与变换器方法——包括 CUT~\cite{park2020cut}、Hist2Style~\cite{galor2026hist2style}、SaMam~\cite{liu2024samam}、StyTr$^2$~\cite{deng2022stytr2} 与 AesPA-Net~\cite{hong2023aespa}——在单次前向中融合内容与风格特征；而 StyleID~\cite{chung2024style}、StyleShot~\cite{gao2024styleshot}、StyleGallery~\cite{he2026stylegallery}、Seedream~4.5~\cite{seedream2025} 与 Qwen-Img-2.1T~\cite{qwenimage21turbo} 等扩散编辑器则在数秒内迭代注入参考注意力。两类路线在结构保真与风格强度间向相反方向折中，使得单一紧凑生成器如何在实时下同时跨越全区间仍属开放问题。
 
 \textbf{离线风格知识。}近年来 ArtBank~\cite{zhang2024artbank}、LSAST~\cite{zhang2024lsast} 与 SaMST~\cite{liu2024samst} 等方法通过可复用风格库或紧凑参考表征分摊优化代价。由单范例条件化走向带子流派原型的画派级分布编译虽能消除选图方差，但也引出两项核心设计问题：如何清除空间条件中的源风格协方差，以及源特征应在哪些空间尺度进入生成。
@@ -74,11 +82,6 @@
 \hat{x} = \mathcal{D}_{\text{S10B}}\!\left(\mathbb{I}_{\text{fast}}\cdot z_{\mathrm{E}}(\lambda) + (1-\mathbb{I}_{\text{fast}})\cdot \mathcal{T}_{\mathrm{P}}\big(\mathrm{A}_3(z_{\mathrm{E}}), y_t, s\big)\right),
 \end{equation*}
 其中 $\mathbb{I}_{\text{fast}}=1$ 时由独立 \methodecore{} 直出高内容及快中段编辑，$\mathbb{I}_{\text{fast}}=0$ 时路由至 \methodecore{}$\to$A3$\to$\methodpcore{} 执行中段至深度重绘。全链路跨频段抑制源风格泄漏：低频矩校准（A3 与离线风格库）、$16\times16$ 中频 Stiefel Gram 中和（$Q_{32}^{\mathrm{cnx}}$）及高频轮廓门控（$C_{64}$）耦合自然先验剪枝解码（$\mathcal{D}_{\text{S10B}}$）。
-
-\begin{figure*}[t]\centering
-\includegraphics[width=0.87\textwidth]{figures/fig3_prism_architecture.pdf}
-\caption{\textbf{\method{} 全区间混合双核架构。}非对称 \methodecore{}（1-NFE）与 \methodpcore{}（名义 6 步）经零参数 A3 校准分工覆盖各编辑区间，并由中频 Stiefel 输入过滤与高频剪枝 \methoddec{} 解码协同支撑。}
-\label{fig:arch}\end{figure*}
 
 \subsection{非对称混合生成双核（全区间传输）}
 \textbf{歧义条件下的后验集中。}在自配对流~\cite{lipman2022flow} 上执行 SDEdit~\cite{meng2021sdedit} 时，采样由 $z_{\tau_0}=(1-\tau_0)\epsilon+\tau_0z_s$（$z_s\sim\Prob_{y_s}$）出发并在目标条件 $y_t\ne y_s$ 下积分。以有效混合分布 $\tilde{\Prob}_{y_t}=(1-\eta)\Prob_{y_t}+\eta\Prob_{\mathrm{amb}}$ 刻画不完美条件（$\eta\in(0,1)$，$\Prob_{\mathrm{amb}}$ 在 $z_s$ 邻域具正测度；此为歧义示意而非标签丢弃恒等式），其后验均值为
@@ -160,11 +163,6 @@ E$\to$P ($s=1.50$) & 否 & 112.84M & \underline{92.40\%} & \textbf{0.6047} & 0.3
 \textbf{(3) 深度重绘极端（$C<.52$）。}$s=1.50$ 时 E$\to$P 取得 $92.40\%$ Top-1 与全场最高 DINO-S（$0.6047$），以 $160.9$\,ms 对其报告的 $24.5$\,s 匹配 StyleShot（$745/750$ 样本 $93.56\%$、$.5852$ DINO-S）。
 
 \subsection{受控机制消融}
-\begin{figure*}[t]\centering
-\includegraphics[width=0.83\textwidth]{figures/fig5_qualitative.pdf}
-\caption{\textbf{WikiArt 视觉对比。}源图与目标风格范例，以及匹配的洛可可$\to$印象派、早期文艺复兴$\to$浮世绘输出。}
-\label{fig:qualitative}\end{figure*}
-
 \begin{figure}[t]\centering
 \includegraphics[width=0.96\columnwidth]{figures/fig4_mechanism_contrasts.pdf}
 \caption{\textbf{混合双核生成与跨频域过滤的核心证据。}(a) 匹配 DINO-C 下混合双核 E+P 优于更大的共享流；(b) 固定 P 权重下 E-Core 播种与解析 A3 打破轨迹源锁定；(c) 剪枝解码器在同潜变量上避免自然高频恢复（数值见\cref{tab:ablation}）。}

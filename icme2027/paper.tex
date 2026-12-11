@@ -51,6 +51,13 @@ Artistic style transfer methods remain fragmented by regime: fast feed-forward m
 \section{Introduction}
 \label{sec:intro}
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.87\textwidth]{figures/fig3_prism_architecture.pdf}
+\caption{\textbf{\method{} all-regime hybrid-core architecture.} Asymmetric \methodecore{} (1-NFE) and \methodpcore{} (6 nominal steps) cover distinct editing regimes via zero-parameter A3 calibration, supported by mid-band Stiefel input filtering and pruned \methoddec{} decoding.}
+\label{fig:arch}
+\end{figure*}
+
 Existing artistic style transfer methods fracture the content--style plane into disconnected operating regimes (\cref{fig:page1}). Fast feed-forward stylizers~\cite{deng2022stytr2,hong2023aespa,park2020cut,liu2024samam,galor2026hist2style} run in $0.2$--$3.0$\,s per image but either remain trapped in the \emph{high-content, weak-style regime} ($<29\%$ Top-1 for CUT/Hist2Style at $C>.84$) or cap at $50.53\%$ in the \emph{balanced midrange} (StyTr$^2$). Conversely, online-reference diffusion editors~\cite{chung2024style,gao2024styleshot,he2026stylegallery,seedream2025,qwenimage21turbo} reach the midrange (StyleGallery, $61.20\%$) or the \emph{deep-redraw regime} (StyleID/StyleShot, $78.27\%$--$93.56\%$ at $C\approx .39$--.43), yet require $5$--$30.4$\,s of iterative attention and remain sensitive to the representativeness of a single user-supplied exemplar. None of the evaluated systems spans the full content--style operating range (high-content $\to$ balanced $\to$ deep-redraw) in real time.
 
 Why cannot a single fast flow model simply be scaled up to cover all regimes? Controlled scaling exposes a \textbf{scaling paradox}: widening a self-paired monolithic latent flow from $3.16$M to $34.19$M parameters raises All750 unconditional generation Top-1 from $36.67\%$ to $49.33\%$, yet cross-style editing stalls ($19.87\%$ to $19.47\%$, with source-style prediction worsening from $58.4\%$ to $71.2\%$). Even at $58.04$M parameters, a unified shared flow reaches only $61.06\%$ Top-1 at matched content $C=.50$ (collapsing above a safe content ceiling of $C=.556$), whereas a smaller $55.67$M hybrid E+P flow reaches $83.85\%$ and spans up to $C=.924$. Similarly, removing $78.5\%$ of a decoder's parameters \emph{improves} Top-1 by up to $11.07$\,pp on identical latents. A monolithic pipeline fails across regimes because edits impose conflicting demands across spatial frequencies: high-content edits need high-frequency $64^2$ source contours, whereas deep redrawing is poisoned by high-res source skips, mid-frequency conditioning covariance, and high-frequency natural-image decoder priors.
@@ -64,6 +71,13 @@ Why cannot a single fast flow model simply be scaled up to cover all regimes? Co
 
 \section{Related work}
 \label{sec:related}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.83\textwidth]{figures/fig5_qualitative.pdf}
+\caption{\textbf{WikiArt visual comparison.} Source and target-style exemplar accompany matched Rococo$\to$Impressionism and Early Renaissance$\to$Ukiyo-e outputs.}
+\label{fig:qualitative}
+\end{figure*}
 
 \textbf{Style--Content Separation.}
 Classical statistical methods such as Gram optimization~\cite{gatys2016image,simonyan2014vgg}, AdaIN~\cite{huang2017arbitrary}, and WCT~\cite{li2017universal} match global feature moments, while ArtFlow~\cite{an2021artflow} uses reversible flows to prevent content drift across repeated edits. Subsequent feed-forward and transformer stylizers---including CUT~\cite{park2020cut}, Hist2Style~\cite{galor2026hist2style}, SaMam~\cite{liu2024samam}, StyTr$^2$~\cite{deng2022stytr2}, and AesPA-Net~\cite{hong2023aespa}---fuse content and style features in a single pass, whereas diffusion editors such as StyleID~\cite{chung2024style}, StyleShot~\cite{gao2024styleshot}, StyleGallery~\cite{he2026stylegallery}, Seedream~4.5~\cite{seedream2025}, and Qwen-Img-2.1T~\cite{qwenimage21turbo} inject reference attention iteratively over seconds. These families trade off structural fidelity against stylization strength in opposite directions, leaving open how one compact generator can span high-content, balanced, and deep-redraw regimes in real time.
@@ -82,13 +96,6 @@ Given a source image $x_s \in [0,1]^{3\times 512\times 512}$ encoded by frozen S
 \hat{x} = \mathcal{D}_{\text{S10B}}\!\left(\mathbb{I}_{\text{fast}}\cdot z_{\mathrm{E}}(\lambda) + (1-\mathbb{I}_{\text{fast}})\cdot \mathcal{T}_{\mathrm{P}}\big(\mathrm{A}_3(z_{\mathrm{E}}), y_t, s\big)\right),
 \end{equation*}
 where standalone \methodecore{} handles high-content and fast midrange edits ($\mathbb{I}_{\text{fast}}=1$), while \methodecore{}$\to$A3$\to$\methodpcore{} serves balanced-to-deep redrawing ($\mathbb{I}_{\text{fast}}=0$). Selective filtering across spatial-frequency bands prevents source-style leakage: low-frequency moment alignment (A3 and offline bank), mid-frequency Stiefel Gram neutralization ($Q_{32}^{\mathrm{cnx}}$ at $16\times 16$), and high-frequency contour gating ($C_{64}$) with natural-prior-pruned decoding ($\mathcal{D}_{\text{S10B}}$).
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.87\textwidth]{figures/fig3_prism_architecture.pdf}
-\caption{\textbf{\method{} all-regime hybrid-core architecture.} Asymmetric \methodecore{} (1-NFE) and \methodpcore{} (6 nominal steps) cover distinct editing regimes via zero-parameter A3 calibration, supported by mid-band Stiefel input filtering and pruned \methoddec{} decoding.}
-\label{fig:arch}
-\end{figure*}
 
 \subsection{Asymmetric hybrid generative cores (all-regime transport)}
 \label{sec:transport}
@@ -222,13 +229,6 @@ We evaluate at $512\times 512$ across five movements ($5{,}000$ training paintin
 
 \subsection{Controlled mechanistic ablations}
 \label{sec:ablation}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.83\textwidth]{figures/fig5_qualitative.pdf}
-\caption{\textbf{WikiArt visual comparison.} Source and target-style exemplar accompany matched Rococo$\to$Impressionism and Early Renaissance$\to$Ukiyo-e outputs.}
-\label{fig:qualitative}
-\end{figure*}
 
 \begin{figure}[t]
 \centering
