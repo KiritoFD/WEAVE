@@ -1,6 +1,6 @@
 # 3090 S4 Wave2 阶段进度
 
-2026-12-12 07:40 +0800 起，根据用户更正，主线从4090 WEAVE P-Core 条件对齐切换为3090 DiT/S4 Wave2。原4090 P11和推理搜索证据保留，P12因本地/远端完整训练核心代码API漂移，未形成有效K1训练臂；P13跳过，不据此解释WEAVE实验。
+2026-12-12 07:40 +0800 起，根据用户更正，主线从4090 WEAVE P-Core 条件对齐切换为3090 DiT/S4 Wave2。原4090 P11和推理搜索证据保留。P12仅有一个字段未记录的200步运行及几个失败/检查尝试，没有有效K1训练臂；P13未启动，不据此解释WEAVE实验。
 
 ## 3090阶段现场与冻结边界
 
@@ -31,10 +31,11 @@
 
 Fsoft复用12张pair110已存图做输入梯度探针：输出有限，输入梯度均值绝对值3.02e-5；但skeleton输出视觉上极稀疏，未重建可用骨架。没有保留t=.3一步图，故不是提案的完整16样本检查。拼图在`runs/kg_s4_agile_review/pair110_fsoft_4column.png`。
 
-## 结果边界、Wave3决策和资产
+## 4090 原计划回查\n\n现存`P12_dc30_k1_20261212a`虽有约200步online快照，recipe没有`drop_content_prob/style_instance_prob/style_bank_mode`字段，不能视为K1、实例50/50的P12。e/f重试因本地训练核心接口漂移失败；z只完成check且没有worker或run目录。当前4090无训练进程。若恢复WEAVE任务，应先修远端wrapper/API合同、用新run名做CPU合同和单步smoke，然后完整跑3500步P12，再考虑P13。\n\n## 结果边界、Wave3决策和资产
 
 - 3090项目报告：`docs/experiments/S4_WAVE2_SINGLE_TRUNK_RESULTS_20261212.md`，提交e74141a1、后补6f29d5ad与39aa808f。
 - 实现修复：`34d1eac3`修正FP32 model与配对评估输入device/dtype；三臂从精确优化器/RNG checkpoint恢复后完成。报告精确限定了跨作者2AFC与重复验证图像边界。
 - checkpoint/配置/results身份：远端`runs/kg_s4_agile/single_trunk/checkpoint_sha256.json`；best M_img SHA `92156ff554303154c96e76a6b5ebcd07b24ae0710dca092cb3b3deadfc638fc2`，M_T `668d8b3519b09fd4b531114dbff58bf2090549bc4074300197c103b77ae2153a`，M_full `7fc7689e384bf6c3df8ad5b4b512424559893e7ff78437a3b614e36a962ce95f`。
 - Wave3的预注册准入条件是稳定2AFC≥75%且明确胜过M_img。M_T最佳loss下不到该线；M_full虽超过75%，最佳loss下仍比M_img低，最高epoch分数又来自反复筛选的同一验证集，故没有稳定优胜证据。字符身份探针也未解风险。**不启动Wave3的S4/G3 5k或其后30k**。
 - 当前3090计算任务均结束，nvidia-smi为0% GPU、约5.6GiB显存、约25W；只有PID664632的原Gradio服务驻留。工作区原有其他改动未经处理，实验日志和失败前checkpoint均保留。
+
