@@ -88,6 +88,7 @@ def run_pcore_train_step(
     r4_swd_sample_micro: int | None = None,
     r4_swd_period: int = 2,
     r4_swd_rotate_groups: bool = False,
+    swd_cond_mode: str = "content_only",
     r4_perform_optimizer_step: bool = True,
     r4_update_ema: bool = True,
     r4_ema_decay: float = 0.996,
@@ -166,30 +167,53 @@ def run_pcore_train_step(
     if training_stats is not None:
         training_stats.update(swd_executed=False, swd_picked=[], swd_eligible=[])
     if swd_due:
-        hi_idx = ((tau >= r4_swd_min_tau) & (tau <= 0.95) & (~dc)).nonzero().flatten()
-        if training_stats is not None:
-            training_stats["swd_eligible"] = hi_idx.detach().cpu().tolist()
+        high_t = (tau >= r4_swd_min_tau) & (tau <= 0.95)
         if r4_swd_rotate_groups:
             mask = rotating_group_mask(tid, r4_is_pool_c, step)
-            hi_idx = hi_idx[mask[hi_idx]]
-        if len(hi_idx) >= 2:
+            high_t = high_t & mask
+        is_pool = (r4_is_pool_c if r4_is_pool_c is not None else torch.zeros_like(dc)).bool()
+        pg_pick = pixel_generator or torch.Generator(device="cpu").manual_seed(seed_base + 9000 + step)
+
+        def _pick_from(elig: torch.Tensor, limit: int) -> torch.Tensor:
+            idx = elig.nonzero().flatten()
+            if limit <= 0 or len(idx) == 0:
+                return idx[:0]
             if not r4_active or r4_swd_policy == "first6":
-                pick = hi_idx[:sample_micro]
-            else:
-                is_pool = (r4_is_pool_c if r4_is_pool_c is not None else torch.zeros_like(dc)).bool()
-                eligible = (tau >= r4_swd_min_tau) & (tau <= 0.95) & (~dc)
-                if r4_swd_rotate_groups:
-                    eligible &= mask
-                pick = select_pixel_indices(
-                    eligible, tid, is_pool, policy=r4_swd_policy,
-                    generator=pixel_generator or torch.Generator(device="cpu").manual_seed(seed_base + 9000 + step),
-                    limit=sample_micro,
-                ).to(device)
-            if len(pick) < 2:
-                pick = hi_idx[:min(2, len(hi_idx))]
+                return idx[:limit]
+            return select_pixel_indices(elig, tid, is_pool, policy=r4_swd_policy, generator=pg_pick, limit=limit).to(device)
+
+        if swd_cond_mode == "split_3_3":
+            elig_c = high_t & (~dc)
+            elig_s = high_t & dc & (~ds)
+            half = sample_micro // 2
+            pick_c = _pick_from(elig_c, half)
+            pick_s = _pick_from(elig_s, sample_micro - half)
+            if len(pick_c) < half and len(elig_s.nonzero().flatten()) > len(pick_s):
+                pick_s = _pick_from(elig_s, sample_micro - len(pick_c))
+            elif len(pick_s) < (sample_micro - half) and len(elig_c.nonzero().flatten()) > len(pick_c):
+                pick_c = _pick_from(elig_c, sample_micro - len(pick_s))
+            pick = torch.cat([pick_c, pick_s], dim=0)
+            hi_idx = (elig_c | elig_s).nonzero().flatten()
+        elif swd_cond_mode == "style_only_6":
+            elig_s = high_t & dc & (~ds)
+            hi_idx = elig_s.nonzero().flatten()
+            pick = _pick_from(elig_s, sample_micro) if len(hi_idx) >= 2 else hi_idx[:0]
+        else:
+            elig_c = high_t & (~dc)
+            hi_idx = elig_c.nonzero().flatten()
+            pick = _pick_from(elig_c, sample_micro) if len(hi_idx) >= 2 else hi_idx[:0]
+
+        if training_stats is not None:
+            training_stats["swd_eligible"] = hi_idx.detach().cpu().tolist()
+        if len(pick) >= 2:
             n_pick = len(pick)
             if training_stats is not None:
-                training_stats.update(swd_executed=True, swd_picked=pick.detach().cpu().tolist())
+                training_stats.update(
+                    swd_executed=True,
+                    swd_picked=pick.detach().cpu().tolist(),
+                    swd_n_content=int((~dc[pick]).sum().item()),
+                    swd_n_style=int((dc[pick] & (~ds[pick])).sum().item()),
+                )
             g_main = [p.grad.detach().clone() if p.grad is not None else None for p in params_list]
             if r4_active:
                 norm_main_sq = torch.zeros((), device=device, dtype=torch.float32)

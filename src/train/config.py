@@ -85,6 +85,7 @@ class PCoreConfig:
     posthoc_beta: float = 0.996
     drop_content_prob: float = 0.30
     drop_content_t_slope: float = 0.0
+    swd_cond_mode: str = "content_only"
     style_instance_prob: float = 0.75
     style_bank_mode: str = "k8"
     fused_adamw: bool = True
@@ -109,6 +110,8 @@ class PCoreConfig:
             raise ValueError("P drop_content_t_slope must be finite")
         if not isinstance(self.style_bank_mode, str) or self.style_bank_mode not in {"k8", "k1"}:
             raise ValueError("P style_bank_mode must be k8 or k1")
+        if not isinstance(self.swd_cond_mode, str) or self.swd_cond_mode not in {"content_only", "split_3_3", "style_only_6"}:
+            raise ValueError("P swd_cond_mode must be content_only, split_3_3, or style_only_6")
         if self.online_only and self.ema_weights:
             raise ValueError("online-only P cannot maintain EMA weights")
         if self.resume_interval_updates < 0 or self.online_only and self.trajectory_interval <= 0:

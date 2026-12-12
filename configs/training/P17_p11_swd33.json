@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "cores": [
+    "P"
+  ],
+  "device": "cuda:0",
+  "evaluate": false,
+  "scratch": true,
+  "seed": 42,
+  "assets": {
+    "convnext": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/eval_cache/torch/hub/checkpoints/convnext_tiny-983f1562.pth",
+    "vgg16": "/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/eval_cache/torch/hub/checkpoints/vgg16-397923af.pth",
+    "s10": "deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt",
+    "pool_c": "runs/v28_unified/pools/pool_C.pt"
+  },
+  "run_name": "P17_p11_swd33",
+  "output_dir": "runs/p_cond_aligned_swd_20261212",
+  "shared_init_dir": "runs/tuning_24h_seed42/init/P_seed42",
+  "p": {
+    "updates": 3500,
+    "lr": 0.0003,
+    "batch_size": 64,
+    "micro": 32,
+    "seed_offset": 0,
+    "checkpoint_interval": 200,
+    "disable_s10_swd": false,
+    "swd_policy": "first6",
+    "pool_c_fraction": 0.15,
+    "paired_rng": true,
+    "ema_weights": [],
+    "online_only": true,
+    "trajectory_interval": 100,
+    "min_lr": 2e-05,
+    "posthoc_beta": 0.996,
+    "resume_interval_updates": 0,
+    "drop_content_prob": 0.65,
+    "style_instance_prob": 0.75,
+    "style_bank_mode": "k8",
+    "swd_cond_mode": "split_3_3",
+    "pixel_cap_ratio": 0.25
+  },
+  "provenance": {
+    "source_files": "[\"exp/v18/__init__.py\", \"exp/v18/ccf_model.py\", \"exp/v18/ld4_plus.py\", \"exp/v18/run_v18.py\", \"exp/v18/run_v18_p2.py\", \"exp/v18/structure.py\", \"exp/v18/style_bank.py\", \"exp/v19/fiber_duality.py\", \"exp/v20/submode_patchswd.py\", \"exp/v27_mainline/rollout_refine.py\", \"exp/v27_single/bare_q32.py\", \"exp/v27_single/flow_pnp.py\", \"exp/v27_single/plot_flow_pnp.py\", \"exp/v27_single/prism1plus.py\", \"exp/v27_single/train_prism1plus.py\", \"exp/v28_unified/__init__.py\", \"exp/v28_unified/data_map.py\", \"exp/v28_unified/dmd2_unleashed.py\", \"exp/v28_unified/eval_qwen_turbo.py\", \"exp/v28_unified/phase0_audit.py\", \"exp/v28_unified/phase1_race.py\", \"exp/v28_unified/phase2_pools.py\", \"exp/v28_unified/phase3_4_5.py\", \"exp/v28_unified/plot_speed_score.py\", \"exp/v28_unified/referee_free.py\", \"exp/v28_unified/run_all.py\", \"exp/v28_unified/student_models.py\", \"exp/v28_unified/t3_reverse.py\", \"exp/v28_unified/teacher_routes.py\", \"exp/v28_unified/train_duel.py\", \"exp/v28_unified/train_student.py\", \"exp/v28_unified/tto_ablation.py\", \"exp/v29_biglittle/__init__.py\", \"exp/v29_biglittle/debug_midrange_probes.py\", \"exp/v29_biglittle/pcore_model.py\", \"exp/v29_biglittle/phase0_scout.py\", \"exp/v29_biglittle/phase1_train.py\", \"exp/v29_biglittle/phase2_tune.py\", \"exp/v29_biglittle/phase3_4_deliver.py\", \"exp/v29_biglittle/plot_final_4quad.py\", \"exp/v32_nodino/__init__.py\", \"exp/v32_nodino/build_cnx_assets.py\", \"exp/v32_nodino/calibrate_and_audit.py\", \"exp/v32_nodino/cnx_layout.py\", \"exp/v32_nodino/diag_q32_6arm.py\", \"exp/v32_nodino/plot_v32_pareto.py\", \"exp/v32_nodino/train_ecore_nodino.py\", \"exp/v32_nodino/train_pcore_nodino.py\", \"exp/v34_frontier/__init__.py\", \"exp/v34_frontier/run_v34.py\", \"exp/v34_frontier/stage_a_startpoint.py\", \"exp/v34_frontier/stage_b_cond.py\", \"exp/v34_frontier/stage_c_capacity.py\", \"exp/v34_frontier/stage_d_merge.py\", \"exp/v34_frontier/train_common.py\", \"exp/v35_final/__init__.py\", \"exp/v35_final/common.py\", \"exp/v35_final/p0_p2_evals.py\", \"exp/v35_final/p3_p4_retrain.py\", \"exp/v35_final/p5_p8_finalize.py\", \"exp/v35_final/p9_paper_audit.py\", \"exp/v35_final/run_v35.py\", \"paths.py\", \"src/model/__init__.py\", \"src/model/blocks.py\", \"src/model/conditioning.py\", \"src/model/e_core.py\", \"src/model/e_inputs.py\", \"src/model/legacy/canon.py\", \"src/model/legacy/critic.py\", \"src/model/legacy/edit_adapter.py\", \"src/model/legacy/prism_v25.py\", \"src/model/legacy/transport.py\", \"src/model/legacy/unet.py\", \"src/model/p_core.py\", \"src/model/prism.py\", \"src/model/prism_editor.py\", \"src/model/prism_v25.py\", \"src/model/student.py\", \"src/train/__init__.py\", \"src/train/args.py\", \"src/train/config.py\", \"src/train/core/__init__.py\", \"src/train/core/assets.py\", \"src/train/core/benchmark.py\", \"src/train/core/checkpoint.py\", \"src/train/core/duel.py\", \"src/train/core/e_core.py\", \"src/train/core/eval/__init__.py\", \"src/train/core/evaluation/__init__.py\", \"src/train/core/evaluation/e_core.py\", \"src/train/core/evaluation/metrics.py\", \"src/train/core/inference/__init__.py\", \"src/train/core/inference/p_eval.py\", \"src/train/core/inference/p_model.py\", \"src/train/core/inference/p_style.py\", \"src/train/core/objectives.py\", \"src/train/core/optim.py\", \"src/train/core/p_conditions.py\", \"src/train/core/p_core.py\", \"src/train/core/recipes/__init__.py\", \"src/train/core/recipes/e_core.py\", \"src/train/core/recipes/p_core.py\", \"src/train/core/support/__init__.py\", \"src/train/core/support/analytic.py\", \"src/train/core/support/architecture.py\", \"src/train/core/support/e_checkpoint.py\", \"src/train/core/support/p_schedule.py\", \"src/train/core/support/paired_p_sampling.py\", \"src/train/core/support/paired_rng.py\", \"src/train/core/support/pcore_helpers.py\", \"src/train/core/support/r5_state.py\", \"src/train/core/support/v34_runtime.py\", \"src/train/core/training/__init__.py\", \"src/train/core/training/data_sampling.py\", \"src/train/core/training/duel_critic.py\", \"src/train/core/training/p_step.py\", \"src/train/e_core.py\", \"src/train/evaluate_checkpoints.py\", \"src/train/matrix.py\", \"src/train/p_core.py\", \"src/train/parser.py\", \"src/train/profile.py\", \"src/train/queue/__init__.py\", \"src/train/queue/config.py\", \"src/train/train.py\", \"src/train/trajectory/__init__.py\", \"src/train/trajectory/posthoc.py\", \"src/train/trajectory/storage.py\", \"src/utils/protocol.py\", \"train.py\"]",
+    "assets": "{\"ccf_pool\": \"/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/v18/cache/ccf_pool_cache.pt\", \"cnx_bank\": \"/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/v32_nodino/cache/k8_cnx417_bank.pt\", \"cnx_stiefel\": \"/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/v32_nodino/cache/cnx_stiefel_cache.pt\", \"convnext\": \"/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/eval_cache/torch/hub/checkpoints/convnext_tiny-983f1562.pth\", \"pool_c\": \"/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/v28_unified/pools/pool_C.pt\", \"s10\": \"/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt\", \"vgg16\": \"/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/eval_cache/torch/hub/checkpoints/vgg16-397923af.pth\"}"
+  }
+}

@@ -183,6 +183,7 @@ def _train_pcore_v34_impl(
     resume_interval_updates: int = 200,
     drop_content_prob: float = 0.30,
     drop_content_t_slope: float = 0.0,
+    swd_cond_mode: str = "content_only",
     style_instance_prob: float = 0.75,
     style_bank_mode: str = "k8",
     smoke_steps: int = 0,
@@ -596,6 +597,7 @@ def _train_pcore_v34_impl(
                   "y16_full_batch": r5_y16_full_batch, "swd_policy": r5_swd_policy,
                   "drop_content_prob": float(drop_content_prob),
                   "drop_content_t_slope": float(drop_content_t_slope),
+                  "swd_cond_mode": str(swd_cond_mode),
                   "style_instance_prob": float(style_instance_prob),
                   "style_bank_mode": style_bank_mode,
                   "pixel_cap_ratio": r5_pixel_cap_ratio, "disable_s10_swd": bool(disable_s10_swd),
@@ -1259,6 +1261,7 @@ def _train_pcore_v34_impl(
             r4_swd_min_tau=r4_swd_min_tau,r4_pixel_cap_ratio=(r5_pixel_cap_ratio if r5_enabled else r4_pixel_cap_ratio),
             r4_swd_sample_micro=r4_swd_sample_micro,r4_swd_period=r4_swd_period,
             r4_swd_rotate_groups=r4_swd_rotate_groups,
+            swd_cond_mode=swd_cond_mode,
             r4_ema_decay=r4_ema_decay if r4_enabled else p_ema_decay,
             grad_clip=1.0 if r4_enabled else p_grad_clip,
             r4_active=r4_enabled or r5_enabled,
@@ -1313,6 +1316,13 @@ def _train_pcore_v34_impl(
                     "ds": float(ds.float().mean().item()), "tau_mean": float(tau.mean().item()),
                     "full": _full, "style_only": _sonly, "content_only": _conly, "uncond": _uncond,
                     "phuber": float(phuber_acc), "st": float(st_acc), "pix": float(pix_val), "gn": float(gn),
+                    "swd_cond_mode": str(swd_cond_mode),
+                    "pixel_cap_ratio": float(r5_pixel_cap_ratio if r5_enabled else r4_pixel_cap_ratio),
+                    "swd_n_content": int(step_stats.get("swd_n_content", 0)),
+                    "swd_n_style": int(step_stats.get("swd_n_style", 0)),
+                    "main_grad_norm": float(step_stats.get("main_grad_norm", 0.0)),
+                    "pixel_grad_norm": float(step_stats.get("pixel_grad_norm", 0.0)),
+                    "pixel_scale": float(step_stats.get("pixel_scale", 0.0)),
                 }) + "\n")
         if r7_online_only and step % 100 == 0:
             atomic_json(run_dir / "train_progress.json", {
