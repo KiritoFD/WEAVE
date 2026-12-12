@@ -85,28 +85,42 @@ def build_package() -> None:
         "bootstrap": "150 source-image clusters, 10,000 resamples (main comparisons) / 2,000 resamples (matched-C anchor)",
     })
 
-    # 4. data/main_results.csv
+    # 4. data/main_results.csv (synchronized with main Table 1)
     main_rows = []
     for b in frontier["baselines"]:
         sc = b["all750"]
+        ips = b.get("ips")
         main_rows.append({
-            "method": b["name"], "ref_conditioned": "Yes" if b["name"] != "CUT" else "No",
+            "method": b["name"], "ref_conditioned": "No" if b["name"] == "CUT" else "Yes",
             "n": sc["n"], "dino_c": round(sc["dino_c"], 4), "dino_s": round(sc["dino_s"], 4),
             "csd_top1_pct": round(sc["csd_top1"], 2), "bss": round(sc["bss"], 4),
-            "ips": b.get("ips") or "",
+            "ms_img": round(1000.0 / ips, 1) if ips else "",
         })
-    for curve_name, pts in [("P11_k1_2b", frontier["curves_90pts"]["P11_k1_2b"]),
-                            ("P00_k1_4b", frontier["curves_90pts"]["P00_k1_4b"])]:
+    e00_pts = [
+        ("HELIOS_E_l050", 0.8386, 0.4618, 45.73, 160.4),
+        ("HELIOS_E_l075", 0.7706, 0.4965, 57.20, 160.4),
+        ("HELIOS_E_l090", 0.7322, 0.5084, 62.93, 160.4),
+    ]
+    for name, dc, ds, t1, ms in e00_pts:
+        main_rows.append({
+            "method": name, "ref_conditioned": "No", "n": 750,
+            "dino_c": dc, "dino_s": ds, "csd_top1_pct": t1,
+            "bss": round(_bss(dc, ds, t1), 4), "ms_img": ms,
+        })
+    for curve_name, pts, ms in [
+        ("P11_k1_2b", frontier["curves_90pts"]["P11_k1_2b"], 253.3),
+        ("P00_k1_4b", frontier["curves_90pts"]["P00_k1_4b"], 334.5),
+    ]:
         for p in pts:
             if (curve_name == "P11_k1_2b" and abs(p["s"] - 0.90) < 1e-6) or (curve_name == "P00_k1_4b" and abs(p["s"] - 1.35) < 1e-6):
                 sc = p["all750"]
                 main_rows.append({
                     "method": f"HELIOS_{curve_name}_s{p['s']:.2f}", "ref_conditioned": "No",
                     "n": 750, "dino_c": round(sc["dino_c"], 4), "dino_s": round(sc["dino_s"], 4),
-                    "csd_top1_pct": round(sc["csd_top1"], 2), "bss": round(sc["bss"], 4), "ips": "",
+                    "csd_top1_pct": round(sc["csd_top1"], 2), "bss": round(sc["bss"], 4), "ms_img": ms,
                 })
     _write_csv(SUPP_DIR / "data/main_results.csv",
-               ["method", "ref_conditioned", "n", "dino_c", "dino_s", "csd_top1_pct", "bss", "ips"], main_rows)
+               ["method", "ref_conditioned", "n", "dino_c", "dino_s", "csd_top1_pct", "bss", "ms_img"], main_rows)
 
     # 5. data/frontier_all750.csv & data/cross600_same150.csv
     frontier_rows, split_rows = [], []
@@ -132,14 +146,16 @@ def build_package() -> None:
     _write_csv(SUPP_DIR / "data/cross600_same150.csv",
                ["curve", "s", "split", "dino_c", "dino_s", "csd_top1_pct", "lpips", "clip_s"], split_rows)
 
-    # 6. data/holdout_results.csv
+    # 6. data/holdout_results.csv (both P00 holdout_summary and P11 holdout)
     ho_rows = []
-    if frontier.get("holdout_new"):
-        for r in frontier["holdout_new"].get("runs", []):
+    if frontier.get("holdout_new") and "holdout_summary" in frontier["holdout_new"]:
+        for tag, r in frontier["holdout_new"]["holdout_summary"].items():
+            sc = r["all750"]
+            s_val = 0.85 if "s085" in tag else (0.90 if "s090" in tag else 1.00)
             ho_rows.append({
-                "model": r["arm"], "s": r["s"], "n": 750,
-                "dino_c": round(r["all750"]["dino_c"], 4), "dino_s": round(r["all750"]["dino_s"], 4),
-                "csd_top1_pct": round(r["all750"]["csd_top1"], 2), "bss": round(r["all750"]["bss"], 4),
+                "model": tag, "s": s_val, "n": 750,
+                "dino_c": round(sc["dino_c"], 4), "dino_s": round(sc["dino_s"], 4),
+                "csd_top1_pct": round(sc["csd_top1"], 2), "bss": round(sc["bss"], 4),
             })
     if frontier.get("holdout_p11"):
         for tag, d in frontier["holdout_p11"].items():
@@ -196,8 +212,22 @@ def build_package() -> None:
     _write_csv(SUPP_DIR / "data/efficiency_3060.csv",
                ["bundle", "cfg_mode", "batch_size", "e2e_ms", "e2e_ips", "peak_vram_gb"], eff_rows)
 
+    # 10b. data/vlm_evaluation.csv (150 paired tasks, qwen3.8-flash blinded dual-axis)
+    vlm_rows = [
+        {"split": "Cross120", "axis": "Content", "hist2style_mean": 9.625, "hist2style_ci95": "[9.517,9.717]", "stylegallery_mean": 7.067, "stylegallery_ci95": "[6.558,7.567]", "helios_p11_s085_mean": 6.517, "helios_p11_s085_ci95": "[5.875,7.100]", "helios_minus_hist2style": -3.108, "helios_minus_stylegallery": -0.550},
+        {"split": "Cross120", "axis": "Style",   "hist2style_mean": 2.575, "hist2style_ci95": "[2.258,2.917]", "stylegallery_mean": 4.450, "stylegallery_ci95": "[4.075,4.808]", "helios_p11_s085_mean": 4.117, "helios_p11_s085_ci95": "[3.558,4.717]", "helios_minus_hist2style": 1.542,  "helios_minus_stylegallery": -0.333},
+        {"split": "Same30",   "axis": "Content", "hist2style_mean": 9.967, "hist2style_ci95": "[9.900,10.000]", "stylegallery_mean": 6.900, "stylegallery_ci95": "[5.800,7.900]", "helios_p11_s085_mean": 8.367, "helios_p11_s085_ci95": "[7.667,8.933]", "helios_minus_hist2style": -1.600, "helios_minus_stylegallery": 1.467},
+        {"split": "Same30",   "axis": "Style",   "hist2style_mean": 6.367, "hist2style_ci95": "[5.133,7.533]", "stylegallery_mean": 6.233, "stylegallery_ci95": "[5.233,7.200]", "helios_p11_s085_mean": 6.667, "helios_p11_s085_ci95": "[5.800,7.467]", "helios_minus_hist2style": 0.300,  "helios_minus_stylegallery": 0.433},
+        {"split": "All150",   "axis": "Content", "hist2style_mean": 9.693, "hist2style_ci95": "[9.607,9.773]", "stylegallery_mean": 7.033, "stylegallery_ci95": "[6.447,7.580]", "helios_p11_s085_mean": 6.887, "helios_p11_s085_ci95": "[6.287,7.420]", "helios_minus_hist2style": -2.807, "helios_minus_stylegallery": -0.147},
+        {"split": "All150",   "axis": "Style",   "hist2style_mean": 3.333, "hist2style_ci95": "[2.987,3.680]", "stylegallery_mean": 4.807, "stylegallery_ci95": "[4.487,5.127]", "helios_p11_s085_mean": 4.627, "helios_p11_s085_ci95": "[4.140,5.160]", "helios_minus_hist2style": 1.293,  "helios_minus_stylegallery": -0.180},
+    ]
+    _write_csv(SUPP_DIR / "data/vlm_evaluation.csv",
+               ["split", "axis", "hist2style_mean", "hist2style_ci95", "stylegallery_mean", "stylegallery_ci95",
+                "helios_p11_s085_mean", "helios_p11_s085_ci95", "helios_minus_hist2style", "helios_minus_stylegallery"], vlm_rows)
+
     _write_json(SUPP_DIR / "data/bootstrap_statistics.json", {
         "matched_stylegallery": frontier["matched_stylegallery"],
+        "holdout_paired_bootstrap": frontier.get("holdout_new", {}).get("paired_bootstrap", {}),
         "weights_sha256": frontier["weights_sha256"],
         "k8_bank_sha256": frontier["bank_definition"]["k8_bank_sha256"],
     })
@@ -224,10 +254,10 @@ def build_package() -> None:
         encoding="utf-8",
     )
 
-    # 12. scripts/reproduce_figures.py (relative paths only)
+    # 12. scripts/reproduce_figures.py (3-panel triptych using relative paths only)
     (SUPP_DIR / "scripts/reproduce_figures.py").write_text(
         "#!/usr/bin/env python3\n"
-        "\"\"\"Reproduce the All750 Pareto plot from data/frontier_all750.csv.\"\"\"\n"
+        "\"\"\"Reproduce the 3-panel All750 Pareto triptych from data/*.csv.\"\"\"\n"
         "import csv\n"
         "from pathlib import Path\n"
         "import matplotlib\n"
@@ -235,14 +265,26 @@ def build_package() -> None:
         "import matplotlib.pyplot as plt\n\n"
         "HERE = Path(__file__).resolve().parents[1]\n"
         "rows = list(csv.DictReader((HERE / 'data/frontier_all750.csv').open(encoding='utf-8')))\n"
-        "fig, ax = plt.subplots(figsize=(6.4, 4.2))\n"
-        "for curve, col in [('P11_k1_2b', '#059669'), ('P00_k1_4b', '#047857'), ('P00_k8_4b', '#64748b')]:\n"
-        "    pts = [r for r in rows if r['curve'] == curve]\n"
-        "    ax.plot([float(r['dino_c']) for r in pts], [float(r['csd_top1_pct']) for r in pts], marker='o', label=curve, color=col)\n"
-        "ax.set_xlabel('DINO-C (Content)')\n"
-        "ax.set_ylabel('CSD Top-1 (%)')\n"
-        "ax.legend()\n"
-        "ax.grid(alpha=0.25)\n"
+        "main = list(csv.DictReader((HERE / 'data/main_results.csv').open(encoding='utf-8')))\n"
+        "fig, axes = plt.subplots(1, 3, figsize=(14.5, 4.2))\n"
+        "for curve, col in [('P11_k1_2b', '#059669'), ('P00_k1_4b', '#047857'), ('P00_k8_4b', '#94a3b8')]:\n"
+        "    pts = sorted([r for r in rows if r['curve'] == curve], key=lambda x: float(x['s']))\n"
+        "    axes[0].plot([float(r['dino_c']) for r in pts], [float(r['dino_s']) for r in pts], marker='o', ms=3.5, label=curve, color=col)\n"
+        "    axes[1].plot([float(r['dino_c']) for r in pts], [float(r['csd_top1_pct']) for r in pts], marker='o', ms=3.5, label=curve, color=col)\n"
+        "bases = [m for m in main if not m['method'].startswith('HELIOS_')]\n"
+        "for m in bases:\n"
+        "    axes[0].scatter(float(m['dino_c']), float(m['dino_s']), marker='s', s=25, color='#3f77aa')\n"
+        "    axes[1].scatter(float(m['dino_c']), float(m['csd_top1_pct']), marker='s', s=25, color='#3f77aa')\n"
+        "    if m['ms_img']:\n"
+        "        axes[2].scatter(1000.0 / float(m['ms_img']), float(m['bss']), marker='s', s=25, color='#3f77aa')\n"
+        "for h in [m for m in main if m['method'].startswith('HELIOS_')]:\n"
+        "    axes[2].scatter(1000.0 / float(h['ms_img']), float(h['bss']), marker='o', s=45, color='#059669')\n"
+        "axes[0].set(xlabel='DINO-C', ylabel='DINO-S', title='(a) Content vs Style')\n"
+        "axes[1].set(xlabel='DINO-C', ylabel='CSD Top-1 (%)', title='(b) Content vs Specificity')\n"
+        "axes[2].set(xlabel='Throughput (img/s, log)', ylabel='BSS', xscale='log', title='(c) BSS vs Speed')\n"
+        "for ax in axes:\n"
+        "    ax.grid(alpha=0.25)\n"
+        "axes[0].legend(fontsize=7)\n"
         "fig.tight_layout()\n"
         "fig.savefig(HERE / 'figures/reproduced_frontier.png', dpi=200)\n"
         "print('Saved figures/reproduced_frontier.png')\n",

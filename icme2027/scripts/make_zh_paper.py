@@ -90,7 +90,7 @@ doc = header + r"""\begin{abstract}
 \begin{enumerate}
 \item \textbf{全区间混合生成双核（\methodecore{} 与 \methodpcore{}）：}带门控 $64^2$ 高频跳连的 1-NFE \textbf{能效核（\methodecore{}，$11.13$M）}统筹高内容及快中段编辑（$\lambda\le 0.90$）；面向深度重绘，\methodecore{} 经零参数解析校准（\textbf{A3}）为剥离 $64^2/32^2$ 源跳连的 6 步\textbf{性能核（\methodpcore{}，$44.54$M）}播种，在固定 P 权重下较源色度起点提升 $+42.40$\,pp。
 \item \textbf{跨频域选择性过滤（Stiefel 条件与剪枝 \methoddec{}）：}在中频 $16\times16$ 瓶颈处，Stiefel 极分解商将中心化 Gram 协方差钳制为单位阵（5 类探针 $91.33\%\to20.67\%$）并保留空间布局，配合离线流派库；输出端 $10.66$M 剪枝解码器（\textbf{\methoddec{}}）压制自然高频纹理恢复（Haar-HH 降 $1.78$--$2.03\times$），解码提速 $3.43\times$。
-\item \textbf{交互式全区间前沿：}在消费级 RTX~3060 上，\method{} 在 \textbf{$160.4$--$253.3$\,ms}（PyTorch B4；B1 为 $169.8$--$290.5$\,ms）内横扫 WikiArt All750 $C\in[0.30,0.92]$——在 E-Core+A3 初始化后将 P-Core 条件评估减半（$28\to 14$）——跨区间取得最佳 LPIPS、最佳 BSS（$0.6734$）、对齐 $C=.6304$ 领先 StyleGallery $+18.43$\,pp 目标特异性与最高 DINO-S（$0.6326$），并在中国山水画上重训后保持有效（\cref{fig:shanshui}）。
+\item \textbf{交互式全区间前沿：}在消费级 RTX~3060 上，\method{} 在 \textbf{$160.4$--$253.3$\,ms}（PyTorch B4）内覆盖 WikiArt All750 $C\in[0.34,0.88]$——在 E-Core+A3 初始化后将 P-Core 条件评估减半（$28\to 14$）——跨区间取得最佳 LPIPS、最佳 BSS（$0.6734$）、对齐 $C=.6304$ 领先 StyleGallery $+18.43$\,pp 目标特异性与最高 DINO-S（$0.6326$），并在中国山水画上重训后保持有效（\cref{fig:shanshui}）。
 \end{enumerate}
 
 \section{相关工作}

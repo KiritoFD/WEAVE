@@ -1,50 +1,30 @@
-# ICME 2027 论文采纳 Checkpoint 与训练配方说明
+# ICME 2027 论文最终采纳 Checkpoint 与训练配方说明
 
-- **更新日期**：2026-12-11
-- **适用范围**：`icme2027/paper.tex`、`icme2027/paper_zh.tex`、`icme2027/figures/fig1_cleave_pareto.{pdf,png,svg}` 中独立 **E-Core（$\lambda \ge 0.50$）** 的主表与 Pareto 曲线。
-- **说明**：`E -> A3 -> P` 联合分支仍沿用 [comparison.json](file:///g:/WEAVE/docs/performance/protocol_comparison/comparison.json) 中冻结的生产基线数据。
+- **更新日期**：2026-12-13
+- **适用范围**：`icme2027/paper.tex`、`icme2027/paper_zh.tex`、`icme2027/figures/fig1_cleave_pareto.{pdf,png,svg}` 与 `docs/performance/data/paper_frontier_final.json`。
 
 ---
 
 ## 1. 采纳的 Checkpoint 资产
 
-- **实验臂**：`E00_pixel4_frozen`（Seed 42，2800 updates）
-- **采纳权重文件（Posthoc Snapshot EMA, $\beta = 0.994$）**：
-  - 4090 节点路径：`/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/E00_pixel4_frozen/e/ecore/E00_pixel4_frozen/derived/snapshot_ema_b994.pt`
-  - SHA256：`08ee440630b796dc5c8b81f04bcbd461c3f9e5dae0d30b606dbcffef0c79af35`
-- **对应终点 Online 权重（用于轨迹重建与架构元数据）**：
-  - 4090 节点路径：`/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code/runs/tuning_24h_seed42/E00_pixel4_frozen/e/ecore/E00_pixel4_frozen/online.pt`
-  - SHA256：`6f5cfef822dfbd2a9083de56e53cfbdff4af4cb280d4947c5c39ac80592d3a75`
-- **轨迹来源**：从 `online/` 目录（`trajectory_interval=100`，共 29 个步数快照 `0..2800`）经 `src.train.trajectory.posthoc.reconstruct(..., beta=0.994, step=2800)` 重建。
+| 组件 | 实验臂 | 权重 / SHA-256 | 说明 |
+|---|---|---|---|
+| **E-Core** (11.13M, 1-NFE) | `E00_pixel4_frozen` (2800 updates, EMA $\beta=.994$) | `08ee440630b796dc5c8b81f04bcbd461c3f9e5dae0d30b606dbcffef0c79af35` | 高内容/快中段 ($\lambda\le 0.90$) 及 P-Core 草稿 |
+| **P-Core 均衡主推** (44.54M) | `P11_dc65_k8` (3500 updates, EMA $\beta=.996$, `drop_content=0.65`) | `5a175f4e281185fad53d48ea95d824ef2e3a2095a7493fa5472c517e3492e1e0` | 配合 `K1` 均值 + `2B` + $I_{09}$ ($\tau_0=.67, \lambda=.90, w_{\mathrm{mul}}=1.20$) |
+| **P-Core 深重绘** (44.54M) | `P00_b64_frozen` (3500 updates, EMA $\beta=.996$, `drop_content=0.30`) | `cb7dbaaef610309452ec48a95b50a1153405920880eb61408abb33243effbd16` | 保留 `K1+4B` ($s=1.35$) 覆盖深度重绘极值端 |
+| **A0 Encoder / S10B Decoder** | 冻结编码器 / 剪枝解码器 (10.66M) | `70715532...` / `ac0bf250...` | 统一编码与 S10B 解码协议 |
+| **Offline Movement Bank** | `k8_cnx417_bank.pt` | `481851e86278161bc7b77de2c514646e0d9f0ca0f5184412072783de710ff43a` | 训练 75% 实例 + 25% K8 原型；推理取 `K1` 均值 |
 
 ---
 
-## 2. 训练配方（`E00_pixel4_frozen.json`）
+## 2. 最终主表与 Fig. 1 实测数值（WikiArt All750，S10B 解码）
 
-- **训练入口**：`train.py --config configs/training/E00_pixel4_frozen.json`（位于 `/root/Workspace/WEAVE/exp/WEAVE_4090_24H_20261210/code`）
-- **初始化与随机流**：
-  - `seed = 42`，`scratch = true`，`paired_rng = true`
-  - `shared_init_dir = runs/tuning_24h_seed42/init/E_seed42`
-- **核心训练超参**：
-  - `updates = 2800`
-  - `lr = 4.5e-4`（生成器），`discriminator_lr = 2.0e-4`（双判别器：VGG + ConvNeXt）
-  - `batch_size = 32`，`micro = 32`，`pixel_micro = 4`
-  - `online_only = true`，`trajectory_interval = 100`，`posthoc_beta = 0.994`
-- **依赖资产**：
-  - `s10`: `deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt`
-  - `pool_c`: `runs/v28_unified/pools/pool_C.pt`
-  - `convnext`: `convnext_tiny-983f1562.pth`
-  - `vgg16`: `vgg16-397923af.pth`
-
----
-
-## 3. 同步更新的主表与 Fig. 1 实测数值（WikiArt All750，S10 解码）
-
-| 档位 | CSD Top-1 $\uparrow$ | DINO-S $\uparrow$ | DINO-C $\uparrow$ | CLIP-S $\uparrow$ | LPIPS $\downarrow$ | BSS $\uparrow$ | 对比原 `HELIOS E` 的 BSS 变化 |
+| 工作点 | CSD Top-1 $\uparrow$ | DINO-S $\uparrow$ | DINO-C $\uparrow$ | CLIP-S $\uparrow$ | LPIPS $\downarrow$ | BSS $\uparrow$ | RTX 3060 (B4) |
 |---|---|---|---|---|---|---|---|
-| **$\lambda = 0.30$**（补测） | 23.87% | 0.4366 | 0.9160 | 0.6922 | 0.2248 | 0.1520 | 延伸至极高内容区间 |
-| **$\lambda = 0.40$**（补测） | 33.87% | 0.4483 | 0.8784 | 0.7016 | 0.2970 | 0.2379 | 完整覆盖 High-Content 末端（DINO-C +0.0038） |
-| **$\lambda = 0.50$** | 45.73% | 0.4618 | 0.8386 | 0.7100 | **0.3510** | 0.3279 | **+0.0075**（原 0.3204） |
-| **$\lambda = 0.75$** | 57.20% | 0.4965 | 0.7706 | 0.7260 | 0.3961 | 0.4591 | **+0.0044**（原 0.4547） |
-| **$\lambda = 0.90$** | 62.93% | 0.5084 | 0.7322 | 0.7309 | 0.4213 | 0.5063 | -0.0152（原 0.5215；DINO-C +0.0243） |
-| **$\lambda = 1.00$**（仅 Fig.1） | 75.20% | 0.5360 | 0.6052 | 0.7411 | 0.5535 | 0.5820 | **+0.0139**（原 0.5681；全指标严格支配） |
+| **E-Core ($\lambda=.50$)** | 45.73% | 0.4618 | 0.8386 | 0.7100 | **0.3510** | 0.3279 | **160.4 ms** |
+| **E-Core ($\lambda=.75$)** | 57.20% | 0.4965 | 0.7706 | 0.7260 | 0.3961 | 0.4591 | **160.4 ms** |
+| **E-Core ($\lambda=.90$)** | 62.93% | 0.5084 | 0.7322 | 0.7309 | 0.4213 | 0.5063 | **160.4 ms** |
+| **E$\to$P (`P11+I09`, K1+2B, $s=.90$)** | 84.00% | 0.5896 | 0.5739 | 0.7621 | 0.5542 | **0.6734** | 253.3 ms* |
+| **E$\to$P (`P00`, K1+4B, $s=1.35$)** | 92.80% | **0.6326** | 0.4032 | 0.7860 | 0.6829 | 0.5915 | 334.5 ms |
+
+*\*注：`P11` 与 `P00` 共享完全相同的 44.54M P-Core 结构与 14 次评估 2B 计算图，RTX 3060 端到端延迟沿用同图实测（B4 `253.3 ms` / B1 `290.5 ms`）。对齐 StyleGallery 内容锚点 `C=0.6304` 时，`P11+I09 K1+2B` 达 **79.63%** Top-1（**+18.43 pp**）、`0.5677` DINO-S、`0.6595` BSS；`Holdout-750` ($s=.90$) 达 **85.47%** Top-1、**0.6791** BSS。*

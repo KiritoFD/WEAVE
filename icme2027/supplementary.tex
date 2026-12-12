@@ -12,6 +12,8 @@
 \begin{document}
 \maketitle
 \nolinenumbers
+\renewcommand{\thetable}{S\arabic{table}}
+\setcounter{table}{0}
 
 \section*{S1. Evaluation Protocol}
 We evaluate on WikiArt at $512\times 512$ across five target artistic movements ($5{,}000$ training paintings, $1{,}000$ per movement): \emph{Early Renaissance}, \emph{Impressionism}, \emph{Minimalism}, \emph{Rococo}, and \emph{Ukiyo-e}. The frozen All750 benchmark pairs $150$ source images with all five targets ($600$ cross-movement and $150$ same-movement tasks), aggregated as $0.8\,\text{Cross600} + 0.2\,\text{Same150}$. Each task specifies a source image and a target artistic movement: HELIOS receives the offline-compiled movement condition, whereas reference-conditioned baselines receive a corresponding target exemplar. Frozen referees compute \textbf{CSD-ViT-L} 5-way target-movement specificity Top-1 ($T$), \textbf{DINOv2-small} style similarity ($S$) and source content similarity ($C$), \textbf{CLIP-S}, and \textbf{LPIPS}. The auxiliary Balanced Stylization Score is
@@ -40,10 +42,12 @@ The companion package provides the $357$-point historical split-level audit (\te
 \end{figure*}
 
 \section*{S4. Guidance and Conditioning}
-We evaluate $90$ operating points across six All750 sweeps ($s\in[0.50,1.50]$) for \texttt{P00} and mismatch-trained \texttt{P10} under \texttt{K8+4B}, \texttt{K1+4B}, and \texttt{K1+2B} (where \texttt{K1} averages the eight sub-school prototypes, $u_{y_t}=\frac{1}{8}\sum_{k=1}^8 u_{y_t,k}$, and \texttt{2B} sets $l_{\mathrm{scale}}=0$ to halve P evals $28\to 14$). Note that the 6-curve $90$-point sweep omits \texttt{K8+2B}; full $2\times 2$ factor isolation on \texttt{P00} is recorded separately in \texttt{data/guidance\_ablation.csv}. Table~\ref{tab:supp-guidance} summarizes representative \texttt{P00}, \texttt{P10}, and final \texttt{P11+$I_{09}$} points.
+We evaluate $90$ operating points across six All750 sweeps ($s\in[0.50,1.50]$) for \texttt{P00} and mismatch-trained \texttt{P10} under \texttt{K8+4B}, \texttt{K1+4B}, and \texttt{K1+2B} (where \texttt{K1} averages the eight sub-school prototypes, $u_{y_t}=\frac{1}{8}\sum_{k=1}^8 u_{y_t,k}$, and \texttt{2B} sets $l_{\mathrm{scale}}=0$ to halve P evals $28\to 14$). Table~\ref{tab:supp-guidance} and \texttt{data/guidance\_ablation.csv} summarize the controlled 3-arm \texttt{P00} comparison (\texttt{K8+4B}, \texttt{K1+4B}, \texttt{K1+2B}), alongside \texttt{P10} and final \texttt{P11+$I_{09}$} points.
 
-\begin{center}
-\scriptsize\renewcommand{\arraystretch}{0.90}\setlength{\tabcolsep}{2.2pt}
+\begin{table}[h]
+\centering\scriptsize\renewcommand{\arraystretch}{0.90}\setlength{\tabcolsep}{2.2pt}
+\caption{\textbf{Controlled guidance and conditioning points on WikiArt All750.} Representative operating points for \texttt{P00}, \texttt{P11+$I_{09}$}, and mismatch-trained \texttt{P10}.}
+\label{tab:supp-guidance}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 \textbf{Config ($s$)} & \textbf{DINO-C}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \textbf{Top-1}$\uparrow$ & \textbf{BSS}$\uparrow$ \\
@@ -60,18 +64,19 @@ P10 K8+4B ($0.90$ / $1.00$) & 0.5551 / 0.4810 & 0.5716 / 0.5792 & 59.33 / 60.27\
 P10 K1+2B ($0.90$ / $1.00$) & 0.4709 / 0.3905 & 0.5734 / 0.5840 & 71.73 / 72.53\% & 0.5698 / 0.5307 \\
 \bottomrule
 \end{tabular}
-\label{tab:supp-guidance}
-\end{center}
+\end{table}
 
-\texttt{P11+$I_{09}$} achieves peak BSS ($0.6734$) at $s=.90$ and $79.63\%$ Top-1 ($0.5677$ S) at matched $C=.6304$. Additional condition-aligned texture-supervision variants (\texttt{P19}/\texttt{P20}) reached $0.6641$/$0.6659$ BSS at $s=.90$ without surpassing \texttt{P11}. \texttt{P10} improves wrong-draft recovery but degrades the normal-input frontier and is reported as a negative control.
+\texttt{P11+$I_{09}$} achieves peak BSS ($0.6734$) at $s=.90$ and $79.63\%$ Top-1 ($0.5677$ S) at matched $C=.6304$. Additional condition-aligned texture-supervision variants reached $0.6641$ BSS at $s=.90$ (\texttt{P19}) and $0.6659$ BSS at $s=.80$ ($0.6651$ at $s=.90$, \texttt{P20}), without surpassing \texttt{P11}. \texttt{P10} improves wrong-draft recovery but degrades the normal-input frontier and is reported as a negative control.
 
 \section*{S5. Additional Generalization}
 On work-disjoint \emph{Holdout-750} ($s=.90$, All750), \texttt{P00} improves from $68.80\%$ (\texttt{K8+4B}, $0.6407$ BSS) to $73.60\%$ (\texttt{K1+4B}, $0.6656$ BSS) and $77.87\%$ (\texttt{K1+2B}, $0.6625$ BSS), while \texttt{P11+$I_{09}$ K1+2B} reaches \textbf{$85.47\%$ Top-1} ($0.5897$ C, $0.5847$ S, \textbf{$0.6791$ BSS}). On \emph{Artist-Holdout-750} ($38$ unseen source artists, same five target movements), prior \texttt{P8 K8+4B} reaches $63.07\%$ ($s=.85$) and $72.13\%$ ($s=1.00$, vs.\ $11.33\%$ wrong-label), exceeding StyleGallery by $+10.24$\,pp ($[6.81,13.44]$\,pp). On the source-disjoint \emph{R5-WikiArt} split ($4{,}400$ training paintings), an independent-split retraining reproduces the frontier and reaches $48.50\%$ Top-1 at $s=1.25$.
 
 \section*{S6. Reference-Based Extension}
-To explore arbitrary reference-conditioned transfer, we train a separate prototype (\texttt{V36 P-Core} $45.22$M + \texttt{StyleMLPEncoder} $0.94$M + \texttt{S10} $10.66$M) on $76{,}319$ deduplicated paintings across $131$ movements, strictly holding out all Core-5 movements from training, PCA/Stiefel fitting, and normalization, with zero DINOv2 in training or conditioning. Paired with a Reference-A3 calibration, Cross600 evaluation across $\tau_0\in\{0.00, 0.35, 0.50, 0.65, 0.80\}$ yields:
-\begin{center}
-\scriptsize\renewcommand{\arraystretch}{0.90}\setlength{\tabcolsep}{2.4pt}
+To explore arbitrary reference-conditioned transfer, we train a separate prototype (\texttt{V36 P-Core} $45.22$M + \texttt{StyleMLPEncoder} $0.94$M + \texttt{S10} $10.66$M) on $76{,}319$ deduplicated paintings across $131$ movements, strictly holding out all Core-5 movements from training, PCA/Stiefel fitting, and normalization, with zero DINOv2 in training or conditioning. Paired with a Reference-A3 calibration, Cross600 evaluation across $\tau_0\in\{0.00, 0.35, 0.50, 0.65, 0.80\}$ is reported in Table~\ref{tab:supp-oneshot}:
+\begin{table}[h]
+\centering\scriptsize\renewcommand{\arraystretch}{0.90}\setlength{\tabcolsep}{2.4pt}
+\caption{\textbf{Single-reference extension (\texttt{HELIOS-One}) on held-out Core-5 Cross600 and Same150.} Correct-reference vs.\ wrong-reference counterfactual Top-1.}
+\label{tab:supp-oneshot}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
 $\tau_0$ & \textbf{DINO-C}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \textbf{Top-1}$\uparrow$ & \textbf{Wrong Ctrl}$\downarrow$ & \textbf{Same150}$\uparrow$ \\
@@ -83,7 +88,7 @@ $0.65$ & 0.7535 & 0.4541 & 26.33\% & 3.83\% & 93.33\% \\
 $0.80$ & 0.8492 & 0.4156 & 14.17\% & 2.50\% & 96.00\% \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 The wide gap between correct-reference ($14.17\%$--$56.17\%$) and wrong-reference counterfactuals ($2.50\%$--$4.33\%$) confirms genuine reference-dependent stylization on unseen movements. At StyleGallery's Cross600 content ($C=0.6113$), the prototype reaches $47.89\%$ Top-1 and $0.4914$ DINO-S (vs.\ StyleGallery $52.50\%$ / $0.5604$), indicating that jointly preserving content and instance-specific style on unseen movements remains an open future direction.
 
 \section*{S7. Qualitative Results and Demo}
@@ -97,8 +102,6 @@ The companion package includes two contact sheets covering ten Chinese Shan-shui
 \label{fig:supp-mechanism}
 \end{figure*}
 
-\renewcommand{\thetable}{S\arabic{table}}
-\setcounter{table}{0}
 \begin{table}[h]
 \centering\footnotesize\renewcommand{\arraystretch}{0.90}
 \caption{\textbf{Warm RGB-to-RGB deployment on an RTX~3060 ($512^2$).} Measured end-to-end (including VAE encode and S10B decode) after warm-up; acceptance requires passing all six All750 quality gates.}
@@ -121,5 +124,28 @@ Legacy pruned enc.\ / 1-branch & B4 & 175.4 / 116.7 & Gates unmet \\
 
 \section*{S8. Efficiency and Reproducibility}
 Table~\ref{tab:supp-system} reports warm RGB-to-RGB latency on an RTX~3060 under identical PyTorch FP16 eager execution, alongside legacy optimized/TensorRT baselines and rejected low-compute variants that fail the All750 quality gates. Note that \texttt{P11} shares the exact $44.54$M P-Core architecture and $14$-evaluation 2B compute graph as \texttt{P00 K1+2B}. Structured CSV/JSON tables, anonymized training/inference configs (\texttt{methods/}), and figure-reproduction scripts (\texttt{scripts/reproduce\_figures.py}) are bundled in the companion archive.
+
+\section*{S9. Blinded VLM Perceptual Evaluation}
+To complement automated metrics, we conduct a blinded dual-axis evaluation ($1$--$10$ scale for content preservation and target-movement style fidelity) using \texttt{qwen3.8-flash} across $150$ paired tasks ($120$ cross-movement, $30$ same-movement) comparing Hist2Style, StyleGallery, and HELIOS (\texttt{P11} $s=0.85$, matched at $C\approx 0.63$). Table~\ref{tab:supp-vlm} and \texttt{data/vlm\_evaluation.csv} report means and $95\%$ bootstrap confidence intervals.
+
+\begin{table}[h]
+\centering\scriptsize\renewcommand{\arraystretch}{0.90}\setlength{\tabcolsep}{2.0pt}
+\caption{\textbf{Blinded dual-axis VLM evaluation ($1$--$10$ scale, $150$ paired tasks).} Means and $95\%$ CIs for Hist2Style, StyleGallery, and HELIOS (\texttt{P11} $s=0.85$).}
+\label{tab:supp-vlm}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Split} & \textbf{Axis} & \textbf{Hist2Style} & \textbf{StyleGallery} & \textbf{HELIOS (P11 $s{=}.85$)} \\
+\midrule
+Cross120 & Content & $9.625$ $[9.517,9.717]$ & $7.067$ $[6.558,7.567]$ & $6.517$ $[5.875,7.100]$ \\
+Cross120 & Style & $2.575$ $[2.258,2.917]$ & $4.450$ $[4.075,4.808]$ & $4.117$ $[3.558,4.717]$ \\
+Same30 & Content & $9.967$ $[9.900,10.000]$ & $6.900$ $[5.800,7.900]$ & $8.367$ $[7.667,8.933]$ \\
+Same30 & Style & $6.367$ $[5.133,7.533]$ & $6.233$ $[5.233,7.200]$ & $6.667$ $[5.800,7.467]$ \\
+All150 & Content & $9.693$ $[9.607,9.773]$ & $7.033$ $[6.447,7.580]$ & $6.887$ $[6.287,7.420]$ \\
+All150 & Style & $3.333$ $[2.987,3.680]$ & $4.807$ $[4.487,5.127]$ & $4.627$ $[4.140,5.160]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The dual-axis VLM evaluation distinguishes content retention from target-movement expression in a manner consistent with automated trends: Hist2Style preserves source content strongly ($9.625$) with weak cross-movement transfer ($2.575$), whereas HELIOS improves cross-movement style over Hist2Style ($+1.542$, $95\%$ CI $[+0.958,+2.175]$) and same-movement content over StyleGallery ($+1.467$), while lagging StyleGallery on cross-movement content ($-0.550$) and showing non-significant overall All150 differences ($-0.147$ content, $-0.180$ style). Prompt template: blinded side-by-side image scoring of (1) source content/structure preservation ($1$--$10$) and (2) adherence to the named target artistic movement ($1$--$10$) without revealing method identities.
 
 \end{document}
