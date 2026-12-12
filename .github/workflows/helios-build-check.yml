@@ -1,0 +1,48 @@
+name: Verify HELIOS LaTeX
+on:
+  push:
+    branches:
+      - paper/round3-build-check
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: icme2027
+      - uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: icme2027
+          root_file: |
+            paper.tex
+            supplementary.tex
+          args: -pdf -interaction=nonstopmode -halt-on-error -file-line-error
+        env:
+          TEXINPUTS: "template//:"
+          BSTINPUTS: "template//:"
+      - name: Check pages and logs
+        working-directory: icme2027
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+          pdfinfo paper.pdf | grep -E 'Pages:|Page size:'
+          pdfinfo supplementary.pdf | grep -E 'Pages:|Page size:'
+          test "$(pdfinfo paper.pdf | awk '/^Pages:/{print $2}')" -le 6
+          for log in paper.log supplementary.log; do
+            echo "=== $log ==="
+            grep -E 'Overfull|LaTeX Warning|Package .* Warning|Output written' "$log" || true
+            if grep -Ei 'undefined references|undefined citations|Citation .* undefined|Reference .* undefined' "$log"; then exit 1; fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: helios-compile-check
+          path: |
+            icme2027/paper.pdf
+            icme2027/supplementary.pdf
+            icme2027/paper.log
+            icme2027/supplementary.log
