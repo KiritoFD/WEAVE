@@ -328,8 +328,8 @@ def build_architecture() -> None:
 
     ax.text(0.73, 1.88, r"Target ID $y_t$", ha="center", va="bottom", fontsize=9.1, weight="bold", color="#92400E")
     card(ax, 0.14, 0.66, 1.18, 1.16, fc="#FFFBEB", ec="#D97706", lw=1.25, rad=0.07, zorder=4)
-    ax.text(0.73, 1.48, "Zero Ref Image\nat Inference", ha="center", va="center", fontsize=7.8, color="#B45309", weight="bold", zorder=5)
-    ax.text(0.73, 0.96, "Pre-Baked\nStyle Manifolds", ha="center", va="center", fontsize=7.7, color="#78350F", weight="bold", zorder=5)
+    ax.text(0.73, 1.48, "Reference-Free\nInference", ha="center", va="center", fontsize=7.8, color="#B45309", weight="bold", zorder=5)
+    ax.text(0.73, 0.96, "Precompiled\nStyle Bank", ha="center", va="center", fontsize=7.7, color="#78350F", weight="bold", zorder=5)
 
     # Filter I Pillar: Conditioning
     stage_container(ax, 1.54, 0.24, 3.56, 3.86, r"Input Filter · Conditioning (ConvNeXt-S3, 12.35M)",
@@ -357,10 +357,10 @@ def build_architecture() -> None:
     ax.text(3.32, 1.48, r"Offline Movement Style Bank ($417$-D)", ha="center", va="center", fontsize=8.0, weight="bold", color="#92400E", zorder=10)
     for idx, col_rgb in enumerate(ref_swatches):
         ax.add_patch(Rectangle((1.80 + idx * 0.23, 0.94), 0.20, 0.22, fc=col_rgb, ec="#334155", lw=0.6, zorder=6))
-    ax.text(2.48, 0.66, "Oklab + Haar + CNX", ha="center", va="center", fontsize=7.8, weight="bold", color="#78350F", zorder=10)
+    ax.text(2.48, 0.66, "8 Train Prototypes\n(Oklab + Haar + CNX)", ha="center", va="center", fontsize=7.2, weight="bold", color="#78350F", zorder=10)
     rounded_ortho_arrow(ax, [(3.26, 1.04), (3.56, 1.04)], col="#B45309", lw=1.3, hs=7.5)
     draw_sphere_manifold(ax, cx=3.93, cy=1.00, r=0.26, zorder=6)
-    ax.text(4.56, 1.00, r"Movement" "\n" r"Mean $u_{y_t}$", ha="center", va="center", fontsize=7.8, weight="bold", color="#9F1239", zorder=10)
+    ax.text(4.56, 1.00, r"Aggregated" "\n" r"Mean $u_{y_t}$", ha="center", va="center", fontsize=7.8, weight="bold", color="#9F1239", zorder=10)
 
     rounded_ortho_arrow(ax, [(0.73, 2.76), (0.73, 2.68)], col="#1D4ED8", lw=1.2, hs=6.5)
     rounded_ortho_arrow(ax, [(1.29, 3.26), (1.68, 3.26)], col="#1D4ED8", lw=1.5)

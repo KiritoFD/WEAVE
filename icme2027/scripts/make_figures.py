@@ -19,7 +19,7 @@ import numpy as np
 ICME_DIR = Path(__file__).resolve().parents[1]
 REPO = ICME_DIR.parent
 FIG_DIR = ICME_DIR / "figures"
-FRONTIER_JSON = REPO / "docs/performance/data/paper_frontier_20261212.json"
+FRONTIER_JSON = REPO / "docs/performance/data/paper_frontier_final.json"
 
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
@@ -164,7 +164,7 @@ def plot_fig1_all750_pareto() -> None:
             })
         return sorted(out, key=lambda x: x["s"])
 
-    p_k1_2b = to_curve(frontier["curves_90pts"]["P00_k1_2b"], "P_2B", k1_2b_ips)
+    p_k1_2b = to_curve(frontier["curves_90pts"]["P11_k1_2b"], "P_2B", k1_2b_ips)
     p_k1_4b = to_curve(frontier["curves_90pts"]["P00_k1_4b"], "P_4B", k1_4b_ips)
     p8_old = sorted([
         {
@@ -198,8 +198,8 @@ def plot_fig1_all750_pareto() -> None:
     anchor_c = sg_info["target_dino_c"]
     sg_t1 = sg_info["StyleGallery"]["csd_top1"]
     old_p8_t1 = sg_info["P8_old_interp"]["csd_top1"]
-    new_2b_t1 = sg_info["P00_k1_2b_085_090"]["csd_top1"]
-    new_2b_ds = sg_info["P00_k1_2b_085_090"]["dino_s"]
+    new_2b_t1 = sg_info["P11_k1_2b"]["csd_top1"]
+    new_2b_ds = sg_info["P11_k1_2b"]["dino_s"]
 
     fig, axes = plt.subplots(1, 3, figsize=(15.4, 4.45), facecolor=BG)
     layout = (
@@ -209,12 +209,12 @@ def plot_fig1_all750_pareto() -> None:
     )
     env_col = "#1e293b"
 
-    # Points for panel (c): E-only peak BSS, P8 old peak BSS, P00 K1+4B peak BSS, P00 K1+2B peak BSS
+    # Points for panel (c): E-only peak BSS, P8 old peak BSS, P00 K1+4B peak BSS, P11 K1+2B peak BSS
     c_points = [
         {**max(e_curve, key=lambda x: x["bss"]), "label": f"E-only λ=1.00"},
         {**max(p8_old, key=lambda x: x["bss"]), "label": f"Old P8 K8+4B"},
         {**max(p_k1_4b, key=lambda x: x["bss"]), "label": f"P00 K1+4B s=1.00"},
-        {**max(p_k1_2b, key=lambda x: x["bss"]), "label": f"P00 K1+2B s=0.90"},
+        {**max(p_k1_2b, key=lambda x: x["bss"]), "label": f"HELIOS 2B s=0.90"},
     ]
 
     ours_all_2d = e_curve + p_k1_2b + p_k1_4b
@@ -266,7 +266,7 @@ def plot_fig1_all750_pareto() -> None:
                             fontsize=6.9, color=CRIMSON)
                 ax.scatter(anchor_c, new_2b_ds, marker="D", s=46, color=FINAL_GRN,
                            edgecolors="white", linewidths=.65, zorder=7)
-                ax.annotate("K1+2B @ SG C", (anchor_c, new_2b_ds), xytext=(8, -13),
+                ax.annotate("HELIOS @ SG C", (anchor_c, new_2b_ds), xytext=(8, -13),
                             textcoords="offset points", fontsize=7.2, color=FINAL_DARK, fontweight="bold")
             else:
                 ax.axhline(20.0, color=CRIMSON, lw=1.05, ls=(0, (5, 3)), alpha=0.78, zorder=2)
@@ -277,7 +277,7 @@ def plot_fig1_all750_pareto() -> None:
                 ax.plot([anchor_c, anchor_c], [sg_t1, new_2b_t1], color=FINAL_DARK, lw=1.3, ls="-", zorder=6)
                 ax.scatter([anchor_c, anchor_c], [old_p8_t1, new_2b_t1], marker="D",
                            s=[30, 50], color=["#94a3b8", FINAL_GRN], edgecolors="white", linewidths=.65, zorder=7)
-                ax.annotate(f"K1+2B @ SG C: {new_2b_t1:.1f}%\n(+{new_2b_t1-sg_t1:.1f} pp vs SG)",
+                ax.annotate(f"HELIOS @ SG C: {new_2b_t1:.1f}%\n(+{new_2b_t1-sg_t1:.1f} pp vs SG)",
                             (anchor_c, new_2b_t1), xytext=(14, 14), textcoords="offset points",
                             ha="left", fontsize=7.0, color=FINAL_DARK, fontweight="bold",
                             arrowprops=dict(arrowstyle="->", color=FINAL_DARK, lw=0.7))
@@ -292,8 +292,8 @@ def plot_fig1_all750_pareto() -> None:
                 (next(x for x in e_curve if x["knob"] == "l100"), "E λ=1.00", (-8, -13) if panel == 0 else (-8, 9), TEAL_DARK),
                 (next(x for x in p_k1_2b if x["knob"] == "s080"), "2B s=0.80", (8, -10) if panel == 0 else (-10, -10), FINAL_DARK),
                 (next(x for x in p_k1_2b if x["knob"] == "s090"), "2B s=0.90", (8, 8) if panel == 0 else (10, -4), FINAL_DARK),
-                (next(x for x in p_k1_2b if x["knob"] == "s100"), "2B s=1.00", (-8, 9) if panel == 0 else (-10, 10), FINAL_DARK),
-                (next(x for x in p_k1_4b if x["knob"] == "s135"), "4B s=1.35", (7, 9) if panel == 0 else (-10, 8), "#047857"),
+                (next(x for x in p_k1_2b if x["knob"] == "s125"), "2B s=1.25", (8, 8) if panel == 0 else (8, 8), FINAL_DARK),
+                (next(x for x in p_k1_4b if x["knob"] == "s135"), "4B s=1.35", (-10, -12) if panel == 0 else (-10, 8), "#047857"),
             ]:
                 ax.annotate(lbl, (p[xkey], p[ykey]), xytext=off, textcoords="offset points",
                             fontsize=7.3, color=col, ha="right" if off[0] < 0 else "left", fontweight="bold")
@@ -303,7 +303,7 @@ def plot_fig1_all750_pareto() -> None:
                 c_points,
                 ["D", "s", "^", "o"],
                 [TEAL, "#94a3b8", "#047857", FINAL_GRN],
-                [(7, -4), (-10, -10), (-10, 12), (8, 5)],
+                [(7, -4), (-14, -8), (-14, 14), (-12, 6)],
             ):
                 ax.scatter(p[xkey], p[ykey], s=58 if marker == "o" else 42, marker=marker,
                            c=col, edgecolors="white", linewidths=0.7, zorder=6)
@@ -376,11 +376,11 @@ def plot_fig1_all750_pareto() -> None:
                         ha="left", va="top", annotation_clip=False)
 
     handles = [
-        Line2D([], [], color=FINAL_GRN, marker="o", lw=2.2, label="HELIOS P00 (K1+2B)"),
-        Line2D([], [], color="#047857", marker="^", ls=(0, (3, 2)), lw=1.45, label="HELIOS P00 (K1+4B)"),
+        Line2D([], [], color=FINAL_GRN, marker="o", lw=2.2, label="HELIOS Movement-cond. (2B)"),
+        Line2D([], [], color="#047857", marker="^", ls=(0, (3, 2)), lw=1.45, label="HELIOS P00 (4B deep-end)"),
         Line2D([], [], color=TEAL, marker="D", lw=2.0, label="HELIOS E (1-NFE)"),
         Line2D([], [], color="#94a3b8", ls="--", lw=1.2, label="Old P8 (K8+4B)"),
-        Line2D([], [], color="#64748b", ls="--", lw=1.35, label="Baseline front"),
+        Line2D([], [], color="#64748b", ls="--", lw=1.35, label="Ref-cond. baseline front"),
     ]
     axes[0].legend(handles=handles, ncol=1, loc="lower left", bbox_to_anchor=(0.08, 0.03),
                    frameon=True, facecolor="white", framealpha=0.92, edgecolor="#e2e8f0",

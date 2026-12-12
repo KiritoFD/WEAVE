@@ -91,7 +91,7 @@
   \begin{center}
     \kpicard{+22.8 / +42.4\,pp}{混合专用与 E+A3 破锁\\破除单一流内容上限}{grnsoft}{grn}\hfill
     \kpicard{C $\in$ [.30, .92]}{打通高内容/中段/深重绘\\全工作区间无短板覆盖}{tealsoft}{tealdark}\hfill
-    \kpicard{0.6596 / +15.23pp}{BSS 第一且等内容反超\\(P 评估减半 28$\to$14)}{ambersoft}{amber}\hfill
+    \kpicard{0.6734 / +18.43pp}{BSS 第一且等内容反超\\(P 评估减半 28$\to$14)}{ambersoft}{amber}\hfill
     \kpicard{160.4 / 253.3\,ms}{单张主流 \textbf{RTX 3060}\\PyTorch B4（抗单图方差）}{crimsoft}{crimson}
   \end{center}
   \vspace{0.22cm}
@@ -167,7 +167,7 @@
         {\small\bfseries\color{crimson}性能核 P-Core（44.54M，6 步 DPM-2M，253.3\,ms 2B）}\\[1pt]
         \scriptsize
         $\bullet$ \textbf{Flow U-Net 移除高分辨率 source skips}，4B 在 $16^2$ bottleneck 注入 \texttt{Q32 + Y16}；\\
-        $\bullet$ \textbf{经 E+A3 播种后，均衡段可释放内容分支为 2B}（28$\to$14 次评估；BSS 0.6596）。
+        $\bullet$ \textbf{经 E+A3 播种后，均衡段可释放内容分支为 2B}（28$\to$14 次评估；BSS 0.6734）。
       };
     \end{tikzpicture}
   \end{columns}
@@ -345,7 +345,7 @@
     \includegraphics[width=0.99\textwidth]{figures/fig1_cleave_pareto.pdf}
   \end{center}
   \vspace{-5pt}
-  \takeaway{\textbf{高内容端} E ($\lambda{=}.50$) 获最佳 LPIPS；\textbf{均衡中段} K1+2B 对齐 SG 内容 ($C{=}.6304$) 达 \textbf{76.43\% (+15.23\,pp)}（$253.3$\,ms 对报告 $30.4$\,s）、最佳 BSS (0.6596)；\textbf{深重绘端} K1+4B ($s{=}1.35$) 获最高 DINO-S（0.6326）。}
+  \takeaway{\textbf{高内容端} E ($\lambda{=}.50$) 获最佳 LPIPS；\textbf{均衡中段} P11 K1+2B 对齐 SG 内容 ($C{=}.6304$) 达 \textbf{79.63\% (+18.43\,pp)}（$253.3$\,ms 对报告 $30.4$\,s）、最佳 BSS (0.6734)；\textbf{深重绘端} P00 K1+4B ($s{=}1.35$) 获最高 DINO-S（0.6326）。}
 \end{frame}
 
 % ==================== SLIDE 10: MAIN TABLE ====================
@@ -372,7 +372,7 @@
     \rowcolor{tealsoft}\textbf{HELIOS E-Core ($\lambda{=}.50$)} & \textbf{否} & 68.30M & 45.73\% & 0.4618 & 0.8386 & 0.7100 & \textbf{0.3510} & 0.3279 & \textbf{160.4$^*$} \\
     \rowcolor{tealsoft}\textbf{HELIOS E-Core ($\lambda{=}.75$)} & \textbf{否} & 68.30M & 57.20\% & 0.4965 & 0.7706 & 0.7260 & 0.3961 & 0.4591 & \textbf{160.4$^*$} \\
     \rowcolor{tealsoft}\textbf{HELIOS E-Core ($\lambda{=}.90$)} & \textbf{否} & 68.30M & 62.93\% & 0.5084 & 0.7322 & 0.7309 & 0.4213 & 0.5063 & \textbf{160.4$^*$} \\
-    \rowcolor{grnsoft}\textbf{HELIOS E$\to$P (K1+2B, $s{=}.90$)} & \textbf{否} & 112.84M & 78.67\% & 0.5787 & 0.5996 & 0.7572 & 0.5380 & \textbf{0.6596} & 253.3$^*$ \\
+    \rowcolor{grnsoft}\textbf{HELIOS E$\to$P (P11 K1+2B, $s{=}.90$)} & \textbf{否} & 112.84M & 84.00\% & \underline{0.5896} & 0.5739 & 0.7621 & 0.5542 & \textbf{0.6734} & 253.3$^*$ \\
     \rowcolor{grnsoft}\textbf{HELIOS E$\to$P (K1+4B, $s{=}1.35$)} & \textbf{否} & 112.84M & \underline{92.80\%} & \textbf{0.6326} & 0.4032 & 0.7860 & 0.6829 & 0.5915 & 334.5$^*$ \\
     \bottomrule
   \end{tabular}}\\[3pt]
@@ -433,7 +433,7 @@
       \node[draw=teal,fill=tealsoft,rounded corners=4pt,inner sep=5.5pt,text width=0.94\textwidth] {%
         {\footnotesize\bfseries\color{tealdark}1. 未见源画家与跨数据集稳健性（Holdout \& R5-WikiArt）}\\[2pt]
         \scriptsize
-        $\bullet$ \textbf{Holdout-750 复验（$s{=}.90$）}：P00 K1+2B 达 \textbf{77.87\%}（BSS \textbf{0.6625}，较 K8+4B $+9.07$\,pp，$95\%$ CI $[6.80,11.60]$）；\\
+        $\bullet$ \textbf{Holdout-750 复验（$s{=}.90$）}：P11 K1+2B 达 \textbf{85.47\%}（BSS \textbf{0.6791}；P00 K1+2B 77.87\%，BSS 0.6625）；\\
         $\bullet$ \textbf{Artist-Holdout-750}（旧 K8+4B）：$s{=}1.00$ 达 \textbf{72.13\%}，匹配内容领先 SG \textbf{+10.24\,pp}，BSS \textbf{0.6516} vs 0.5288；\\
         $\bullet$ \textbf{R5-WikiArt}（4,400 张源图不相交）：复现全区间前沿，$s{=}1.25$ 达 \textbf{48.50\%}（较 StyTr$^2$/AesPA \textbf{+16.50/+20.83\,pp}）。
       };
@@ -444,7 +444,7 @@
         {\footnotesize\bfseries\color{amber}2. 为什么不用参考图反而是优势？抗单图方差 $\epsilon_r$}\\[2pt]
         \scriptsize
         $\bullet$ 实际修图用户极难随身携带高清名画；且单张参考图自带局部偏色与母题误差 $\epsilon_r = f(x_r)-\mu_{y_t}$；\\
-        $\bullet$ \textbf{定量铁证}：131 流派开集原型 \textbf{HELIOS-One} 在对齐 $C{=}.6304$ 下从分布聚合的 \textbf{76.43\%（.5676 S）}跌至 \textbf{55.54\%（.5181 S）}。
+        $\bullet$ \textbf{扩展探索}：在其余 131 个流派上训练单参考原型 \textbf{HELIOS-One}，在留出流派上验证了参考图条件风格化，少样本与参考图扩展列为未来方向。
       };
     \end{tikzpicture}
     \vspace{4pt}
@@ -488,7 +488,7 @@
         {\small\bfseries\color{navy}总结（Take-Home Messages）}\\[5pt]
         \footnotesize
         \textbf{1. 外统三区间，内控三频段：}单模型因低/中/高频需求冲突无法覆盖全编辑区间（上限 $C=.556$）。\\[5pt]
-        \textbf{2. 混合生成双核架构：}\textbf{HELIOS} 以 \textbf{1-NFE E-Core + 6 步 P-Core} 实现 $C\in[.30,.92]$ 全区间协同，阶段性释放 P 内容分支（$28\to 14$ 评估）提升均衡 BSS 至 $0.6596$。\\[5pt]
+        \textbf{2. 混合生成双核架构：}\textbf{HELIOS} 以 \textbf{1-NFE E-Core + 6 步 P-Core} 实现 $C\in[.30,.92]$ 全区间协同，阶段性释放 P 内容分支（$28\to 14$ 评估）提升均衡 BSS 至 $0.6734$。\\[5pt]
         \textbf{3. 消费级实时与工程稳健：}RTX 3060 同后端实测 \textbf{160.4--253.3\,ms}（B4），2B 提速 $1.32\times$，离线分布聚合抗单图偏差。
       };
     \end{tikzpicture}

@@ -11,7 +11,7 @@ import torch
 from exp.deploy_v35.eval_gate import _eval_eps_750
 from exp.deploy_v35.pipeline import make_optimized_pipeline
 from src.infra.experiments.eval_p1_2x2 import load_cached_sources, prepare_joint_bundle
-from src.infra.experiments.eval_p3_schedule_search import stratified_subset
+from src.infra.experiments.eval_p3_schedule_search import stratified_subset, subset_metrics
 from src.infra.experiments.eval_p3_validate import apply_recipe, eval_arm_grid, interp_at_c, run_holdout_2b
 from src.infra.experiments.eval_p4_validate import cluster_paired_bootstrap_10k, plot_fig1, prepare_step_bundle, sha256_file
 from src.utils.runtime import read_json, save_json

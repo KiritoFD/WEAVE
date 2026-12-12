@@ -6,67 +6,102 @@
 \patchcmd{\ieeeconf@printanonymousauthors}{Anonymous submission}{Anonymous ICME Submission}{}{\errmessage{Anonymous title label not found}}
 \makeatother
 
-\title{Supplementary Material for HELIOS: Hybrid Generative Cores for Real-Time, All-Regime Artistic Style Transfer}
+\title{Supplementary Material for HELIOS: Hybrid Generative Cores for All-Regime Movement-Conditioned Stylization}
 \addauthor{Anonymous ICME Submission}{}
 
 \begin{document}
 \maketitle
 \nolinenumbers
 
+\section*{S1. Evaluation Protocol}
+We evaluate on WikiArt at $512\times 512$ across five target artistic movements ($5{,}000$ training paintings, $1{,}000$ per movement): \emph{Early Renaissance}, \emph{Impressionism}, \emph{Minimalism}, \emph{Rococo}, and \emph{Ukiyo-e}. The frozen All750 benchmark pairs $150$ source images with all five targets ($600$ cross-movement and $150$ same-movement tasks), aggregated as $0.8\,\text{Cross600} + 0.2\,\text{Same150}$. Each task specifies a source image and a target artistic movement: HELIOS receives the offline-compiled movement condition, whereas reference-conditioned baselines receive a corresponding target exemplar. Frozen referees compute \textbf{CSD-ViT-L} 5-way target-movement specificity Top-1 ($T$), \textbf{DINOv2-small} style similarity ($S$) and source content similarity ($C$), \textbf{CLIP-S}, and \textbf{LPIPS}. The auxiliary Balanced Stylization Score is
+\[
+\mathrm{BSS} = -\tfrac{1}{5}\ln\!\left(\tfrac{1}{3}\bigl(e^{-5\tilde{C}} + e^{-5\tilde{S}} + e^{-5\tilde{T}}\bigr)\right),
+\]
+computed from aggregated $(C,S,T)$ with $\tilde{C}=C$, $\tilde{S}=(S-S_0)/0.25$ ($S_0=0.411641$), and $\tilde{T}=(T-T_0)/(1-T_0)$ ($T_0=0.20$). StyleShot has $745/750$ valid outputs, Seedream~4.5 has $720/750$, and all other systems have $750/750$. Matched-content comparisons (via piecewise-linear interpolation between adjacent $s$-sweep points) and paired difference intervals use $150$-source-cluster bootstrap resampling.
+
+\section*{S2. Implementation Details}
+\textbf{E-Core ($11.13$M, 1-NFE).} E-Core predicts a latent residual with a source luminance/contour gate $g(\lambda)=\mathrm{clip}(1-0.8\lambda,0,1)$. Four cross-movement samples per update pass through the frozen S10B decoder for VGG moments, VGG/ConvNeXt/RGB patch distribution losses, grayscale self-similarity, and source-layout LCN, combined with six trainable projection-discriminator heads. The latent Huber weight decreases from $1.0$ at $\lambda\le .40$ to $0.14$ at $\lambda\ge .75$.
+
+\textbf{A3 Calibration ($0$ Params).} A3 applies a $19\times 19$ Gaussian ($G_{4.5}$) along the latent luma axis, aligns low-frequency luma and chroma moments to the target movement, and passes high-frequency luminance residuals untouched.
+
+\textbf{P-Core ($44.54$M, 6 Nominal DPM-2M Steps).} P-Core is trained with noise-to-data flow matching over $3{,}500$ EMA updates ($85\%$ target-painting $k$NN pairs, $15\%$ reversed pairs). Structural maps enter only at the $16\times 16$ bottleneck. During training, $75\%$ of steps use instance style statistics and $25\%$ sample uniformly from eight precompiled $417$-D sub-school prototypes per movement (Oklab + Haar + ConvNeXt-S3). Our final balanced checkpoint (\texttt{P11}) uses content-drop probability $0.65$ (vs.\ $0.30$ in \texttt{P00}) and inference recipe $I_{09}$ ($\tau_0=0.67$, $\lambda=0.90$, $w_{\mathrm{mul}}=1.20$ at $s=.90$). For \texttt{P00}, strength $s\in\{0.60,0.75,0.85,1.00,1.25,1.50\}$ maps to $\tau_0=\{0.845,0.785,0.740,0.585,0.450,0.310\}$ and E draft $\lambda=\{0.50,0.65,0.75,0.90,1.00,1.00\}$.
+
+\textbf{S10B Decoder ($10.66$M).} Taylor channel pruning removes $78.5\%$ of SD-VAE decoder parameters (widths $[64,128,192,256]$), recovered with L1+LPIPS supervision.
+
+\section*{S3. Controlled Mechanistic Studies}
+The companion package provides the $357$-point historical split-level audit (\texttt{data/training\_ablation.csv}) and the recomputed All750 subtractive audit (\texttt{figures/subtractive\_audit\_all750.pdf}, \figurename~\ref{fig:supp-audit}). Split-level records (Cross600/Same150) must not be numerically interchanged with All750 aggregates. Removing P structural inputs at high redraw strength can increase target specificity on the frozen checkpoint, whereas a one-branch CFG surrogate loses target Top-1 at all tested anchors without reducing P calls. \figurename~\ref{fig:supp-mechanism} further aligns Task~009 visual controls across start-point calibration, unified vs.\ hybrid transport, and same-latent SD-VAE vs.\ S10B decoding.
+
 \begin{figure*}[b]
 \centering
-\includegraphics[width=.98\textwidth]{figures/fig4_subtractive_all750.pdf}
-\caption{All750 subtractive audit. Left: frozen-weight inference changes at matched content with source-cluster bootstrap intervals. Right: two training seeds comparing E-Core objectives. The matching raw point records and complete figure statistics accompany this PDF.}
+\includegraphics[width=.96\textwidth]{figures/fig4_subtractive_all750.pdf}
+\caption{\textbf{All750 subtractive audit.} Left: frozen-weight inference changes at matched content with source-cluster bootstrap intervals. Right: dual-seed E-Core objective comparison.}
+\label{fig:supp-audit}
 \end{figure*}
 
-\section{Subtractive audit and evaluation scope}
-The companion archive contains the 357 accepted audit points, one row per setting, with source evaluation references. Those historical point records report Cross600 and Same150 separately. The figure below recomputes a selected frozen-weight and dual-seed subset directly on all 750 tasks. Its All750 comparisons must not be numerically interchanged with the original split-level CSV. The figure data file records the task sources, bootstrap seed, and confidence intervals.
-
-The frozen-weight audit changes one inference component at a time. Removing P structural inputs can increase target specificity at high redraw strength; this is a property of the frozen checkpoint and tested operating points. A one-branch CFG surrogate loses target Top-1 at all three tested content anchors and does not reduce P calls in the current implementation. These observations do not change the checkpoint used for the main comparison.
-
-\section{Subtractive guidance study (K8/K1 $\times$ 4B/2B)}
-We evaluate all 90 operating points across six All750 strength sweeps ($s\in[0.50,1.50]$, 750 tasks/point): three curves for standard E-seeded P-Core (\texttt{P00}) under \texttt{K8+4B}, \texttt{K1+4B}, and \texttt{K1+2B}, and three matching curves for mismatch-trained \texttt{P10}. Here \texttt{K1} denotes the unweighted arithmetic mean of the eight precompiled sub-school prototypes per movement ($u_{y_t}=\frac{1}{8}\sum_{k=1}^8 u_{y_t,k}$), rather than test-time scene routing (\texttt{K8}). \texttt{2B} sets $l_{\mathrm{scale}}=0$, collapsing the four CFG branches to two style-guided evaluations ($28\to 14$ P evals). Representative points appear below:
+\section*{S4. Guidance and Conditioning}
+We evaluate $90$ operating points across six All750 sweeps ($s\in[0.50,1.50]$) for \texttt{P00} and mismatch-trained \texttt{P10} under \texttt{K8+4B}, \texttt{K1+4B}, and \texttt{K1+2B} (where \texttt{K1} averages the eight sub-school prototypes, $u_{y_t}=\frac{1}{8}\sum_{k=1}^8 u_{y_t,k}$, and \texttt{2B} sets $l_{\mathrm{scale}}=0$ to halve P evals $28\to 14$). Note that the 6-curve $90$-point sweep omits \texttt{K8+2B}; full $2\times 2$ factor isolation on \texttt{P00} is recorded separately in \texttt{data/guidance\_ablation.csv}. Table~\ref{tab:supp-guidance} summarizes representative \texttt{P00}, \texttt{P10}, and final \texttt{P11+$I_{09}$} points.
 
 \begin{center}
-\scriptsize\renewcommand{\arraystretch}{0.92}\setlength{\tabcolsep}{2.3pt}
+\scriptsize\renewcommand{\arraystretch}{0.90}\setlength{\tabcolsep}{2.2pt}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 \textbf{Config ($s$)} & \textbf{DINO-C}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \textbf{Top-1}$\uparrow$ & \textbf{BSS}$\uparrow$ \\
 \midrule
 P00 K8+4B ($0.85$ / $0.90$) & 0.6892 / 0.6422 & 0.5458 / 0.5607 & 68.67 / 72.67\% & 0.6019 / 0.6305 \\
 P00 K1+4B ($0.85$ / $0.90$) & 0.6856 / 0.6367 & 0.5486 / 0.5653 & 70.27 / 74.00\% & 0.6125 / 0.6406 \\
-\textbf{P00 K1+2B ($0.85$ / $0.90$)} & 0.6637 / 0.5996 & 0.5555 / 0.5787 & 74.00 / 78.67\% & 0.6328 / \textbf{0.6596} \\
+P00 K1+2B ($0.85$ / $0.90$) & 0.6637 / 0.5996 & 0.5555 / 0.5787 & 74.00 / 78.67\% & 0.6328 / 0.6596 \\
 P00 K1+4B ($1.00$ / $1.35$) & 0.5734 / 0.4032 & 0.5825 / \textbf{0.6326} & 79.33 / \textbf{92.80\%} & 0.6537 / 0.5915 \\
-P00 K1+2B ($1.00$ / $1.35$) & 0.5141 / 0.3030 & 0.6016 / 0.6645 & 82.67 / 99.20\% & 0.6458 / 0.5108 \\
+\midrule
+P11+$I_{09}$ K1+2B ($0.80$ / $0.90$) & 0.6137 / 0.5739 & 0.5744 / 0.5896 & 81.33 / 84.00\% & 0.6672 / \textbf{0.6734} \\
+P11+$I_{09}$ K1+2B ($1.00$ / $1.25$) & 0.5260 / 0.4045 & 0.6052 / 0.6245 & 82.00 / 92.40\% & 0.6546 / 0.5897 \\
 \midrule
 P10 K8+4B ($0.90$ / $1.00$) & 0.5551 / 0.4810 & 0.5716 / 0.5792 & 59.33 / 60.27\% & 0.5532 / 0.5357 \\
 P10 K1+2B ($0.90$ / $1.00$) & 0.4709 / 0.3905 & 0.5734 / 0.5840 & 71.73 / 72.53\% & 0.5698 / 0.5307 \\
 \bottomrule
 \end{tabular}
+\label{tab:supp-guidance}
 \end{center}
 
-\noindent\textbf{Takeaways.} In the balanced midrange ($s=0.90$), \texttt{K1+2B} achieves peak All750 BSS ($0.6596$) and $76.43\%$ Top-1 at StyleGallery's content ($C=.6304$, cluster bootstrap $95\%$ CI $[73.27,79.52]\%$). At $s=1.35$, \texttt{K1+4B} preserves stronger structure ($C=.4032$ vs.\ $.3030$) and higher BSS ($0.5915$ vs.\ $0.5108$), so we retain \texttt{K1+4B} for deep redrawing. On work-disjoint \emph{Holdout-750} ($s=.90$, paired 150-cluster bootstrap), \texttt{K1+4B} improves over \texttt{K8+4B} by $+4.80$\,pp Top-1 ($[3.33,6.40]$) and $+0.0250$ BSS ($[0.0175,0.0331]$), while \texttt{K1+2B} gains $+9.08$\,pp Top-1 ($[6.80,11.60]$) and $+0.0219$ BSS ($[0.0092,0.0345]$); at $s=.85$, \texttt{K1+2B} gains $+4.93$\,pp Top-1 ($[2.67,7.20]$) and $+0.0178$ BSS ($[0.0048,0.0305]$) over \texttt{K8+4B}. Conversely, \texttt{P10} (trained with mismatched drafts) improves wrong-draft recovery but substantially degrades the normal-input Pareto frontier (peak BSS $0.5886$ vs.\ $0.6596$) and is reported as a negative control.
+\texttt{P11+$I_{09}$} achieves peak BSS ($0.6734$) at $s=.90$ and $79.63\%$ Top-1 ($0.5677$ S) at matched $C=.6304$. Additional condition-aligned texture-supervision variants (\texttt{P19}/\texttt{P20}) reached $0.6641$/$0.6659$ BSS at $s=.90$ without surpassing \texttt{P11}. \texttt{P10} improves wrong-draft recovery but degrades the normal-input frontier and is reported as a negative control.
 
-\section{Training and implementation details}
-E-Core predicts a latent residual with a source gate that decreases as edit strength increases. Its latent objective combines Huber and Haar terms. Four cross-movement samples per update pass through the frozen S10B decoder for VGG moments, VGG/ConvNeXt/RGB patch distribution losses, grayscale self-similarity, and source-layout LCN. Six trainable projection-discriminator heads supply the adversarial loss after a ramp; the VGG and ConvNeXt feature trunks remain frozen. The latent L1 weight declines from 1 at $\lambda\leq .40$ to .14 at $\lambda\geq .75$.
+\section*{S5. Additional Generalization}
+On work-disjoint \emph{Holdout-750} ($s=.90$, All750), \texttt{P00} improves from $68.80\%$ (\texttt{K8+4B}, $0.6407$ BSS) to $73.60\%$ (\texttt{K1+4B}, $0.6656$ BSS) and $77.87\%$ (\texttt{K1+2B}, $0.6625$ BSS), while \texttt{P11+$I_{09}$ K1+2B} reaches \textbf{$85.47\%$ Top-1} ($0.5897$ C, $0.5847$ S, \textbf{$0.6791$ BSS}). On \emph{Artist-Holdout-750} ($38$ unseen source artists, same five target movements), prior \texttt{P8 K8+4B} reaches $63.07\%$ ($s=.85$) and $72.13\%$ ($s=1.00$, vs.\ $11.33\%$ wrong-label), exceeding StyleGallery by $+10.24$\,pp ($[6.81,13.44]$\,pp). On the source-disjoint \emph{R5-WikiArt} split ($4{,}400$ training paintings), an independent-split retraining reproduces the frontier and reaches $48.50\%$ Top-1 at $s=1.25$.
 
-P-Core uses noise-to-data flow matching over 3,500 EMA updates, with 85\% target-painting k-nearest-neighbor pairs and 15\% reversed pairs from a broader pool. Structural maps enter only at the $16\times16$ bottleneck. Its locked inference schedule maps strength $s\in\{0.60, 0.75, 0.85, 1.00, 1.25, 1.50\}$ to $\tau_0 = \{0.845, 0.785, 0.740, 0.585, 0.450, 0.310\}$ and E draft $\lambda=\{0.50, 0.65, 0.75, 0.90, 1.00, 1.00\}$ over 6 nominal DPM-2M steps. The four CFG evaluations remain separate calls in the reported implementation. A3 is an analytic, parameter-free low-frequency luminance and chroma calibration; its luminance filter is Gaussian, not Haar. The decoder comparison re-renders stored identical latents through full SD-VAE, WikiArt-tuned full SD-VAE, and the 10.66M-parameter channel-pruned S10B.
+\section*{S6. Reference-Based Extension}
+To explore arbitrary reference-conditioned transfer, we train a separate prototype (\texttt{V36 P-Core} $45.22$M + \texttt{StyleMLPEncoder} $0.94$M + \texttt{S10} $10.66$M) on $76{,}319$ deduplicated paintings across $131$ movements, strictly holding out all Core-5 movements from training, PCA/Stiefel fitting, and normalization, with zero DINOv2 in training or conditioning. Paired with a Reference-A3 calibration, Cross600 evaluation across $\tau_0\in\{0.00, 0.35, 0.50, 0.65, 0.80\}$ yields:
+\begin{center}
+\scriptsize\renewcommand{\arraystretch}{0.90}\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$\tau_0$ & \textbf{DINO-C}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \textbf{Top-1}$\uparrow$ & \textbf{Wrong Ctrl}$\downarrow$ & \textbf{Same150}$\uparrow$ \\
+\midrule
+$0.00$ & 0.5166 & 0.5016 & 56.17\% & 4.17\% & 82.67\% \\
+$0.35$ & 0.5624 & 0.5047 & 54.83\% & 4.17\% & 86.67\% \\
+$0.50$ & 0.6399 & 0.4836 & 43.83\% & 4.33\% & 90.00\% \\
+$0.65$ & 0.7535 & 0.4541 & 26.33\% & 3.83\% & 93.33\% \\
+$0.80$ & 0.8492 & 0.4156 & 14.17\% & 2.50\% & 96.00\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+The wide gap between correct-reference ($14.17\%$--$56.17\%$) and wrong-reference counterfactuals ($2.50\%$--$4.33\%$) confirms genuine reference-dependent stylization on unseen movements. At StyleGallery's Cross600 content ($C=0.6113$), the prototype reaches $47.89\%$ Top-1 and $0.4914$ DINO-S (vs.\ StyleGallery $52.50\%$ / $0.5604$), indicating that jointly preserving content and instance-specific style on unseen movements remains an open future direction.
 
-\section{Additional qualitative comparison}
-The companion archive includes two contact sheets with ten preselected Chinese Shan-shui photo tasks and their matched references, along with the file manifest. It also includes a scripted screen recording of the running local studio: the strength slider is dragged through three values, then the target substyle changes twice; every displayed result comes from a fresh CUDA inference request. These examples support visual inspection across different landscape geometries. No aggregate Shan-shui claim is drawn from the selected contact sheets.
+\section*{S7. Qualitative Results and Demo}
+The companion package includes two contact sheets covering ten Chinese Shan-shui photo tasks across ink wash, light crimson, and blue-green painting (\texttt{figures/shanshui\_examples\_1.png}, \texttt{shanshui\_examples\_2.png}), together with \texttt{video/shanshui\_demo.mp4}, a screen recording of the interactive editing studio demonstrating movement selection and continuous strength adjustment without a reference image (every displayed frame is computed from a fresh CUDA request).
 
 \clearpage
 \begin{figure*}[t]
 \centering
-\includegraphics[width=.98\textwidth]{figures/fig_s2_mechanism_visual.pdf}
-\caption{Aligned visual controls on one Early Renaissance source and Ukiyo-e target. (a) Source-chroma, E-draft, and E-draft+A3 starts use the controlled P-Core start-point comparison. (b) Unified and hybrid transport use the same source, target, and $s=1.00$ setting; aggregate matched-content scores are reported separately in the main paper. (c) Full SD-VAE and pruned S10B decode the exact same stored latent. The two rightmost tiles show the identical face region at $2\times$ scale. Full outputs are uncropped.}
+\includegraphics[width=.96\textwidth]{figures/fig_s2_mechanism_visual.pdf}
+\caption{\textbf{Aligned visual controls on WikiArt Task~009} (Early Renaissance $\to$ Ukiyo-e). (a) Source-chroma, E-draft, and E-draft+A3 starts at fixed P-Core weights. (b) Unified vs.\ hybrid transport at $s=1.00$. (c) Full SD-VAE vs.\ pruned S10B decoding on identical stored latents ($2\times$ face crop on right).}
 \label{fig:supp-mechanism}
 \end{figure*}
+
 \renewcommand{\thetable}{S\arabic{table}}
 \setcounter{table}{0}
 \begin{table}[h]
 \centering\footnotesize\renewcommand{\arraystretch}{0.90}
-\caption{\textbf{Warm RGB-to-RGB deployment on an RTX~3060.} Latency is measured end-to-end (including VAE encode and S10B decode) after GPU warm-up; acceptance requires passing all six All750 quality gates.}
+\caption{\textbf{Warm RGB-to-RGB deployment on an RTX~3060 ($512^2$).} Measured end-to-end (including VAE encode and S10B decode) after warm-up; acceptance requires passing all six All750 quality gates.}
 \label{tab:supp-system}
 \begin{tabular}{@{}lccc@{}}
 \toprule
@@ -84,10 +119,7 @@ Legacy pruned enc.\ / 1-branch & B4 & 175.4 / 116.7 & Gates unmet \\
 \end{tabular}
 \end{table}
 
-\section{Aligned mechanism images}
-The archive includes all source, target-reference, and output PNGs behind \figurename~\ref{fig:supp-mechanism}, plus the exact task ID, raw-batch arm names, and extraction and rendering scripts. The seven generated outputs are taken unchanged from stored RGB batches; the source is resized to the model's $512\times512$ canvas. This figure illustrates one aligned task and is distinct from the All750 mechanism aggregates in the main paper.
-
-\section{Deployment and quality-gate protocol}
-\figurename~\ref{fig:supp-mechanism} and Table~\ref{tab:supp-system} document the end-to-end RTX~3060 deployment profile. Each runtime path is warmed up before measuring amortized per-image RGB-to-RGB latency at the listed batch size, and must pass all six All750 quality gates (content, style similarity, target Top-1, and margin bounds across operating points) to be accepted. Aggressive encoder pruning and the one-branch CFG surrogate violate these gates and are therefore rejected despite lower theoretical compute.
+\section*{S8. Efficiency and Reproducibility}
+Table~\ref{tab:supp-system} reports warm RGB-to-RGB latency on an RTX~3060 under identical PyTorch FP16 eager execution, alongside legacy optimized/TensorRT baselines and rejected low-compute variants that fail the All750 quality gates. Note that \texttt{P11} shares the exact $44.54$M P-Core architecture and $14$-evaluation 2B compute graph as \texttt{P00 K1+2B}. Structured CSV/JSON tables, anonymized training/inference configs (\texttt{methods/}), and figure-reproduction scripts (\texttt{scripts/reproduce\_figures.py}) are bundled in the companion archive.
 
 \end{document}
