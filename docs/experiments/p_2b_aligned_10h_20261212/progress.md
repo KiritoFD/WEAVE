@@ -31,7 +31,7 @@
 
 Fsoft复用12张pair110已存图做输入梯度探针：输出有限，输入梯度均值绝对值3.02e-5；但skeleton输出视觉上极稀疏，未重建可用骨架。没有保留t=.3一步图，故不是提案的完整16样本检查。拼图在`runs/kg_s4_agile_review/pair110_fsoft_4column.png`。
 
-## 4090 原计划回查\n\n有效P12现为`P12_dc30_k1_20261212k`，正式run于2026-12-12 11:01 +0800启动。配方明确drop=.30、实例/K1=50/50、A0、SWD-on、paired RNG、batch64/micro32；step-0沿用P00共享初始化。100步隔离K1 smoke通过，稳态约.457秒/更新、峰值19.291GiB。\n\n旧`P12_dc30_k1_20261212a`仅step200且有效request虽声明K1，但snapshot训练adapter没把K1字段送入核心recipe，不能算有效K1暴露；e/f因API不兼容失败；z为未启动的check尝试。所有错误尝试保留。P13尚未启动，优先级低于P12及最后的质量验证。\n\n## 结果边界、Wave3决策和资产
+## 4090 原计划回查\n\n有效P12现为`P12_dc30_k1_20261212k`，正式run于2026-12-12 11:01 +0800启动。配方明确drop=.30、实例/K1=50/50、A0、SWD-on、paired RNG、batch64/micro32；step-0沿用P00共享初始化。100步隔离K1 smoke通过，稳态约.457秒/更新、峰值19.291GiB。正式臂当前step3100/3500，.447秒/更新、峰值19.291GiB，GPU约100%/23.0GiB/370W，仍RUNNING。\n\n旧`P12_dc30_k1_20261212a`仅step200且有效request虽声明K1，但snapshot训练adapter没把K1字段送入核心recipe，不能算有效K1暴露；e/f因API不兼容失败；z为未启动的check尝试。所有错误尝试保留。P13尚未启动，优先级低于P12及最后的质量验证。\n\n## 结果边界、Wave3决策和资产
 
 - 3090项目报告：`docs/experiments/S4_WAVE2_SINGLE_TRUNK_RESULTS_20261212.md`，提交e74141a1、后补6f29d5ad与39aa808f。
 - 实现修复：`34d1eac3`修正FP32 model与配对评估输入device/dtype；三臂从精确优化器/RNG checkpoint恢复后完成。报告精确限定了跨作者2AFC与重复验证图像边界。
