@@ -65,6 +65,18 @@ def _load_holdout(spec_path: Path, cache_path: Path, stiefel_path: Path) -> dict
             "tasks": tasks, "source_idx": source_idx}
 
 
+def _source_noise(seed: int, source_ids: list[str]) -> torch.Tensor:
+    base = torch.Generator().manual_seed(seed)
+    bank = torch.randn((750, 4, 64, 64), generator=base)
+    tasks = read_json(REPO / "eval_protocol/tasks_750.json")["tasks"]
+    by_stem = {task["source_stem"]: index for index, task in enumerate(tasks)}
+    return torch.stack([bank[by_stem[source_id]] for source_id in source_ids])
+
+
+def _task_noise(seed: int, count: int) -> torch.Tensor:
+    return torch.randn((count, 4, 64, 64), generator=torch.Generator().manual_seed(seed))
+
+
 def _lpips_reference01(rgb: torch.Tensor) -> torch.Tensor:
     if rgb.dtype == torch.uint8:
         return rgb.float().div(255.0)
@@ -216,17 +228,15 @@ def _validate_legacy_assets(loaded: dict) -> dict:
 
 
 class _HoldoutPipeline:
-    """Load only the E-Core, P-Core, and S10 assets used by cached-latent Holdout."""
+    """Load only E-Core, S10, and K1 assets used by cached-latent Holdout."""
 
     def __init__(self, bundle_dir: Path, device: str):
-        from exp.deploy_v35.bundle import load_ecore_from_file, load_pcore_from_file, load_s10b_from_file
-        from exp.deploy_v35.torch_opt import FastECore, FastS10BDecoder
+        from exp.deploy_v35.bundle import load_s10b_from_file
+        from exp.deploy_v35.torch_opt import FastS10BDecoder
 
         self.device = device
         self.pcore_dtype = torch.float16
-        ecore, self.raw_stats, priors_ec = load_ecore_from_file(bundle_dir / "ecore.pt", device)
-        self.fast_ecore = FastECore(ecore, self.raw_stats, priors_ec, dtype=self.pcore_dtype)
-        self.fast_ecore.eval().requires_grad_(False)
+        self.fast_ecore = None
         self.fast_s10 = FastS10BDecoder(load_s10b_from_file(bundle_dir / "s10b_decoder.pt", device),
                                         dtype=torch.float16, channels_last=True)
         self.fast_s10.eval().requires_grad_(False)
@@ -236,14 +246,31 @@ class _HoldoutPipeline:
         self.sub_raw417 = torch.load(bundle_dir / "k8_bank.pt", map_location="cpu",
                                      weights_only=False)["sub_raw417"].to(device=device, dtype=torch.float32)
         self.fast_pcore = None
-        self._load_pcore = load_pcore_from_file
 
-    def load_pcore(self, path: Path) -> None:
+    def install_pcore(self, pcore) -> None:
         from exp.deploy_v35.torch_opt import HoistedPCoreStep
 
-        pcore, _ = self._load_pcore(path, device=self.device, dtype=torch.float32)
         self.fast_pcore = HoistedPCoreStep(pcore, dtype=self.pcore_dtype).to(self.device)
         self.fast_pcore.eval().requires_grad_(False)
+
+    def load_ecore(self, path: Path) -> None:
+        from exp.v28_unified.student_models import build_student_model
+        from exp.deploy_v35.torch_opt import FastECore
+
+        ec_sv = torch.load(path, map_location="cpu", weights_only=False)
+        raw_stats = ec_sv["raw_stats"].to(device=self.device, dtype=torch.float32)
+        priors_ec = {key: value.to(device=self.device, dtype=torch.float32)
+                     for key, value in ec_sv["priors"].items()}
+        ecore = build_student_model(ec_sv.get("arch", "unet"), raw_stats.shape[-1], device=self.device)
+        if "architecture_contract" in ec_sv:
+            contract = ec_sv["architecture_contract"]
+            ecore.source_gate_mode = contract["source_gate_mode"]
+            ecore.spatial_route = contract["spatial_route"]
+            ecore.chroma_scale = contract["chroma_scale"]
+            ecore.noise_scale = contract["noise_scale"]
+        ecore.load_state_dict(ec_sv["ema"], strict=True)
+        self.fast_ecore = FastECore(ecore, raw_stats, priors_ec, dtype=self.pcore_dtype)
+        self.fast_ecore.to(self.device).eval().requires_grad_(False)
 
     def _run_ecore(self, z_src, c64, q32, tid, lam, eps):
         lam_t = torch.full((len(tid),), float(lam), device=self.device, dtype=torch.float32)
@@ -379,10 +406,12 @@ def _validate_config(config_path: Path, config: dict, arm_names: set[str] | None
 
 
 def generate(config_path: Path, arm_names: list[str]) -> None:
+    from exp.deploy_v35.bundle import load_pcore_from_file
     from exp.v20.slf_flow import project_latent_y16_lcn
     from exp.v35_final.common import build_pcore_startpoint
     from src.eval.aligned_experiment.sweep import integrate_k1_nostruct
     from src.utils.protocol import EVAL_SEED
+    from src.utils.vae import decode_s10
 
     config = read_json(config_path)
     if not arm_names or len(set(arm_names)) != len(arm_names):
@@ -420,7 +449,10 @@ def generate(config_path: Path, arm_names: list[str]) -> None:
                 raise ValueError(f"Existing Holdout arm identity differs: {raw_dir}")
             _read_raw_ids(raw_dir, tasks)
             continue
-        pipeline.load_pcore(checkpoint)
+        pipeline.load_ecore(config["bundle_dir"] / "ecore.pt")
+        pcore, _ = load_pcore_from_file(checkpoint, device=config["device"], dtype=torch.float32)
+        pipeline.install_pcore(pcore)
+        del pcore
         writer = PNGWriter(arm["name"], output_root, kind="aligned_holdout_750", expected_tasks=750)
         traces = []
         for offset in range(0, 750, 16):
@@ -444,7 +476,8 @@ def generate(config_path: Path, arm_names: list[str]) -> None:
             if traces and trace != traces[0]:
                 raise ValueError("Canonical K1+2B solver trace changed across inference batches")
             traces.append(trace)
-            rgb = pipeline._decode_s10(latent)
+            rgb = decode_s10(pipeline.fast_s10.s10, latent, batch=64,
+                             dtype=torch.float16, output_cpu=False).clamp(0.0, 1.0)
             writer.append([task["task_id"] for task in group], rgb)
         writer.finish(arm=arm["name"], schedule=schedule, solver_trace=traces[0],
             checkpoint=str(arm["checkpoint"]), checkpoint_sha256=arm["checkpoint_sha256"],
@@ -452,6 +485,7 @@ def generate(config_path: Path, arm_names: list[str]) -> None:
             seed=EVAL_SEED + 777, routing="K1 arithmetic mean over frozen K8 sub_raw417",
             cfg_mode="2b_nostruct", holdout_identity="V18 work-disjoint Holdout-750")
         pipeline.fast_pcore = None
+        pipeline.fast_ecore = None
         gc.collect()
         torch.cuda.empty_cache()
         del pipeline
