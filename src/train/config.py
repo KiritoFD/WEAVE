@@ -84,6 +84,7 @@ class PCoreConfig:
     resume_interval_updates: int = 200
     posthoc_beta: float = 0.996
     drop_content_prob: float = 0.30
+    drop_content_t_slope: float = 0.0
     style_instance_prob: float = 0.75
     style_bank_mode: str = "k8"
     fused_adamw: bool = True
@@ -102,6 +103,10 @@ class PCoreConfig:
                 or not math.isfinite(self.style_instance_prob)
                 or not 0 <= self.style_instance_prob <= 1):
             raise ValueError("P style_instance_prob must be finite and in [0,1]")
+        if (isinstance(self.drop_content_t_slope, bool)
+                or not isinstance(self.drop_content_t_slope, (int, float))
+                or not math.isfinite(self.drop_content_t_slope)):
+            raise ValueError("P drop_content_t_slope must be finite")
         if not isinstance(self.style_bank_mode, str) or self.style_bank_mode not in {"k8", "k1"}:
             raise ValueError("P style_bank_mode must be k8 or k1")
         if self.online_only and self.ema_weights:

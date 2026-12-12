@@ -182,6 +182,7 @@ def _train_pcore_v34_impl(
     r7_trajectory_interval: int = 0,
     resume_interval_updates: int = 200,
     drop_content_prob: float = 0.30,
+    drop_content_t_slope: float = 0.0,
     style_instance_prob: float = 0.75,
     style_bank_mode: str = "k8",
     smoke_steps: int = 0,
@@ -594,6 +595,7 @@ def _train_pcore_v34_impl(
                   **({"paired_rng": True, "rng_contract": "sha256_stream_step_pool_prefix_v2"} if r4_paired_rng else {}),
                   "y16_full_batch": r5_y16_full_batch, "swd_policy": r5_swd_policy,
                   "drop_content_prob": float(drop_content_prob),
+                  "drop_content_t_slope": float(drop_content_t_slope),
                   "style_instance_prob": float(style_instance_prob),
                   "style_bank_mode": style_bank_mode,
                   "pixel_cap_ratio": r5_pixel_cap_ratio, "disable_s10_swd": bool(disable_s10_swd),
@@ -1191,9 +1193,10 @@ def _train_pcore_v34_impl(
                                else _blur_or_drop_y16(y16, drop_prob=0.40))
 
         ds = torch.rand(batch_size, device=device, generator=drop_rng) < 0.15
-        dc = torch.rand(batch_size, device=device, generator=drop_rng) < float(drop_content_prob)
-        lscale = torch.where(dc, torch.zeros(batch_size, device=device), 0.25 + 0.75 * torch.rand(
-            batch_size, device=device, generator=drop_rng))
+        _u_dc = torch.rand(batch_size, device=device, generator=drop_rng)
+        dc = _u_dc < float(drop_content_prob)
+        _lscale_raw = 0.25 + 0.75 * torch.rand(batch_size, device=device, generator=drop_rng)
+        lscale = torch.where(dc, torch.zeros(batch_size, device=device), _lscale_raw)
         gamma_b = torch.where(
             torch.rand(batch_size, device=device, generator=drop_rng) < 0.40,
             torch.ones(batch_size, device=device),
@@ -1207,6 +1210,10 @@ def _train_pcore_v34_impl(
         tau = sample_train_tau(batch_size, r4_time_sampling_mode if r4_enabled else "uniform",
                                device=device, high_fraction=r4_time_high_fraction,
                                generator=tau_rng)
+        if float(drop_content_t_slope) != 0.0:
+            _p_dc = (float(drop_content_prob) + float(drop_content_t_slope) * tau).clamp(0.0, 1.0)
+            dc = _u_dc < _p_dc
+            lscale = torch.where(dc, torch.zeros(batch_size, device=device), _lscale_raw)
         zt = (1.0 - tau).view(batch_size, 1, 1, 1) * z0 + tau.view(batch_size, 1, 1, 1) * z1
         target_v = z1 - z0
 
@@ -1296,6 +1303,17 @@ def _train_pcore_v34_impl(
                 f"pix={float(pix_val):.4f} gn={float(gn):.2f} ({dt:.3f}s/st)",
                 flush=True,
             )
+            with (run_dir / "cond_diag.jsonl").open("a", encoding="utf-8") as _df:
+                _full = float((~dc & ~ds).float().mean().item())
+                _sonly = float((dc & ~ds).float().mean().item())
+                _conly = float((~dc & ds).float().mean().item())
+                _uncond = float((dc & ds).float().mean().item())
+                _df.write(json.dumps({
+                    "step": int(step), "dc": float(dc.float().mean().item()),
+                    "ds": float(ds.float().mean().item()), "tau_mean": float(tau.mean().item()),
+                    "full": _full, "style_only": _sonly, "content_only": _conly, "uncond": _uncond,
+                    "phuber": float(phuber_acc), "st": float(st_acc), "pix": float(pix_val), "gn": float(gn),
+                }) + "\n")
         if r7_online_only and step % 100 == 0:
             atomic_json(run_dir / "train_progress.json", {
                 "arm": arm_name, "step": step, "updates": target_steps,

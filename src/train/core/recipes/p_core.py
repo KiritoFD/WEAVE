@@ -60,6 +60,7 @@ def train_pcore_v35(
     r7_trajectory_interval: int = 0,
     resume_interval_updates: int = 200,
     drop_content_prob: float = 0.30,
+    drop_content_t_slope: float = 0.0,
     style_instance_prob: float = 0.75,
     style_bank_mode: str = "k8",
     r4_seed: int = 42,
@@ -76,7 +77,7 @@ def train_pcore_v35(
                "muon_scale", "muon_calibration_sha256", "muon_calibration", "muon_control_lr",
                "muon_control_arm", "provenance", "paired_rng", "seed", "run_seed", "pool_c_fraction",
         "resume_interval_updates", "posthoc_beta", "y16_coefficient",
-        "drop_content_prob", "style_instance_prob", "style_bank_mode"}
+        "drop_content_prob", "drop_content_t_slope", "style_instance_prob", "style_bank_mode"}
     if set(values) - allowed:
         raise ValueError(f"unknown R5 P recipe fields: {sorted(set(values) - allowed)}")
     if values and r5_init_path is None:
@@ -119,6 +120,7 @@ def train_pcore_v35(
         r4_seed = int(seed)
     pool_c_fraction = float(values.get("pool_c_fraction", pool_c_fraction))
     drop_content_prob = float(values.get("drop_content_prob", drop_content_prob))
+    drop_content_t_slope = float(values.get("drop_content_t_slope", drop_content_t_slope))
     style_instance_prob = float(values.get("style_instance_prob", style_instance_prob))
     style_bank_mode = str(values.get("style_bank_mode", style_bank_mode))
     if not 0.0 <= drop_content_prob <= 1.0:
@@ -189,6 +191,7 @@ def train_pcore_v35(
         r7_trajectory_interval=r7_trajectory_interval,
         resume_interval_updates=resume_interval_updates,
         drop_content_prob=drop_content_prob,
+        drop_content_t_slope=drop_content_t_slope,
         style_instance_prob=style_instance_prob,
         smoke_steps=smoke_steps,
         device=device,
