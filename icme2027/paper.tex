@@ -27,10 +27,10 @@
 \patchcmd{\ieeeconf@printanonymousauthors}{Anonymous submission}{Anonymous ICME Submission}{}{\errmessage{Anonymous title label not found}}
 \makeatother
 
-\setlength{\textfloatsep}{4pt plus 1.5pt minus 1.5pt}
-\setlength{\dbltextfloatsep}{4pt plus 1.5pt minus 1.5pt}
-\setlength{\floatsep}{3.5pt plus 1.5pt minus 1.5pt}
-\setlength{\dblfloatsep}{3.5pt plus 1.5pt minus 1.5pt}
+\setlength{\textfloatsep}{4.5pt plus 1.5pt minus 1.5pt}
+\setlength{\dbltextfloatsep}{4.5pt plus 1.5pt minus 1.5pt}
+\setlength{\floatsep}{4pt plus 1.5pt minus 1.5pt}
+\setlength{\dblfloatsep}{4pt plus 1.5pt minus 1.5pt}
 \raggedbottom
 \begin{document}
 \maketitle
@@ -42,7 +42,7 @@ Artistic stylization requires conflicting levels of source information across ed
 
 \begin{figure*}[b]
 \centering
-\includegraphics[width=0.94\textwidth]{figures/fig1_cleave_pareto.pdf}
+\includegraphics[width=0.95\textwidth]{figures/fig1_cleave_pareto.pdf}
 \caption{\textbf{WikiArt All750 all-regime frontier ($512^2$).} Vertical dashed lines separate deep-redraw ($C<.52$), balanced ($[.52,.78]$), and high-content ($C>.78$) regimes. Reference-free \methodecore{} ($160.4$\,ms B4) and \method{} E$\to$A3$\to$P ($253.3$\,ms B4, $14$ P evals on RTX~3060) span all regimes: \textbf{(a)} DINO-C vs.\ DINO-S; \textbf{(b)} DINO-C vs.\ CSD Top-1 ($79.63\%$, $+18.43$\,pp over StyleGallery at $C=0.6304$); \textbf{(c)} BSS vs.\ throughput ($\log$ scale).}
 \label{fig:page1}
 \end{figure*}
@@ -50,24 +50,17 @@ Artistic stylization requires conflicting levels of source information across ed
 \section{Introduction}
 \label{sec:intro}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.79\textwidth]{figures/fig3_prism_architecture.pdf}
-\caption{\textbf{\method{} all-regime hybrid-core architecture.} Asymmetric \methodecore{} (1-NFE) and \methodpcore{} (6 nominal steps) cover distinct editing regimes via zero-parameter A3 calibration, supported by mid-band Stiefel input filtering and pruned \methoddec{} decoding.}
-\label{fig:arch}
-\end{figure*}
+Recent advances in artistic style transfer have followed two distinct directions. Large pretrained generative models provide expressive painterly transformations, but their iterative inference makes interactive editing expensive~\cite{chung2024style,gao2024styleshot,he2026stylegallery,seedream2025}. Lightweight stylizers instead favor efficient appearance transformations and structural preservation~\cite{deng2022stytr2,galor2026hist2style}, often limiting their ability to reconstruct a substantially different artistic language. For example, Hist2Style~\cite{galor2026hist2style} restricts structural change via local affine bilateral grids for fast tone and color transfer, whereas diffusion editors such as StyleGallery~\cite{he2026stylegallery} achieve rich painterly redrawing at multi-second cost (\cref{fig:page1}). This separation leaves a practical gap between fast appearance editing and expressive artistic redrawing.
 
-In interactive artistic editing, users often repeatedly invoke a recognizable artistic movement while varying the degree of transformation. Offline style compilation provides a reusable representation of the desired visual language, without requiring a new exemplar for every edit. The challenge is to maintain effective target-style control across substantially different degrees of structural preservation (\cref{fig:page1}).
+Can a compact generative system support both structure-preserving edits and expressive painterly redrawing within an interactive computational budget? In interactive artistic editing, users often repeatedly invoke a recognizable artistic movement while varying the degree of transformation. Offline style compilation provides a reusable representation of the desired visual language, without requiring a new exemplar for every edit.
 
-Source information is not uniformly beneficial across editing regimes. Fine spatial details support contour-preserving edits but can constrain painterly redrawing, while aggressive removal of structural cues can damage content fidelity. These conflicting requirements motivate regime-dependent information pathways rather than a uniformly conditioned generator.
+A natural attempt is to scale a single shared generator. However, controlled scaling exposes a clear limitation: widening a self-paired monolithic flow ($3.16\text{M}\to 34.19\text{M}$) raises unconditional generation Top-1 ($36.67\%\to 49.33\%$), yet cross-style editing stalls ($19.87\%\to 19.47\%$). Even at $58.04$M parameters, a unified flow reaches only $61.06\%$ Top-1 at matched content ($C=.50$) and collapses above $C=.556$, trailing both a smaller $22.29$M \methodpcore{} ($75.82\%$) and a $55.67$M hybrid E+P flow ($83.85\%$, $+22.79$\,pp, spanning up to $C=.924$). Meanwhile, pruning $78.5\%$ of decoder parameters improves movement specificity on identical latents by up to $+11.07$\,pp. Under the evaluated training configurations, increasing the capacity of a shared flow does not resolve this conflict, motivating a fundamentally different organization of the generative pathway.
 
-Controlled scaling exposes a \textbf{scaling paradox}: widening a self-paired monolithic flow ($3.16\text{M}\to 34.19\text{M}$) raises unconditional Top-1 ($36.67\%\to 49.33\%$), yet cross-style editing stalls ($19.87\%\to 19.47\%$). Even at $58.04$M, a unified flow collapses above $C=.556$ and reaches only $61.06\%$ Top-1 at $C=.50$, whereas a smaller $55.67$M hybrid flow reaches $83.85\%$ ($+22.79$\,pp) and spans up to $C=.924$. Meanwhile, pruning $78.5\%$ of decoder parameters improves movement specificity on identical stylized latents by up to $+11.07$\,pp. The bottleneck is not merely insufficient model capacity, but how source information is retained and released.
-
-To address this conflict, we introduce \textbf{\method} (\cref{fig:arch}; $55.67$M generative cores, $66.33$M generator+decoder, $\fullResidentParams$ resident, zero DINOv2 at inference):
+\method{} (\cref{fig:arch}; $55.67$M generative cores, $66.33$M generator+decoder, $\fullResidentParams$ resident, zero DINOv2 at inference) does not simply cascade two generators for progressive refinement. Its Efficiency Core (\methodecore{}) is an independently executable stylizer that also constructs a target-aware initialization for the Performance Core (\methodpcore{}). The latter can therefore operate with weaker explicit source conditioning, allocating its limited computation to painterly reconstruction rather than repeatedly recovering source structure:
 \begin{enumerate}
-\item \textbf{Asymmetric Hybrid Generative Cores:} A 1-NFE \methodecore{} ($11.13$M) with gated $64^2$ skips handles high-content edits ($\lambda\le 0.90$), and seeds a 6-step \methodpcore{} ($44.54$M, no $64^2/32^2$ source skips) via zero-parameter analytic calibration (A3), lifting Top-1 by $+42.40$\,pp over source-chroma starts at fixed \methodpcore{} weights.
-\item \textbf{Selective Cross-Frequency Information Filtering:} Low-frequency A3 aligns target moments while passing structural residuals; at $16\times 16$, a Stiefel polar quotient neutralizes second-order Gram covariance ($91.33\%\to 20.67\%$ 5-way probe) while retaining layout; at output, a $10.66$M pruned decoder (\methoddec{}) reduces photographic high-frequency restoration ($3.43\times$ decode speed).
-\item \textbf{Efficient Structural Release:} Once \methodecore{}+A3 initialize the trajectory, \methodpcore{} releases its explicit content condition during inference, halving P-Core evaluations ($28\to 14$) while improving midrange BSS ($0.6734$) and running in $160.4$--$253.3$\,ms/img (RTX~3060 B4) across $C\in[0.40,0.88]$.
+\item \textbf{Asymmetric Hybrid Generative Cores:} A 1-NFE \methodecore{} ($11.13$M) with gated $64^2$ skips provides an independent editing path ($\lambda\le 0.90$) and seeds a collaborative 6-step \methodpcore{} ($44.54$M, no $64^2/32^2$ source skips) via analytic calibration (A3).
+\item \textbf{Selective Cross-Frequency Information Filtering:} Low-frequency A3 aligns target moments while passing structural residuals; at $16\times 16$, a Stiefel polar quotient neutralizes second-order Gram covariance ($91.33\%\to 20.67\%$ probe) while keeping layout; at output, pruned \methoddec{} ($10.66$M) reduces photographic texture restoration ($3.43\times$ decode speed).
+\item \textbf{Efficient Structural Release:} Target-aware initialization enables \methodpcore{} to release explicit structural conditioning at inference, halving condition evaluations ($28\to 14$) for interactive $160.4$--$253.3$\,ms/img execution (RTX~3060 B4) across $C\in[0.40,0.88]$.
 \end{enumerate}
 
 \section{Related work}
@@ -75,19 +68,22 @@ To address this conflict, we introduce \textbf{\method} (\cref{fig:arch}; $55.67
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.76\textwidth]{figures/fig5_qualitative.pdf}
-\caption{\textbf{WikiArt visual comparison.} Source and target exemplar accompany matched Rococo$\to$Impressionism and Early Renaissance$\to$Ukiyo-e outputs (\methodecore{} $\lambda=.75$; \method{} $s=.90$ shown under the identical 14-eval 2B compute graph).}
-\label{fig:qualitative}
+\includegraphics[width=0.88\textwidth]{figures/fig3_prism_architecture.pdf}
+\caption{\textbf{\method{} all-regime hybrid-core architecture.} Asymmetric \methodecore{} (1-NFE) serves both as an independent high-content stylizer and as the target-aware initializer (via A3) for 6-step \methodpcore{}, supported by mid-band Stiefel filtering and pruned \methoddec{} decoding.}
+\label{fig:arch}
 \end{figure*}
 
-\textbf{Style--Content Separation.}
-Classical statistical methods such as Gram optimization~\cite{gatys2016image,simonyan2014vgg}, AdaIN~\cite{huang2017arbitrary}, and WCT~\cite{li2017universal} match global feature moments, while ArtFlow~\cite{an2021artflow} uses reversible flows to prevent content drift across repeated edits. Single-pass feed-forward and transformer stylizers---including CUT~\cite{park2020cut}, Hist2Style~\cite{galor2026hist2style}, SaMam~\cite{liu2024samam}, StyTr$^2$~\cite{deng2022stytr2}, and AesPA-Net~\cite{hong2023aespa}---fuse content and style in one forward pass under tighter structural constraints. Conversely, diffusion editors such as StyleID~\cite{chung2024style}, StyleShot~\cite{gao2024styleshot}, StyleGallery~\cite{he2026stylegallery}, Seedream~4.5~\cite{seedream2025}, and Qwen-Img-2.1T~\cite{qwenimage21turbo} inject iterative reference attention over seconds for greater painterly freedom. Covering varying content--style trade-offs at low compute remains an open challenge.
+\textbf{Efficient Appearance Stylization.}
+Classical statistical methods such as Gram optimization~\cite{gatys2016image,simonyan2014vgg}, AdaIN~\cite{huang2017arbitrary}, and WCT~\cite{li2017universal} match global feature moments, while ArtFlow~\cite{an2021artflow} uses reversible flows to prevent content drift. Single-pass feed-forward and transformer stylizers---including CUT~\cite{park2020cut}, SaMam~\cite{liu2024samam}, AesPA-Net~\cite{hong2023aespa}, and StyTr$^2$~\cite{deng2022stytr2}---fuse content and style in one forward pass under strong structural constraints. More recently, Hist2Style~\cite{galor2026hist2style} fits local affine bilateral grids for fast, structure-preserving tone and color editing, which intentionally limits geometric and painterly reconstruction.
 
-\textbf{Offline Style Knowledge.}
-Artistic style can be supplied per request via a reference image or compiled offline into reusable representations that amortize style acquisition across repeated edits. Recent works pursue this offline paradigm: ArtBank~\cite{zhang2024artbank} builds reusable implicit prompt banks, LSAST~\cite{zhang2024lsast} introduces step- and layer-aware prompts for diffusion, and SaMST~\cite{liu2024samst} learns pluggable multi-style embeddings. Following this paradigm, \method{} aggregates movement-level statistics and separates target-style conditioning from source-dependent spatial information, enabling efficient stylization without online exemplar selection.
+\textbf{Generative Artistic Stylization.}
+Pretrained diffusion editors such as StyleID~\cite{chung2024style}, StyleShot~\cite{gao2024styleshot}, Seedream~4.5~\cite{seedream2025}, and Qwen-Img-2.1T~\cite{qwenimage21turbo} achieve expressive painterly synthesis by injecting reference attention over multi-second iterative trajectories. StyleGallery~\cite{he2026stylegallery} further introduces semantic region matching and iterative style optimization across single or multiple exemplars, trading interactive latency ($30.4$\,s/img) for fine-grained reference control.
 
-\textbf{Latent Transport and Decoding.}
-At the trajectory start, flow matching~\cite{lipman2022flow,liu2022rectified} and latent bridges~\cite{chadebec2025lbm,kim2024latentsb} enable fast deterministic transport, whereas SDEdit-style initialization~\cite{meng2021sdedit} from noisy source latents governs the balance between geometric fidelity and source-neighborhood attraction. At the trajectory end, prior VAE compression~\cite{sadat2024litevae,lin2023favae,molchanov2019importance} optimizes reconstruction fidelity or latency, leaving open how decoder capacity regulates unwanted photographic high-frequency restoration onto stylized latents.
+\textbf{Regime-Aware Conditioning and Transport.}
+Several works modulate conditioning across generation stages or use preliminary stylization: SAAST~\cite{zhang2026saast} learns step-aware content and style controls within pretrained diffusion, FAST~\cite{wang2025fast} introduces flexibly controllable latent-diffusion stylization, and FeaST~\cite{png2024feast} pairs pre-stylization with frequency-aware feature guidance. Flow matching~\cite{lipman2022flow,liu2022rectified}, latent bridges~\cite{chadebec2025lbm,kim2024latentsb}, and SDEdit~\cite{meng2021sdedit} likewise balance geometric fidelity and target attraction. Unlike methods that adjust conditioning within a shared generator or employ preliminary stylization solely to accelerate refinement, \method{} assigns different information pathways and computational budgets to two asymmetric generative cores, with the lightweight core serving both as an independent stylizer and as the initialization mechanism for expressive redrawing.
+
+\textbf{Offline Style Representation and Decoding.}
+Offline representations amortize style acquisition across repeated edits: ArtBank~\cite{zhang2024artbank} builds reusable prompt banks, LSAST~\cite{zhang2024lsast} introduces step- and layer-aware prompts, and SaMST~\cite{liu2024samst} learns pluggable multi-style embeddings. At the output stage, prior VAE compression~\cite{sadat2024litevae,lin2023favae,molchanov2019importance} optimizes reconstruction fidelity or latency, whereas \methoddec{} uses channel pruning to suppress photographic high-frequency restoration onto stylized latents.
 
 \section{Methodology}
 \label{sec:method}
@@ -129,37 +125,12 @@ Training uses $80\%$ cross-movement pairs and $20\%$ same-movement identity pair
 \end{equation}
 The latent weight decays with $\lambda$ to avoid averaging, while $\lambda=0$ guarantees exact pixel identity via source-image bypass.
 
-\begin{table*}[t]
-\centering\renewcommand{\arraystretch}{0.86}\setlength{\tabcolsep}{4.2pt}
-\caption{\textbf{All750 WikiArt comparison ($512^2$).} Ref.\ denotes reference-conditioned inference; \method{} uses an offline movement-level style bank. HELIOS parameter counts include frozen VAE encoder and ConvNeXt-S3. Bold/underline mark best/second-best non-anchor scores. $^*$RTX~3060 PyTorch FP16 B4 latency ($160.4 / 253.3$\,ms for \methodecore{} / \method{} 2B; B1: $169.8 / 290.5$\,ms, measured on the identical 14-eval 2B compute graph). StyleShot has 745 valid outputs and Seedream 720.}
-\label{tab:main}
-\begin{tabular}{@{}lccccccccc@{}}
-\toprule
-\textbf{Method} & \textbf{Ref.} & \textbf{Params} & \textbf{CSD Top-1}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \textbf{DINO-C}$\uparrow$ & \textbf{CLIP-S}$\uparrow$ & \textbf{LPIPS}$\downarrow$ & \textbf{BSS}$\uparrow$ & \textbf{ms/img}$\downarrow$ \\
-\midrule
-Identity source & -- & 0 & 20.00\% & 0.4116 & 1.0000 & 0.6581 & 0.0000 & 0.0804 & 0 \\
-Target exemplar & -- & 0 & 100.00\% & 1.0000 & -- & -- & -- & -- & 0 \\
-\midrule
-AdaIN~\cite{huang2017arbitrary} & Yes & 144M & 35.33\% & 0.3484 & 0.2308 & 0.6305 & 0.7607 & $-$0.0693 & -- \\
-CUT~\cite{park2020cut} & No & \underline{7.0M} & 23.07\% & 0.4185 & \underline{0.8497} & 0.6759 & 0.6119 & 0.1123 & 400 \\
-Hist2Style~\cite{galor2026hist2style} & Yes & \textbf{1.5M} & 28.67\% & 0.4115 & \textbf{0.9139} & 0.6825 & 0.4126 & 0.1263 & 200 \\
-SaMam~\cite{liu2024samam} & Yes & 8.8M & 21.20\% & 0.4254 & 0.8307 & 0.6885 & \underline{0.3715} & 0.1132 & 1408 \\
-AesPA-Net~\cite{hong2023aespa} & Yes & 31M & 43.33\% & 0.4983 & 0.6286 & 0.7126 & 0.6064 & 0.3783 & 1840 \\
-StyTr$^2$~\cite{deng2022stytr2} & Yes & 48M & 50.53\% & 0.4482 & 0.7215 & 0.6862 & 0.7114 & 0.3039 & 3040 \\
-Seedream 4.5~\cite{seedream2025} & Yes & API & 48.47\% & 0.4306 & 0.7565 & 0.7044 & 0.5026 & 0.2461 & 20000 \\
-Qwen-Img-2.1T~\cite{qwenimage21turbo} & Yes & 7B & 53.60\% & 0.4948 & 0.7314 & 0.7226 & 0.5993 & 0.4368 & 16077 \\
-StyleGallery~\cite{he2026stylegallery} & Yes & $\sim$1.2B & 61.20\% & 0.5797 & 0.6304 & 0.7447 & 0.5423 & \underline{0.5944} & 30400 \\
-StyleID~\cite{chung2024style} & Yes & 1.1B & 78.27\% & 0.5361 & 0.4263 & \underline{0.7910} & 0.5468 & 0.5156 & 5040 \\
-StyleShot~\cite{gao2024styleshot} & Yes & 2.4B & \textbf{93.56\%} & \underline{0.5852} & 0.3924 & \textbf{0.8197} & 0.7591 & 0.5608 & 24480 \\
-\midrule
-\method-E ($\lambda=.50$) & No & 68.30M & 45.73\% & 0.4618 & 0.8386 & 0.7100 & \textbf{0.3510} & 0.3279 & \textbf{160.4$^*$} \\
-\method-E ($\lambda=.75$) & No & 68.30M & 57.20\% & 0.4965 & 0.7706 & 0.7260 & 0.3961 & 0.4591 & \textbf{160.4$^*$} \\
-\method-E ($\lambda=.90$) & No & 68.30M & 62.93\% & 0.5084 & 0.7322 & 0.7309 & 0.4213 & 0.5063 & \textbf{160.4$^*$} \\
-\method{} ($s=.90$) & No & 112.84M & 84.00\% & 0.5896 & 0.5739 & 0.7621 & 0.5542 & \textbf{0.6734} & 253.3$^*$ \\
-\method{} ($s=1.25$) & No & 112.84M & \underline{92.40\%} & \textbf{0.6245} & 0.4045 & 0.7859 & 0.6544 & 0.5897 & 253.3$^*$ \\
-\bottomrule
-\end{tabular}
-\end{table*}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.84\textwidth]{figures/fig5_qualitative.pdf}
+\caption{\textbf{WikiArt visual comparison.} Source and target exemplar accompany matched Rococo$\to$Impressionism and Early Renaissance$\to$Ukiyo-e outputs (\methodecore{} $\lambda=.75$; \method{} $s=.90$ shown under the identical 14-eval 2B compute graph).}
+\label{fig:qualitative}
+\end{figure*}
 
 \textbf{2) Frequency-Decoupled Analytic Calibration (A3, $0$ Params).}
 Before routing to \methodpcore{}, \textbf{A3} decouples $z_{\mathrm{E}}$ across spatial bands against class-level target moments. With luma axis $\hat w_Y$, $P_Y=\hat w_Y\hat w_Y^\top$, $P_C=I_4-P_Y$, and a $19\times19$ Gaussian $G_{4.5}$, its zero-parameter transform is
@@ -220,10 +191,42 @@ Full SD-VAE synthesis filters ($49.49\text{M}$) restore natural-image high frequ
 \section{Experiments}
 \label{sec:experiments}
 
+\begin{table*}[t]
+\centering\renewcommand{\arraystretch}{0.88}\setlength{\tabcolsep}{4.2pt}
+\caption{\textbf{All750 WikiArt comparison ($512^2$).} Ref.\ denotes reference-conditioned inference; \method{} uses an offline movement-level style bank. HELIOS parameter counts include frozen VAE encoder and ConvNeXt-S3. Bold/underline mark best/second-best non-anchor scores. $^*$RTX~3060 PyTorch FP16 B4 latency ($160.4 / 253.3$\,ms for \methodecore{} / \method{} 2B; B1: $169.8 / 290.5$\,ms, measured on the identical 14-eval 2B compute graph). StyleShot has 745 valid outputs and Seedream 720.}
+\label{tab:main}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\textbf{Method} & \textbf{Ref.} & \textbf{Params} & \textbf{CSD Top-1}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \textbf{DINO-C}$\uparrow$ & \textbf{CLIP-S}$\uparrow$ & \textbf{LPIPS}$\downarrow$ & \textbf{BSS}$\uparrow$ & \textbf{ms/img}$\downarrow$ \\
+\midrule
+Identity source & -- & 0 & 20.00\% & 0.4116 & 1.0000 & 0.6581 & 0.0000 & 0.0804 & 0 \\
+Target exemplar & -- & 0 & 100.00\% & 1.0000 & 0.2622 & 0.8435 & 0.8436 & 0.4770 & 0 \\
+\midrule
+AdaIN~\cite{huang2017arbitrary} & Yes & 144M & 35.33\% & 0.3484 & 0.2308 & 0.6305 & 0.7607 & $-$0.0693 & -- \\
+CUT~\cite{park2020cut} & No & \underline{7.0M} & 23.07\% & 0.4185 & \underline{0.8497} & 0.6759 & 0.6119 & 0.1123 & 400 \\
+Hist2Style~\cite{galor2026hist2style} & Yes & \textbf{1.5M} & 28.67\% & 0.4115 & \textbf{0.9139} & 0.6825 & 0.4126 & 0.1263 & 200 \\
+SaMam~\cite{liu2024samam} & Yes & 8.8M & 21.20\% & 0.4254 & 0.8307 & 0.6885 & \underline{0.3715} & 0.1132 & 1408 \\
+AesPA-Net~\cite{hong2023aespa} & Yes & 31M & 43.33\% & 0.4983 & 0.6286 & 0.7126 & 0.6064 & 0.3783 & 1840 \\
+StyTr$^2$~\cite{deng2022stytr2} & Yes & 48M & 50.53\% & 0.4482 & 0.7215 & 0.6862 & 0.7114 & 0.3039 & 3040 \\
+Seedream 4.5~\cite{seedream2025} & Yes & API & 48.47\% & 0.4306 & 0.7565 & 0.7044 & 0.5026 & 0.2461 & 20000 \\
+Qwen-Img-2.1T~\cite{qwenimage21turbo} & Yes & 7B & 53.60\% & 0.4948 & 0.7314 & 0.7226 & 0.5993 & 0.4368 & 16077 \\
+StyleGallery~\cite{he2026stylegallery} & Yes & $\sim$1.2B & 61.20\% & 0.5797 & 0.6304 & 0.7447 & 0.5423 & \underline{0.5944} & 30400 \\
+StyleID~\cite{chung2024style} & Yes & 1.1B & 78.27\% & 0.5361 & 0.4263 & \underline{0.7910} & 0.5468 & 0.5156 & 5040 \\
+StyleShot~\cite{gao2024styleshot} & Yes & 2.4B & \textbf{93.56\%} & \underline{0.5852} & 0.3924 & \textbf{0.8197} & 0.7591 & 0.5608 & 24480 \\
+\midrule
+\method-E ($\lambda=.50$) & No & 68.30M & 45.73\% & 0.4618 & 0.8386 & 0.7100 & \textbf{0.3510} & 0.3279 & \textbf{160.4$^*$} \\
+\method-E ($\lambda=.75$) & No & 68.30M & 57.20\% & 0.4965 & 0.7706 & 0.7260 & 0.3961 & 0.4591 & \textbf{160.4$^*$} \\
+\method-E ($\lambda=.90$) & No & 68.30M & 62.93\% & 0.5084 & 0.7322 & 0.7309 & 0.4213 & 0.5063 & \textbf{160.4$^*$} \\
+\method{} ($s=.90$) & No & 112.84M & 84.00\% & 0.5896 & 0.5739 & 0.7621 & 0.5542 & \textbf{0.6734} & 253.3$^*$ \\
+\method{} ($s=1.25$) & No & 112.84M & \underline{92.40\%} & \textbf{0.6245} & 0.4045 & 0.7859 & 0.6544 & 0.5897 & 253.3$^*$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \subsection{Benchmark stratification and evaluation protocol}
 \label{sec:protocol}
 
-We evaluate at $512\times 512$ across five movements ($5{,}000$ training paintings, $1{,}000$ per movement): \emph{Early Renaissance} (ER), \emph{Impressionism} (Imp), \emph{Minimalism} (Min), \emph{Rococo} (Roc), and \emph{Ukiyo-e} (Uki). The frozen All750 benchmark pairs $150$ sources with all five targets (600 cross-movement, 150 same-movement). Each task specifies a source image and a target artistic movement: \method{} uses a reusable movement-level representation, whereas reference-conditioned baselines receive a representative artwork from the same target movement. Frozen referees compute \textbf{CSD-ViT-L}~\cite{somepalli2024csd} 5-way target-movement specificity Top-1 ($T$), \textbf{DINOv2-small}~\cite{oquab2023dinov2} style ($S$) and content ($C$) similarity, \textbf{CLIP-S}~\cite{radford2021clip}, and \textbf{LPIPS}~\cite{zhang2018unreasonable}, plus the auxiliary Balanced Stylization Score $\mathrm{BSS}=-\frac{1}{5}\ln\bigl(\frac{1}{3}(e^{-5\tilde{C}}+e^{-5\tilde{S}}+e^{-5\tilde{T}})\bigr)$ with $\tilde{C}=C$, $\tilde{S}=(S-S_0)/0.25$, $\tilde{T}=(T-T_0)/(1-T_0)$ ($S_0=0.411641, T_0=0.20$). StyleShot has $745/750$ valid outputs and Seedream~4.5 has $720/750$.
+We evaluate at $512\times 512$ across five movements ($5{,}000$ training paintings, $1{,}000$ per movement): \emph{Early Renaissance} (ER), \emph{Impressionism} (Imp), \emph{Minimalism} (Min), \emph{Rococo} (Roc), and \emph{Ukiyo-e} (Uki). The frozen All750 benchmark pairs $150$ sources with all five targets ($600$ cross-movement and $150$ same-movement tasks). Each task specifies a source image and a target artistic movement: \method{} uses a reusable movement-level representation, whereas reference-conditioned baselines receive a representative artwork from the same target movement. Frozen referees compute \textbf{CSD-ViT-L}~\cite{somepalli2024csd} 5-way target-movement specificity Top-1 ($T$), \textbf{DINOv2-small}~\cite{oquab2023dinov2} style ($S$) and content ($C$) similarity, \textbf{CLIP-S}~\cite{radford2021clip}, and \textbf{LPIPS}~\cite{zhang2018unreasonable}, plus the auxiliary Balanced Stylization Score $\mathrm{BSS}=-\frac{1}{5}\ln\bigl(\frac{1}{3}(e^{-5\tilde{C}}+e^{-5\tilde{S}}+e^{-5\tilde{T}})\bigr)$ with $\tilde{C}=C$, $\tilde{S}=(S-S_0)/0.25$, $\tilde{T}=(T-T_0)/(1-T_0)$ ($S_0=0.411641, T_0=0.20$). Matched-content scores are obtained by piecewise-linear interpolation between adjacent measured operating points (e.g., $s=.80$ at $C=.6137, 81.33\%$ and $s=.85$ at $C=.6320, 79.47\%$ yielding $79.63\%$ at StyleGallery's $C=.6304$). StyleShot has $745/750$ valid outputs and Seedream~4.5 has $720/750$.
 
 \subsection{Interactive all-regime frontier vs.\ baselines}
 \label{sec:main_results}
@@ -231,14 +234,36 @@ We evaluate at $512\times 512$ across five movements ($5{,}000$ training paintin
 \Cref{tab:main} and \cref{fig:page1} show how \method{} spans every regime on an RTX~3060:
 \textbf{(1) High-content ($C>.78$).} \methodecore{} ($160.4$\,ms B4) preserves structure with clear stylization ($45.73\%$ Top-1 and best LPIPS $0.3510$ at $\lambda=.50$; $57.20\%$ at $\lambda=.75$, surpassing CUT, Hist2Style, StyTr$^2$, and Seedream~4.5).
 \textbf{(2) Balanced midrange ($C\in[.52,.78]$).} \methodecore{} ($\lambda=.90$) reaches $62.93\%$ Top-1 at $C=.7322$. E$\to$A3$\to$P ($253.3$\,ms B4) reaches \textbf{$79.63\%$ Top-1} ($+18.43$\,pp over StyleGallery) and $.5677$ DINO-S ($97.9\%$ retention) at $C=.6304$, and peaks at \textbf{$0.6734$} BSS ($s=.90$, $84.00\%$ Top-1).
-\textbf{(3) Deep-redraw ($C<.52$).} At $s=1.25$, \method{} reaches $92.40\%$ target-movement Top-1 and $0.6245$ DINO-S at $C=0.4045$, compared with StyleShot's $93.56\%$ and $0.5852$ at a similar content level, while retaining the same two-branch inference pathway. Complementary blinded VLM ratings on $150$ paired tasks further characterize the content--style trade-off, showing stronger cross-movement style fidelity than Hist2Style and mixed content-preservation results relative to StyleGallery (Supp.\ S9).
+\textbf{(3) Deep-redraw ($C<.52$).} At $s=1.25$, \method{} reaches $92.40\%$ target-movement Top-1 and $0.6245$ DINO-S at $C=0.4045$, compared with StyleShot's $93.56\%$ and $0.5852$ at a similar content level, while retaining the same two-branch inference pathway.
+
+\begin{table}[h]
+\centering\scriptsize\renewcommand{\arraystretch}{0.95}\setlength{\tabcolsep}{4.0pt}
+\caption{\textbf{Cross-movement evaluation (Cross600, excluding Same150).} \method{} maintains strong target-movement expression without same-movement tasks.}
+\label{tab:cross600}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Method} & \textbf{Cross600 C}$\uparrow$ & \textbf{Cross600 S}$\uparrow$ & \textbf{Cross600 Top-1}$\uparrow$ \\
+\midrule
+Hist2Style~\cite{galor2026hist2style} & \textbf{.9083} & .3643 & 12.00\% \\
+StyleGallery~\cite{he2026stylegallery} & .6113 & .5604 & 52.50\% \\
+\midrule
+\method{} ($s=.75$) & .6459 & .5251 & 66.50\% \\
+\method{} ($s=.85$) & .5869 & .5486 & 74.83\% \\
+\method{} ($s=.90$) & .5291 & .5744 & 80.67\% \\
+\method{} ($s=1.25$) & .3619 & \textbf{.6149} & \textbf{91.17\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Cross-Movement Specificity \& VLM Evaluation.}
+\Cref{tab:cross600} isolates the $600$ cross-movement tasks: \method{} reaches $66.50\%\text{--}91.17\%$ Cross600 Top-1 (interpolated $71.38\%$ at StyleGallery's $C=.6113$, $+18.88$\,pp), confirming that All750 gains are not driven by same-movement retention. Complementary blinded VLM ratings on $150$ paired tasks further characterize the content--style trade-off, showing stronger cross-movement style fidelity than Hist2Style and mixed content-preservation results relative to StyleGallery (Supp.\ S9).
 
 \subsection{Controlled mechanistic ablations}
 \label{sec:ablation}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.82\columnwidth]{figures/fig4_mechanism_contrasts.pdf}
+\includegraphics[width=0.88\columnwidth]{figures/fig4_mechanism_contrasts.pdf}
 \caption{\textbf{Why hybrid-core generation and cross-frequency filtering work.} (a) Hybrid E+P cores beat a larger unified flow at matched DINO-C; (b) \methodecore{} seeding and analytic A3 mitigate source-lock (fixed-checkpoint control); (c) pruned \methoddec{} reduces natural-texture restoration on identical latents (\cref{tab:ablation}).}
 \label{fig:mechanism}
 \end{figure}
@@ -250,7 +275,7 @@ We evaluate at $512\times 512$ across five movements ($5{,}000$ training paintin
 \begin{minipage}{\columnwidth}
 \scriptsize
 \setlength{\tabcolsep}{2.2pt}
-\renewcommand{\arraystretch}{0.95}
+\renewcommand{\arraystretch}{0.96}
 
 \noindent\textbf{(a) Core Specialization}
 \par\vspace{1.5pt}
@@ -264,7 +289,7 @@ Shared flow (58.04M) & 61.06 & 0.5852 & 77.73 & 0.556 \\
 \bottomrule
 \end{tabular*}
 
-\vspace{2.5pt}
+\vspace{3pt}
 
 \noindent\textbf{(b) Draft Initialization (Fixed P, $s=1.00$)}
 \par\vspace{1.5pt}
@@ -281,7 +306,7 @@ Wrong draft / target P & 0.6159 & 0.5362 & 21.87 \\
 \bottomrule
 \end{tabular*}
 
-\vspace{2.5pt}
+\vspace{3pt}
 
 \noindent\textbf{(c) Stiefel Conditioning ($Q_{32}^{\mathrm{cnx}}$)}
 \par\vspace{1.5pt}
@@ -297,7 +322,7 @@ Whiten-32 (seed 2) & 69.20 & 0.5615 & 91.73 \\
 \bottomrule
 \end{tabular*}
 
-\vspace{2.5pt}
+\vspace{3pt}
 
 \noindent\textbf{(d) Decoder Pruning ($3.43\times$ decode; Same Latents)}
 \par\vspace{1.5pt}
@@ -315,13 +340,13 @@ WikiArt SD-VAE (49.49M) & 59.47 & 62.40 & 68.67 & 80.93 \\
 
 \Cref{tab:ablation} and \cref{fig:mechanism} verify four causal mechanisms:
 \textbf{1) Core Specialization.} Controlled single-generator baselines exhibit clear regime limitations: a $58.04$M unified flow collapses above $C=.556$ ($61.06\%$ Top-1 at $C=.50$), whereas $55.67$M hybrid E+P delivers $83.85\%$ ($+22.79$\,pp) and spans up to $C=.924$.
-\textbf{2) Draft \& A3.} At fixed \methodpcore{} weights ($s=1.00$), \methodecore{} drafts lift Top-1 from $31.73\%$ (source chroma) to $72.00\%$, and analytic A3 reaches $74.13\%$ ($+42.40$\,pp); flipping only the draft or P label drops Top-1 by $52.27$ or $12.80$\,pp.
+\textbf{2) Draft \& A3.} At fixed \methodpcore{} weights ($s=1.00$), \methodecore{} drafts lift Top-1 from $31.73\%$ (source chroma) to $72.00\%$, and analytic A3 further improves all three metrics simultaneously ($C$: $.5951\to .6011$, $S$: $.5684\to .5750$, Top-1: $72.00\%\to 74.13\%$). The learned draft supplies most of the target-movement information, while analytic calibration further improves both content preservation and style expression; flipping only the draft label collapses Top-1 to $21.87\%$, whereas flipping only the P label leaves $61.33\%$.
 \textbf{3) Mid-Band Filtering \& Structural Release.} Stiefel $Q_{32}$ cuts 5-way Gram probing ($91.33\%\to 20.67\%$) and beats whitening across two seeds ($+3.47$/$+5.60$\,pp). On the full-guidance variant, K1 movement means and releasing P's explicit content branch (2B) lift midrange Top-1 at $s=.90$ ($72.67\%\to 74.00\%\to 78.67\%$; BSS $0.6305\to 0.6406\to 0.6596$) while halving P evals ($28\to 14$; mismatch-trained control in Supp.\ S4).
 \textbf{4) High-Band Decoder.} On identical latents, $10.66$M \methoddec{} outperforms $49.49$M SD-VAE by $+6.40$/$+11.07$/$+7.73$\,pp ($s=.85/1.00/1.50$) and WikiArt-tuned SD-VAE ($75.07\%$ vs.\ $68.67\%$ at $s=1.00$).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.68\columnwidth]{figures/fig4_shanshui_comparison.pdf}
+\includegraphics[width=0.78\columnwidth]{figures/fig4_shanshui_comparison.pdf}
 \caption{\textbf{Chinese Shan-shui photo transfer.} Matched comparisons for ink wash, light crimson, and blue-green painting (photo inset shows reference).}
 \label{fig:shanshui}
 \end{figure}
