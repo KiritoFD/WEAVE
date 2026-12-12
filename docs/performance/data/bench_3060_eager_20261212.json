@@ -1,0 +1,110 @@
+{
+  "device": "NVIDIA Graphics Device",
+  "compile_mode": "",
+  "runs": [
+    {
+      "batch_size": 1,
+      "knob": 0.9,
+      "routing": "matched",
+      "cfg_mode": "4b",
+      "e2e_p50_ms_img": 374.70035001751967,
+      "e2e_p95_ms_img": 377.2197100071935,
+      "e2e_ips": 2.6687992150347433,
+      "p_traj_p50_ms_img": 208.1909000116866,
+      "p_traj_p95_ms_img": 210.83412501611747,
+      "peak_vram_mb": 781.74462890625,
+      "bundle": "P8"
+    },
+    {
+      "batch_size": 4,
+      "knob": 0.9,
+      "routing": "matched",
+      "cfg_mode": "4b",
+      "e2e_p50_ms_img": 334.1544499999145,
+      "e2e_p95_ms_img": 334.9250362509338,
+      "e2e_ips": 2.992628109547115,
+      "p_traj_p50_ms_img": 174.42689999734284,
+      "p_traj_p95_ms_img": 174.98491499500233,
+      "peak_vram_mb": 1950.36962890625,
+      "bundle": "P8"
+    },
+    {
+      "batch_size": 1,
+      "knob": 0.9,
+      "routing": "mean",
+      "cfg_mode": "4b",
+      "e2e_p50_ms_img": 375.38510002195835,
+      "e2e_p95_ms_img": 378.5717799968552,
+      "e2e_ips": 2.6639309869824466,
+      "p_traj_p50_ms_img": 208.78675000858493,
+      "p_traj_p95_ms_img": 211.28184000845067,
+      "peak_vram_mb": 783.32763671875,
+      "bundle": "P00"
+    },
+    {
+      "batch_size": 1,
+      "knob": 0.9,
+      "routing": "mean",
+      "cfg_mode": "2b_nostruct",
+      "e2e_p50_ms_img": 290.5373999965377,
+      "e2e_p95_ms_img": 292.8779450186994,
+      "e2e_ips": 3.4418976696697805,
+      "p_traj_p50_ms_img": 122.82049999339506,
+      "p_traj_p95_ms_img": 124.37898501229938,
+      "peak_vram_mb": 783.32763671875,
+      "bundle": "P00"
+    },
+    {
+      "batch_size": 4,
+      "knob": 0.9,
+      "routing": "mean",
+      "cfg_mode": "4b",
+      "e2e_p50_ms_img": 334.5220249975682,
+      "e2e_p95_ms_img": 335.13267625676235,
+      "e2e_ips": 2.9893397901297214,
+      "p_traj_p50_ms_img": 174.56516250240384,
+      "p_traj_p95_ms_img": 174.97557499737013,
+      "peak_vram_mb": 1953.32763671875,
+      "bundle": "P00"
+    },
+    {
+      "batch_size": 4,
+      "knob": 0.9,
+      "routing": "mean",
+      "cfg_mode": "2b_nostruct",
+      "e2e_p50_ms_img": 253.33578750723973,
+      "e2e_p95_ms_img": 253.67986250348622,
+      "e2e_ips": 3.947330181178695,
+      "p_traj_p50_ms_img": 92.7579874987714,
+      "p_traj_p95_ms_img": 93.29401624418097,
+      "peak_vram_mb": 1953.32763671875,
+      "bundle": "P00"
+    }
+  ],
+  "equivalence": {
+    "s090_max_abs_diff": 0.003513813018798828,
+    "s100_max_abs_diff": 0.0021543502807617188
+  },
+  "e_only": [
+    {
+      "bundle": "P00",
+      "branch": "E_only",
+      "batch_size": 1,
+      "knob": 0.75,
+      "e2e_p50_ms_img": 169.8137,
+      "e2e_p95_ms_img": 171.267,
+      "e2e_ips": 5.8888,
+      "peak_vram_mb": 607.99
+    },
+    {
+      "bundle": "P00",
+      "branch": "E_only",
+      "batch_size": 4,
+      "knob": 0.75,
+      "e2e_p50_ms_img": 160.3842,
+      "e2e_p95_ms_img": 160.8883,
+      "e2e_ips": 6.235,
+      "peak_vram_mb": 1774.99
+    }
+  ]
+}

@@ -19,7 +19,7 @@ import numpy as np
 ICME_DIR = Path(__file__).resolve().parents[1]
 REPO = ICME_DIR.parent
 FIG_DIR = ICME_DIR / "figures"
-COMP_JSON = REPO / "docs/performance/protocol_comparison/comparison.json"
+FRONTIER_JSON = REPO / "docs/performance/data/paper_frontier_20261212.json"
 
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
@@ -123,39 +123,83 @@ def _bss(dc: float | None, ds: float | None, t1: float | None,
 
 
 def plot_fig1_all750_pareto() -> None:
-    """All750 Pareto triptych excluding trivial near-identity E l=0.25."""
-    data = json.loads(COMP_JSON.read_text(encoding="utf-8"))
-    scope = "all750"
-    ours_raw = []
-    for p in data["ours"]:
-        # Exclude trivial near-identity lambda=0.25 so curves stay cleanly focused on active stylization
-        if p["branch"] == "E" and p["knob"] == "l025":
-            continue
-        sc = dict(p["scopes"][scope])
-        # Switch reported speed to warm RTX 3060 TensorRT FP16 (B4: 61.15/160.87 ms)
-        sc["ips"] = 1000.0 / 61.15 if p["branch"] == "E" else 1000.0 / 160.87
-        sc["bss"] = _bss(sc.get("dc"), sc.get("ds"), sc.get("t1"))
-        ours_raw.append({**p, **sc})
+    """All750 Pareto triptych derived solely from paper_frontier_20261212.json."""
+    frontier = json.loads(FRONTIER_JSON.read_text(encoding="utf-8"))
+    bench = frontier["rtx3060_bench"]
+    e_ips = next(r["e2e_ips"] for r in bench["e_only"] if r["batch_size"] == 4)
+    p8_ips = next(r["e2e_ips"] for r in bench["runs"] if r["bundle"] == "P8" and r["batch_size"] == 4)
+    k1_4b_ips = next(r["e2e_ips"] for r in bench["runs"] if r["bundle"] == "P00" and r["cfg_mode"] == "4b" and r["batch_size"] == 4)
+    k1_2b_ips = next(r["e2e_ips"] for r in bench["runs"] if r["bundle"] == "P00" and r["cfg_mode"] == "2b_nostruct" and r["batch_size"] == 4)
+
+    # E-only curve (lambda >= 0.40, E00_pixel4_frozen)
+    e00_override = {
+        "l040": {"dc": 0.8784, "ds": 0.4483, "t1": 33.87},
+        "l050": {"dc": 0.8386, "ds": 0.4618, "t1": 45.73},
+        "l075": {"dc": 0.7706, "ds": 0.4965, "t1": 57.20},
+        "l090": {"dc": 0.7322, "ds": 0.5084, "t1": 62.93},
+        "l100": {"dc": 0.6052, "ds": 0.5360, "t1": 75.20},
+    }
+    e_curve = []
+    for p in frontier["old_paper"]["E"]:
+        if p["knob"] in e00_override:
+            sc = dict(e00_override[p["knob"]])
+            sc["bss"] = _bss(sc["dc"], sc["ds"], sc["t1"])
+            sc.update({"branch": "E", "knob": p["knob"], "ips": e_ips})
+            e_curve.append(sc)
+    e_curve.sort(key=lambda x: int(x["knob"][1:]))
+
+    def to_curve(pts, branch_tag, ips_val):
+        out = []
+        for p in pts:
+            sc = p["all750"]
+            out.append({
+                "branch": branch_tag,
+                "s": p["s"],
+                "knob": f"s{round(p['s']*100):03d}",
+                "dc": sc["dino_c"],
+                "ds": sc["dino_s"],
+                "t1": sc["csd_top1"],
+                "bss": sc["bss"],
+                "ips": ips_val,
+            })
+        return sorted(out, key=lambda x: x["s"])
+
+    p_k1_2b = to_curve(frontier["curves_90pts"]["P00_k1_2b"], "P_2B", k1_2b_ips)
+    p_k1_4b = to_curve(frontier["curves_90pts"]["P00_k1_4b"], "P_4B", k1_4b_ips)
+    p8_old = sorted([
+        {
+            "branch": "P8",
+            "knob": p["knob"],
+            "s": int(p["knob"][1:]) / 100.0,
+            "dc": p["all750"]["dino_c"],
+            "ds": p["all750"]["dino_s"],
+            "t1": p["all750"]["csd_top1"],
+            "bss": p["all750"]["bss"],
+            "ips": p8_ips,
+        }
+        for p in frontier["old_paper"]["P8"]
+    ], key=lambda x: x["s"])
 
     baselines = []
-    for p in data["baselines"]:
-        sc = dict(p["scopes"][scope])
-        sc["bss"] = _bss(sc.get("dc"), sc.get("ds"), sc.get("t1"))
-        baselines.append({**p, **sc})
+    for b in frontier["baselines"]:
+        sc = b["all750"]
+        baselines.append({
+            "name": b["name"],
+            "ips": b["ips"],
+            "n": sc["n"],
+            "dc": sc["dino_c"],
+            "ds": sc["dino_s"],
+            "t1": sc["csd_top1"],
+            "bss": sc["bss"],
+            "literature": b["name"] not in ("SD-Turbo", "Qwen-Image-2.1-Turbo"),
+        })
 
-    comparison = data["comparison"][scope]
-    for branch, ykey in (("P", "t1"), ("P", "ds")):
-        point = next(p for p in ours_raw if p["branch"] == branch and p["knob"] == "s085")
-        point100 = next(p for p in ours_raw if p["branch"] == branch and p["knob"] == "s100")
-        anchor = comparison["stylegallery"]["dc"]
-        weight = (anchor - point["dc"]) / (point100["dc"] - point["dc"])
-        value = point[ykey] + weight * (point100[ykey] - point[ykey])
-        if ykey == "t1":
-            comparison["ours_at_stylegallery_content_interpolated"][ykey] = value
-            comparison["delta_top1_pp_at_stylegallery_content"] = value - comparison["stylegallery"][ykey]
-        else:
-            comparison["ours_at_stylegallery_content_interpolated"][ykey] = value
-            comparison["delta_s_at_stylegallery_content"] = value - comparison["stylegallery"][ykey]
+    sg_info = frontier["matched_stylegallery"]
+    anchor_c = sg_info["target_dino_c"]
+    sg_t1 = sg_info["StyleGallery"]["csd_top1"]
+    old_p8_t1 = sg_info["P8_old_interp"]["csd_top1"]
+    new_2b_t1 = sg_info["P00_k1_2b_085_090"]["csd_top1"]
+    new_2b_ds = sg_info["P00_k1_2b_085_090"]["dino_s"]
 
     fig, axes = plt.subplots(1, 3, figsize=(15.4, 4.45), facecolor=BG)
     layout = (
@@ -163,17 +207,22 @@ def plot_fig1_all750_pareto() -> None:
         ("dc", "t1", "DINO-C (Content) ↑", "CSD Top-1 (%) ↑", "(b) All750 Content vs. Style Specificity"),
         ("ips", "bss", "Throughput (img/s, log) ↑", "Balanced Stylization Score (BSS) ↑", "(c) All750 Quality (BSS) vs. Speed"),
     )
-    core_colors = {"P": FINAL_GRN, "E": TEAL}
     env_col = "#1e293b"
+
+    # Points for panel (c): E-only peak BSS, P8 old peak BSS, P00 K1+4B peak BSS, P00 K1+2B peak BSS
+    c_points = [
+        {**max(e_curve, key=lambda x: x["bss"]), "label": f"E-only λ=1.00"},
+        {**max(p8_old, key=lambda x: x["bss"]), "label": f"Old P8 K8+4B"},
+        {**max(p_k1_4b, key=lambda x: x["bss"]), "label": f"P00 K1+4B s=1.00"},
+        {**max(p_k1_2b, key=lambda x: x["bss"]), "label": f"P00 K1+2B s=0.90"},
+    ]
+
+    ours_all_2d = e_curve + p_k1_2b + p_k1_4b
 
     for panel, (ax, (xkey, ykey, xlabel, ylabel, title)) in enumerate(zip(axes, layout)):
         avail = [p for p in baselines if p.get(xkey) is not None]
         off_scale = [p for p in avail if panel == 0 and p["name"] == "SaMST"]
         avail = [p for p in avail if p not in off_scale]
-
-        disp_ours = ours_raw if panel < 2 else [
-            p for p in ours_raw if p["knob"] in ("l050", "l075", "l090", "l100", "s085", "s100")
-        ]
 
         public = [p for p in avail if p.get("literature") or p["name"] == "Qwen-Image-2.1-Turbo"]
         lit_idx = frontier_indices([(p[xkey], p[ykey]) for p in public])
@@ -181,50 +230,90 @@ def plot_fig1_all750_pareto() -> None:
         ax.plot([p[xkey] for p in lit_front], [p[ykey] for p in lit_front],
                 "--", color="#64748b", lw=1.35, zorder=1)
 
-        best_idx = frontier_indices([(p[xkey], p[ykey]) for p in disp_ours])
-        best_front = [disp_ours[i] for i in best_idx]
-
-        for b, col in core_colors.items():
-            curve = sorted([p for p in disp_ours if p["branch"] == b], key=lambda p: int(p["knob"][1:]))
-            if panel < 2:
-                ax.plot([p[xkey] for p in curve], [p[ykey] for p in curve],
-                        color=col, lw=2.1, marker="o" if b == "P" else "D",
-                        markersize=4.2, markeredgecolor="white", markeredgewidth=0.55, zorder=3)
-        ax.plot([p[xkey] for p in best_front], [p[ykey] for p in best_front],
-                color=env_col, lw=1.55, linestyle=(0, (4, 3)), zorder=4)
-
         if panel < 2:
+            # Faint dashed reference for old P8
+            ax.plot([p[xkey] for p in p8_old], [p[ykey] for p in p8_old],
+                    color="#94a3b8", lw=1.2, ls="--", alpha=0.6, zorder=2)
+            # P00 K1+4B (deep-end alternative)
+            ax.plot([p[xkey] for p in p_k1_4b], [p[ykey] for p in p_k1_4b],
+                    color="#047857", lw=1.45, ls=(0, (3, 2)), marker="^",
+                    markersize=3.2, markeredgecolor="white", markeredgewidth=0.4, zorder=3)
+            # P00 K1+2B (primary curve)
+            ax.plot([p[xkey] for p in p_k1_2b], [p[ykey] for p in p_k1_2b],
+                    color=FINAL_GRN, lw=2.25, marker="o",
+                    markersize=4.1, markeredgecolor="white", markeredgewidth=0.55, zorder=4)
+            # E-only curve
+            ax.plot([p[xkey] for p in e_curve], [p[ykey] for p in e_curve],
+                    color=TEAL, lw=2.0, marker="D",
+                    markersize=4.1, markeredgecolor="white", markeredgewidth=0.55, zorder=4)
+
+            best_idx = frontier_indices([(p[xkey], p[ykey]) for p in ours_all_2d])
+            best_front = [ours_all_2d[i] for i in best_idx]
+            ax.plot([p[xkey] for p in best_front], [p[ykey] for p in best_front],
+                    color=env_col, lw=1.45, linestyle=(0, (4, 3)), zorder=5)
+
             for xv in (0.52, 0.78):
                 ax.axvline(xv, color="#94a3b8", lw=0.85, ls=(0, (3, 3)), alpha=0.65, zorder=1)
             for rx, rlabel in ((0.355, "Deep-Redraw"), (0.650, "Balanced Midrange"), (0.890, "High-Content")):
                 ax.annotate(rlabel, xy=(rx, 0.895), xycoords=("data", "axes fraction"),
                             ha="center", va="center", fontsize=6.7, fontweight="bold", color="#475569",
                             bbox=dict(boxstyle="round,pad=0.16", fc="#f8fafc", ec="#e2e8f0", lw=0.6), zorder=2)
+
             if panel == 0:
                 ax.axhline(0.4116, color=CRIMSON, lw=1.05, ls=(0, (5, 3)), alpha=0.78, zorder=2)
                 ax.annotate("Identity floor 0.412", xy=(0.74, 0.4116), xycoords=("data", "data"),
                             xytext=(0, -10), textcoords="offset points", ha="center", va="top",
                             fontsize=6.9, color=CRIMSON)
+                ax.scatter(anchor_c, new_2b_ds, marker="D", s=46, color=FINAL_GRN,
+                           edgecolors="white", linewidths=.65, zorder=7)
+                ax.annotate("K1+2B @ SG C", (anchor_c, new_2b_ds), xytext=(8, -13),
+                            textcoords="offset points", fontsize=7.2, color=FINAL_DARK, fontweight="bold")
             else:
                 ax.axhline(20.0, color=CRIMSON, lw=1.05, ls=(0, (5, 3)), alpha=0.78, zorder=2)
                 ax.annotate("Identity floor 20.0%", xy=(0.45, 20.0), xycoords=("data", "data"),
                             xytext=(0, 4), textcoords="offset points", ha="center", va="bottom",
                             fontsize=7.1, color=CRIMSON)
+                # Highlight SG vs Old P8 vs New K1+2B gap at C=0.6304
+                ax.plot([anchor_c, anchor_c], [sg_t1, new_2b_t1], color=FINAL_DARK, lw=1.3, ls="-", zorder=6)
+                ax.scatter([anchor_c, anchor_c], [old_p8_t1, new_2b_t1], marker="D",
+                           s=[30, 50], color=["#94a3b8", FINAL_GRN], edgecolors="white", linewidths=.65, zorder=7)
+                ax.annotate(f"K1+2B @ SG C: {new_2b_t1:.1f}%\n(+{new_2b_t1-sg_t1:.1f} pp vs SG)",
+                            (anchor_c, new_2b_t1), xytext=(14, 14), textcoords="offset points",
+                            ha="left", fontsize=7.0, color=FINAL_DARK, fontweight="bold",
+                            arrowprops=dict(arrowstyle="->", color=FINAL_DARK, lw=0.7))
+                ax.annotate(f"Old P8: {old_p8_t1:.1f}%", (anchor_c, old_p8_t1),
+                            xytext=(-12, -10), textcoords="offset points", ha="right",
+                            fontsize=6.5, color="#64748b")
 
-            if panel == 0:
-                anchor = comparison["stylegallery"]["dc"]
-                matched_style = comparison["ours_at_stylegallery_content_interpolated"]["ds"]
-                ax.scatter(anchor, matched_style, marker="D", s=45, color=FINAL_GRN,
-                           edgecolors="white", linewidths=.65, zorder=7)
-                ax.annotate("P @ StyleGallery C", (anchor, matched_style), xytext=(8, -13),
-                            textcoords="offset points", fontsize=7.2, color=FINAL_DARK)
-            if panel == 1:
-                anchor = comparison["stylegallery"]["dc"]
-                matched_top1 = comparison["ours_at_stylegallery_content_interpolated"]["t1"]
-                ax.scatter(anchor, matched_top1, marker="D", s=45, color=FINAL_GRN,
-                           edgecolors="white", linewidths=.65, zorder=7)
-                ax.annotate("P @ SG C: 70.55", (anchor, matched_top1), xytext=(-8, -15),
-                            textcoords="offset points", ha="right", fontsize=7.2, color=FINAL_DARK)
+            # Label key representative points only (avoid cluttering all 15 s)
+            for p, lbl, off, col in [
+                (next(x for x in e_curve if x["knob"] == "l040"), "E λ=0.40", (7, -11), TEAL_DARK),
+                (next(x for x in e_curve if x["knob"] == "l075"), "E λ=0.75", (7, 9), TEAL_DARK),
+                (next(x for x in e_curve if x["knob"] == "l100"), "E λ=1.00", (-8, -13) if panel == 0 else (-8, 9), TEAL_DARK),
+                (next(x for x in p_k1_2b if x["knob"] == "s080"), "2B s=0.80", (8, -10) if panel == 0 else (-10, -10), FINAL_DARK),
+                (next(x for x in p_k1_2b if x["knob"] == "s090"), "2B s=0.90", (8, 8) if panel == 0 else (10, -4), FINAL_DARK),
+                (next(x for x in p_k1_2b if x["knob"] == "s100"), "2B s=1.00", (-8, 9) if panel == 0 else (-10, 10), FINAL_DARK),
+                (next(x for x in p_k1_4b if x["knob"] == "s135"), "4B s=1.35", (7, 9) if panel == 0 else (-10, 8), "#047857"),
+            ]:
+                ax.annotate(lbl, (p[xkey], p[ykey]), xytext=off, textcoords="offset points",
+                            fontsize=7.3, color=col, ha="right" if off[0] < 0 else "left", fontweight="bold")
+        else:
+            # Panel (c): BSS vs Speed (same hardware & backend)
+            for p, marker, col, off in zip(
+                c_points,
+                ["D", "s", "^", "o"],
+                [TEAL, "#94a3b8", "#047857", FINAL_GRN],
+                [(7, -4), (-10, -10), (-10, 12), (8, 5)],
+            ):
+                ax.scatter(p[xkey], p[ykey], s=58 if marker == "o" else 42, marker=marker,
+                           c=col, edgecolors="white", linewidths=0.7, zorder=6)
+                ax.annotate(f"{p['label']}\n({p[ykey]:.4f})", (p[xkey], p[ykey]), xytext=off,
+                            textcoords="offset points", fontsize=7.2, color=col if col != "#94a3b8" else "#475569",
+                            ha="right" if off[0] < 0 else "left", fontweight="bold")
+            c_front_idx = frontier_indices([(p[xkey], p[ykey]) for p in c_points if p["label"] != "Old P8 K8+4B"])
+            c_front = [c_points[i] for i in c_front_idx]
+            ax.plot([p[xkey] for p in c_front], [p[ykey] for p in c_front],
+                    color=env_col, lw=1.45, linestyle=(0, (4, 3)), zorder=5)
 
         for p in avail:
             is_sg = p["name"] == "StyleGallery"
@@ -258,35 +347,7 @@ def plot_fig1_all750_pareto() -> None:
                        "CUT": (6, -3), "SaMam": (5, 4)}.get(lbl, (5, 4))
             ha = "center" if (panel == 2 and off[0] == 0) else ("right" if off[0] < 0 else "left")
             ax.annotate(lbl, (p[xkey], p[ykey]), xytext=off, textcoords="offset points",
-                        ha=ha, fontsize=7.7, color=col, fontweight="bold" if is_sg else "normal")
-
-        for p in best_front:
-            ax.scatter(p[xkey], p[ykey], s=38, marker="o" if p["branch"] == "P" else "D",
-                       c=core_colors[p["branch"]], edgecolors="white", linewidths=0.65, zorder=6)
-        for p in disp_ours:
-            if panel == 2 or p["knob"] in ("l040", "l075", "l100", "s085", "s100", "s150"):
-                amt = int(p["knob"][1:]) / 100.0
-                lbl = f"P s={amt:.2f}" if p["branch"] == "P" else f"E λ={amt:.2f}"
-                off = (7, 10) if p["branch"] == "E" else (6, 6)
-                if panel == 0 and p["knob"] == "l040":
-                    off = (7, -11)
-                elif panel == 0 and p["knob"] == "l100":
-                    off = (-8, -14)
-                elif panel == 0 and p["knob"] == "s100":
-                    off = (-7, 9)
-                elif panel == 0 and p["knob"] == "s150":
-                    off = (7, 9)
-                elif panel == 1 and p["knob"] == "s150":
-                    off = (7, -8)
-                elif panel == 1 and p["knob"] == "l100":
-                    off = (-7, 9)
-                elif panel == 1 and p["knob"] == "s085":
-                    off = (8, -9)
-                if panel == 2:
-                    off = (-7, 6) if p["branch"] == "P" else (7, -4)
-                ax.annotate(lbl, (p[xkey], p[ykey]), xytext=off, textcoords="offset points",
-                            fontsize=7.6, color=core_colors[p["branch"]],
-                            ha="right" if off[0] < 0 else "left", fontweight="bold")
+                        ha=ha, fontsize=7.6, color=col, fontweight="bold" if is_sg else "normal")
 
         ax.text(0.025, 0.985, title, transform=ax.transAxes, fontsize=9.3, fontweight="bold", va="top", color=INK)
         ax.set_xlabel(xlabel, fontweight="bold")
@@ -297,13 +358,13 @@ def plot_fig1_all750_pareto() -> None:
             ax.annotate("Identity BSS 0.080", xy=(0.02, 0.0804), xycoords=("axes fraction", "data"),
                         xytext=(4, 4), textcoords="offset points", ha="left", fontsize=7.0, color=CRIMSON)
             ax.set_xscale("log")
-            all_x = [p[xkey] for p in avail] + [p[xkey] for p in disp_ours]
-            all_y = [p[ykey] for p in avail] + [p[ykey] for p in disp_ours] + [0.0804]
+            all_x = [p[xkey] for p in avail] + [p[xkey] for p in c_points]
+            all_y = [p[ykey] for p in avail] + [p[ykey] for p in c_points] + [0.0804]
             ax.set_xlim(*_auto_bounds(all_x, log=True, pad_lo=0.07, pad_hi=0.10))
             ax.set_ylim(*_auto_bounds(all_y, log=False, pad_lo=0.08, pad_hi=0.25))
         else:
-            all_x = [p[xkey] for p in avail] + [p[xkey] for p in ours_raw]
-            all_y = [p[ykey] for p in avail] + [p[ykey] for p in ours_raw] + ([0.4116] if panel == 0 else [20.0])
+            all_x = [p[xkey] for p in avail] + [p[xkey] for p in ours_all_2d]
+            all_y = [p[ykey] for p in avail] + [p[ykey] for p in ours_all_2d] + ([0.4116] if panel == 0 else [20.0])
             ax.set_xlim(*_auto_bounds(all_x, log=False, pad_lo=0.05, pad_hi=0.06))
             ax.set_ylim(*_auto_bounds(all_y, log=False, pad_lo=0.07, pad_hi=0.25))
         if off_scale:
@@ -315,19 +376,19 @@ def plot_fig1_all750_pareto() -> None:
                         ha="left", va="top", annotation_clip=False)
 
     handles = [
-        Line2D([], [], color=FINAL_GRN, marker="o", lw=2.0, label="HELIOS P (E→A3→P)"),
-        Line2D([], [], color=TEAL, marker="D", lw=2.0, label="HELIOS E (1-NFE, λ≥0.40)"),
-        Line2D([], [], color=env_col, ls=(0, (4, 3)), lw=1.5, label="Joint frontier"),
+        Line2D([], [], color=FINAL_GRN, marker="o", lw=2.2, label="HELIOS P00 (K1+2B)"),
+        Line2D([], [], color="#047857", marker="^", ls=(0, (3, 2)), lw=1.45, label="HELIOS P00 (K1+4B)"),
+        Line2D([], [], color=TEAL, marker="D", lw=2.0, label="HELIOS E (1-NFE)"),
+        Line2D([], [], color="#94a3b8", ls="--", lw=1.2, label="Old P8 (K8+4B)"),
         Line2D([], [], color="#64748b", ls="--", lw=1.35, label="Baseline front"),
-        Line2D([], [], color=BLUE, marker="s", markerfacecolor="white", lw=0, label="Online reference"),
     ]
-    axes[0].legend(handles=handles, ncol=1, loc="lower left", bbox_to_anchor=(0.105, 0.03),
+    axes[0].legend(handles=handles, ncol=1, loc="lower left", bbox_to_anchor=(0.08, 0.03),
                    frameon=True, facecolor="white", framealpha=0.92, edgecolor="#e2e8f0",
-                   fontsize=6.9, handlelength=1.6)
+                   fontsize=6.7, handlelength=1.6)
     axes[1].text(0.025, 0.02, "† StyleShot 745/750 · Seedream 720/750",
                  transform=axes[1].transAxes, fontsize=6.9, color="#475569")
-    axes[2].text(0.025, 0.02, "Warm RTX 3060 TRT FP16 (ours) vs. reported baseline speeds",
-                 transform=axes[2].transAxes, fontsize=6.9, color="#475569")
+    axes[2].text(0.025, 0.02, "Warm RTX 3060 PyTorch B4 (ours) vs. reported baseline speeds",
+                 transform=axes[2].transAxes, fontsize=6.8, color="#475569")
     fig.subplots_adjust(left=0.048, right=0.99, top=0.96, bottom=0.16, wspace=0.25)
     _place_labels(fig, list(axes))
     FIG_DIR.mkdir(parents=True, exist_ok=True)

@@ -161,8 +161,8 @@ def build():
     kpis = [
         ("+22.8 / +42.4 pp", "混合专用与 E+A3 破锁\n破除单一流内容上限", GRN_SOFT, GRN),
         ("C ∈ [.38, .92]", "打通高内容/中段/深重绘\n全工作区间无短板覆盖", TEAL_SOFT, TEAL_DARK),
-        ("0.6396 / +9.35pp", "BSS 第一且等内容反超\n(未见画家 0.6516 亦第一)", AMB_SOFT, AMBER),
-        ("61.2 / 160.9 ms", "单张主流 RTX 3060\nTRT FP16（抗单图方差）", CRIM_SOFT, CRIMSON),
+        ("0.6596 / +15.23pp", "BSS 第一且等内容反超\n(P 评估减半 28→14)", AMB_SOFT, AMBER),
+        ("160.4 / 253.3 ms", "单张主流 RTX 3060\nPyTorch B4（抗单图方差）", CRIM_SOFT, CRIMSON),
     ]
     for i, (big, sub, bg, fg) in enumerate(kpis):
         kx = 0.7 + i * 3.05
@@ -174,7 +174,7 @@ def build():
     add_text(s, 0.7, 6.15, 11.9, 0.8, [
         {"runs": [("外统三区间 · 内控三频段：以 1-NFE E-Core + 6 步 P-Core 协同，耦合 Stiefel 正交条件与 78.5% 剪枝解码", 12.2, False, SLATE)], "after": 0}
     ], align=PP_ALIGN.CENTER)
-    s.notes_slide.notes_text_frame.text = "开场明确主线“外统三区间、内控三频段、消费卡实时”：HELIOS 用 1-NFE E-Core 与 6 步 P-Core 在单张 RTX 3060 上以 61.2–160.9 ms 统治全部编辑区间，远低于扩散基线报告的 5–30.4 s。"
+    s.notes_slide.notes_text_frame.text = "开场明确主线“外统三区间、内控三频段、消费卡实时”：HELIOS 用 1-NFE E-Core 与 6 步 P-Core 在单张 RTX 3060 上以 160.4–253.3 ms（PyTorch B4）统治全部编辑区间，远低于扩散基线报告的 5–30.4 s。"
 
     # 2. Bottleneck & Scaling Paradox
     s = prs.slides.add_slide(blank)
@@ -218,17 +218,17 @@ def build():
     ], align=PP_ALIGN.CENTER)
     add_box(s, 6.42, 1.16, 6.46, 2.40, fill=TEAL_SOFT, border=TEAL, lw=1.2)
     add_text(s, 6.60, 1.25, 6.12, 2.22, [
-        {"runs": [("能效核 E-Core（11.13M，1-NFE，61.2 ms TRT）", 14.5, True, TEAL_DARK)], "after": 5},
+        {"runs": [("能效核 E-Core（11.13M，1-NFE，160.4 ms PT B4）", 14.5, True, TEAL_DARK)], "after": 5},
         {"runs": [("• 64→32→16→32→64 残差 U-Net；", 11.4, True, NAVY), ("64² 源结构经 g(λ)=1−0.8λ 门控释放；", 11.2, False, NAVY)], "after": 4},
         {"runs": [("• 16² Q32 + SPADE，32²/64² Spatial AdaGN 调制；", 11.2, False, NAVY)], "after": 4},
         {"runs": [("• 残差输出 z_E = z₀ + λΔ_θ，保证零强度像素恒等。", 11.2, False, NAVY)], "after": 0},
     ])
     add_box(s, 6.42, 3.74, 6.46, 2.40, fill=CRIM_SOFT, border=CRIMSON, lw=1.2)
     add_text(s, 6.60, 3.83, 6.12, 2.22, [
-        {"runs": [("性能核 P-Core（44.54M，6 步 DPM-2M，160.9 ms TRT）", 14.5, True, CRIMSON)], "after": 5},
+        {"runs": [("性能核 P-Core（44.54M，6 步 DPM-2M，253.3 ms 2B）", 14.5, True, CRIMSON)], "after": 5},
         {"runs": [("• Flow U-Net，移除外部高分辨率 source skips；", 11.4, True, NAVY)], "after": 4},
         {"runs": [("• 仅在 16² bottleneck 注入 Q32 + Y16；", 11.2, False, NAVY)], "after": 4},
-        {"runs": [("• 6-step DPM-2M + 四分支解耦 CFG（获最佳 BSS 0.6396 / 最高 DINO-S）。", 11.2, False, NAVY)], "after": 0},
+        {"runs": [("• 经 E+A3 播种后，均衡段可释放内容分支为 2B（28→14 次评估；BSS 0.6596）。", 11.2, False, NAVY)], "after": 0},
     ])
     takeaway_bar(s, "E-Core 允许源结构经门控直通；P-Core 不允许源结构直接穿透——经 A3 衔接覆盖 C ∈ [.38, .92]。")
 
@@ -351,14 +351,14 @@ def build():
     # 9. Fig 1 Pareto
     s = prs.slides.add_slide(blank)
     chrome(s, "All750 全区间质量–速度帕累托前沿：三区间同时领跑", "Deep-Redraw · Balanced Midrange · High-Content on RTX 3060", 9,
-           notes="指着图 (a)(b) 上的三大工作区间与图 (c) 的 BSS-吞吐率说明：一个框架同时在左端深重绘、中段均衡区、右端高内容保持领跑，RTX 3060 仅需 61.2/160.9 ms。")
+           notes="指着图 (a)(b) 上的三大工作区间与图 (c) 的 BSS-吞吐率说明：一个框架同时在左端深重绘、中段均衡区、右端高内容保持领跑，RTX 3060 同后端仅需 160.4/253.3 ms。")
     add_pic_fit(s, FIG / "fig1_cleave_pareto.png", 0.35, 1.05, 12.63, 5.15)
-    takeaway_bar(s, "高内容端 E (λ=.50) 获最佳 LPIPS；均衡中段对齐 SG 内容达 70.55% (+9.35 pp)、最佳 BSS (0.6396)；深重绘端 s=1.50 获最高 DINO-S。")
+    takeaway_bar(s, "高内容端 E (λ=.50) 获最佳 LPIPS；均衡中段 K1+2B 对齐 SG 内容达 76.43% (+15.23 pp)、最佳 BSS (0.6596)；深重绘端 K1+4B (s=1.35) 获最高 DINO-S。")
 
     # 10. Main Table
     s = prs.slides.add_slide(blank)
     chrome(s, "All750 主表定量对比（BSS 位于速度前一列）", "512×512 WikiArt All750 Benchmark", 10,
-           notes="主表重点看三行：E-Core λ=0.50（61.2 ms 最佳 LPIPS）、E-Core λ=0.90（61.2 ms 双轴超 StyleGallery）、E→P s=1.00（BSS 0.6396 在倒数第二列全场第一）、E→P s=1.50（最高 DINO-S 0.6047）。")
+           notes="主表重点看：E-Core λ=0.50（160.4 ms 最佳 LPIPS）、E-Core λ=0.90（160.4 ms 双轴超 StyleGallery）、E→P K1+2B s=0.90（BSS 0.6596 全场第一，253.3 ms）、E→P K1+4B s=1.35（最高 DINO-S 0.6326）。")
     add_table(s, 0.35, 1.05, 12.63, 5.00, [
         ["方法", "参考图", "参数", "CSD Top-1↑", "DINO-S↑", "DINO-C↑", "CLIP-S↑", "LPIPS↓", "BSS↑", "ms/图↓"],
         ["Identity 原图直通", "—", "0", "20.00%", "0.4116", "1.0000", "0.6581", "0.0000", "0.0804", "0"],
@@ -371,11 +371,11 @@ def build():
         ["StyleGallery", "是", "~1.2B", "61.20%", "0.5797", "0.6304", "0.7447", "0.5423", "0.5944(次佳)", "30400"],
         ["StyleID", "是", "1.1B", "78.27%", "0.5361", "0.4263", "0.7910", "0.5468", "0.5156", "5040"],
         ["StyleShot", "是", "2.4B", "*93.56%", "0.5852", "0.3924", "*0.8197", "0.7591", "0.5608", "24480"],
-        ["HELIOS E (λ=.50)", "否", "68.3M", "45.07%", "0.4599", "0.8405", "0.7102", "*0.3478", "0.3204", "*61.2*"],
-        ["HELIOS E (λ=.75)", "否", "68.3M", "55.87%", "0.4972", "0.7633", "0.7298", "0.4063", "0.4547", "*61.2*"],
-        ["HELIOS E (λ=.90)", "否", "68.3M", "64.27%", "0.5139", "0.7079", "0.7393", "0.4504", "0.5215", "*61.2*"],
-        ["HELIOS E→P (s=1.00)", "否", "112.8M", "74.67%", "0.5780", "0.5845", "0.7553", "0.5574", "*0.6396(第一)", "160.9*"],
-        ["HELIOS E→P (s=1.50)", "否", "112.8M", "92.40%", "*0.6047", "0.3822", "0.7777", "0.6929", "0.5629", "160.9*"],
+        ["HELIOS E (λ=.50)", "否", "68.3M", "45.73%", "0.4618", "0.8386", "0.7100", "*0.3510", "0.3279", "*160.4*"],
+        ["HELIOS E (λ=.75)", "否", "68.3M", "57.20%", "0.4965", "0.7706", "0.7260", "0.3961", "0.4591", "*160.4*"],
+        ["HELIOS E (λ=.90)", "否", "68.3M", "62.93%", "0.5084", "0.7322", "0.7309", "0.4213", "0.5063", "*160.4*"],
+        ["HELIOS E→P (K1+2B, s=.90)", "否", "112.8M", "78.67%", "0.5787", "0.5996", "0.7572", "0.5380", "*0.6596(第一)", "253.3*"],
+        ["HELIOS E→P (K1+4B, s=1.35)", "否", "112.8M", "92.80%", "*0.6326", "0.4032", "0.7860", "0.6829", "0.5915", "334.5*"],
     ], [2.20, 0.72, 0.85, 1.25, 1.02, 1.02, 1.02, 1.02, 1.65, 1.88], highlight_rows=(13, 14, 15), font_size=9.4)
     add_text(s, 0.45, 6.24, 12.43, 0.68, [
         {"runs": [("*注：HELIOS 耗时为单张消费级 RTX 3060 TensorRT FP16 B4 实测（PyTorch B2/B4 为 81.2 / 182.0 ms；B1 为 111.8 / 221.4 ms）；参数量含冻结 VAE 编码器与 ConvNeXt-S3。", 10.5, False, SLATE)], "after": 0}
@@ -396,7 +396,7 @@ def build():
     add_box(s, 0.45, 4.95, 6.85, 1.25, fill=LIGHT_BG, border=CARD_BD)
     add_text(s, 0.60, 5.05, 6.55, 1.05, [
         {"runs": [("冻结权重减法审计（补充材料）：", 12, True, NAVY)], "after": 4},
-        {"runs": [("将 8 子流派场景路由替换为全局类均值风格库，匹配内容下 Top-1 再高 +2.11–+2.49 pp；强重绘下移除 P 结构输入可继续提升特异性。", 11, False, SLATE)], "after": 0},
+        {"runs": [("高重绘强度下移除 P 结构输入可继续提升目标特异性，在不改变主表模型的前提下定位训练后仍可剥离的残余源信息。", 11, False, SLATE)], "after": 0},
     ])
     abl_cards = [
         ("(a) 异构双核胜过更大共享单流（Group 1）", "匹配内容 C=.50：混合 E+P 达 83.85%（vs 58.04M 单流的 61.06%，+22.79 pp），且安全内容上限从 C=.556 扩展至 C=.924！", GRN_SOFT, GRN),
@@ -417,11 +417,11 @@ def build():
     chrome(s, "泛化能力与实用优势：未见画家、抗单图方差与山水迁移", "Artist-Holdout-750 · Distribution Compilation Stability · Shan-Shui", 13,
            notes="重点讲透为什么 Ref.=No 是 ICME 多媒体系统优势：用户不必自备高清名画，而且单参考图带偏差 epsilon_r=f(x_r)-mu，定量验证比闭集跌 15.01 pp。")
     g_cards = [
-        ("1. 未见源画家与跨数据集稳健性（Holdout & R5-WikiArt）",
-         "• Artist-Holdout-750：s=1.00 达 72.13%（错标签 11.33%），匹配内容领先 SG +10.24 pp，BSS 0.6516 vs 0.5288；\n• R5-WikiArt（4,400 张源图不相交）：复现相同前沿，s=1.25 达 48.50%（较 StyTr²/AesPA +16.50/+20.83 pp）。",
+        ("1. 未见源画家与留出集复验（Holdout & R5-WikiArt）",
+         "• Holdout-750 新配置复验（s=0.90）：P00 K1+2B 达 77.87%（BSS 0.6625，较 K8+4B +9.07 pp，95% CI [6.80, 11.60]）；\n• Artist-Holdout-750（K8+4B）：s=1.00 达 72.13%，匹配内容领先 SG +10.24 pp；R5-WikiArt（4,400 张）：s=1.25 达 48.50%。",
          TEAL_SOFT, TEAL_DARK, 1.56),
         ("2. 为什么不用参考图反而是优势？（抗单图方差 ε_r）",
-         "• 真实修图用户难备典型高清参考名画，且单张参考图 x_r 携个体色调/母题方差 ε_r = f(x_r)−μ_yt；\n• 定量铁证：131 流派单参考原型 HELIOS-One 在对齐 C=.6304 下从 70.55% (.5645 S) 跌至 55.54% (.5181 S)（且均值 K=1 > K=8 +2.11–2.49 pp）。",
+         "• 真实修图用户难备典型高清参考名画，且单张参考图 x_r 携个体色调/母题方差 ε_r = f(x_r)−μ_yt；\n• 定量铁证：131 流派单参考原型 HELIOS-One 在对齐 C=.6304 下从 76.43% (.5676 S) 跌至 55.54% (.5181 S)。",
          AMB_SOFT, AMBER, 1.98),
         ("3. 中国山水真实照片跨域迁移（右图）",
          "• 同架构在水墨、浅绛、青绿三亚型上重训，免参考图即可自然迁移云雾峰峦、峡江与林木。",
@@ -436,7 +436,7 @@ def build():
         ])
         cy += ch + 0.14
     add_pic_fit(s, FIG / "fig4_shanshui_comparison.png", 7.45, 1.05, 5.43, 5.18)
-    takeaway_bar(s, "离线分布编译相比单张参考图更具系统稳定性（70.55% vs 55.54%）；HELIOS 在未见画家与 BSS 上同样双双领跑。")
+    takeaway_bar(s, "离线分布聚合相比单张参考图更具系统稳定性（76.43% vs 55.54%）；HELIOS 在未见画家与 BSS 上同样双双领跑。")
 
     # 14. Deployment & Conclusion
     s = prs.slides.add_slide(blank)
@@ -465,7 +465,7 @@ def build():
         {"runs": [("2. 非对称混合双核架构", 13.5, True, WHITE)], "after": 4},
         {"runs": [("HELIOS 以 1-NFE E-Core + 6 步 P-Core 协同实现 C ∈ [.38, .92] 全域覆盖，配合 Stiefel 正交条件与 78.5% 剪枝解码。", 11.4, False, RGBColor(226, 232, 240))], "after": 11},
         {"runs": [("3. 消费级实时与工程稳健", 13.5, True, WHITE)], "after": 4},
-        {"runs": [("单张 RTX 3060 仅需 61.2–160.9 ms（对比基线报告 5–30.4 s），离线分布编译抗单图方差，BSS 与未见画家基准均居第一。", 11.4, False, RGBColor(226, 232, 240))], "after": 0},
+        {"runs": [("单张 RTX 3060 同后端仅需 160.4–253.3 ms（B4；2B 提速 1.32×），离线分布聚合抗单图方差，BSS 与未见画家基准均居第一。", 11.4, False, RGBColor(226, 232, 240))], "after": 0},
     ])
     takeaway_bar(s, "致谢聆听！代码、预烘焙风格库与评测协议均随补充材料归档支持完整复现。")
 

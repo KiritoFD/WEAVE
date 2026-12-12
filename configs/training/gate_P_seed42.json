@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "run_name": "gate_P_seed42_attempt2",
+  "cores": [
+    "P"
+  ],
+  "device": "cuda:0",
+  "output_dir": "runs/tuning24h_gate",
+  "evaluate": false,
+  "smoke_steps": 0,
+  "p": {
+    "updates": 3500,
+    "lr": 0.0003,
+    "batch_size": 64,
+    "micro": 32,
+    "betas": [
+      0.9,
+      0.99
+    ],
+    "weight_decay": 0.0001,
+    "ema_decay": 0.996,
+    "warmup_steps": 200,
+    "min_lr": 2e-05,
+    "grad_clip": 1.0,
+    "seed_offset": 0,
+    "checkpoint_interval": 200,
+    "disable_s10_swd": false,
+    "paired_rng": true,
+    "ema_weights": [],
+    "online_only": true,
+    "trajectory_interval": 50,
+    "resume_interval_updates": 200,
+    "posthoc_beta": 0.996
+  },
+  "assets": {
+    "s10": "deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt",
+    "pool_c": "runs/v28_unified/pools/pool_C.pt"
+  },
+  "scratch": true,
+  "seed": 42,
+  "shared_init_dir": "runs/tuning24h_gate/shared_init/P_seed42",
+  "eval_levels": [],
+  "eval_weights": []
+}\n

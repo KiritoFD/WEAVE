@@ -65,16 +65,11 @@ def _load_holdout(spec_path: Path, cache_path: Path, stiefel_path: Path) -> dict
             "tasks": tasks, "source_idx": source_idx}
 
 
-def _source_noise(seed: int, source_ids: list[str]) -> torch.Tensor:
-    base = torch.Generator().manual_seed(seed)
-    bank = torch.randn((750, 4, 64, 64), generator=base)
-    tasks = read_json(REPO / "eval_protocol/tasks_750.json")["tasks"]
-    by_stem = {task["source_stem"]: index for index, task in enumerate(tasks)}
-    return torch.stack([bank[by_stem[source_id]] for source_id in source_ids])
-
-
-def _task_noise(seed: int, count: int) -> torch.Tensor:
-    return torch.randn((count, 4, 64, 64), generator=torch.Generator().manual_seed(seed))
+def _eval_task_noise(seed: int, tasks: list[dict]) -> torch.Tensor:
+    full_tasks = read_json(REPO / "eval_protocol/tasks_750.json")["tasks"]
+    by_id = {task["task_id"]: index for index, task in enumerate(full_tasks)}
+    bank = torch.randn((750, 4, 64, 64), generator=torch.Generator().manual_seed(seed))
+    return bank[torch.tensor([by_id[task["task_id"]] for task in tasks], dtype=torch.long)]
 
 
 def _lpips_reference01(rgb: torch.Tensor) -> torch.Tensor:
@@ -429,8 +424,8 @@ def generate(config_path: Path, arm_names: list[str]) -> None:
     q32_src = loaded["stiefel"]["holdout"]["q32"][source_idx].float()
     y16_src = project_latent_y16_lcn(
         z_src, cache["luma_proj"]["w"].float(), cache["luma_proj"]["b"].float())
-    eps_src = torch.randn(z_src.shape, generator=torch.Generator().manual_seed(EVAL_SEED + 777))
     tasks = loaded["tasks"]
+    eps_tasks = _eval_task_noise(EVAL_SEED, tasks)
     source_positions = torch.tensor([task["source_pos"] for task in tasks], dtype=torch.long)
     targets = torch.tensor([task["target_style_id"] for task in tasks], dtype=torch.long)
     output_root = config["output_root"] / "raw"
@@ -462,12 +457,12 @@ def generate(config_path: Path, arm_names: list[str]) -> None:
             tid = targets[sl].to(config["device"])
             ze = pipeline._run_ecore(z_src[source_pos].to(config["device"]),
                 c64_src[source_pos].to(config["device"]), q32_src[source_pos].to(config["device"]),
-                tid, float(schedule["lambda_E"]), eps_src[source_pos].to(config["device"]))
+                tid, float(schedule["lambda_E"]), eps_tasks[sl].to(config["device"]))
             ze_start = build_pcore_startpoint(ze, tid, pipeline.priors_a,
                 alpha_y=float(schedule["alpha_y"]), alpha_c=float(schedule["alpha_c"]))
             k1 = pipeline.sub_raw417[tid].mean(dim=1)
             latent, trace = integrate_k1_nostruct(pipeline, ze_start,
-                eps_src[source_pos].to(config["device"]), y16_src[source_pos].to(config["device"]),
+                eps_tasks[sl].to(config["device"]), y16_src[source_pos].to(config["device"]),
                 q32_src[source_pos].to(config["device"]), tid, k1,
                 tau0=float(schedule["tau0"]), ws=float(schedule["ws"]), wc=float(schedule["wc"]),
                 wsp=float(schedule["wsp"]), rescale_phi=float(schedule["rescale_phi"]),
@@ -482,7 +477,8 @@ def generate(config_path: Path, arm_names: list[str]) -> None:
         writer.finish(arm=arm["name"], schedule=schedule, solver_trace=traces[0],
             checkpoint=str(arm["checkpoint"]), checkpoint_sha256=arm["checkpoint_sha256"],
             config_sha256=config_sha, holdout_spec_sha256=sha256_file(config["spec_path"]),
-            seed=EVAL_SEED + 777, routing="K1 arithmetic mean over frozen K8 sub_raw417",
+            seed=EVAL_SEED, epsilon_contract="Test750-task-indexed before Holdout subset selection",
+            routing="K1 arithmetic mean over frozen K8 sub_raw417",
             cfg_mode="2b_nostruct", holdout_identity="V18 work-disjoint Holdout-750")
         pipeline.fast_pcore = None
         pipeline.fast_ecore = None

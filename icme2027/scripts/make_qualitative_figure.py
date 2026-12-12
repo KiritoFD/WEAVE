@@ -39,8 +39,8 @@ def main() -> None:
         ("StyleGallery\n30.4 s", "stylegallery", False),
         ("Qwen-Img-2.1T\n16.1 s", "qwen", False),
         ("StyleID\n5.04 s", "styleid", False),
-        ("HELIOS E\n61 ms", "e_l075", True),
-        ("HELIOS P\n161 ms", "p_s100", True),
+        ("HELIOS E\n160 ms", "e_l075", True),
+        ("HELIOS P (2B)\n253 ms", "k1_2b_s090", True),
     )
     qwen = {
         "0461": REPO / "docs/baseline/QwenImage21Turbo/images/Rococo__Rococo__antoine-watteau_the-delicate-musician__Impressionism.png",
@@ -54,7 +54,7 @@ def main() -> None:
     for r, (task, label) in enumerate(rows):
         for c, (heading, key, ours) in enumerate(cols):
             ax = fig.add_subplot(top[r, c])
-            path = PICKS / f"{task}__{key}.png"
+            path = (PICKS / "p00_20261212" / f"{task}__{key}.png") if key == "k1_2b_s090" else (PICKS / f"{task}__{key}.png")
             if key == "ref":
                 ref = refs[int(task)]
                 path = REPO / "datasets/distinct5_512/train" / ref["target_style"] / Path(ref["style_paths"]).name

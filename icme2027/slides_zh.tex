@@ -90,9 +90,9 @@
   \vspace{0.92cm}
   \begin{center}
     \kpicard{+22.8 / +42.4\,pp}{混合专用与 E+A3 破锁\\破除单一流内容上限}{grnsoft}{grn}\hfill
-    \kpicard{C $\in$ [.38, .92]}{打通高内容/中段/深重绘\\全工作区间无短板覆盖}{tealsoft}{tealdark}\hfill
-    \kpicard{0.6396 / +9.35pp}{BSS 第一且等内容反超\\(未见画家 0.6516 亦第一)}{ambersoft}{amber}\hfill
-    \kpicard{61.2 / 160.9\,ms}{单张主流 \textbf{RTX 3060}\\TRT FP16（抗单图方差）}{crimsoft}{crimson}
+    \kpicard{C $\in$ [.30, .92]}{打通高内容/中段/深重绘\\全工作区间无短板覆盖}{tealsoft}{tealdark}\hfill
+    \kpicard{0.6596 / +15.23pp}{BSS 第一且等内容反超\\(P 评估减半 28$\to$14)}{ambersoft}{amber}\hfill
+    \kpicard{160.4 / 253.3\,ms}{单张主流 \textbf{RTX 3060}\\PyTorch B4（抗单图方差）}{crimsoft}{crimson}
   \end{center}
   \vspace{0.22cm}
   \begin{center}
@@ -155,7 +155,7 @@
     \column{0.54\textwidth}
     \begin{tikzpicture}
       \node[draw=teal,fill=tealsoft,rounded corners=4pt,inner sep=4pt,text width=0.95\textwidth] {%
-        {\small\bfseries\color{tealdark}能效核 E-Core（11.13M，1-NFE，61.2\,ms TRT）}\\[1pt]
+        {\small\bfseries\color{tealdark}能效核 E-Core（11.13M，1-NFE，160.4\,ms PT B4）}\\[1pt]
         \scriptsize
         $\bullet$ \textbf{64$\to$32$\to$16$\to$32$\to$64 残差 U-Net}；$64^2$ 源结构经 $g(\lambda){=}1{-}0.8\lambda$ 门控释放；\\
         $\bullet$ $16^2$ \texttt{Q32 + SPADE}、$32^2/64^2$ \texttt{Spatial AdaGN} 调制；$z_{\mathrm{E}}{=}z_0{+}\lambda\Delta_\theta$ 保零强度恒等。
@@ -164,15 +164,15 @@
     \vspace{2pt}
     \begin{tikzpicture}
       \node[draw=crimson,fill=crimsoft,rounded corners=4pt,inner sep=4pt,text width=0.95\textwidth] {%
-        {\small\bfseries\color{crimson}性能核 P-Core（44.54M，6 步 DPM-2M，160.9\,ms TRT）}\\[1pt]
+        {\small\bfseries\color{crimson}性能核 P-Core（44.54M，6 步 DPM-2M，253.3\,ms 2B）}\\[1pt]
         \scriptsize
-        $\bullet$ \textbf{Flow U-Net 移除高分辨率 source skips}，仅在 $16^2$ bottleneck 注入 \texttt{Q32 + Y16}；\\
-        $\bullet$ \textbf{6-step DPM-2M + 四分支解耦 CFG}（获最佳 BSS 0.6396 / 最高 DINO-S 0.6047）。
+        $\bullet$ \textbf{Flow U-Net 移除高分辨率 source skips}，4B 在 $16^2$ bottleneck 注入 \texttt{Q32 + Y16}；\\
+        $\bullet$ \textbf{经 E+A3 播种后，均衡段可释放内容分支为 2B}（28$\to$14 次评估；BSS 0.6596）。
       };
     \end{tikzpicture}
   \end{columns}
   \vspace{-3pt}
-  \takeaway{\textbf{E-Core 允许源结构经门控直通；P-Core 禁止源结构直接穿透}——经 A3 衔接实现 $C\in[.38,.92]$ 全区间覆盖。}
+  \takeaway{\textbf{E-Core 允许源结构经门控直通；P-Core 禁止源结构直接穿透}——经 A3 衔接实现 $C\in[.30,.92]$ 全区间覆盖。}
 \end{frame}
 
 % ==================== SLIDE 4: SYSTEM ARCHITECTURE ====================
@@ -345,7 +345,7 @@
     \includegraphics[width=0.99\textwidth]{figures/fig1_cleave_pareto.pdf}
   \end{center}
   \vspace{-5pt}
-  \takeaway{\textbf{高内容端} E ($\lambda{=}.50$) 获最佳 LPIPS；\textbf{均衡中段} P 对齐 SG 内容 ($C{=}.6304$) 达 \textbf{70.55\% (+9.35\,pp)}（$160.9$\,ms 对报告 $30.4$\,s）、最佳 BSS (0.6396)；\textbf{深重绘端} $s{=}1.50$ 获最高 DINO-S（$160.9$\,ms 对 $24.5$\,s）。}
+  \takeaway{\textbf{高内容端} E ($\lambda{=}.50$) 获最佳 LPIPS；\textbf{均衡中段} K1+2B 对齐 SG 内容 ($C{=}.6304$) 达 \textbf{76.43\% (+15.23\,pp)}（$253.3$\,ms 对报告 $30.4$\,s）、最佳 BSS (0.6596)；\textbf{深重绘端} K1+4B ($s{=}1.35$) 获最高 DINO-S（0.6326）。}
 \end{frame}
 
 % ==================== SLIDE 10: MAIN TABLE ====================
@@ -369,14 +369,14 @@
     StyleID & 是 & 1.1B & 78.27\% & 0.5361 & 0.4263 & \underline{0.7910} & 0.5468 & 0.5156 & 5040 \\
     StyleShot & 是 & 2.4B & \textbf{93.56\%} & \underline{0.5852} & 0.3924 & \textbf{0.8197} & 0.7591 & 0.5608 & 24480 \\
     \midrule
-    \rowcolor{tealsoft}\textbf{HELIOS E-Core ($\lambda{=}.50$)} & \textbf{否} & 68.30M & 45.07\% & 0.4599 & 0.8405 & 0.7102 & \textbf{0.3478} & 0.3204 & \textbf{61.2$^*$} \\
-    \rowcolor{tealsoft}\textbf{HELIOS E-Core ($\lambda{=}.75$)} & \textbf{否} & 68.30M & 55.87\% & 0.4972 & 0.7633 & 0.7298 & 0.4063 & 0.4547 & \textbf{61.2$^*$} \\
-    \rowcolor{tealsoft}\textbf{HELIOS E-Core ($\lambda{=}.90$)} & \textbf{否} & 68.30M & 64.27\% & 0.5139 & 0.7079 & 0.7393 & 0.4504 & 0.5215 & \textbf{61.2$^*$} \\
-    \rowcolor{grnsoft}\textbf{HELIOS E$\to$P ($s{=}1.00$)} & \textbf{否} & 112.84M & 74.67\% & 0.5780 & 0.5845 & 0.7553 & 0.5574 & \textbf{0.6396} & \underline{160.9$^*$} \\
-    \rowcolor{grnsoft}\textbf{HELIOS E$\to$P ($s{=}1.50$)} & \textbf{否} & 112.84M & \underline{92.40\%} & \textbf{0.6047} & 0.3822 & 0.7777 & 0.6929 & 0.5629 & \underline{160.9$^*$} \\
+    \rowcolor{tealsoft}\textbf{HELIOS E-Core ($\lambda{=}.50$)} & \textbf{否} & 68.30M & 45.73\% & 0.4618 & 0.8386 & 0.7100 & \textbf{0.3510} & 0.3279 & \textbf{160.4$^*$} \\
+    \rowcolor{tealsoft}\textbf{HELIOS E-Core ($\lambda{=}.75$)} & \textbf{否} & 68.30M & 57.20\% & 0.4965 & 0.7706 & 0.7260 & 0.3961 & 0.4591 & \textbf{160.4$^*$} \\
+    \rowcolor{tealsoft}\textbf{HELIOS E-Core ($\lambda{=}.90$)} & \textbf{否} & 68.30M & 62.93\% & 0.5084 & 0.7322 & 0.7309 & 0.4213 & 0.5063 & \textbf{160.4$^*$} \\
+    \rowcolor{grnsoft}\textbf{HELIOS E$\to$P (K1+2B, $s{=}.90$)} & \textbf{否} & 112.84M & 78.67\% & 0.5787 & 0.5996 & 0.7572 & 0.5380 & \textbf{0.6596} & 253.3$^*$ \\
+    \rowcolor{grnsoft}\textbf{HELIOS E$\to$P (K1+4B, $s{=}1.35$)} & \textbf{否} & 112.84M & \underline{92.80\%} & \textbf{0.6326} & 0.4032 & 0.7860 & 0.6829 & 0.5915 & 334.5$^*$ \\
     \bottomrule
   \end{tabular}}\\[3pt]
-  {\scriptsize\color{slate}$^*$单张消费级 RTX 3060 TensorRT FP16 B4 耗时（PyTorch B2/B4 为 $81.2/182.0$\,ms；B1 为 $111.8/221.4$\,ms）。}
+  {\scriptsize\color{slate}$^*$单张 RTX 3060 同后端 PyTorch FP16 B4 耗时（E / 2B / 4B：$160.4/253.3/334.5$\,ms；B1：$169.8/290.5/375.4$\,ms）。}
 \end{frame}
 
 % ==================== SLIDE 11: QUALITATIVE COMPARISON ====================
@@ -385,7 +385,7 @@
     \includegraphics[width=0.99\textwidth]{figures/fig5_qualitative.pdf}
   \end{center}
   \vspace{-3pt}
-  \takeaway{\textbf{HELIOS E（61\,ms）}精细保留人物神态与轮廓（高内容/快中段）；\textbf{HELIOS P（161\,ms）}呈现浓郁流派笔触与版画肌理（深重绘）。}
+  \takeaway{\textbf{HELIOS E（160\,ms）}精细保留人物神态与轮廓（高内容/快中段）；\textbf{HELIOS P K1+2B（253\,ms）}呈现浓郁流派笔触与版画肌理（均衡/重绘）。}
 \end{frame}
 
 % ==================== SLIDE 12: MECHANISM ABLATIONS ====================
@@ -397,7 +397,7 @@
     \vspace{4pt}
     \begin{tikzpicture}
       \node[draw=cardbd,fill=lightbg,rounded corners=3pt,inner sep=5.2pt,text width=0.94\textwidth] {%
-        {\scriptsize\color{navy}\textbf{补充减法审计（冻结权重）：}将 8 原型场景路由简化为全局类均值库，等内容下 Top-1 再高 \textbf{+2.11$\sim$+2.49\,pp}；强重绘去 P 结构可再提特异性。}
+        {\scriptsize\color{navy}\textbf{补充减法审计（冻结权重）：}高重绘强度下移除 P 的结构输入可进一步提升目标特异性，在不改变主表模型的前提下定位可剥离的残余源信息。}
       };
     \end{tikzpicture}
 
@@ -433,7 +433,8 @@
       \node[draw=teal,fill=tealsoft,rounded corners=4pt,inner sep=5.5pt,text width=0.94\textwidth] {%
         {\footnotesize\bfseries\color{tealdark}1. 未见源画家与跨数据集稳健性（Holdout \& R5-WikiArt）}\\[2pt]
         \scriptsize
-        $\bullet$ \textbf{Artist-Holdout-750}：$s{=}1.00$ 达 \textbf{72.13\%}（错标签 11.33\%），匹配内容领先 SG \textbf{+10.24\,pp}，BSS \textbf{0.6516} vs 0.5288；\\
+        $\bullet$ \textbf{Holdout-750 复验（$s{=}.90$）}：P00 K1+2B 达 \textbf{77.87\%}（BSS \textbf{0.6625}，较 K8+4B $+9.07$\,pp，$95\%$ CI $[6.80,11.60]$）；\\
+        $\bullet$ \textbf{Artist-Holdout-750}（旧 K8+4B）：$s{=}1.00$ 达 \textbf{72.13\%}，匹配内容领先 SG \textbf{+10.24\,pp}，BSS \textbf{0.6516} vs 0.5288；\\
         $\bullet$ \textbf{R5-WikiArt}（4,400 张源图不相交）：复现全区间前沿，$s{=}1.25$ 达 \textbf{48.50\%}（较 StyTr$^2$/AesPA \textbf{+16.50/+20.83\,pp}）。
       };
     \end{tikzpicture}
@@ -443,7 +444,7 @@
         {\footnotesize\bfseries\color{amber}2. 为什么不用参考图反而是优势？抗单图方差 $\epsilon_r$}\\[2pt]
         \scriptsize
         $\bullet$ 实际修图用户极难随身携带高清名画；且单张参考图自带局部偏色与母题误差 $\epsilon_r = f(x_r)-\mu_{y_t}$；\\
-        $\bullet$ \textbf{定量铁证}：131 流派开集原型 \textbf{HELIOS-One} 在对齐 $C{=}.6304$ 下从分布编译的 \textbf{70.55\%（.5645 S）}跌至 \textbf{55.54\%（.5181 S）}（且均值 $K{=}1 > K{=}8$ \textbf{+2.11–2.49\,pp}）。
+        $\bullet$ \textbf{定量铁证}：131 流派开集原型 \textbf{HELIOS-One} 在对齐 $C{=}.6304$ 下从分布聚合的 \textbf{76.43\%（.5676 S）}跌至 \textbf{55.54\%（.5181 S）}。
       };
     \end{tikzpicture}
     \vspace{4pt}
@@ -487,8 +488,8 @@
         {\small\bfseries\color{navy}总结（Take-Home Messages）}\\[5pt]
         \footnotesize
         \textbf{1. 外统三区间，内控三频段：}单模型因低/中/高频需求冲突无法覆盖全编辑区间（上限 $C=.556$）。\\[5pt]
-        \textbf{2. 混合生成双核架构：}\textbf{HELIOS} 以 \textbf{1-NFE E-Core + 6 步 P-Core} 实现 $C\in[.38,.92]$ 全区间协同，配合 Stiefel 正交条件与 78.5\% 剪枝解码切断源泄漏。\\[5pt]
-        \textbf{3. 消费级实时与工程稳健：}RTX 3060 仅需 \textbf{61.2--160.9\,ms}，离线分布编译抗单图偏差，BSS 与未见画家基准双双第一。
+        \textbf{2. 混合生成双核架构：}\textbf{HELIOS} 以 \textbf{1-NFE E-Core + 6 步 P-Core} 实现 $C\in[.30,.92]$ 全区间协同，阶段性释放 P 内容分支（$28\to 14$ 评估）提升均衡 BSS 至 $0.6596$。\\[5pt]
+        \textbf{3. 消费级实时与工程稳健：}RTX 3060 同后端实测 \textbf{160.4--253.3\,ms}（B4），2B 提速 $1.32\times$，离线分布聚合抗单图偏差。
       };
     \end{tikzpicture}
   \end{columns}

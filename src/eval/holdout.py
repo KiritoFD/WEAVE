@@ -153,11 +153,23 @@ def measure_holdout(
 
     rows = []
     t0 = time.time()
-    for entry in meta["batches"]:
-        payload = load_raw_file(raw_dir / entry["file"])
-        group = [by_id[i] for i in payload["ids"]]
-        u8 = payload["rgb_u8"]
-        imgs = [Image.fromarray(a) for a in u8.permute(0, 2, 3, 1).numpy()]
+    if "batches" in meta:
+        batch_iter = []
+        for entry in meta["batches"]:
+            payload = load_raw_file(raw_dir / entry["file"])
+            group = [by_id[i] for i in payload["ids"]]
+            u8 = payload["rgb_u8"]
+            imgs = [Image.fromarray(a) for a in u8.permute(0, 2, 3, 1).numpy()]
+            batch_iter.append((group, u8, imgs))
+    else:
+        batch_iter = []
+        for off in range(0, len(tasks), micro_batch):
+            group = tasks[off:off + micro_batch]
+            imgs = [Image.open(raw_dir / f"{t['task_id']}.png").convert("RGB") for t in group]
+            u8 = torch.from_numpy(np.stack([np.asarray(im, dtype=np.uint8) for im in imgs])).permute(0, 3, 1, 2).contiguous()
+            batch_iter.append((group, u8, imgs))
+
+    for group, u8, imgs in batch_iter:
         if write_png:
             save_png_batch_fast(u8, [t["task_id"] for t in group], out / "images")
 

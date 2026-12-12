@@ -38,13 +38,13 @@
 \nolinenumbers
 
 \begin{abstract}
-Artistic style transfer methods remain fragmented by regime: fast feed-forward models cluster at high content with weak stylization, whereas diffusion editors occupy mid-to-heavy redrawing at multi-second cost. We present \textbf{\method} (\textbf{H}ybrid \textbf{E}fficiency--Performance \textbf{L}atent \textbf{I}nference with \textbf{O}rthogonalized \textbf{S}tatistics), an asymmetric hybrid-core flow covering \textbf{all regimes} (high-content $\to$ balanced $\to$ deep-redraw) in real time without test-time references. A 1-NFE Efficiency Core (\methodecore{}) handles contour-faithful edits and seeds a multi-step Performance Core (\methodpcore{}) via selective filtering across low, mid, and high spatial-frequency bands. On WikiArt All750 with one consumer RTX~3060 (TensorRT FP16 B4; PyTorch B2/B4 in parentheses), standalone \methodecore{} runs in \textbf{$61.2$\,ms} ($81.2$\,ms) and E$\to$A3$\to$P in \textbf{$160.9$\,ms} ($182.0$\,ms)---winning best LPIPS ($0.3510$) at high content, best BSS ($0.6396$) and \textbf{$+9.35$\,pp} Top-1 over StyleGallery at matched content ($C=.6304$, $97.4\%$ DINO-S retention) in the midrange, and highest DINO-S ($0.6047$, $92.40\%$ Top-1) under deep redraw. Ablations confirm why hybrid cores are necessary: E+P specialization beats a $58.04$M monolithic flow by $+22.79$\,pp at $C=.50$ while expanding the safe content ceiling ($C=.556\to.924$), and \methodecore{} seeding with analytic A3 adds $+42.40$\,pp at fixed P weights. The same all-regime frontier reproduces on the source-disjoint R5-WikiArt split ($48.50\%$ Top-1 at $s=1.25$, $+16.50/+20.83$\,pp over StyTr$^2$/AesPA-Net).
+Artistic style transfer faces a regime conflict: fast feed-forward stylizers preserve structure but under-stylize, whereas diffusion editors perform deep redrawing at multi-second cost. We present \textbf{\method} (\textbf{H}ybrid \textbf{E}fficiency--Performance \textbf{L}atent \textbf{I}nference with \textbf{O}rthogonalized \textbf{S}tatistics), an asymmetric hybrid-core flow covering \textbf{all regimes} (high-content $\to$ balanced $\to$ deep-redraw) without test-time references. A 1-NFE Efficiency Core (\methodecore{}) with gated high-resolution skips handles contour-preserving edits and seeds a 6-step Performance Core (\methodpcore{}) that removes high-resolution source skips for painterly redrawing. Selective filtering across low, mid, and high spatial-frequency bands aligns target moments via analytic calibration (A3), neutralizes conditioning covariance with a Stiefel polar quotient, and suppresses photographic texture restoration through a pruned decoder. On WikiArt All750 with a single RTX~3060, \method{} runs in \textbf{$160.4$--$253.3$\,ms} (PyTorch FP16 B4), beats a larger $58.04$M unified flow by \textbf{$+22.79$\,pp} Top-1 at matched content ($C=.50$), reaches a peak BSS of \textbf{$0.6596$}, and surpasses StyleGallery by \textbf{$+15.23$\,pp} ($76.43\%$ vs.\ $61.20\%$) at $C=.6304$ with $2\times$ fewer P-Core condition evaluations ($28\to 14$). The gains arise from specializing source-preserving editing and painterly redrawing, rather than scaling a shared generator. The same content--style trade-off reproduces on the source-disjoint R5-WikiArt split.
 \end{abstract}
 
 \begin{figure*}[b]
 \centering
 \includegraphics[width=0.98\textwidth]{figures/fig1_cleave_pareto.pdf}
-\caption{\textbf{WikiArt All750 all-regime quality--speed frontier ($512\times 512$).} Vertical dashed boundaries group the content--style plane into deep-redraw ($C<.52$), balanced midrange ($[.52,.78]$), and high-content ($C>.78$) regimes. Standalone E ($61.2$\,ms TRT / $81.2$\,ms PyTorch) and E$\to$A3$\to$P ($160.9$\,ms / $182.0$\,ms) on an RTX~3060 span every regime without test-time references: \textbf{(a)} DINO-C vs.\ DINO-S; \textbf{(b)} DINO-C vs.\ CSD Top-1 ($+9.35$\,pp over StyleGallery at $C=0.6304$); \textbf{(c)} BSS vs.\ throughput ($\log$ scale; baseline speeds use reported setups).}
+\caption{\textbf{WikiArt All750 all-regime quality--speed frontier ($512\times 512$).} Vertical dashed boundaries group the content--style plane into deep-redraw ($C<.52$), balanced midrange ($[.52,.78]$), and high-content ($C>.78$) regimes. Standalone E ($160.4$\,ms PyTorch B4) and E$\to$A3$\to$P with 2-branch guidance ($253.3$\,ms B4; $14$ P evals) on an RTX~3060 span every regime without test-time references: \textbf{(a)} DINO-C vs.\ DINO-S; \textbf{(b)} DINO-C vs.\ CSD Top-1 ($76.43\%$, $+15.23$\,pp over StyleGallery at $C=0.6304$); \textbf{(c)} BSS vs.\ throughput ($\log$ scale; same-backend RTX~3060 B4 vs.\ reported baseline setups).}
 \label{fig:page1}
 \end{figure*}
 
@@ -58,7 +58,7 @@ Artistic style transfer methods remain fragmented by regime: fast feed-forward m
 \label{fig:arch}
 \end{figure*}
 
-Existing artistic style transfer methods fracture the content--style plane into disconnected operating regimes (\cref{fig:page1}). Fast feed-forward stylizers~\cite{deng2022stytr2,hong2023aespa,park2020cut,liu2024samam,galor2026hist2style} run in $0.2$--$3.0$\,s per image but either remain trapped in the \emph{high-content, weak-style regime} ($<29\%$ Top-1 for CUT/Hist2Style at $C>.84$) or cap at $50.53\%$ in the \emph{balanced midrange} (StyTr$^2$). Conversely, online-reference diffusion editors~\cite{chung2024style,gao2024styleshot,he2026stylegallery,seedream2025,qwenimage21turbo} reach the midrange (StyleGallery, $61.20\%$) or the \emph{deep-redraw regime} (StyleID/StyleShot, $78.27\%$--$93.56\%$ at $C\approx .39$--.43), yet require $5$--$30.4$\,s of iterative attention and remain sensitive to the representativeness of a single user-supplied exemplar. None of the evaluated systems spans the full content--style operating range (high-content $\to$ balanced $\to$ deep-redraw) in real time.
+Existing artistic style transfer methods fracture the content--style plane into disconnected operating regimes (\cref{fig:page1}). Fast feed-forward stylizers~\cite{deng2022stytr2,hong2023aespa,park2020cut,liu2024samam,galor2026hist2style} run in $0.2$--$3.0$\,s per image but either remain trapped in the \emph{high-content, weak-style regime} ($<29\%$ Top-1 for CUT/Hist2Style at $C>.84$) or cap at $50.53\%$ in the \emph{balanced midrange} (StyTr$^2$). Conversely, online-reference diffusion editors~\cite{chung2024style,gao2024styleshot,he2026stylegallery,seedream2025,qwenimage21turbo} reach the midrange (StyleGallery, $61.20\%$) or the \emph{deep-redraw regime} (StyleID/StyleShot, $78.27\%$--$93.56\%$ at $C\approx .39$--.43), yet require $5$--$30.4$\,s of iterative attention and remain sensitive to the representativeness of a single user-supplied exemplar. This gap motivates interactive still-image stylization that spans the full content--style operating range, from structure-preserving edits to painterly redrawing.
 
 Why cannot a single fast flow model simply be scaled up to cover all regimes? Controlled scaling exposes a \textbf{scaling paradox}: widening a self-paired monolithic latent flow from $3.16$M to $34.19$M parameters raises All750 unconditional generation Top-1 from $36.67\%$ to $49.33\%$, yet cross-style editing stalls ($19.87\%$ to $19.47\%$, with source-style prediction worsening from $58.4\%$ to $71.2\%$). Even at $58.04$M parameters, a unified shared flow reaches only $61.06\%$ Top-1 at matched content $C=.50$ (collapsing above a safe content ceiling of $C=.556$), whereas a smaller $55.67$M hybrid E+P flow reaches $83.85\%$ and spans up to $C=.924$. Similarly, removing $78.5\%$ of a decoder's parameters \emph{improves} Top-1 by up to $11.07$\,pp on identical latents. A monolithic pipeline fails across regimes because edits impose conflicting demands across spatial frequencies: high-content edits need high-frequency $64^2$ source contours, whereas deep redrawing is poisoned by high-res source skips, mid-frequency conditioning covariance, and high-frequency natural-image decoder priors.
 
@@ -66,7 +66,7 @@ Why cannot a single fast flow model simply be scaled up to cover all regimes? Co
 \begin{enumerate}
 \item \textbf{All-Regime Hybrid Generative Cores (\methodecore{} \& \methodpcore{}):} A 1-NFE \textbf{Efficiency Core (\methodecore{}, $11.13$M)} with gated $64^2$ high-frequency skips handles high-content and fast midrange edits ($\lambda\le 0.90$). For deeper redrawing, \methodecore{} seeds a 6-step \textbf{Performance Core (\methodpcore{}, $44.54$M)} stripped of $64^2/32^2$ source skips via zero-parameter analytic calibration (\textbf{A3}), lifting Top-1 by $+42.40$\,pp over source-chroma starts at fixed \methodpcore{} weights.
 \item \textbf{Cross-Frequency Selective Filtering (Stiefel Conditioning \& Pruned \methoddec{}):} At the mid-frequency $16\times 16$ bottleneck, a Stiefel polar quotient clamps centered Gram covariance to the identity ($91.33\%\to 20.67\%$ 5-way probe) while retaining spatial layout, paired with an offline movement bank. At output, a $10.66$M pruned decoder (\textbf{\methoddec{}}) suppresses natural-texture restoration (Haar-HH energy $-1.78$--$2.03\times$) at $3.43\times$ decode speed.
-\item \textbf{Real-Time All-Regime Frontier:} On WikiArt All750 ($512\times 512$), \method{} sweeps $C\in[0.38,0.92]$ in \textbf{$61.2$--$160.9$\,ms} (TensorRT FP16; $81.2$--$182.0$\,ms PyTorch) on an RTX~3060---achieving best LPIPS, best BSS, and highest DINO-S across regimes---and remains effective after retraining on Chinese Shan-shui painting (\cref{fig:shanshui}).
+\item \textbf{Real-Time All-Regime Frontier:} On WikiArt All750 ($512\times 512$), \method{} sweeps $C\in[0.30,0.92]$ in \textbf{$160.4$--$253.3$\,ms} (PyTorch B4; $169.8$--$290.5$\,ms B1) on an RTX~3060---halving P-Core condition evaluations ($28\to 14$) once E-Core+A3 initialize the trajectory---achieving best LPIPS, best BSS ($0.6596$), and highest DINO-S ($0.6326$), and remains effective after retraining on Chinese Shan-shui painting (\cref{fig:shanshui}).
 \end{enumerate}
 
 \section{Related work}
@@ -80,13 +80,13 @@ Why cannot a single fast flow model simply be scaled up to cover all regimes? Co
 \end{figure*}
 
 \textbf{Style--Content Separation.}
-Classical statistical methods such as Gram optimization~\cite{gatys2016image,simonyan2014vgg}, AdaIN~\cite{huang2017arbitrary}, and WCT~\cite{li2017universal} match global feature moments, while ArtFlow~\cite{an2021artflow} uses reversible flows to prevent content drift across repeated edits. Subsequent feed-forward and transformer stylizers---including CUT~\cite{park2020cut}, Hist2Style~\cite{galor2026hist2style}, SaMam~\cite{liu2024samam}, StyTr$^2$~\cite{deng2022stytr2}, and AesPA-Net~\cite{hong2023aespa}---fuse content and style features in a single pass, whereas diffusion editors such as StyleID~\cite{chung2024style}, StyleShot~\cite{gao2024styleshot}, StyleGallery~\cite{he2026stylegallery}, Seedream~4.5~\cite{seedream2025}, and Qwen-Img-2.1T~\cite{qwenimage21turbo} inject reference attention iteratively over seconds. These families trade off structural fidelity against stylization strength in opposite directions, leaving open how one compact generator can span high-content, balanced, and deep-redraw regimes in real time.
+Classical statistical methods such as Gram optimization~\cite{gatys2016image,simonyan2014vgg}, AdaIN~\cite{huang2017arbitrary}, and WCT~\cite{li2017universal} match global feature moments, while ArtFlow~\cite{an2021artflow} uses reversible flows to prevent content drift across repeated edits. Single-pass feed-forward and transformer stylizers---including CUT~\cite{park2020cut}, Hist2Style~\cite{galor2026hist2style}, SaMam~\cite{liu2024samam}, StyTr$^2$~\cite{deng2022stytr2}, and AesPA-Net~\cite{hong2023aespa}---fuse content and style in one forward pass under tighter structural constraints. Conversely, diffusion editors such as StyleID~\cite{chung2024style}, StyleShot~\cite{gao2024styleshot}, StyleGallery~\cite{he2026stylegallery}, Seedream~4.5~\cite{seedream2025}, and Qwen-Img-2.1T~\cite{qwenimage21turbo} inject iterative reference attention over seconds for greater painterly freedom. Covering varying content--style trade-offs at low compute remains an open challenge.
 
 \textbf{Offline Style Knowledge.}
-Several recent methods amortize stylization via reusable style banks or compact reference representations, including ArtBank~\cite{zhang2024artbank}, LSAST~\cite{zhang2024lsast}, and SaMST~\cite{liu2024samst}, reducing test-time optimization overhead. Moving from single-exemplar conditioning to movement-level distribution compilation with sub-school prototypes eliminates exemplar-selection variance, yet simultaneously raises two design questions: how to strip source-style covariance from spatial conditioning and at which spatial scales source features should enter generation.
+Recent methods amortize stylization via learned style representations: ArtBank~\cite{zhang2024artbank} builds reusable implicit prompt banks, LSAST~\cite{zhang2024lsast} introduces step- and layer-aware prompts for diffusion, and SaMST~\cite{liu2024samst} learns pluggable multi-style embeddings. Extending these ideas to offline movement-level distribution aggregation removes single-exemplar variance, while highlighting that aggregating target style statistics and separating source-style covariance from spatial conditioning are two distinct problems.
 
 \textbf{Latent Transport and Decoding.}
-Flow matching~\cite{lipman2022flow,liu2022rectified} and latent bridges~\cite{chadebec2025lbm,kim2024latentsb} enable deterministic few-step transport, whereas SDEdit-like editing~\cite{meng2021sdedit} starts from noisy source latents where high starting $\tau_0$ preserves geometry at the cost of source-neighborhood attraction. Separately, prior VAE compression and pruning~\cite{sadat2024litevae,lin2023favae,molchanov2019importance} optimize reconstruction fidelity or latency, leaving unexamined how trajectory initialization interacts with decoder capacity in restoring photographic high-frequency priors onto stylized latents.
+At the trajectory start, flow matching~\cite{lipman2022flow,liu2022rectified} and latent bridges~\cite{chadebec2025lbm,kim2024latentsb} enable fast deterministic transport, whereas SDEdit-style initialization~\cite{meng2021sdedit} from noisy source latents governs the balance between geometric fidelity and source-neighborhood attraction. At the trajectory end, prior VAE compression~\cite{sadat2024litevae,lin2023favae,molchanov2019importance} optimizes reconstruction fidelity or latency, leaving open how decoder capacity regulates unwanted photographic high-frequency restoration onto stylized latents.
 
 \section{Methodology}
 \label{sec:method}
@@ -128,6 +128,38 @@ Training uses $80\%$ cross-movement pairs with high-content and high-style endpo
 \end{equation}
 The latent weight decreases as strength rises, allowing stronger edits without latent averaging. The decoded loss combines feature moments, patch statistics, grayscale self-similarity, and source-layout LCN; a projected discriminator supplies the adversarial term. The residual factor guarantees $z_{\mathrm{E}}=z_s$ at $\lambda=0$; a direct source-image bypass gives exact pixel identity.
 
+\begin{table*}[t]
+\centering\renewcommand{\arraystretch}{0.90}\setlength{\tabcolsep}{4.2pt}
+\caption{\textbf{All750 WikiArt comparison at $512\times512$.} Ref.\ denotes test-time reference conditioning; \method{} instead uses offline movement aggregation. All methods are evaluated on identical frozen source--target pairs with common output-space metrics. HELIOS parameter counts include the frozen VAE encoder and ConvNeXt-S3. Best and second-best non-anchor results are bold and underlined; ties share a rank. $^*$RTX~3060 PyTorch FP16 B4 time ($160.4 / 253.3 / 334.5$\,ms for E / E$\to$P 2B / E$\to$P 4B; B1: $169.8 / 290.5 / 375.4$\,ms). Other timings use reported setups. StyleShot has 745 valid outputs and Seedream 720.}
+\label{tab:main}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\textbf{Method} & \textbf{Ref.} & \textbf{Params} & \textbf{CSD Top-1}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \textbf{DINO-C}$\uparrow$ & \textbf{CLIP-S}$\uparrow$ & \textbf{LPIPS}$\downarrow$ & \textbf{BSS}$\uparrow$ & \textbf{ms/img}$\downarrow$ \\
+\midrule
+Identity source & -- & 0 & 20.00\% & 0.4116 & 1.0000 & 0.6581 & 0.0000 & 0.0804 & 0 \\
+Target exemplar & -- & 0 & 100.00\% & 1.0000 & -- & -- & -- & -- & 0 \\
+\midrule
+AdaIN~\cite{huang2017arbitrary} & Yes & 144M & 35.33\% & 0.3484 & 0.2308 & 0.6305 & 0.7607 & $-$0.0693 & -- \\
+CUT~\cite{park2020cut} & No & \underline{7.0M} & 23.07\% & 0.4185 & \underline{0.8497} & 0.6759 & 0.6119 & 0.1123 & 400 \\
+Hist2Style~\cite{galor2026hist2style} & Yes & \textbf{1.5M} & 28.67\% & 0.4115 & \textbf{0.9139} & 0.6825 & 0.4126 & 0.1263 & 200 \\
+SaMam~\cite{liu2024samam} & Yes & 8.8M & 21.20\% & 0.4254 & 0.8307 & 0.6885 & \underline{0.3715} & 0.1132 & 1408 \\
+AesPA-Net~\cite{hong2023aespa} & Yes & 31M & 43.33\% & 0.4983 & 0.6286 & 0.7126 & 0.6064 & 0.3783 & 1840 \\
+StyTr$^2$~\cite{deng2022stytr2} & Yes & 48M & 50.53\% & 0.4482 & 0.7215 & 0.6862 & 0.7114 & 0.3039 & 3040 \\
+Seedream 4.5~\cite{seedream2025} & Yes & API & 48.47\% & 0.4306 & 0.7565 & 0.7044 & 0.5026 & 0.2461 & 20000 \\
+Qwen-Img-2.1T~\cite{qwenimage21turbo} & Yes & 7B & 53.60\% & 0.4948 & 0.7314 & 0.7226 & 0.5993 & 0.4368 & 16077 \\
+StyleGallery~\cite{he2026stylegallery} & Yes & $\sim$1.2B & 61.20\% & 0.5797 & 0.6304 & 0.7447 & 0.5423 & \underline{0.5944} & 30400 \\
+StyleID~\cite{chung2024style} & Yes & 1.1B & 78.27\% & 0.5361 & 0.4263 & \underline{0.7910} & 0.5468 & 0.5156 & 5040 \\
+StyleShot~\cite{gao2024styleshot} & Yes & 2.4B & \textbf{93.56\%} & \underline{0.5852} & 0.3924 & \textbf{0.8197} & 0.7591 & 0.5608 & 24480 \\
+\midrule
+\methodecore{} ($\lambda=.50$) & No & 68.30M & 45.73\% & 0.4618 & 0.8386 & 0.7100 & \textbf{0.3510} & 0.3279 & \textbf{160.4$^*$} \\
+\methodecore{} ($\lambda=.75$) & No & 68.30M & 57.20\% & 0.4965 & 0.7706 & 0.7260 & 0.3961 & 0.4591 & \textbf{160.4$^*$} \\
+\methodecore{} ($\lambda=.90$) & No & 68.30M & 62.93\% & 0.5084 & 0.7322 & 0.7309 & 0.4213 & 0.5063 & \textbf{160.4$^*$} \\
+E$\to$P (K1+2B, $s=.90$) & No & 112.84M & 78.67\% & 0.5787 & 0.5996 & 0.7572 & 0.5380 & \textbf{0.6596} & 253.3$^*$ \\
+E$\to$P (K1+4B, $s=1.35$) & No & 112.84M & \underline{92.80\%} & \textbf{0.6326} & 0.4032 & 0.7860 & 0.6829 & 0.5915 & 334.5$^*$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \textbf{2) Frequency-Decoupled Analytic Calibration (A3, $0$ Params).}
 Before routing to \methodpcore{}, \textbf{A3} decouples $z_{\mathrm{E}}$ across spatial bands against class-level target moments. With luma axis $\hat w_Y$, $P_Y=\hat w_Y\hat w_Y^\top$, $P_C=I_4-P_Y$, and a $19\times19$ Gaussian $G_{4.5}$, its zero-parameter transform is
 \begin{equation}
@@ -140,13 +172,18 @@ z_{\mathrm{A3}}&=L_{\mathrm{high}}+\hat w_Y\mathcal{M}_Y(\hat w_Y^\top L_{\mathr
 \end{equation}
 Here $\mathcal{M}_Y$ and $\mathcal{M}_C$ align low-frequency luma and chroma moments while passing high-frequency structural luminance $L_{\mathrm{high}}$ untouched into \methodpcore{}.
 
-\textbf{3) Deep-Redraw \methodpcore{} ($\pcoreParams$, 6 Nominal Steps / 28 P Evals).}
-\methodpcore{} uses noise-to-data flow matching with target-painting pairs and sparse high-$\tau$ style/endpoint supervision. At inference, rather than starting from source-locked latents $z_s$, \methodpcore{} initializes its flow trajectory at a calibrated schedule time $\tau_0 = f_\tau(s)\in(0,1)$ (e.g., $\tau_0=0.585$ at $s=1.00$; schedule in supplement) around the calibrated draft $z_{\mathrm{A3}}$ via $z_{\tau_0} = (1-\tau_0)\epsilon + \tau_0 z_{\mathrm{A3}}$ and integrates to $\tau=1$ in 6 nominal DPM-2M steps. Stripped of all $64^2/32^2$ source skips, it injects $(Y_{16}, \gamma Q_{32}^{\mathrm{cnx}})$ only at the $16\times16$ bottleneck under four-branch CFG:
+\textbf{3) Deep-Redraw \methodpcore{} ($\pcoreParams$, 6 Nominal Steps / 14--28 P Evals).}
+\methodpcore{} uses noise-to-data flow matching with target-painting pairs and sparse high-$\tau$ style/endpoint supervision. At inference, rather than starting from source-locked latents $z_s$, \methodpcore{} initializes its flow trajectory at a calibrated schedule time $\tau_0 = f_\tau(s)\in(0,1)$ (e.g., $\tau_0=0.585$ at $s=1.00$; schedule in supplement) around the calibrated draft $z_{\mathrm{A3}}$ via $z_{\tau_0} = (1-\tau_0)\epsilon + \tau_0 z_{\mathrm{A3}}$ and integrates to $\tau=1$ in 6 nominal DPM-2M steps. Stripped of all $64^2/32^2$ source skips, its full four-branch CFG injects $(Y_{16}, \gamma Q_{32}^{\mathrm{cnx}})$ at the $16\times16$ bottleneck:
 \begin{equation}
 v_{\mathrm{CFG}} = v_{00} + w_c(v_{0c}-v_{00}) + w_s(v_{sc}-v_{0c}) + w_{sp}(v_{s0}-v_{00}).
 \label{eq:pcore-cfg}
 \end{equation}
-With the midpoint first step, nominal 6-step DPM-2M~\cite{lu2025dpmsolverpp} executes \textbf{7 four-branch batched forward passes} ($28$ conditional P evals $+1$ E eval $=29$ total flow evals). At shared setting $\lambda=s=0.60$, E and E$\to$P differ by $\text{RMSE}=0.1935$.
+Once \methodecore{}+A3 initialize the trajectory, P-Core's explicit content branch can be released ($l_{\mathrm{scale}}=0$), giving $v_{sc}=v_{s0}$, $v_{0c}=v_{00}$, and two-branch style guidance:
+\begin{equation}
+v_{\mathrm{2B}} = v_{00} + (w_s + w_{sp})(v_{s0} - v_{00}).
+\label{eq:pcore-2b}
+\end{equation}
+This 2B mode keeps all $44.54$M P-Core parameters, the 6-step midpoint DPM-2M solver, E-Core's $Q_{32}$ extraction, and training-time filtering, while halving single-condition P evals ($28\to 14$; $29\to 15$ total). We adopt K1+2B for balanced editing ($s=.90$) and K1+4B for deep redrawing ($s=1.35$).
 
 \subsection{Mid- \& high-band input filtering: Stiefel quotient \& bank}
 \label{sec:quotient}
@@ -172,44 +209,12 @@ Q_{32}^{\mathrm{cnx}}(x)=\sqrt{N}\,UV^\top=(ZZ^\top/N)^{-1/2}Z
 is the unique Frobenius-nearest matrix to $Z$ satisfying exact zero spatial mean ($Q_{32}^{\mathrm{cnx}}\mathbf{1}=\mathbf{0}$) and identity Gram covariance ($\frac{1}{N}Q_{32}^{\mathrm{cnx}}(Q_{32}^{\mathrm{cnx}})^\top = I_{32}$).
 \end{proposition}
 
-Reshaped to $32\times 16\times 16$, $Q_{32}^{\mathrm{cnx}}$ runs at inference via 10-step Newton--Schulz iteration ($5.12\times 10^{-5}$ RMSE vs.\ FP32 SVD across 650 samples), cutting 5-way Gram probing from $91.33\%$ to $20.67\%$ (near $20\%$ chance) while retaining $76.33\%$ spatial layout accuracy. An offline $417$-D style bank (27-D Oklab statistics, six Haar-band log-energies, and 384-D RGB ConvNeXt-S3 means) compiles eight sub-school centroids and class means, removing test-time reference selection.
+Reshaped to $32\times 16\times 16$, $Q_{32}^{\mathrm{cnx}}$ runs at inference via 10-step Newton--Schulz iteration ($5.12\times 10^{-5}$ RMSE vs.\ FP32 SVD across 650 samples), cutting 5-way Gram probing from $91.33\%$ to $20.67\%$ (near $20\%$ chance) while retaining $76.33\%$ spatial layout accuracy. An offline $417$-D style bank (27-D Oklab statistics, six Haar-band log-energies, and 384-D RGB ConvNeXt-S3 means) precompiles eight sub-school prototypes per movement; at inference, our default K1 conditioning takes their unweighted movement mean $u_{y_t}=\frac{1}{8}\sum_{k=1}^8 u_{y_t,k}$ instead of test-time scene routing, removing exemplar-selection and routing variance.
 
 \subsection{High-band output filtering: A decoder is not neutral}
 \label{sec:decoder}
 
 Full SD-VAE synthesis filters ($49.49\text{M}$) restore natural-image high frequencies onto stylized latents: across four identical-latent points, its outputs carry $1.78\text{--}2.03\times$ the Haar-HH energy of \methoddec{} ($64.00\%$ vs.\ $75.07\%$ All750 Top-1 at $s=1.00$; \cref{tab:ablation}). Taylor channel pruning~\cite{molchanov2019importance} removes $78.5\%$ of decoder parameters, leaving \textbf{\methoddec{}} ($\decParams$; widths $[64,128,192,256]$). Recovered with L1+LPIPS, \methoddec{} preserves layout without hallucinating photographic high frequencies, beating full WikiArt-tuned SD-VAE ($68.67\%$) at $3.43\times$ decode speed.
-
-\begin{table*}[t]
-\centering\renewcommand{\arraystretch}{0.90}\setlength{\tabcolsep}{4.2pt}
-\caption{\textbf{All750 WikiArt comparison at $512\times512$.} Ref.\ denotes test-time reference conditioning; \method{} instead uses offline movement compilation. All methods are evaluated on identical frozen source--target pairs with common output-space metrics. HELIOS parameter counts include the frozen VAE encoder and ConvNeXt-S3. Best and second-best non-anchor results are bold and underlined; ties share a rank. $^*$RTX~3060 TensorRT FP16 B4 time (PyTorch B2/B4: $81.2/182.0$\,ms; B1: $111.8/221.4$\,ms). Other timings use reported setups. StyleShot has 745 valid outputs and Seedream 720.}
-\label{tab:main}
-\begin{tabular}{@{}lccccccccc@{}}
-\toprule
-\textbf{Method} & \textbf{Ref.} & \textbf{Params} & \textbf{CSD Top-1}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \textbf{DINO-C}$\uparrow$ & \textbf{CLIP-S}$\uparrow$ & \textbf{LPIPS}$\downarrow$ & \textbf{BSS}$\uparrow$ & \textbf{ms/img}$\downarrow$ \\
-\midrule
-Identity source & -- & 0 & 20.00\% & 0.4116 & 1.0000 & 0.6581 & 0.0000 & 0.0804 & 0 \\
-Target exemplar & -- & 0 & 100.00\% & 1.0000 & -- & -- & -- & -- & 0 \\
-\midrule
-AdaIN~\cite{huang2017arbitrary} & Yes & 144M & 35.33\% & 0.3484 & 0.2308 & 0.6305 & 0.7607 & $-$0.0693 & -- \\
-CUT~\cite{park2020cut} & No & \underline{7.0M} & 23.07\% & 0.4185 & \underline{0.8497} & 0.6759 & 0.6119 & 0.1123 & 400 \\
-Hist2Style~\cite{galor2026hist2style} & Yes & \textbf{1.5M} & 28.67\% & 0.4115 & \textbf{0.9139} & 0.6825 & 0.4126 & 0.1263 & 200 \\
-SaMam~\cite{liu2024samam} & Yes & 8.8M & 21.20\% & 0.4254 & 0.8307 & 0.6885 & \underline{0.3715} & 0.1132 & 1408 \\
-AesPA-Net~\cite{hong2023aespa} & Yes & 31M & 43.33\% & 0.4983 & 0.6286 & 0.7126 & 0.6064 & 0.3783 & 1840 \\
-StyTr$^2$~\cite{deng2022stytr2} & Yes & 48M & 50.53\% & 0.4482 & 0.7215 & 0.6862 & 0.7114 & 0.3039 & 3040 \\
-Seedream 4.5~\cite{seedream2025} & Yes & API & 48.47\% & 0.4306 & 0.7565 & 0.7044 & 0.5026 & 0.2461 & 20000 \\
-Qwen-Img-2.1T~\cite{qwenimage21turbo} & Yes & 7B & 53.60\% & 0.4948 & 0.7314 & 0.7226 & 0.5993 & 0.4368 & 16077 \\
-StyleGallery~\cite{he2026stylegallery} & Yes & $\sim$1.2B & 61.20\% & 0.5797 & 0.6304 & 0.7447 & 0.5423 & \underline{0.5944} & 30400 \\
-StyleID~\cite{chung2024style} & Yes & 1.1B & 78.27\% & 0.5361 & 0.4263 & \underline{0.7910} & 0.5468 & 0.5156 & 5040 \\
-StyleShot~\cite{gao2024styleshot} & Yes & 2.4B & \textbf{93.56\%} & \underline{0.5852} & 0.3924 & \textbf{0.8197} & 0.7591 & 0.5608 & 24480 \\
-\midrule
-\methodecore{} ($\lambda=.50$) & No & 68.30M & 45.73\% & 0.4618 & 0.8386 & 0.7100 & \textbf{0.3510} & 0.3279 & \textbf{61.2$^*$} \\
-\methodecore{} ($\lambda=.75$) & No & 68.30M & 57.20\% & 0.4965 & 0.7706 & 0.7260 & 0.3961 & 0.4591 & \textbf{61.2$^*$} \\
-\methodecore{} ($\lambda=.90$) & No & 68.30M & 62.93\% & 0.5084 & 0.7322 & 0.7309 & 0.4213 & 0.5063 & \textbf{61.2$^*$} \\
-E$\to$P ($s=1.00$) & No & 112.84M & 74.67\% & 0.5780 & 0.5845 & 0.7553 & 0.5574 & \textbf{0.6396} & \underline{160.9$^*$} \\
-E$\to$P ($s=1.50$) & No & 112.84M & \underline{92.40\%} & \textbf{0.6047} & 0.3822 & 0.7777 & 0.6929 & 0.5629 & \underline{160.9$^*$} \\
-\bottomrule
-\end{tabular}
-\end{table*}
 
 \section{Experiments}
 \label{sec:experiments}
@@ -223,9 +228,9 @@ We evaluate at $512\times 512$ across five movements ($5{,}000$ training paintin
 \label{sec:main_results}
 
 \Cref{tab:main} and \cref{fig:page1} demonstrate how \method{} sweeps every regime across All750 on a single consumer RTX~3060:
-\textbf{(1) High-content regime ($C>.78$).} Standalone \methodecore{} ($61.2$\,ms TRT / $81.2$\,ms PyTorch) at $\lambda=.50$ preserves $.8386$ DINO-C and achieves the best overall LPIPS ($0.3510$) with $45.73\%$ Top-1, defeating CUT ($23.07\%$) and Hist2Style ($28.67\%$, $0.4126$ LPIPS); at $\lambda=.75$ ($C=.7706$), it hits $57.20\%$ Top-1, beating StyTr$^2$ ($3{,}040$\,ms) and Seedream~4.5 ($20{,}000$\,ms) on both accuracy and content.
-\textbf{(2) Balanced midrange ($C\in[.52,.78]$).} Standalone E at $\lambda=.90$ reaches $62.93\%$ Top-1 and $.7322$ DINO-C, surpassing StyleGallery ($61.20\%$, $.6304$) on both axes ($61.2$\,ms vs.\ reported $30.4$\,s). Switching to E$\to$A3$\to$P ($160.9$\,ms TRT / $182.0$\,ms PyTorch) delivers \textbf{$70.55\%$ Top-1} ($+9.35$\,pp) and $.5645$ DINO-S ($97.4\%$ retention) at StyleGallery's exact content ($C=.6304$; $160.9$\,ms vs.\ reported $30.4$\,s); at $s=1.00$, E$\to$P achieves the best overall BSS ($0.6396$ vs.\ $0.5944$).
-\textbf{(3) Deep-redraw extreme ($C<.52$).} At $s=1.50$, E$\to$P reaches $92.40\%$ Top-1 and highest overall DINO-S ($0.6047$)---matching StyleShot's accuracy ($93.56\%$ on $745/750$ tasks, $.5852$ DINO-S) at $160.9$\,ms vs.\ reported $24.5$\,s.
+\textbf{(1) High-content ($C>.78$).} Standalone \methodecore{} ($160.4$\,ms PyTorch B4) at $\lambda=.50$ preserves $.8386$ DINO-C with best LPIPS ($0.3510$) and $45.73\%$ Top-1, beating CUT ($23.07\%$) and Hist2Style ($28.67\%$); at $\lambda=.75$ ($C=.7706$), it hits $57.20\%$ Top-1, surpassing StyTr$^2$ ($3.04$\,s) and Seedream~4.5 ($20.0$\,s) on both axes.
+\textbf{(2) Balanced midrange ($C\in[.52,.78]$).} Standalone E at $\lambda=.90$ reaches $62.93\%$ Top-1 and $.7322$ DINO-C, beating StyleGallery ($61.20\%$, $.6304$; $160.4$\,ms vs.\ $30.4$\,s). Switching to E$\to$A3$\to$P with K1+2B ($253.3$\,ms B4) yields \textbf{$76.43\%$ Top-1} ($+15.23$\,pp; $95\%$ CI $[73.27,79.52]\%$) and $.5676$ DINO-S ($97.9\%$ retention) at $C=.6304$; at $s=.90$, K1+2B achieves the best BSS (\textbf{$0.6596$} vs.\ $0.5944$ StyleGallery / $0.6396$ old P8).
+\textbf{(3) Deep-redraw ($C<.52$).} With 4B guidance (K1+4B) at $s=1.35$, E$\to$P hits $92.80\%$ Top-1 and highest DINO-S ($0.6326$), matching StyleShot ($93.56\%$ on $745/750$, $.5852$ S) at $334.5$\,ms vs.\ $24.5$\,s.
 
 \subsection{Controlled mechanistic ablations}
 \label{sec:ablation}
@@ -315,18 +320,18 @@ Widening \methodpcore{} from $22.29$M to $44.54$M raises All750 $s=1.50$ Top-1 f
 \textbf{2) Asymmetric Core Cooperation (Draft \& A3).}
 At fixed \methodpcore{} weights and $s=1.00$ schedule, \methodecore{} drafts lift All750 Top-1 from $31.73\%$ (source chroma start) to $72.00\%$; frequency-decoupled A3 calibration raises this to $74.13\%$ ($+42.40$\,pp combined). Flipping only the draft label or only the P label drops Top-1 by $52.27$ or $12.80$\,pp, confirming complementary roles.
 
-\textbf{3) Mid-Band Input Filter ($Q_{32}^{\mathrm{cnx}}$).}
-On the separate source-image probe set, Stiefel $Q_{32}$ cuts 5-way Gram leakage from $91.33\%$ to $20.67\%$. On All750 ($s=1.00$), it beats whitening by $+3.47$/$+5.60$\,pp Top-1 across two training seeds.
+\textbf{3) Mid-Band Input Filter ($Q_{32}^{\mathrm{cnx}}$) \& Content Release.}
+On the source-image probe set, Stiefel $Q_{32}$ cuts 5-way Gram leakage from $91.33\%$ to $20.67\%$ and beats whitening on All750 ($s=1.00$) by $+3.47$/$+5.60$\,pp across two seeds, confirming covariance filtering during training and E drafting. Once E$\to$A3 anchor the trajectory, a $2\times 2$ inference study (K8/K1 $\times$ 4B/2B; 90-point sweeps in supplement) shows that K1 movement means and releasing P's explicit 4B content branch (2B) raise midrange Top-1 at $s=.90$ ($72.67\%\to 74.00\%\to 78.67\%$; BSS $0.6305\to 0.6406\to 0.6596$) while halving P evals ($28\to 14$). Mismatched-draft P training aids wrong-draft recovery ($71.47\%$ vs.\ $61.33\%$ at $s=.75$) but lowers the normal-input frontier.
 
 \textbf{4) High-Band Output Filter (Same-Latent Decoder).}
 On identical stylized latents, $10.66$M \methoddec{} improves All750 Top-1 over $49.49$M SD-VAE by $+6.40$/$+11.07$/$+7.73$\,pp at $s=.85/1.00/1.50$ ($3.43\times$ decode speed), and exceeds WikiArt-tuned SD-VAE at $s=1.00$ ($75.07\%$ vs.\ $68.67\%$).
 
 \textbf{Selective-Forgetting Audit.}
-In the supplement, a frozen-weight subtractive audit finds that a class-mean bank exceeds scene-routed prototypes by $+2.11$ to $+2.49$\,pp All750 Top-1 at matched content. Pruning P's structural inputs at high redraw strength further raises target specificity. These observations locate removable source information after training, without changing the main-table checkpoint.
+In the supplement, a frozen-weight subtractive audit further shows that pruning P's structural inputs at high redraw strength raises target specificity. These observations locate removable source information after training, without changing the main-table checkpoint.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.77\columnwidth]{figures/fig4_shanshui_comparison.pdf}
+\includegraphics[width=0.92\columnwidth]{figures/fig4_shanshui_comparison.pdf}
 \caption{\textbf{Chinese Shan-shui photo transfer.} Matched comparisons for ink wash, light crimson, and blue-green painting (photo inset shows reference).}
 \label{fig:shanshui}
 \end{figure}
@@ -338,24 +343,24 @@ In the supplement, a frozen-weight subtractive audit finds that a class-mean ban
 We retrain the hybrid-core design for ink wash, light crimson, and blue-green painting. \Cref{fig:shanshui} compares its photo edits with three reference-conditioned methods on the same source and substyle. \method{} receives the substyle label; each baseline receives the inset painting. The examples show how the methods handle cloud-wrapped peaks, a river gorge, and foliage around mountain architecture.
 
 \textbf{Unseen Source Artists.}
-On work-disjoint \emph{Holdout-750}, two training seeds at $s=0.85$ reach $65.73/65.47\%$ Top-1 ($0.7154/0.7141$ DINO-C). On \emph{Artist-Holdout-750} ($38$ unseen source artists), closed-set \method{} reaches $63.07\%$ ($s=0.85$) and $72.13\%$ ($s=1.00$, versus $11.33\%$ under wrong target labels), leading StyleGallery by $10.24$\,pp at matched content (bootstrap interval $[6.81,13.44]$\,pp) and scoring $0.6516$ BSS versus $0.5288$ for StyleGallery.
+On work-disjoint \emph{Holdout-750}, prior two-seed P8 at $s=.85$ reaches $65.73/65.47\%$ Top-1 ($0.7154/0.7141$ DINO-C); re-evaluating our updated P00 inference at $s=.90$ raises All750 Top-1 from $68.80\%$ (K8+4B, $0.6407$ BSS) to $73.60\%$ (K1+4B, $0.6656$ BSS) and \textbf{$77.87\%$} (K1+2B, $0.6625$ BSS; $+9.07$\,pp, $150$-cluster bootstrap $95\%$ CI $[6.80,11.60]$\,pp). On \emph{Artist-Holdout-750} ($38$ unseen source artists), closed-set \method{} (prior K8+4B) reaches $63.07\%$ ($s=.85$) and $72.13\%$ ($s=1.00$, vs.\ $11.33\%$ wrong-label), leading StyleGallery by $10.24$\,pp ($[6.81,13.44]$\,pp) and $0.6516$ vs.\ $0.5288$ BSS.
 
 \textbf{Cross-Dataset Robustness.}
 We retrain the identical \method{} architecture on the source-disjoint R5-WikiArt split ($4{,}400$ training paintings, zero source overlap) without altering the hybrid-core design. On R5-WikiArt, \method{} reproduces the same content--style frontier and reaches $48.50\%$ Top-1 at $s=1.25$, $+16.50/+20.83$\,pp over StyTr$^2$/AesPA-Net.
 
 \textbf{Distribution Compilation: Stability Over Single Exemplars.}
-In practical multimedia editing, requiring users to curate a representative painting is cumbersome and brittle: one exemplar $x_r$ carries palette and motif bias ($\epsilon_r = f(x_r)-\mu_{y_t}$) that degrades stability across photos. Compiling $\mu_{y_t}$ offline over many paintings removes exemplar-selection variance and improves tolerance. To verify open-set extensibility, we train a single-reference prototype, \textbf{\methodone{}}, on $131$ non-Core-5 WikiArt movements. While \methodone{} reaches $61.20\%$ Top-1 at peak strength on Core-5, at matched $C=.6304$ single-reference conditioning drops from \textbf{$70.55\%$ ($.5645$ S)} to \textbf{$55.54\%$ ($.5181$ S)}---just as class-mean $K=1$ beats $K=8$ routing by $+2.11$--$2.49$\,pp. Multi-painting compilation thus yields stronger, more stable style representation; fast few-shot compilation is a natural next step.
+Curating a representative painting is brittle in practice: one exemplar $x_r$ carries palette and motif bias ($\epsilon_r = f(x_r)-\mu_{y_t}$) that degrades stability across photos. Aggregating $\mu_{y_t}$ offline over many paintings removes exemplar variance and improves tolerance. On $131$ non-Core-5 movements, our single-reference prototype \textbf{\methodone{}} reaches $61.20\%$ peak Top-1 on Core-5, yet at matched $C=.6304$ drops from \textbf{$76.43\%$ ($.5676$ S)} to \textbf{$55.54\%$ ($.5181$ S)}.
 
 \section{Efficiency and conclusion}
 \label{sec:discussion}
 
 \textbf{Hardware Deployment.}
-On an RTX~3060, optimized PyTorch reaches $81.2/182.0$\,ms per image (B2/B4; $111.8/221.4$\,ms at B1), passing all six full-benchmark quality gates; accepted TensorRT FP16 reaches $61.15/160.87$\,ms (B4). Encoder pruning ($175.4$\,ms) and single-branch CFG ($116.7$\,ms) fail quality acceptance. Full warm-deployment timings and gate outcomes appear in Supplementary Table~S1.
+Under the identical PyTorch FP16 runtime on an RTX~3060 ($512^2$), 2-branch P-Core guidance ($14$ evals) cuts P-trajectory time by $1.88\times$ at B4 ($174.6\to 92.8$\,ms/img) and $1.70\times$ at B1 ($208.8\to 122.8$\,ms/img), yielding \textbf{$253.3$\,ms/img} warm RGB$\to$RGB at B4 ($3.95$\,img/s; $290.5$\,ms at B1) vs.\ $334.5$\,ms for K1+4B ($1.32\times$ E2E speedup, $1.95$\,GB VRAM) and $160.4$\,ms for standalone E ($169.8$\,ms B1). Numerical equivalence between 2B and $l_{\mathrm{scale}}=0$ 4B holds within $3.5\times 10^{-3}$ max latent diff; legacy 4B TensorRT timings and quality gates appear in Supp.\ Table~S1.
 
 \textbf{Conclusion.}
-\method{} unifies high-content preservation, balanced midrange transfer, and deep painterly redrawing through an asymmetric hybrid-core flow (\methodecore{} and \methodpcore{}) coordinated by cross-frequency selective filtering, running in $61.2$--$160.9$\,ms TensorRT FP16 ($81.2$--$182.0$\,ms PyTorch) on an RTX~3060. All750 and artist-holdout results confirm that regime-specific cores and selective pruning dominate the full quality--speed frontier without test-time references.
+\method{} unifies high-content preservation, balanced midrange transfer, and deep painterly redrawing through an asymmetric hybrid-core flow (\methodecore{} and \methodpcore{}) coordinated by cross-frequency selective filtering and stage-wise structural release, running in $160.4$--$253.3$\,ms/img (PyTorch B4) on an RTX~3060. All750 and holdout results show that once \methodecore{}+A3 anchor the trajectory, P-Core can release explicit content guidance in the midrange to raise quality while halving P evaluations. A natural next step is few-shot compilation of unseen artistic movements without retraining the generative cores.
 
 \bibliographystyle{IEEEtran}
-{\renewcommand{\footnotesize}{\fontsize{6.8pt}{7.5pt}\selectfont}\bibliography{refs}}
+{\renewcommand{\footnotesize}{\fontsize{6.4pt}{7.0pt}\selectfont}\bibliography{refs}}
 
 \end{document}

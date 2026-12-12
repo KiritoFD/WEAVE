@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "run_name": "gate_E_seed42_attempt2",
+  "cores": [
+    "E"
+  ],
+  "device": "cuda:0",
+  "output_dir": "runs/gate_P_vs_E",
+  "evaluate": true,
+  "smoke_steps": 0,
+  "e": {
+    "updates": 2800,
+    "lr": 0.00045,
+    "discriminator_lr": 0.0002,
+    "batch_size": 32,
+    "micro": 32,
+    "pixel_micro": 4,
+    "betas": [
+      0.5,
+      0.99
+    ],
+    "discriminator_betas": [
+      0.5,
+      0.99
+    ],
+    "weight_decay": 0.00015,
+    "discriminator_weight_decay": 0.0001,
+    "ema_decay": 0.994,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.08,
+    "grad_clip": 1.5,
+    "discriminator_grad_clip": 2.0,
+    "pixel_weight": 0.38,
+    "adversarial_weight": 0.05,
+    "adversarial_start": 350,
+    "adversarial_ramp": 300,
+    "seed_offset": 0,
+    "checkpoint_interval": 200,
+    "paired_rng": true,
+    "online_only": true,
+    "ema_weights": [],
+    "trajectory_interval": 25,
+    "resume_interval_updates": 200,
+    "posthoc_beta": 0.994
+  },
+  "assets": {},
+  "scratch": true,
+  "seed": 42,
+  "shared_init_dir": "runs/gate_P_vs_E/shared_init/E_seed42"
+}
