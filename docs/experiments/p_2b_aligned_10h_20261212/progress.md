@@ -1,32 +1,40 @@
-# P-Core 2B 条件对齐实验进度
+# 3090 S4 Wave2 阶段进度
 
-启动时间：2026-12-12 06:25:12 Asia/Shanghai（4090 smoke profile）。10 小时预算以 06:25:12 为墙钟起点。
+2026-12-12 07:40 +0800 起，根据用户更正，主线从4090 WEAVE P-Core 条件对齐切换为3090 DiT/S4 Wave2。原4090 P11和推理搜索证据保留，P12因本地/远端完整训练核心代码API漂移，未形成有效K1训练臂；P13跳过，不据此解释WEAVE实验。
 
-## 冻结假设与身份
+## 3090阶段现场与冻结边界
 
-- P00：A0、SWD 开启、paired RNG、seed 42、effective batch 64 / microbatch 32、online 轨迹每 100 步保存并从在线轨迹 posthoc EMA β=.996。
-- K1：bank `sub_raw417.float().mean(1)`，与当前 2B 推理相同，不等于 180 个训练实例均值。
-- A3 bridge：P00 未启用，所有训练臂保持 analytic A0。
-- Holdout 源作品与训练集交集为零，但 94 位源作者中 90 位在训练出现过，因此是作品留出，不是作者留出。
-- All750 reference RGB 清单 121/150 文件哈希漂移；裁判 reference feature cache 跨机字节哈希一致，可按固定缓存协议评分，不能宣称原始 RGB 身份全部复现。
+- 目标机为RTX3090。S4 Gradio服务PID 664632、7860端口持续在线，三臂训练和Fsoft探针均未改服务或权重。
+- Wave2只做共享训练表`source_group`拆分中的M_img/M_T/M_full分类器对照。几何cache身份为124,486行、全部valid、0 rejected，cache合同位于`runs/kg_s4_agile/cache/geometry_structure_v2/metadata.json`。
+- 三臂同五通道stem及CNN trunk，每臂4,991,775参数，batch64、seed90、AdamW、20 epoch上限、patience5。活跃任务过滤排除单作者怀素草书，共7 writer slots、楷/行两类；train113,480行、val8,564行、1354个同字同书体验证组。
+- 3090 venv缺PyArrow，安装`pyarrow 26.0.1`后单臂CPU smoke通过。三臂显存峰值约3.36GiB + 服务驻留5.57GiB，实际nvidia-smi总用显存约9.0GiB，训练稳态GPU 65–83%、功率约309–322W。
 
-## 执行状态
+## Wave1阶段探测
 
-| 阶段 | 状态 | 证据/下一步 |
-|---|---|---|
-| 资源与资产预检 | 已完成 | 4090 空闲、可用磁盘 724 GiB；保留无关 CLPD 下载进程。远端运行树 `exp/WEAVE_4090_24H_20261210/code`。 |
-| P00 100 步训练 profile | 已完成 | 隔离 smoke 100 步耗时 0.8 分钟、峰值 19.291 GiB；首步 1.277 秒/步。 |
-| P11 正式训练 | 已完成 | 唯一有效 run `P11_dc65_k8_20261212d`，06:42:31 启动。step-0 provenance/资产 SHA 严格一致，3500步、A0、SWD-on、paired RNG、batch64/micro32，完整 TRAINED；train_min=25.56，峰值 19.291 GiB，稳态 `.438 秒/更新`。step-0 所有118参数张量与P00共享初始化逐位相同（max abs 0）。保留早期失败运行目录，仅唯一有效臂为`P11_dc65_k8_20261212d`。 |
-| λ/τ/2B 引导搜索 | 准备启动 | CPU合同175任务/140 Cross+35 Same通过，实测7次完整w_eff与A5锚点匹配；4090 P00×E00 bundle已按SHA组装。 固定单一赢家供所有训练臂使用，测量完整 `w_eff` 曲线。 |
-| P11/P13/P12 | 未完成 | 以实际吞吐保住 P11 完整 3500 步和验证预算。 |
-| 质量评测与 Holdout | 未完成 | Holdout 按作品留出表述，作者 OOD 未验收；LPIPS 显式转换到 `[0,1]`。 |
+- Fsoft v2完成5/5 cache epoch，step10,906，末loss约.05319；已有验证面板与manifest。
+- B分支两样本尸检未见空背景patch；旧B配对分数约.4821，原因仍只限当前实现未通过，不能推广到所有geometry-B设计。
+- C2旧T的74.53%数字已撤回，因把同一图target/rival logit当成跨图2AFC。修正后C2 T为53.21%（46,444 reused decisions），只作开发诊断。
+- Field-FM F0/F1均完成10k，平衡12样本panel上未见稳定细笔优势，F1墨率较F0约+.0745。Wave3后续30k F1扩展不放行。
+- S4 STD审计：磁盘serving PNG为黑底白墨，模型输入将其除255、输入墨=1/底=0；UI输出仍合成米白纸面深色笔迹。不要反转在线模型输入。审计见`docs/experiments/DIТ_STD_POLARITY_AUDIT_20261212.md`，提交f378f004。
 
-## 阶段性发现
+## 三臂结果
 
-1. P00 smoke 预热期间 4090 达 100% 利用率、约 23.1/24 GiB、347 W；profile 首步速度不代表稳态吞吐。
-2. 调度局部阈值分支使 `s=.80/.85/.90` 最终 `τ` 为 `.715/.740/.6617`，旧 `.80→.85` 非单调不能直接解释为模型质量平滑变化。
-3. `s=.90` 冻结调度名义 6 步实际 7 次引导权重 `[3.8822, 3.8822, 3.8822, 3.8822, 4.0835428571, 4.3072570895, 4.352]`，B 搜索必须缩放全曲线。\n4. 稳态训练约 `.473 秒/更新`，峰值 19.29 GiB；3500步预计训练本体约27.6分钟，三臂训练有机会落入4小时预算。只完成了 P00 profile 及 P11 当前首段，尚不能据此认定三臂均能完成。
+| Arm | Epoch/step | Best val loss | Best-loss 2AFC | Peak 2AFC | 样本重抽2AFC |
+|---|---:|---:|---:|---:|---:|
+| M_img | 8 / 19,503 | .5147 | .8918（epoch2） | .8932（epoch7） | .8901 |
+| M_T | 12 / 21,276 | .5928 | .7443（epoch6） | .8465（epoch10） | .7959 |
+| M_full | 13 / 23,049 | .5020 | .8771（epoch7） | .8905（epoch11） | .8989 |
 
+三臂都按validation loss patience5早停，生成器验收标志均为false。最佳loss checkpoint上M_img比M_full配对2AFC高1.47个百分点；峰值挑选来自同一开发验证集，二者均不构成独立泛化提升。per-script判决数不平衡（行书4590，楷书41854），来源作品组隔离但无作者隔离。
 
+冻结embedding的train-centroid nearest-cosine字符探针共1351类、8560/8564验证样本可评估，macro script top1为M_img .7159、M_T .7615、M_full .7612。说明三种表示均保留较强字符身份信息；这是同源验证集上的诊断，不是独立反泄漏准入测试。
 
+Fsoft复用12张pair110已存图做输入梯度探针：输出有限，输入梯度均值绝对值3.02e-5；但skeleton输出视觉上极稀疏，未重建可用骨架。没有保留t=.3一步图，故不是提案的完整16样本检查。拼图在`runs/kg_s4_agile_review/pair110_fsoft_4column.png`。
 
+## 结果边界、Wave3决策和资产
+
+- 3090项目报告：`docs/experiments/S4_WAVE2_SINGLE_TRUNK_RESULTS_20261212.md`，提交e74141a1、后补6f29d5ad与39aa808f。
+- 实现修复：`34d1eac3`修正FP32 model与配对评估输入device/dtype；三臂从精确优化器/RNG checkpoint恢复后完成。报告精确限定了跨作者2AFC与重复验证图像边界。
+- checkpoint/配置/results身份：远端`runs/kg_s4_agile/single_trunk/checkpoint_sha256.json`；best M_img SHA `92156ff554303154c96e76a6b5ebcd07b24ae0710dca092cb3b3deadfc638fc2`，M_T `668d8b3519b09fd4b531114dbff58bf2090549bc4074300197c103b77ae2153a`，M_full `7fc7689e384bf6c3df8ad5b4b512424559893e7ff78437a3b614e36a962ce95f`。
+- Wave3的预注册准入条件是稳定2AFC≥75%且明确胜过M_img。M_T最佳loss下不到该线；M_full虽超过75%，最佳loss下仍比M_img低，最高epoch分数又来自反复筛选的同一验证集，故没有稳定优胜证据。字符身份探针也未解风险。**不启动Wave3的S4/G3 5k或其后30k**。
+- 当前3090计算任务均结束，nvidia-smi为0% GPU、约5.6GiB显存、约25W；只有PID664632的原Gradio服务驻留。工作区原有其他改动未经处理，实验日志和失败前checkpoint均保留。
