@@ -37,7 +37,7 @@
 \nolinenumbers
 
 \begin{abstract}
-Existing artistic style transfer methods face a practical divide: efficient stylizers preserve source structure but offer limited painterly reconstruction, whereas large generative models enable expressive redrawing at substantial computational cost. We introduce \textbf{\method} (\textbf{H}ybrid \textbf{E}fficiency--Performance \textbf{L}atent \textbf{I}nference with \textbf{O}rthogonalized \textbf{S}tatistics), a compact hybrid-core framework for interactive, all-regime artistic stylization. \method{} specializes a single-step Efficiency Core (\methodecore{}) for structure-preserving editing and a multi-step Performance Core (\methodpcore{}) for expressive redrawing. Crucially, \methodecore{} also serves as a target-aware initializer for \methodpcore{}, enabling selective release of source conditioning and efficient generative refinement. Together with cross-frequency information filtering, this asymmetric design spans a broad content--style range ($C\in[0.40,0.88]$) within a single system, achieving competitive style fidelity with large generative methods at approximately two orders of magnitude lower reported latency ($160.4$--$253.3$\,ms/img on an RTX~3060).
+Existing artistic style transfer methods face a practical divide: efficient stylizers preserve source structure but offer limited painterly reconstruction, whereas large generative models enable expressive redrawing at substantial computational cost. We introduce \textbf{\method} (\textbf{H}ybrid \textbf{E}fficiency--Performance \textbf{L}atent \textbf{I}nference with \textbf{O}rthogonalized \textbf{S}tatistics), a compact hybrid-core framework for interactive, all-regime movement-conditioned artistic stylization. \method{} specializes a single-step Efficiency Core (\methodecore{}) for structure-preserving editing and a multi-step Performance Core (\methodpcore{}) for expressive redrawing. Crucially, \methodecore{} also serves as a target-aware initializer for \methodpcore{}, enabling selective release of source conditioning and efficient generative refinement. Together with cross-frequency information filtering, this asymmetric design spans a broad content--style range ($C\in[0.40,0.88]$) within a single system, achieving competitive style fidelity with large generative methods at approximately two orders of magnitude lower reported latency ($160.4$--$253.3$\,ms/img on an RTX~3060).
 \end{abstract}
 
 \begin{figure*}[b]
@@ -212,12 +212,12 @@ Seedream 4.5~\cite{seedream2025} & API & 48.47\% & 0.4306 & 0.7565 & 0.7044 & 0.
 Qwen-Img-2.1T~\cite{qwenimage21turbo} & 7B & 53.60\% & 0.4948 & 0.7314 & 0.7226 & 0.5993 & 0.4368 & 16077 \\
 StyleGallery~\cite{he2026stylegallery} & $\sim$1.2B & 61.20\% & 0.5797 & 0.6304 & 0.7447 & 0.5423 & \underline{0.5944} & 30400 \\
 StyleID~\cite{chung2024style} & 1.1B & 78.27\% & 0.5361 & 0.4263 & \underline{0.7910} & 0.5468 & 0.5156 & 5040 \\
-StyleShot~\cite{gao2024styleshot} & 2.4B & \textbf{93.56\%} & \underline{0.5852} & 0.3924 & \textbf{0.8197} & 0.7591 & 0.5608 & 24480 \\
+StyleShot~\cite{gao2024styleshot} & 2.4B & \textbf{93.56\%} & 0.5852 & 0.3924 & \textbf{0.8197} & 0.7591 & 0.5608 & 24480 \\
 \midrule
 \method-E ($\lambda=.50$) & 68.30M & 45.73\% & 0.4618 & 0.8386 & 0.7100 & \textbf{0.3510} & 0.3279 & \textbf{160.4$^*$} \\
 \method-E ($\lambda=.75$) & 68.30M & 57.20\% & 0.4965 & 0.7706 & 0.7260 & 0.3961 & 0.4591 & \textbf{160.4$^*$} \\
 \method-E ($\lambda=.90$) & 68.30M & 62.93\% & 0.5084 & 0.7322 & 0.7309 & 0.4213 & 0.5063 & \textbf{160.4$^*$} \\
-\method{} ($s=.90$) & 112.84M & 84.00\% & 0.5896 & 0.5739 & 0.7621 & 0.5542 & \textbf{0.6734} & 253.3$^*$ \\
+\method{} ($s=.90$) & 112.84M & 84.00\% & \underline{0.5896} & 0.5739 & 0.7621 & 0.5542 & \textbf{0.6734} & 253.3$^*$ \\
 \method{} ($s=1.25$) & 112.84M & \underline{92.40\%} & \textbf{0.6245} & 0.4045 & 0.7859 & 0.6544 & 0.5897 & 253.3$^*$ \\
 \bottomrule
 \end{tabular}
@@ -232,8 +232,8 @@ We evaluate at $512\times 512$ across five movements ($5{,}000$ training paintin
 \label{sec:main_results}
 
 \Cref{tab:main} and \cref{fig:page1} show how \method{} spans every regime on an RTX~3060:
-\textbf{(1) High-content ($C>.78$).} \methodecore{} ($160.4$\,ms B4) preserves structure with clear stylization ($45.73\%$ Top-1 and best LPIPS $0.3510$ at $\lambda=.50$; $57.20\%$ at $\lambda=.75$, surpassing CUT, Hist2Style, StyTr$^2$, and Seedream~4.5) without running iterative generation.
-\textbf{(2) Balanced midrange ($C\in[.52,.78]$).} \methodecore{} ($\lambda=.90$) reaches $62.93\%$ Top-1 at $C=.7322$. At matched content preservation ($C=.6304$), \method{} E$\to$A3$\to$P retains $97.9\%$ of StyleGallery's DINO style similarity ($.5677$ vs.\ $.5797$) while operating at approximately two orders of magnitude lower reported latency ($253.3$\,ms vs.\ $30.4$\,s, $\sim 120\times$). It further achieves substantially higher target-movement specificity ($79.63\%$ vs.\ $61.20\%$), and peaks at $0.6734$ BSS ($s=.90$, $84.00\%$ Top-1).
+\textbf{(1) High-content ($C>.78$).} \methodecore{} ($160.4$\,ms B4) preserves structure with clear stylization ($45.73\%$ Top-1 and best LPIPS $0.3510$ at $\lambda=.50$, $C=.8386$), surpassing CUT and Hist2Style without running iterative generation.
+\textbf{(2) Balanced midrange ($C\in[.52,.78]$).} Extending \methodecore{} to $\lambda=.75/.90$ ($C=.7706/.7322$) reaches $57.20\%/62.93\%$ Top-1, surpassing StyTr$^2$ and Seedream~4.5 on both axes. At matched content preservation ($C=.6304$), \method{} E$\to$A3$\to$P achieves comparable DINO style similarity ($.5677$ vs.\ $.5797$) to StyleGallery at approximately $120\times$ lower reported latency ($253.3$\,ms vs.\ $30.4$\,s), while raising target-movement specificity ($79.63\%$ vs.\ $61.20\%$) and peaking at $0.6734$ BSS ($s=.90$).
 \textbf{(3) Deep-redraw ($C<.52$).} At $s=1.25$, \method{} reaches $92.40\%$ target-movement Top-1 and $0.6245$ DINO-S at $C=0.4045$, achieving classification accuracy comparable to StyleShot ($93.56\%$ at $C=0.3924$) at $253.3$\,ms vs.\ $24.5$\,s while retaining the same two-branch inference pathway.
 
 \begin{table}[h]
@@ -256,7 +256,7 @@ StyleGallery~\cite{he2026stylegallery} & .6113 & .5604 & 52.50\% \\
 \end{table}
 
 \textbf{Cross-Movement Specificity \& VLM Evaluation.}
-\Cref{tab:cross600} isolates the $600$ cross-movement tasks: \method{} reaches $66.50\%\text{--}91.17\%$ Cross600 Top-1 (interpolated $71.38\%$ at StyleGallery's $C=.6113$), confirming that All750 gains are not driven by same-movement retention. Complementary blinded VLM ratings on $150$ paired tasks indicate overall perceptual scores comparable to StyleGallery at roughly two orders of magnitude lower reported latency, with stronger cross-movement style fidelity than Hist2Style and mixed content-preservation results relative to StyleGallery (Supp.\ S9).
+\Cref{tab:cross600} isolates the $600$ cross-movement tasks: \method{} reaches $66.50\%\text{--}91.17\%$ Cross600 Top-1 (interpolated $71.38\%$ at StyleGallery's $C=.6113$), confirming that All750 gains are not driven by same-movement retention. Complementary blinded VLM ratings on $150$ paired tasks indicate competitive overall perceptual scores relative to StyleGallery at roughly two orders of magnitude lower reported latency, with stronger cross-movement style fidelity than Hist2Style and mixed content-preservation results relative to StyleGallery (Supp.\ S9).
 
 \subsection{Controlled mechanistic ablations}
 \label{sec:ablation}
@@ -264,7 +264,7 @@ StyleGallery~\cite{he2026stylegallery} & .6113 & .5604 & 52.50\% \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.84\columnwidth]{figures/fig4_mechanism_contrasts.pdf}
-\caption{\textbf{Why hybrid-core generation and cross-frequency filtering work.} (a) Hybrid E+P cores beat a larger unified flow at matched DINO-C; (b) \methodecore{} seeding and analytic A3 mitigate source-lock (fixed-checkpoint control); (c) pruned \methoddec{} reduces natural-texture restoration on identical latents (\cref{tab:ablation}).}
+\caption{\textbf{Why hybrid-core generation and cross-frequency filtering work.} (a) Hybrid E+P cores extend editing-regime coverage beyond the evaluated single-core generators; (b) \methodecore{} seeding and analytic A3 mitigate source-lock (fixed-checkpoint control); (c) pruned \methoddec{} reduces natural-texture restoration on identical latents (\cref{tab:ablation}).}
 \label{fig:mechanism}
 \end{figure}
 
