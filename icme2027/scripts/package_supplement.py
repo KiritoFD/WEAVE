@@ -109,10 +109,9 @@ def build_package() -> None:
         })
     for curve_name, pts, ms in [
         ("P11_k1_2b", frontier["curves_90pts"]["P11_k1_2b"], 253.3),
-        ("P00_k1_4b", frontier["curves_90pts"]["P00_k1_4b"], 334.5),
     ]:
         for p in pts:
-            if (curve_name == "P11_k1_2b" and abs(p["s"] - 0.90) < 1e-6) or (curve_name == "P00_k1_4b" and abs(p["s"] - 1.35) < 1e-6):
+            if abs(p["s"] - 0.90) < 1e-6 or abs(p["s"] - 1.25) < 1e-6:
                 sc = p["all750"]
                 main_rows.append({
                     "method": f"HELIOS_{curve_name}_s{p['s']:.2f}", "ref_conditioned": "No",

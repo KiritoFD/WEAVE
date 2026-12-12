@@ -165,20 +165,6 @@ def plot_fig1_all750_pareto() -> None:
         return sorted(out, key=lambda x: x["s"])
 
     p_k1_2b = to_curve(frontier["curves_90pts"]["P11_k1_2b"], "P_2B", k1_2b_ips)
-    p_k1_4b = to_curve(frontier["curves_90pts"]["P00_k1_4b"], "P_4B", k1_4b_ips)
-    p8_old = sorted([
-        {
-            "branch": "P8",
-            "knob": p["knob"],
-            "s": int(p["knob"][1:]) / 100.0,
-            "dc": p["all750"]["dino_c"],
-            "ds": p["all750"]["dino_s"],
-            "t1": p["all750"]["csd_top1"],
-            "bss": p["all750"]["bss"],
-            "ips": p8_ips,
-        }
-        for p in frontier["old_paper"]["P8"]
-    ], key=lambda x: x["s"])
 
     baselines = []
     for b in frontier["baselines"]:
@@ -209,15 +195,13 @@ def plot_fig1_all750_pareto() -> None:
     )
     env_col = "#1e293b"
 
-    # Points for panel (c): E-only peak BSS, P8 old peak BSS, P00 K1+4B peak BSS, P11 K1+2B peak BSS
+    # Points for panel (c): E-only peak BSS and HELIOS E->P peak BSS
     c_points = [
-        {**max(e_curve, key=lambda x: x["bss"]), "label": f"E-only λ=1.00"},
-        {**max(p8_old, key=lambda x: x["bss"]), "label": f"Old P8 K8+4B"},
-        {**max(p_k1_4b, key=lambda x: x["bss"]), "label": f"P00 K1+4B s=1.00"},
-        {**max(p_k1_2b, key=lambda x: x["bss"]), "label": f"HELIOS 2B s=0.90"},
+        {**max(e_curve, key=lambda x: x["bss"]), "label": f"HELIOS-E λ=1.00"},
+        {**max(p_k1_2b, key=lambda x: x["bss"]), "label": f"HELIOS s=0.90"},
     ]
 
-    ours_all_2d = e_curve + p_k1_2b + p_k1_4b
+    ours_all_2d = e_curve + p_k1_2b
 
     for panel, (ax, (xkey, ykey, xlabel, ylabel, title)) in enumerate(zip(axes, layout)):
         avail = [p for p in baselines if p.get(xkey) is not None]
@@ -231,20 +215,13 @@ def plot_fig1_all750_pareto() -> None:
                 "--", color="#64748b", lw=1.35, zorder=1)
 
         if panel < 2:
-            # Faint dashed reference for old P8
-            ax.plot([p[xkey] for p in p8_old], [p[ykey] for p in p8_old],
-                    color="#94a3b8", lw=1.2, ls="--", alpha=0.6, zorder=2)
-            # P00 K1+4B (deep-end alternative)
-            ax.plot([p[xkey] for p in p_k1_4b], [p[ykey] for p in p_k1_4b],
-                    color="#047857", lw=1.45, ls=(0, (3, 2)), marker="^",
-                    markersize=3.2, markeredgecolor="white", markeredgewidth=0.4, zorder=3)
-            # P00 K1+2B (primary curve)
+            # HELIOS E->P (2-branch unified curve)
             ax.plot([p[xkey] for p in p_k1_2b], [p[ykey] for p in p_k1_2b],
-                    color=FINAL_GRN, lw=2.25, marker="o",
-                    markersize=4.1, markeredgecolor="white", markeredgewidth=0.55, zorder=4)
-            # E-only curve
+                    color=FINAL_GRN, lw=2.3, marker="o",
+                    markersize=4.2, markeredgecolor="white", markeredgewidth=0.55, zorder=4)
+            # HELIOS-E curve
             ax.plot([p[xkey] for p in e_curve], [p[ykey] for p in e_curve],
-                    color=TEAL, lw=2.0, marker="D",
+                    color=TEAL, lw=2.1, marker="D",
                     markersize=4.1, markeredgecolor="white", markeredgewidth=0.55, zorder=4)
 
             best_idx = frontier_indices([(p[xkey], p[ykey]) for p in ours_all_2d])
@@ -273,27 +250,23 @@ def plot_fig1_all750_pareto() -> None:
                 ax.annotate("Identity floor 20.0%", xy=(0.45, 20.0), xycoords=("data", "data"),
                             xytext=(0, 4), textcoords="offset points", ha="center", va="bottom",
                             fontsize=7.1, color=CRIMSON)
-                # Highlight SG vs Old P8 vs New K1+2B gap at C=0.6304
+                # Highlight SG vs HELIOS gap at C=0.6304
                 ax.plot([anchor_c, anchor_c], [sg_t1, new_2b_t1], color=FINAL_DARK, lw=1.3, ls="-", zorder=6)
-                ax.scatter([anchor_c, anchor_c], [old_p8_t1, new_2b_t1], marker="D",
-                           s=[30, 50], color=["#94a3b8", FINAL_GRN], edgecolors="white", linewidths=.65, zorder=7)
+                ax.scatter([anchor_c], [new_2b_t1], marker="D",
+                           s=[50], color=[FINAL_GRN], edgecolors="white", linewidths=.65, zorder=7)
                 ax.annotate(f"HELIOS @ SG C: {new_2b_t1:.1f}%\n(+{new_2b_t1-sg_t1:.1f} pp vs SG)",
                             (anchor_c, new_2b_t1), xytext=(14, 14), textcoords="offset points",
                             ha="left", fontsize=7.0, color=FINAL_DARK, fontweight="bold",
                             arrowprops=dict(arrowstyle="->", color=FINAL_DARK, lw=0.7))
-                ax.annotate(f"Old P8: {old_p8_t1:.1f}%", (anchor_c, old_p8_t1),
-                            xytext=(-12, -10), textcoords="offset points", ha="right",
-                            fontsize=6.5, color="#64748b")
 
-            # Label key representative points only (avoid cluttering all 15 s)
+            # Label key representative points only (avoid cluttering all s)
             for p, lbl, off, col in [
                 (next(x for x in e_curve if x["knob"] == "l040"), "E λ=0.40", (7, -11), TEAL_DARK),
                 (next(x for x in e_curve if x["knob"] == "l075"), "E λ=0.75", (7, 9), TEAL_DARK),
                 (next(x for x in e_curve if x["knob"] == "l100"), "E λ=1.00", (-8, -13) if panel == 0 else (-8, 9), TEAL_DARK),
-                (next(x for x in p_k1_2b if x["knob"] == "s080"), "2B s=0.80", (8, -10) if panel == 0 else (-10, -10), FINAL_DARK),
-                (next(x for x in p_k1_2b if x["knob"] == "s090"), "2B s=0.90", (8, 8) if panel == 0 else (10, -4), FINAL_DARK),
-                (next(x for x in p_k1_2b if x["knob"] == "s125"), "2B s=1.25", (8, 8) if panel == 0 else (8, 8), FINAL_DARK),
-                (next(x for x in p_k1_4b if x["knob"] == "s135"), "4B s=1.35", (-10, -12) if panel == 0 else (-10, 8), "#047857"),
+                (next(x for x in p_k1_2b if x["knob"] == "s080"), "s=0.80", (8, -10) if panel == 0 else (-10, -10), FINAL_DARK),
+                (next(x for x in p_k1_2b if x["knob"] == "s090"), "s=0.90", (8, 8) if panel == 0 else (10, -4), FINAL_DARK),
+                (next(x for x in p_k1_2b if x["knob"] == "s125"), "s=1.25", (-8, 9) if panel == 0 else (8, 8), FINAL_DARK),
             ]:
                 ax.annotate(lbl, (p[xkey], p[ykey]), xytext=off, textcoords="offset points",
                             fontsize=7.3, color=col, ha="right" if off[0] < 0 else "left", fontweight="bold")
@@ -301,16 +274,16 @@ def plot_fig1_all750_pareto() -> None:
             # Panel (c): BSS vs Speed (same hardware & backend)
             for p, marker, col, off in zip(
                 c_points,
-                ["D", "s", "^", "o"],
-                [TEAL, "#94a3b8", "#047857", FINAL_GRN],
-                [(7, -4), (-14, -8), (-14, 14), (-12, 6)],
+                ["D", "o"],
+                [TEAL, FINAL_GRN],
+                [(-10, -12), (-10, 10)],
             ):
-                ax.scatter(p[xkey], p[ykey], s=58 if marker == "o" else 42, marker=marker,
+                ax.scatter(p[xkey], p[ykey], s=58 if marker == "o" else 44, marker=marker,
                            c=col, edgecolors="white", linewidths=0.7, zorder=6)
                 ax.annotate(f"{p['label']}\n({p[ykey]:.4f})", (p[xkey], p[ykey]), xytext=off,
-                            textcoords="offset points", fontsize=7.2, color=col if col != "#94a3b8" else "#475569",
+                            textcoords="offset points", fontsize=7.2, color=col,
                             ha="right" if off[0] < 0 else "left", fontweight="bold")
-            c_front_idx = frontier_indices([(p[xkey], p[ykey]) for p in c_points if p["label"] != "Old P8 K8+4B"])
+            c_front_idx = frontier_indices([(p[xkey], p[ykey]) for p in c_points])
             c_front = [c_points[i] for i in c_front_idx]
             ax.plot([p[xkey] for p in c_front], [p[ykey] for p in c_front],
                     color=env_col, lw=1.45, linestyle=(0, (4, 3)), zorder=5)
@@ -376,10 +349,8 @@ def plot_fig1_all750_pareto() -> None:
                         ha="left", va="top", annotation_clip=False)
 
     handles = [
-        Line2D([], [], color=FINAL_GRN, marker="o", lw=2.2, label="HELIOS Movement-cond. (2B)"),
-        Line2D([], [], color="#047857", marker="^", ls=(0, (3, 2)), lw=1.45, label="HELIOS P00 (4B deep-end)"),
-        Line2D([], [], color=TEAL, marker="D", lw=2.0, label="HELIOS E (1-NFE)"),
-        Line2D([], [], color="#94a3b8", ls="--", lw=1.2, label="Old P8 (K8+4B)"),
+        Line2D([], [], color=FINAL_GRN, marker="o", lw=2.3, label="HELIOS E→P (2B)"),
+        Line2D([], [], color=TEAL, marker="D", lw=2.1, label="HELIOS-E (1-NFE)"),
         Line2D([], [], color="#64748b", ls="--", lw=1.35, label="Ref-cond. baseline front"),
     ]
     axes[0].legend(handles=handles, ncol=1, loc="lower left", bbox_to_anchor=(0.08, 0.03),
