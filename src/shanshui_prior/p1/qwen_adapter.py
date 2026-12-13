@@ -91,9 +91,13 @@ class QwenBranchAdapter:
         do_cfg = cfg_scale > 1.0 and bool(negative_prompt)
         if semantic_cache_key is not None and semantic_cache_key in self._prompt_cache:
             c_pe, c_pm, c_ipm, c_ne, c_nm, c_nipm = self._prompt_cache[semantic_cache_key]
-            prompt_embeds, prompt_mask, img_pad_mask = c_pe.to(device), c_pm.to(device), c_ipm.to(device)
+            prompt_embeds = c_pe.to(device)
+            prompt_mask = c_pm.to(device) if c_pm is not None else None
+            img_pad_mask = c_ipm.to(device) if c_ipm is not None else None
             if do_cfg and c_ne is not None:
-                neg_embeds, neg_mask, neg_pad_mask = c_ne.to(device), c_nm.to(device), c_nipm.to(device)
+                neg_embeds = c_ne.to(device)
+                neg_mask = c_nm.to(device) if c_nm is not None else None
+                neg_pad_mask = c_nipm.to(device) if c_nipm is not None else None
         else:
             prompt_embeds, prompt_mask, img_pad_mask = pipe.encode_prompt(
                 image=sem_pils, prompt=prompt, device=device, num_images_per_prompt=1
@@ -105,7 +109,9 @@ class QwenBranchAdapter:
                 )
             if semantic_cache_key is not None:
                 self._prompt_cache[semantic_cache_key] = (
-                    prompt_embeds.cpu(), prompt_mask.cpu(), img_pad_mask.cpu(),
+                    prompt_embeds.cpu(),
+                    prompt_mask.cpu() if prompt_mask is not None else None,
+                    img_pad_mask.cpu() if img_pad_mask is not None else None,
                     neg_embeds.cpu() if neg_embeds is not None else None,
                     neg_mask.cpu() if neg_mask is not None else None,
                     neg_pad_mask.cpu() if neg_pad_mask is not None else None,
@@ -331,7 +337,14 @@ def run_qwen_batch(model_dir: str, tasks_jsonl: str, results_jsonl: str) -> None
                     else:
                         ne = nm = nipm = None
                     torch.save(
-                        (pe.cpu(), pm.cpu(), ipm.cpu(), ne.cpu() if ne is not None else None, nm.cpu() if nm is not None else None, nipm.cpu() if nipm is not None else None),
+                        (
+                            pe.cpu(),
+                            pm.cpu() if pm is not None else None,
+                            ipm.cpu() if ipm is not None else None,
+                            ne.cpu() if ne is not None else None,
+                            nm.cpu() if nm is not None else None,
+                            nipm.cpu() if nipm is not None else None,
+                        ),
                         prompt_cache_dir / f"{sk}.pt",
                     )
             print(f"[Qwen Phase 1] Encoded {len(missing_sem)} unique prompts on GPU in {time.perf_counter() - t_enc0:.1f}s")
