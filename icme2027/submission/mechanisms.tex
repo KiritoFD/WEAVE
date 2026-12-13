@@ -1,0 +1,41 @@
+\sheet{S4}{Controlled Mechanistic Studies}
+Each study isolates one design factor on WikiArt All750 under dedicated control settings; raw values are archived in \texttt{data/mechanistic\_ablations.csv}.
+
+\topic{S4.1 Architecture specialization (Table 3a)}
+\textbf{Fixed:} WikiArt movements, $512^2$ resolution, S10B decoding. \textbf{Varied:} Core organization (`E + small P` $33.42$\,M, `Unified` $58.04$\,M single flow, `Hybrid E+P` $55.67$\,M). \textbf{Evaluated:} Observed Max $C$, matched-$C{=}.50$ Top-1/DINO-S, and $s{=}1.50$ Top-1. Note that the unified and single-P controls are trained under their respective flow-matching objectives rather than identical 1-NFE teacher supervision.
+
+\topic{S4.2 Target-aware initialization (Table 3b)}
+\textbf{Fixed:} Frozen P-Core weights ($s{=}1.00$), Gaussian noise, eight-prototype 4B guidance, S10B decoder. \textbf{Varied:} Trajectory start latent and target label routing. \textbf{Evaluated:} All750 DINO-C, DINO-S, and Top-1.
+
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Initialization & DINO-C$\uparrow$ & DINO-S$\uparrow$ & Top-1 (\%)$\uparrow$ \\
+\midrule
+Source latent start & 0.7885 & 0.5008 & 25.87 \\
+Source chroma start & 0.7634 & 0.5046 & 31.73 \\
+E draft, no A3 & 0.5951 & 0.5684 & 72.00 \\
+\textbf{E draft + analytic A3} & 0.6011 & \textbf{0.5750} & \textbf{74.13} \\
+Target draft / wrong P & 0.6101 & 0.5610 & 61.33 \\
+Wrong draft / target P & 0.6159 & 0.5362 & 21.87 \\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\topic{S4.3 Structural filtering (Table 3c)}
+\textbf{Fixed:} P-Core architecture, E+A3 initialization, S10B decoder. \textbf{Varied:} $16\times 16$ structural representation (`PCA-32`, `Whiten-32` across two training runs, `Stiefel Q32` across two training runs). \textbf{Evaluated:} All750 Top-1 at $s{=}1.00/1.50$ and DINO-S at $s{=}1.00$. Stiefel $Q_{32}$ improves over whitening by $+3.47/+5.60$\,pp at $s{=}1.00$ ($74.13\%/74.80\%$ vs.\ $70.67\%/69.20\%$).
+
+\topic{S4.4 Decoder pruning and structural release (Table 3d and 2B guidance)}
+\textbf{Fixed:} Identical stored redraw latents for decoder evaluation; fixed reference P-Core ($s{=}.90$) for guidance evaluation. \textbf{Varied:} Decoder (`Full SD-VAE`, `WikiArt SD-VAE`, `Pruned S10B`) and guidance mode (`Eight 4B`, `Mean 4B`, `Mean 2B`). \textbf{Evaluated:} All750 Top-1 and BSS.
+
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Guidance mode (Reference P-Core, $s=.90$) & P evals & BSS$\uparrow$ & Top-1 (\%)$\uparrow$ \\
+\midrule
+Eight prototypes, 4-branch (4B) & 28 & 0.6305 & 72.67 \\
+Mean prototype, 4-branch (4B) & 28 & 0.6406 & 74.00 \\
+\textbf{Mean prototype, 2-branch (2B)} & \textbf{14} & \textbf{0.6596} & \textbf{78.67} \\
+\bottomrule
+\end{tabular*}
+\end{center}

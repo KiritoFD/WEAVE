@@ -1,0 +1,53 @@
+\sheet{S1}{Evaluation Protocol}
+Each task pairs a source painting with a target movement. We use five movements throughout the WikiArt evaluation: Early Renaissance, Impressionism, Minimalism, Rococo and Ukiyo-e. All750 contains four changes of movement and one same-movement edit per source.
+
+\renewcommand\arraystretch{1.07}
+\topic{Images and conditioning}
+\begin{tabularx}{\linewidth}{@{}lrX@{}}
+\toprule
+Collection & Images & Role and overlap \\
+\midrule
+Model fitting & 4,400 & 880 per movement for the two cores, structural basis and style bank.\\
+Exemplar pool & 5,000 & Separate candidate pool for baseline reference selection. Shares 113 of the 150 evaluation references and no evaluation sources.\\
+Evaluation sources & 150 & All750 inputs. No works shared with the training collection.\\
+Evaluation references & 150 & 30 per movement. Disjoint by work from fitting and evaluation sources.\\
+Baseline exemplars & 5 & One per movement (seed 42) for Hist2Style, StyleGallery and Qwen. Two also occur in fitting, none in the evaluation bank.\\
+Holdout sources & 150 & Additional works disjoint from training and All750 sources. Artists may recur.\\
+\bottomrule
+\end{tabularx}
+
+\topic{Scoring an output}
+Let $x$ be the source, $y$ the output and $R_t$ the reference set of target movement $t$. All feature vectors below are unit normalized. DINOv2-S/14 CLS features measure content by agreement with the source and style by the closest target reference:
+\[
+ C_i=f(y)^\top f(x),\qquad S_i=\max_{r\in R_t} f(y)^\top f(r).
+\]
+For CSD-ViT-L, let $p_j$ be the centroid for movement $j$. The indicator $T_i$ equals one if the centroid with the highest cosine similarity to the output belongs to $t$. We report $100T$ as Top-1 accuracy. CLIP-S compares the CLIP ViT-B/32 image embedding to the normalized mean of the 30 target reference embeddings by cosine similarity. LPIPS-Alex compares the output to the source, with lower scores indicating closer appearance.
+
+\topic{Aggregation and balanced stylization score}
+For each $M\in\{C,S,T\}$ on a complete sweep, $M=.8M_{\rm Cross600}+.2M_{\rm Same150}$. We transform these three aggregate values once. In particular, averaging separate split scores would change the result.
+\[
+ \widetilde S=(S-.411641)/.25,\qquad \widetilde T=(T-.20)/.80,\qquad
+ \mathrm{BSS}=-\tfrac15\log\!\left(\frac{e^{-5C}+e^{-5\widetilde S}+e^{-5\widetilde T}}{3}\right).
+\]
+We fix the style calibration constant at .411641. A source retained unchanged matches one of its five target labels.
+
+\topic{Comparison protocol}
+\begin{tabularx}{\linewidth}{@{}Xlll@{}}
+\toprule
+Method & Target input & Stored size & Valid \\
+\midrule
+HELIOS (both paths) & Compiled movement & $512^2$ & 750\\
+StyleGallery & Fixed exemplar & $512^2$ & 750\\
+Hist2Style & Fixed exemplar & Variable & 750\\
+AdaIN & Reference image & Short side 512 & 750\\
+SaMam & Reference image & Variable & 750\\
+AesPA-Net, StyTr$^2$, StyleID & Reference image & $512^2$ & 750\\
+CUT & Target domain & $512^2$ & 750\\
+StyleShot & Reference image & Mixed & 745\\
+Seedream 4.5 & API, reference & $2048^2$ & 720\\
+Qwen-Image-2.1-Turbo & Exemplar and text & $512^2$ & 750\\
+\bottomrule
+\end{tabularx}
+
+StyTr$^2$ and AesPA-Net use the first sorted image in each target folder. Only valid outputs enter averages. We score $512^2$ RGB images. StyleShot returned 722 images at $512^2$ and 23 at other sizes. Reported runtimes follow each method's own protocol.
+

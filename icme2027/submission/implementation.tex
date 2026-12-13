@@ -1,0 +1,21 @@
+\sheet{S2}{Implementation Details}
+The complete resident system uses $112.84$\,M parameters ($34.16$\,M frozen VAE encoder, $12.35$\,M ConvNeXt-S3, $11.13$\,M E-Core, $44.54$\,M P-Core, and $10.66$\,M S10B decoder; standalone E path $68.30$\,M) on $4\times 64\times 64$ latents scaled by $0.18215$. All cores train on $4{,}400$ WikiArt works ($880$ per movement) in BF16 autocast with FP32 master weights, linear warmup, cosine decay, and post-hoc right-endpoint EMA ($100$-step interval).
+
+\topic{E-Core ($11.13$\,M, 1-NFE) and frozen training teacher}
+E-Core is a 5-stage U-Net (widths $[128,192,288,192,128]$, $2$ blocks/stage, condition width $192$) with $32$-channel spatial layout routing at $16\times 16$ and gated modulation at $32\times 32$ and $64\times 64$. An independent frozen 6-step flow teacher (\texttt{guidance\_rescale}=$0.48$) generates offline stylized targets across $1{,}500$ sources ($6{,}000$ cross-movement and $1{,}500$ identity tasks) at $\lambda\in\{0,0.45,1.0\}$, interpolated piecewise linearly during training ($20\%$ identity pairs). Training runs for $2{,}800$ AdamW updates (batch $32$, lr $4.5\times 10^{-4}$, $\beta=(0.5,0.99)$, wd $1.5\times 10^{-4}$, warmup $150$, post-hoc $\beta=.994$) using SmoothL1 ($\beta=.06$) latent loss, $0.20$ Haar detail, $0.38$ pixel loss on $4$ cross tasks/step (moments, VGG/RGB/ConvNeXt SWD, gray self-similarity, LCN), and $0.05$ 6-head projection adversarial loss (lr $2\times 10^{-4}$).
+
+\topic{P-Core ($44.54$\,M, 6 nominal DPM-2M steps)}
+P-Core is a 5-stage U-Net (widths $[208,416,624,416,208]$, $2$ blocks/stage, condition width $384$) with $8$-head attention between two spatially modulated residual blocks at $16\times 16$. Training runs for $3{,}500$ AdamW updates (batch $64$, microbatch $32$, lr $3\times 10^{-4}$, $\beta=(0.9,0.99)$, wd $10^{-4}$, warmup $200$, post-hoc $\beta=.996$), sampling $54$ self-paired and $10$ reverse pairs per batch with $0.65$ content drop, $0.15$ style drop, and $75\%$ instance / $25\%$ 8-prototype movement conditioning. For $z_t=(1-t)\epsilon+t z_1$, P-Core minimizes $\sqrt{\mathrm{mean}((v-(z_1-\epsilon))^2)+.05^2}-.05$ plus masked $Y_{16}$ L1 and decoded texture loss ($0.25$ primary gradient cap).
+
+\topic{A3 calibration, Stiefel $Q_{32}$ and S10B decoder}
+\textbf{A3 ($0$ params)} filters projected luma with a reflected $19\times 19$ Gaussian ($\sigma=4.5$), matches low-pass luma and chroma moments to $180$-work movement averages, and restores high-pass luma. \textbf{Stiefel $Q_{32}$} projects centered grayscale ConvNeXt-S3 tokens onto the top-$32$ right singular vectors and applies $10$-step Newton--Schulz polar orthogonalization $X\leftarrow(3I-XX^\top)X/2$. \textbf{S10B ($10.66$\,M)} prunes $78.5\%$ of SD-VAE decoder channels by Taylor importance (widths $[64,128,192,256]$) and recovers with 4-stage L1 + $0.5$ LPIPS training.
+
+\topic{Inference execution}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Path & Execution steps \\
+\midrule
+Standalone E ($\lambda>0$) & Encode $z_s=\mathcal{E}(x_s)$, extract $(C_{64}, Q_{32})$, run 1-NFE E-Core with mean movement vector $u_{y_t}$, decode $\mathcal{D}_{\text{S10B}}(z_{\mathrm{E}})$ (or return $x_s$ directly at $\lambda=0$). \\
+Redraw E$\to$A3$\to$P ($s$) & Run E-Core at draft $\lambda(s)$, calibrate $z_{\mathrm{A3}}=\mathrm{A}_3(z_{\mathrm{E}},y_t)$, initialize $z_{\tau_0}=(1-\tau_0)\epsilon+\tau_0 z_{\mathrm{A3}}$, integrate $6$ DPM-2M steps ($7$ velocity evals, $2$-branch guidance, $l_{\text{scale}}=0$), decode $\mathcal{D}_{\text{S10B}}(z_1)$. \\
+\bottomrule
+\end{tabularx}

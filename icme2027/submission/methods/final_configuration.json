@@ -1,0 +1,336 @@
+{
+  "scope": "Final HELIOS model at 512 x 512. Reproduction metadata from training manifests and eight measured redraw schedules. No weights included.",
+  "roles": {
+    "E00": "Single-step generator and draft producer",
+    "P11": "Redraw generator for every s",
+    "P00": "Separate timing reference only in the efficiency comparison. Same P architecture and two-branch graph.",
+    "teacher": "Independent frozen flow model used only to build E supervision."
+  },
+  "bundle_sha256": {
+    "pcore.pt": "852c5550ad2c78bf0a67eb81c08b3e9026feb1e3741a46a325c2ba12e72ea8a5",
+    "ecore.pt": "08ee440630b796dc5c8b81f04bcbd461c3f9e5dae0d30b606dbcffef0c79af35",
+    "a0_encoder.pt": "70715532435ad6c254d69c21090d08a22f33f63b242320da034bdadcbbff1eee",
+    "s10b_decoder.pt": "ac0bf25007d28b2234aa6afcfeab3dd35242f5aef69f9ed49194a9a2ba83a58d",
+    "k8_bank.pt": "481851e86278161bc7b77de2c514646e0d9f0ca0f5184412072783de710ff43a",
+    "a3_priors.pt": "ae88d1423af9643dcaf779a46c848c2cecb6260f86021d776a79590667af0571",
+    "convnext_tiny.pth": "983f1562536e84ff750a1576fb08e54de751dbf2e17c0d8a4a13704341fdcd3d",
+    "tiny_tensors.pt": "1edbaee7b0adc481a9d9b024291fa640b442467db7b335714f28d2c86e84ef56"
+  },
+  "archive_identity": {
+    "pcore_step3500_export_sha256": "5a175f4e281185fad53d48ea95d824ef2e3a2095a7493fa5472c517e3492e1e0",
+    "verification": "All 122 internal archive members match the measured P bundle by SHA-256 after stripping their top-level directory."
+  },
+  "geometry": {
+    "scaled_latent": [
+      4,
+      64,
+      64
+    ],
+    "scale": 0.18215,
+    "encoder": "Frozen art-adapted VAE posterior mean on RGB mapped to [-1,1].",
+    "decoder": "S10B divides by scale once and applies its own post-quantization convolution once.",
+    "parameter_counts_M": {
+      "encoder": 34.16,
+      "ConvNeXt_S3": 12.35,
+      "E": 11.13,
+      "P": 44.54,
+      "S10B": 10.66,
+      "E_path": 68.3,
+      "both_cores": 112.84
+    },
+    "unet_side_lengths": [
+      64,
+      32,
+      16,
+      32,
+      64
+    ],
+    "blocks_per_stage": [
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "bottleneck": "Two spatially modulated residual blocks surrounding 8-head attention"
+  },
+  "core_training": {
+    "movement_order": [
+      "Early Renaissance",
+      "Impressionism",
+      "Minimalism",
+      "Rococo",
+      "Ukiyo-e"
+    ],
+    "train_per_movement": 880,
+    "training_pool": 4400,
+    "split_seed": 20261118,
+    "optimizer_seed": 42,
+    "precision": "BF16 autocast with FP32 master parameters",
+    "lr_schedule": "Linear warmup, cosine decay to floor",
+    "checkpoint": "Post-hoc right-endpoint approximation. Initialize with step 0. Every 100 updates set m = beta^100 * m + (1-beta^100) * current FP32 parameters. No per-update shadow weights."
+  },
+  "E": {
+    "training": {
+      "updates": 2800,
+      "batch_size": 32,
+      "micro": 32,
+      "optimizer": "adamw",
+      "lr": 0.00045,
+      "betas": [
+        0.5,
+        0.99
+      ],
+      "weight_decay": 0.00015,
+      "warmup_steps": 150,
+      "grad_clip": 1.5,
+      "posthoc_beta": 0.994,
+      "trajectory_interval": 100,
+      "min_lr_ratio": 0.08,
+      "discriminator_lr": 0.0002,
+      "discriminator_betas": [
+        0.5,
+        0.99
+      ],
+      "discriminator_weight_decay": 0.0001,
+      "discriminator_grad_clip": 2.0,
+      "pixel_micro": 4,
+      "pixel_weight": 0.38,
+      "adversarial_weight": 0.05,
+      "adversarial_start": 350,
+      "adversarial_ramp": 300,
+      "chroma_scale": 0.35,
+      "noise_scale": 0.12
+    },
+    "unet_channels": [
+      128,
+      192,
+      288,
+      192,
+      128
+    ],
+    "condition_width": 192,
+    "spatial_routing": "32-channel layout at 16x16, gated modulation at 32 and 64",
+    "descriptor": "Average standardized 417-vectors from 64 training works per class, with separate normalization from P.",
+    "teacher": {
+      "target_cache_sha256": "d572da4987763ffba68b1afcc6fb373f67e4348829ac5131b559158a2213f591",
+      "sources": 1500,
+      "targets_per_source": 5,
+      "cross_tasks": 6000,
+      "identity_tasks": 1500,
+      "noise": "FP16 Gaussian, seed 20262126 + zero-based shard index, 256 cross tasks per shard. Both targets share anchor and noise.",
+      "teacher_steps": 6,
+      "guidance_rescale": 0.48,
+      "content_target": {
+        "lambda": 0.45,
+        "gate": 0.5,
+        "tau_min": 0.38,
+        "tau_hi": 0.74,
+        "ws_fig": 3.8,
+        "wc_fig": 1.8,
+        "wc_abs": 1.5
+      },
+      "style_target": {
+        "lambda": 1,
+        "gate": 0.42,
+        "tau_min": 0.28,
+        "tau_hi": 0.55,
+        "ws_fig": 4.2,
+        "wc_fig": 1,
+        "wc_abs": 1
+      }
+    },
+    "target_sampling": {
+      "identity_probability": 0.2,
+      "identity_lambda": "uniform(0,1)",
+      "cross_lambda": "Repeated shuffled allocation per ten cross tasks: 3 at .45, 3 at 1, 2 uniform(.05,.45), 2 uniform(.45,1).",
+      "target": "Piecewise linear interpolation from source through content to style at lambda = 0, .45, 1."
+    },
+    "loss": {
+      "latent": "Smooth L1 (beta=.06), weight 1 on identities, otherwise .14+.86*clip((.75-lambda)/.35,0,1)",
+      "haar_detail": 0.2,
+      "pixel": "Four random cross tasks. Style loss = .25 moments + .22 VGG SWD + .28 RGB/ConvNeXt SWD. Multiply by 1.8 above lambda=.6. Add 1.6 gray self-similarity + 1.8 latent local contrast for lambda>.15.",
+      "adversarial": "Six projection heads. Weight .05*clip((step-350)/300,0,1)*clip((lambda-.35)/.40,0,1)."
+    }
+  },
+  "P": {
+    "training": {
+      "updates": 3500,
+      "batch_size": 64,
+      "micro": 32,
+      "optimizer": "adamw",
+      "lr": 0.0003,
+      "betas": [
+        0.9,
+        0.99
+      ],
+      "weight_decay": 0.0001,
+      "warmup_steps": 200,
+      "grad_clip": 1.0,
+      "posthoc_beta": 0.996,
+      "trajectory_interval": 100,
+      "min_lr": 2e-05,
+      "pool_c_fraction": 0.15,
+      "y16_coefficient": 0.1,
+      "drop_content_prob": 0.65,
+      "style_instance_prob": 0.75,
+      "pixel_cap_ratio": 0.25
+    },
+    "unet_channels": [
+      208,
+      416,
+      624,
+      416,
+      208
+    ],
+    "condition_width": 384,
+    "batch": "54 self-paired examples plus 10 reverse pairs from a 1200-row pool with real endpoints and synthetic luminance conditions.",
+    "style_drop": 0.15,
+    "style_condition": "75% standardized instance vector, otherwise one of eight uniform within-movement prototypes.",
+    "conditioning_augmentation": "Recenter layout after iid Gaussian noise (std .06). Active layout scale uniform(.25,1). Gamma is 1 with probability .4 and uniform(.15,1) otherwise.",
+    "loss": {
+      "time": "uniform(0,1)",
+      "flow": "For z_t=(1-t)*eps+t*z1, minimize mean over examples of sqrt(mean((v-(z1-eps))^2)+.05^2)-.05.",
+      "Y16": "Masked L1 on low-resolution local contrast when t>.25, content retained, luminance clean and gamma>.75.",
+      "texture": "Every second update, first six content-retained rows at .60 <= t <= .95, minimum two. Decode predicted and target endpoints. Use .25 normalized moments + .25 VGG SWD + .32 RGB/ConvNeXt SWD + .12 Haar distance. Cap gradient norm at .25 times the primary gradient with scale at most 2."
+    }
+  },
+  "conditioning": {
+    "P_bank": "Standardize 27 Oklab, 6 Haar and 384 RGB ConvNeXt feature means over 4400 works, std floor .01. Cluster 180 core members per movement with spherical k-means, k=8, 35 iterations, seed 20261132 + movement index. Average standardized descriptors within clusters. At inference average the eight vectors equally before model normalization.",
+    "layout": "Replicated grayscale 256px ConvNeXt-Tiny stage 3. Fit top 32 right singular vectors on centered training tokens subsampled every twelfth row. Project, center each spatial map, take 16 times polar factor. Training cache uses SVD. Inference starts X=Z/max(FrobeniusNorm(Z),1e-6) and iterates X=(3I-X X^T)X/2 ten times.",
+    "A3": "Filter projected luma with reflected 19x19 Gaussian (sigma 4.5). Match the scalar lowpass and each projected chroma channel by (x-mean(x))/max(population_std(x),1e-4)*target_std+target_mean. Targets average per-image spatial moments over 180 core works per movement. Reproject chroma and restore highpass luma."
+  },
+  "decoder_pretraining": {
+    "widths": [
+      64,
+      128,
+      192,
+      256
+    ],
+    "pruning": "Channel Taylor importance on RGB reconstruction and Haar detail.",
+    "stage_updates": [
+      1000,
+      600,
+      1400,
+      400
+    ],
+    "stage_lr": [
+      0.0001,
+      2e-05,
+      3e-05,
+      1e-05
+    ],
+    "stage_loss": [
+      "L1",
+      "L1 + .5 LPIPS",
+      "L1 + .5 LPIPS",
+      "L1 + .5 LPIPS"
+    ],
+    "stage_cache_sizes": [
+      12991,
+      12991,
+      78661,
+      78661
+    ],
+    "scope": "Separate historical decoder training caches. Core training split exclusions refer to E and P, not upstream pretraining.",
+    "optimizer": "AdamW, betas (.9,.99), weight decay .0001, clip 1, finite-stage cosine with 20-step warmup. Selected online weights."
+  },
+  "inference": {
+    "E_lambda": [
+      0.3,
+      0.4,
+      0.5,
+      0.75,
+      0.9,
+      1.0
+    ],
+    "P_all750_noise": "One PyTorch FP32 Gaussian tensor of shape (750,4,64,64), CPU generator seed 20261185, task order, reused for draft and initial state and across strengths.",
+    "p_schedule": [
+      {
+        "s": 0.75,
+        "lam": 0.8,
+        "tau0": 0.7933,
+        "ws": 3.5,
+        "wsp": 1.925,
+        "rescale_phi": 0.0,
+        "w_mul": 1.2,
+        "gamma": 1.0
+      },
+      {
+        "s": 0.8,
+        "lam": 0.9,
+        "tau0": 0.7233,
+        "ws": 3.5,
+        "wsp": 1.925,
+        "rescale_phi": 0.0,
+        "w_mul": 1.2,
+        "gamma": 1.0
+      },
+      {
+        "s": 0.85,
+        "lam": 0.9,
+        "tau0": 0.7483,
+        "ws": 3.5,
+        "wsp": 1.925,
+        "rescale_phi": 0.0,
+        "w_mul": 1.2,
+        "gamma": 1.0
+      },
+      {
+        "s": 0.9,
+        "lam": 0.9,
+        "tau0": 0.67,
+        "ws": 3.169,
+        "wsp": 1.783,
+        "rescale_phi": 0.0,
+        "w_mul": 1.2,
+        "gamma": 1.0
+      },
+      {
+        "s": 0.95,
+        "lam": 0.9,
+        "tau0": 0.6316,
+        "ws": 2.839,
+        "wsp": 1.642,
+        "rescale_phi": 0.0,
+        "w_mul": 1.2,
+        "gamma": 1.0
+      },
+      {
+        "s": 1.0,
+        "lam": 0.95,
+        "tau0": 0.5933,
+        "ws": 2.508,
+        "wsp": 1.5,
+        "rescale_phi": 0.0,
+        "w_mul": 1.2,
+        "gamma": 1.0
+      },
+      {
+        "s": 1.1,
+        "lam": 0.9,
+        "tau0": 0.5203,
+        "ws": 2.89,
+        "wsp": 1.78,
+        "rescale_phi": 0.0,
+        "w_mul": 1.2,
+        "gamma": 0.96
+      },
+      {
+        "s": 1.25,
+        "lam": 0.95,
+        "tau0": 0.4583,
+        "ws": 3.61,
+        "wsp": 2.32,
+        "rescale_phi": 0.508,
+        "w_mul": 1.2,
+        "gamma": 0.84
+      }
+    ],
+    "solver": "DPM-2M, 6 equal intervals on [tau0,1]. Explicit midpoint startup, then z += dt*(1.5*v_i-.5*v_previous). Store the left-endpoint velocity as previous. 7 velocities, 14 branch evaluations.",
+    "guidance": "Explicit layout scale zero. For progress u=(t-tau0)/(1-tau0), g=clip((u-.35)/.35,0,1). W=w_mul*(ws-.6*g+wsp*(.4+.6*g)). v=v_null+W*(v_style-v_null). If phi>0 multiply v by 1-phi+phi*std(v_style)/std(v), both per-example standard deviations floored at .0001.",
+    "late_boost": 0,
+    "branches": 2,
+    "layout_scale": 0
+  }
+}

@@ -1,0 +1,21 @@
+control,variant,measures,values
+Architecture,E + small P (33.42M),max_C T1_at_C.50 T1_at_s1.50 S_at_C.50,0.742 75.82 78.93 0.5820
+Architecture,Unified (58.04M),max_C T1_at_C.50 T1_at_s1.50 S_at_C.50,0.556 61.06 77.73 0.5852
+Architecture,Hybrid E+P (55.67M),max_C T1_at_C.50 T1_at_s1.50 S_at_C.50,0.924 83.85 92.40 0.5925
+Initialization,Source latent start,C S T1,0.7885 0.5008 25.87
+Initialization,Source chroma start,C S T1,0.7634 0.5046 31.73
+Initialization,"E draft, no A3",C S T1,0.5951 0.5684 72.00
+Initialization,E draft + analytic A3,C S T1,0.6011 0.5750 74.13
+Initialization,Target draft / wrong P,C S T1,0.6101 0.5610 61.33
+Initialization,Wrong draft / target P,C S T1,0.6159 0.5362 21.87
+Filtering,PCA-32 (Raw CNX-S3),T1_at_1 S_at_1 T1_at_1.5,69.33 0.5595 88.93
+Filtering,Whiten-32 (run 1),T1_at_1 S_at_1 T1_at_1.5,70.67 0.5631 87.07
+Filtering,Whiten-32 (run 2),T1_at_1 S_at_1 T1_at_1.5,69.20 0.5615 91.73
+Filtering,Stiefel Q32 (run 1),T1_at_1 S_at_1 T1_at_1.5,74.13 0.5750 93.07
+Filtering,Stiefel Q32 (run 2),T1_at_1 S_at_1 T1_at_1.5,74.80 0.5755 92.40
+Decoder,Full SD-VAE (49.49M),T1_at_.85 T1_at_1 T1_at_1.5,59.07 64.00 84.67
+Decoder,WikiArt SD-VAE (49.49M),T1_at_.85 T1_at_1 T1_at_1.5,62.40 68.67 80.93
+Decoder,Pruned S10B (10.66M),T1_at_.85 T1_at_1 T1_at_1.5,65.47 75.07 92.40
+Guidance,Eight 4B,BSS T1,.6305 72.67
+Guidance,Mean 4B,BSS T1,.6406 74.00
+Guidance,Mean 2B,BSS T1,.6596 78.67

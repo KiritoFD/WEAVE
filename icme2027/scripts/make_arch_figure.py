@@ -328,7 +328,7 @@ def build_architecture() -> None:
 
     ax.text(0.73, 1.88, r"Target ID $y_t$", ha="center", va="bottom", fontsize=9.1, weight="bold", color="#92400E")
     card(ax, 0.14, 0.66, 1.18, 1.16, fc="#FFFBEB", ec="#D97706", lw=1.25, rad=0.07, zorder=4)
-    ax.text(0.73, 1.48, "Reference-Free\nInference", ha="center", va="center", fontsize=7.8, color="#B45309", weight="bold", zorder=5)
+    ax.text(0.73, 1.48, "Movement-Conditioned\nInference", ha="center", va="center", fontsize=6.9, color="#B45309", weight="bold", zorder=5)
     ax.text(0.73, 0.96, "Precompiled\nStyle Bank", ha="center", va="center", fontsize=7.7, color="#78350F", weight="bold", zorder=5)
 
     # Filter I Pillar: Conditioning
@@ -379,33 +379,29 @@ def build_architecture() -> None:
                     body_fc="#F8FAFC", border_col="#1E293B", header_fc="#1E293B", header_h=0.28, title_fs=8.9)
 
     # Top: E-Core Standalone High-Content Path
-    card(ax, 5.42, 2.70, 4.30, 1.04, fc="#F0FDFA", ec="#0D9488", lw=1.45, rad=0.07, zorder=4)
-    ax.text(7.57, 3.54, r"E-Core (1-NFE, 11.13M) — Structure-Preserving Edits", ha="center", va="center", fontsize=9.1, weight="bold", color="#115E59", zorder=10)
-    ax.text(7.57, 3.23, "Gated high-res source skips + multi-scale spatial modulation", ha="center", va="center", fontsize=8.0, weight="bold", color="#0F766E", zorder=10)
-    ax.text(7.57, 2.93, r"$Q_{32} \to 16^2$ SPADE $\to 32^2/64^2$ Spatial AdaGN · Direct Exit (0 P)", ha="center", va="center", fontsize=7.7, weight="bold", color="#166534", zorder=10)
+    card(ax, 5.42, 2.70, 4.30, 1.04, fc="#F0FDFA", ec="#0D9488", lw=1.95, rad=0.07, zorder=4)
+    ax.text(7.57, 3.50, r"E-Core (1-NFE, 11.13M) — Structure-Preserving", ha="center", va="center", fontsize=10.5, weight="bold", color="#115E59", zorder=10)
+    ax.text(7.57, 3.06, r"Gated source skips · $Q_{32}$ SPADE · Direct Exit (0 P)", ha="center", va="center", fontsize=8.4, weight="bold", color="#0F766E", zorder=10)
 
     # E -> S10B direct bypass arrow
-    rounded_ortho_arrow(ax, [(9.72, 3.22), (10.92, 3.22)], col="#0D9488", lw=2.3, halo=True, hs=9.0, zorder=12)
-    ax.text(10.30, 3.40, "Standalone\nE Exit (0 P)", ha="center", va="bottom", fontsize=7.4, weight="bold", color="#0F766E", zorder=10)
+    rounded_ortho_arrow(ax, [(9.72, 3.22), (10.92, 3.22)], col="#0D9488", lw=3.2, halo=True, hs=10.5, zorder=12)
+    ax.text(10.30, 3.40, "Standalone\nE Exit (0 P)", ha="center", va="bottom", fontsize=8.8, weight="bold", color="#0F766E", zorder=10)
 
     # E-Core -> Analytic A3 -> P-Core
-    rounded_ortho_arrow(ax, [(6.10, 2.70), (6.10, 1.40)], col="#0D9488", lw=2.4, hs=9.5, halo=True, zorder=11)
-    card(ax, 5.38, 1.62, 1.98, 0.86, fc="#CCFBF1", ec="#0F766E", lw=1.20, rad=0.06, zorder=12)
-    ax.text(6.37, 2.28, r"Draft $z_{\mathrm{E}} \to \mathrm{A3}$ (0 Params)", ha="center", va="center", fontsize=8.1, weight="bold", color="#115E59", zorder=13)
-    ax.text(6.37, 2.01, "Low-freq target alignment with", ha="center", va="center", fontsize=7.2, weight="bold", color="#0F766E", zorder=13)
-    ax.text(6.37, 1.79, "high-freq preservation", ha="center", va="center", fontsize=7.2, weight="bold", color="#0F766E", zorder=13)
+    rounded_ortho_arrow(ax, [(6.10, 2.70), (6.10, 1.40)], col="#0D9488", lw=3.2, hs=10.5, halo=True, zorder=11)
+    card(ax, 5.38, 1.62, 1.98, 0.86, fc="#CCFBF1", ec="#0F766E", lw=1.35, rad=0.06, zorder=12)
+    ax.text(6.37, 2.24, r"Draft $z_{\mathrm{E}} \to \mathrm{A3}$ (0 Params)", ha="center", va="center", fontsize=8.8, weight="bold", color="#115E59", zorder=13)
+    ax.text(6.37, 1.86, "Low-freq alignment + $L_{\\mathrm{high}}$ pass", ha="center", va="center", fontsize=7.6, weight="bold", color="#0F766E", zorder=13)
 
     # P-Core Structural Bottleneck Note
     card(ax, 7.44, 1.62, 2.28, 0.86, fc="#EEF2FF", ec="#4338CA", lw=1.25, rad=0.07, zorder=4)
-    ax.text(8.58, 2.28, r"P-Core Bottleneck ($16{\times}16$)", ha="center", va="center", fontsize=8.3, weight="bold", color="#312E81", zorder=10)
-    ax.text(8.58, 2.01, r"4B: $Q_{32}{+}Y_{16}$ active (no hi-res skip)", ha="center", va="center", fontsize=6.9, weight="bold", color="#1E3A8A", zorder=10)
-    ax.text(8.58, 1.79, r"2B: explicit content bypassed", ha="center", va="center", fontsize=7.1, weight="bold", color="#991B1B", zorder=10)
+    ax.text(8.58, 2.24, r"P-Core Bottleneck ($16{\times}16$)", ha="center", va="center", fontsize=8.8, weight="bold", color="#312E81", zorder=10)
+    ax.text(8.58, 1.86, r"2B: explicit content bypassed", ha="center", va="center", fontsize=7.7, weight="bold", color="#991B1B", zorder=10)
 
     # Bottom: P-Core 44.54M Redraw
-    card(ax, 5.42, 0.36, 4.30, 1.04, fc="#FFF1F2", ec="#E11D48", lw=1.45, rad=0.07, zorder=4)
-    ax.text(7.57, 1.18, r"P-Core (44.54M) — Painterly Redraw", ha="center", va="center", fontsize=9.1, weight="bold", color="#9F1239", zorder=10)
-    ax.text(7.57, 0.88, r"6-Step DPM-2M · 2B Style / 4B Full Guidance", ha="center", va="center", fontsize=8.0, weight="bold", color="#881337", zorder=10)
-    ax.text(7.57, 0.58, r"Noise-to-Data Flow · Reversed Target Pairs", ha="center", va="center", fontsize=7.9, weight="bold", color="#166534", zorder=10)
+    card(ax, 5.42, 0.36, 4.30, 1.04, fc="#FFF1F2", ec="#E11D48", lw=1.95, rad=0.07, zorder=4)
+    ax.text(7.57, 1.14, r"P-Core (44.54M) — Painterly Redraw", ha="center", va="center", fontsize=10.5, weight="bold", color="#9F1239", zorder=10)
+    ax.text(7.57, 0.70, r"6-Step DPM-2M (14 P evals) · 2B Style Guidance", ha="center", va="center", fontsize=8.5, weight="bold", color="#881337", zorder=10)
 
     # Connect P-Core Bottleneck card directly down into P-Core
     rounded_ortho_arrow(ax, [(8.59, 1.62), (8.59, 1.40)], col="#4338CA", lw=1.6, hs=7.5, halo=True, zorder=12)
@@ -418,7 +414,7 @@ def build_architecture() -> None:
     rounded_ortho_arrow(ax, [(10.24, 2.56), (10.24, 3.16)], col="#0D9488", lw=1.15, ls="--", hs=6.5, zorder=11)
     rounded_ortho_arrow(ax, [(10.24, 1.04), (10.24, 0.91)], col="#BE123C", lw=1.15, ls="--", hs=6.5, zorder=11)
 
-    rounded_ortho_arrow(ax, [(9.72, 0.86), (10.92, 0.86)], col="#BE123C", lw=2.3, halo=True, hs=9.0, zorder=12)
+    rounded_ortho_arrow(ax, [(9.72, 0.86), (10.92, 0.86)], col="#BE123C", lw=2.9, halo=True, hs=10.0, zorder=12)
 
     # Filter I -> Filter II buses: Structure (C64, Y16, Q32) & Pre-Baked Style u_{y_t,k*}
     rounded_ortho_arrow(ax, [(5.10, 3.22), (5.42, 3.22)], col="#1D4ED8", lw=1.5, halo=True, hs=8.0)
@@ -450,7 +446,7 @@ def build_architecture() -> None:
         ax.text(sx + 0.11, 1.54, slbl, ha="center", va="center", fontsize=7.2, color="#475569", weight="bold", zorder=10)
 
     card(ax, 11.02, 0.92, 1.52, 0.48, fc="#FEE2E2", ec="#DC2626", lw=1.0, rad=0.06, zorder=5)
-    ax.text(11.78, 1.16, "Drops Natural-Texture\nOver-Restoration", ha="center", va="center", fontsize=7.5, weight="bold", color="#991B1B", zorder=10)
+    ax.text(11.78, 1.16, "Suppresses Natural\nHigh-Freq Response", ha="center", va="center", fontsize=7.5, weight="bold", color="#991B1B", zorder=10)
 
     card(ax, 11.02, 0.36, 1.52, 0.48, fc="#DCFCE7", ec="#16A34A", lw=1.0, rad=0.06, zorder=5)
     ax.text(11.78, 0.60, "Altered Latent Response\n(3.43× faster decode)", ha="center", va="center", fontsize=7.4, weight="bold", color="#166534", zorder=10)

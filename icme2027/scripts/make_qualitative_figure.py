@@ -54,7 +54,8 @@ def main() -> None:
     for r, (task, label) in enumerate(rows):
         for c, (heading, key, ours) in enumerate(cols):
             ax = fig.add_subplot(top[r, c])
-            path = (PICKS / "p00_20261212" / f"{task}__{key}.png") if key == "k1_2b_s090" else (PICKS / f"{task}__{key}.png")
+            folder = PICKS / "p11_20261213" if ours else PICKS
+            path = folder / f"{task}__{key}.png"
             if key == "ref":
                 ref = refs[int(task)]
                 path = REPO / "datasets/distinct5_512/train" / ref["target_style"] / Path(ref["style_paths"]).name
@@ -62,7 +63,7 @@ def main() -> None:
                 path = qwen[task]
             tile(ax, path, ours=ours)
             if r == 0:
-                ax.set_title(heading, fontsize=13, fontweight="bold", pad=6,
+                ax.set_title(heading, fontsize=11.5 if key == "qwen" else 13, fontweight="bold", pad=6,
                              color="#047857" if ours else "#1e293b")
             if c == 0:
                 ax.set_ylabel(label, fontsize=11, fontweight="bold", labelpad=5)

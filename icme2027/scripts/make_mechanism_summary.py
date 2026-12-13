@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render three verified All750 mechanism contrasts from Table II."""
+"""Render three verified All750 mechanism contrasts from Table 3."""
 from pathlib import Path
 
 import matplotlib
@@ -11,11 +11,11 @@ plt.rcParams["pdf.fonttype"] = 42
 
 OUT = Path(__file__).resolve().parents[1] / "figures"
 PANELS = (
-    ("(a) Hybrid E+P", "Matched $C=0.50$",
-     ("Shared\n58.0M", "Hybrid\nE+P"), (61.06, 83.85)),
-    ("(b) Escape source-lock", "Fixed P, $s=1.00$",
+    ("(a) Measured sweep", "Matched $C=0.50$",
+     ("Unified\n58.0M", "Hybrid\nE+P"), (61.06, 83.85)),
+    ("(b) Initialization", "Fixed P, $s=1.00$",
      ("Source\nchroma", "E draft", "E+A3"), (31.73, 72.00, 74.13)),
-    ("(c) Prune decoder", "Same latents, $s=1.00$",
+    ("(c) Decoding", "Same latents, $s=1.00$",
      ("Full\nVAE", "WikiArt\nFT", "Pruned\nS10B"), (64.00, 68.67, 75.07)),
 )
 

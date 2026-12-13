@@ -1,0 +1,23 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[letterpaper,textwidth=6.9in,textheight=9.35in,top=.84in,headheight=15pt,headsep=13pt,footskip=28pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath,graphicx,booktabs,tabularx,amsmath,xcolor,fancyhdr,enumitem}
+\definecolor{ink}{HTML}{142D46}
+\definecolor{accent}{HTML}{006B70}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\color{ink} HELIOS\quad\normalfont\sffamily Supplementary material}
+\fancyhead[R]{\sffamily\small Anonymous ICME Submission}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink} Hybrid Generative Cores for Interactive, All-Regime Artistic Style Transfer}
+\fancyfoot[R]{\sffamily\bfseries\thepage\ / 8}
+\setlength\parindent{0pt}\setlength\parskip{4pt}
+\setlist{nosep,leftmargin=*}
+\renewcommand\arraystretch{1.15}
+\newcommand{\topic}[1]{\par\vspace{5pt}{\large\sffamily\bfseries\color{accent}#1}\par\nopagebreak}
+\newcommand{\sheet}[2]{\clearpage{\LARGE\sffamily\bfseries\color{accent}#1\quad\color{ink}#2}\par\vspace{3pt}}
+\graphicspath{{submission/assets/}}
+\begin{document}
+
+\input{submission/protocol}
+\input{submission/frontier}
+\input{submission/generalization}
+\end{document}

@@ -1,151 +1,29 @@
-\documentclass[10pt,doubleanonymous]{ieeeconf}
-\usepackage{booktabs}
-\usepackage{stfloats}
-\usepackage{etoolbox}
-\makeatletter
-\patchcmd{\ieeeconf@printanonymousauthors}{Anonymous submission}{Anonymous ICME Submission}{}{\errmessage{Anonymous title label not found}}
-\makeatother
-
-\title{Supplementary Material for HELIOS: Hybrid Generative Cores for All-Regime Movement-Conditioned Stylization}
-\addauthor{Anonymous ICME Submission}{}
-
+\documentclass[10pt,letterpaper]{article}
+\pdfsuppressptexinfo=15
+\pdfinfoomitdate=1
+\usepackage[letterpaper,textwidth=6.9in,textheight=9.35in,top=.84in,headheight=15pt,headsep=13pt,footskip=28pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath,graphicx,booktabs,tabularx,amsmath,xcolor,fancyhdr,enumitem}
+\definecolor{ink}{HTML}{142D46}
+\definecolor{accent}{HTML}{006B70}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\color{ink} HELIOS\quad\normalfont\sffamily Supplementary material}
+\fancyhead[R]{\sffamily\small Anonymous ICME Submission}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink} Hybrid Generative Cores for Interactive, All-Regime Artistic Style Transfer}
+\fancyfoot[R]{\sffamily\bfseries\thepage\ / 8}
+\setlength\parindent{0pt}\setlength\parskip{4pt}
+\setlist{nosep,leftmargin=*}
+\renewcommand\arraystretch{1.15}
+\newcommand{\topic}[1]{\par\vspace{5pt}{\large\sffamily\bfseries\color{accent}#1}\par\nopagebreak}
+\newcommand{\sheet}[2]{\clearpage{\LARGE\sffamily\bfseries\color{accent}#1\quad\color{ink}#2}\par\vspace{3pt}}
+\graphicspath{{submission/assets/}}
 \begin{document}
-\maketitle
-\nolinenumbers
-\renewcommand{\thetable}{S\arabic{table}}
-\setcounter{table}{0}
-
-\section*{S1. Evaluation Protocol}
-We evaluate on WikiArt at $512\times 512$ across five target artistic movements ($5{,}000$ training paintings, $1{,}000$ per movement): \emph{Early Renaissance}, \emph{Impressionism}, \emph{Minimalism}, \emph{Rococo}, and \emph{Ukiyo-e}. The frozen All750 benchmark pairs $150$ source images with all five targets ($600$ cross-movement and $150$ same-movement tasks), aggregated as $0.8\,\text{Cross600} + 0.2\,\text{Same150}$. Each task specifies a source image and a target artistic movement: HELIOS receives the offline-compiled movement condition, whereas reference-conditioned baselines receive a corresponding target exemplar. Frozen referees compute \textbf{CSD-ViT-L} 5-way target-movement specificity Top-1 ($T$), \textbf{DINOv2-small} style similarity ($S$) and source content similarity ($C$), \textbf{CLIP-S}, and \textbf{LPIPS}. The auxiliary Balanced Stylization Score is
-\[
-\mathrm{BSS} = -\tfrac{1}{5}\ln\!\left(\tfrac{1}{3}\bigl(e^{-5\tilde{C}} + e^{-5\tilde{S}} + e^{-5\tilde{T}}\bigr)\right),
-\]
-computed from aggregated $(C,S,T)$ with $\tilde{C}=C$, $\tilde{S}=(S-S_0)/0.25$ ($S_0=0.411641$), and $\tilde{T}=(T-T_0)/(1-T_0)$ ($T_0=0.20$). StyleShot has $745/750$ valid outputs, Seedream~4.5 has $720/750$, and all other systems have $750/750$. Matched-content comparisons (via piecewise-linear interpolation between adjacent $s$-sweep points) and paired difference intervals use $150$-source-cluster bootstrap resampling.
-
-\section*{S2. Implementation Details}
-\textbf{E-Core ($11.13$M, 1-NFE).} E-Core predicts a latent residual with a source luminance/contour gate $g(\lambda)=\mathrm{clip}(1-0.8\lambda,0,1)$. Four cross-movement samples per update pass through the frozen S10B decoder for VGG moments, VGG/ConvNeXt/RGB patch distribution losses, grayscale self-similarity, and source-layout LCN, combined with six trainable projection-discriminator heads. The latent Huber weight decreases from $1.0$ at $\lambda\le .40$ to $0.14$ at $\lambda\ge .75$.
-
-\textbf{A3 Calibration ($0$ Params).} A3 applies a $19\times 19$ Gaussian ($G_{4.5}$) along the latent luma axis, aligns low-frequency luma and chroma moments to the target movement, and passes high-frequency luminance residuals untouched.
-
-\textbf{P-Core ($44.54$M, 6 Nominal DPM-2M Steps).} P-Core is trained with noise-to-data flow matching over $3{,}500$ EMA updates ($85\%$ target-painting $k$NN pairs, $15\%$ reversed pairs). Structural maps enter only at the $16\times 16$ bottleneck. During training, $75\%$ of steps use instance style statistics and $25\%$ sample uniformly from eight precompiled $417$-D sub-school prototypes per movement (Oklab + Haar + ConvNeXt-S3). Our final balanced checkpoint (\texttt{P11}) uses content-drop probability $0.65$ (vs.\ $0.30$ in \texttt{P00}) and inference recipe $I_{09}$ ($\tau_0=0.67$, $\lambda=0.90$, $w_{\mathrm{mul}}=1.20$ at $s=.90$). For \texttt{P00}, strength $s\in\{0.60,0.75,0.85,1.00,1.25,1.50\}$ maps to $\tau_0=\{0.845,0.785,0.740,0.585,0.450,0.310\}$ and E draft $\lambda=\{0.50,0.65,0.75,0.90,1.00,1.00\}$.
-
-\textbf{S10B Decoder ($10.66$M).} Taylor channel pruning removes $78.5\%$ of SD-VAE decoder parameters (widths $[64,128,192,256]$), recovered with L1+LPIPS supervision.
-
-\section*{S3. Controlled Mechanistic Studies}
-The companion package provides the $357$-point historical split-level audit (\texttt{data/training\_ablation.csv}) and the recomputed All750 subtractive audit (\texttt{figures/subtractive\_audit\_all750.pdf}, \figurename~\ref{fig:supp-audit}). Split-level records (Cross600/Same150) must not be numerically interchanged with All750 aggregates. Removing P structural inputs at high redraw strength can increase target specificity on the frozen checkpoint, whereas a one-branch CFG surrogate loses target Top-1 at all tested anchors without reducing P calls. \figurename~\ref{fig:supp-mechanism} further aligns Task~009 visual controls across start-point calibration, unified vs.\ hybrid transport, and same-latent SD-VAE vs.\ S10B decoding.
-
-\begin{figure*}[b]
-\centering
-\includegraphics[width=.96\textwidth]{figures/fig4_subtractive_all750.pdf}
-\caption{\textbf{All750 subtractive audit.} Left: frozen-weight inference changes at matched content with source-cluster bootstrap intervals. Right: dual-seed E-Core objective comparison.}
-\label{fig:supp-audit}
-\end{figure*}
-
-\section*{S4. Guidance and Conditioning}
-We evaluate $90$ operating points across six All750 sweeps ($s\in[0.50,1.50]$) for \texttt{P00} and mismatch-trained \texttt{P10} under \texttt{K8+4B}, \texttt{K1+4B}, and \texttt{K1+2B} (where \texttt{K1} averages the eight sub-school prototypes, $u_{y_t}=\frac{1}{8}\sum_{k=1}^8 u_{y_t,k}$, and \texttt{2B} sets $l_{\mathrm{scale}}=0$ to halve P evals $28\to 14$). Table~\ref{tab:supp-guidance} and \texttt{data/guidance\_ablation.csv} summarize the controlled 3-arm \texttt{P00} comparison (\texttt{K8+4B}, \texttt{K1+4B}, \texttt{K1+2B}), alongside \texttt{P10} and final \texttt{P11+$I_{09}$} points.
-
-\begin{table}[h]
-\centering\scriptsize\renewcommand{\arraystretch}{0.90}\setlength{\tabcolsep}{2.2pt}
-\caption{\textbf{Controlled guidance and conditioning points on WikiArt All750.} Representative operating points for \texttt{P00}, \texttt{P11+$I_{09}$}, and mismatch-trained \texttt{P10}.}
-\label{tab:supp-guidance}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-\textbf{Config ($s$)} & \textbf{DINO-C}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \textbf{Top-1}$\uparrow$ & \textbf{BSS}$\uparrow$ \\
-\midrule
-P00 K8+4B ($0.85$ / $0.90$) & 0.6892 / 0.6422 & 0.5458 / 0.5607 & 68.67 / 72.67\% & 0.6019 / 0.6305 \\
-P00 K1+4B ($0.85$ / $0.90$) & 0.6856 / 0.6367 & 0.5486 / 0.5653 & 70.27 / 74.00\% & 0.6125 / 0.6406 \\
-P00 K1+2B ($0.85$ / $0.90$) & 0.6637 / 0.5996 & 0.5555 / 0.5787 & 74.00 / 78.67\% & 0.6328 / 0.6596 \\
-P00 K1+4B ($1.00$ / $1.35$) & 0.5734 / 0.4032 & 0.5825 / \textbf{0.6326} & 79.33 / \textbf{92.80\%} & 0.6537 / 0.5915 \\
-\midrule
-P11+$I_{09}$ K1+2B ($0.80$ / $0.90$) & 0.6137 / 0.5739 & 0.5744 / 0.5896 & 81.33 / 84.00\% & 0.6672 / \textbf{0.6734} \\
-P11+$I_{09}$ K1+2B ($1.00$ / $1.25$) & 0.5260 / 0.4045 & 0.6052 / 0.6245 & 82.00 / 92.40\% & 0.6546 / 0.5897 \\
-\midrule
-P10 K8+4B ($0.90$ / $1.00$) & 0.5551 / 0.4810 & 0.5716 / 0.5792 & 59.33 / 60.27\% & 0.5532 / 0.5357 \\
-P10 K1+2B ($0.90$ / $1.00$) & 0.4709 / 0.3905 & 0.5734 / 0.5840 & 71.73 / 72.53\% & 0.5698 / 0.5307 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\texttt{P11+$I_{09}$} achieves peak BSS ($0.6734$) at $s=.90$ and $79.63\%$ Top-1 ($0.5677$ S) at matched $C=.6304$. Additional condition-aligned texture-supervision variants reached $0.6641$ BSS at $s=.90$ (\texttt{P19}) and $0.6659$ BSS at $s=.80$ ($0.6651$ at $s=.90$, \texttt{P20}), without surpassing \texttt{P11}. \texttt{P10} improves wrong-draft recovery but degrades the normal-input frontier and is reported as a negative control.
-
-\section*{S5. Additional Generalization}
-On work-disjoint \emph{Holdout-750} ($s=.90$, All750), \texttt{P00} improves from $68.80\%$ (\texttt{K8+4B}, $0.6407$ BSS) to $73.60\%$ (\texttt{K1+4B}, $0.6656$ BSS) and $77.87\%$ (\texttt{K1+2B}, $0.6625$ BSS), while \texttt{P11+$I_{09}$ K1+2B} reaches \textbf{$85.47\%$ Top-1} ($0.5897$ C, $0.5847$ S, \textbf{$0.6791$ BSS}). On \emph{Artist-Holdout-750} ($38$ unseen source artists, same five target movements), prior \texttt{P8 K8+4B} reaches $63.07\%$ ($s=.85$) and $72.13\%$ ($s=1.00$, vs.\ $11.33\%$ wrong-label), exceeding StyleGallery by $+10.24$\,pp ($[6.81,13.44]$\,pp). On the source-disjoint \emph{R5-WikiArt} split ($4{,}400$ training paintings), an independent-split retraining reproduces the frontier and reaches $48.50\%$ Top-1 at $s=1.25$.
-
-\section*{S6. Reference-Based Extension}
-To explore arbitrary reference-conditioned transfer, we train a separate prototype (\texttt{V36 P-Core} $45.22$M + \texttt{StyleMLPEncoder} $0.94$M + \texttt{S10} $10.66$M) on $76{,}319$ deduplicated paintings across $131$ movements, strictly holding out all Core-5 movements from training, PCA/Stiefel fitting, and normalization, with zero DINOv2 in training or conditioning. Paired with a Reference-A3 calibration, Cross600 evaluation across $\tau_0\in\{0.00, 0.35, 0.50, 0.65, 0.80\}$ is reported in Table~\ref{tab:supp-oneshot}:
-\begin{table}[h]
-\centering\scriptsize\renewcommand{\arraystretch}{0.90}\setlength{\tabcolsep}{2.4pt}
-\caption{\textbf{Single-reference extension (\texttt{HELIOS-One}) on held-out Core-5 Cross600 and Same150.} Correct-reference vs.\ wrong-reference counterfactual Top-1.}
-\label{tab:supp-oneshot}
-\begin{tabular}{@{}lcccccc@{}}
-\toprule
-$\tau_0$ & \textbf{DINO-C}$\uparrow$ & \textbf{DINO-S}$\uparrow$ & \textbf{Top-1}$\uparrow$ & \textbf{Wrong Ctrl}$\downarrow$ & \textbf{Same150}$\uparrow$ \\
-\midrule
-$0.00$ & 0.5166 & 0.5016 & 56.17\% & 4.17\% & 82.67\% \\
-$0.35$ & 0.5624 & 0.5047 & 54.83\% & 4.17\% & 86.67\% \\
-$0.50$ & 0.6399 & 0.4836 & 43.83\% & 4.33\% & 90.00\% \\
-$0.65$ & 0.7535 & 0.4541 & 26.33\% & 3.83\% & 93.33\% \\
-$0.80$ & 0.8492 & 0.4156 & 14.17\% & 2.50\% & 96.00\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-The wide gap between correct-reference ($14.17\%$--$56.17\%$) and wrong-reference counterfactuals ($2.50\%$--$4.33\%$) confirms genuine reference-dependent stylization on unseen movements. At StyleGallery's Cross600 content ($C=0.6113$), the prototype reaches $47.89\%$ Top-1 and $0.4914$ DINO-S (vs.\ StyleGallery $52.50\%$ / $0.5604$), indicating that jointly preserving content and instance-specific style on unseen movements remains an open future direction.
-
-\section*{S7. Qualitative Results and Demo}
-The companion package includes two contact sheets covering ten Chinese Shan-shui photo tasks across ink wash, light crimson, and blue-green painting (\texttt{figures/shanshui\_examples\_1.png}, \texttt{shanshui\_examples\_2.png}), together with \texttt{video/shanshui\_demo.mp4}, a screen recording of the interactive editing studio demonstrating movement selection and continuous strength adjustment without a reference image (every displayed frame is computed from a fresh CUDA request).
-
-\clearpage
-\begin{figure*}[t]
-\centering
-\includegraphics[width=.96\textwidth]{figures/fig_s2_mechanism_visual.pdf}
-\caption{\textbf{Aligned visual controls on WikiArt Task~009} (Early Renaissance $\to$ Ukiyo-e). (a) Source-chroma, E-draft, and E-draft+A3 starts at fixed P-Core weights. (b) Unified vs.\ hybrid transport at $s=1.00$. (c) Full SD-VAE vs.\ pruned S10B decoding on identical stored latents ($2\times$ face crop on right).}
-\label{fig:supp-mechanism}
-\end{figure*}
-
-\begin{table}[h]
-\centering\footnotesize\renewcommand{\arraystretch}{0.90}
-\caption{\textbf{Warm RGB-to-RGB deployment on an RTX~3060 ($512^2$).} Measured end-to-end (including VAE encode and S10B decode) after warm-up; acceptance requires passing all six All750 quality gates.}
-\label{tab:supp-system}
-\begin{tabular}{@{}lccc@{}}
-\toprule
-\textbf{Path (RTX 3060)} & \textbf{Batch} & \textbf{ms/img} & \textbf{Notes / Gates} \\
-\midrule
-PyTorch Eager E-Only ($\lambda=.75$) & B1 / B4 & 169.8 / 160.4 & Same-backend ref (1.77 GB) \\
-PyTorch Eager P8 K8+4B ($s=.90$) & B1 / B4 & 374.7 / 334.2 & 28 P evals (1.95 GB) \\
-PyTorch Eager P00 K1+4B ($s=.90$) & B1 / B4 & 375.4 / 334.5 & 28 P evals (1.95 GB) \\
-\textbf{PyTorch Eager P00 K1+2B ($s=.90$)} & B1 / B4 & \textbf{290.5 / 253.3} & \textbf{14 P evals ($1.32\times$ E2E)} \\
-\midrule
-Legacy PyTorch Opt.\ E / P8 & B2 / B4 & 81.2 / 182.0 & 6/6 quality gates \\
-Legacy TRT FP16 E / P8 & B4 & 61.15 / 160.87 & 6/6 quality gates \\
-Legacy pruned enc.\ / 1-branch & B4 & 175.4 / 116.7 & Gates unmet \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section*{S8. Efficiency and Reproducibility}
-Table~\ref{tab:supp-system} reports warm RGB-to-RGB latency on an RTX~3060 under identical PyTorch FP16 eager execution, alongside legacy optimized/TensorRT baselines and rejected low-compute variants that fail the All750 quality gates. Note that \texttt{P11} shares the exact $44.54$M P-Core architecture and $14$-evaluation 2B compute graph as \texttt{P00 K1+2B}. Structured CSV/JSON tables, anonymized training/inference configs (\texttt{methods/}), and figure-reproduction scripts (\texttt{scripts/reproduce\_figures.py}) are bundled in the companion archive.
-
-\section*{S9. Blinded VLM Perceptual Evaluation}
-To complement automated metrics, we conduct a blinded dual-axis evaluation ($1$--$10$ scale for content preservation and target-movement style fidelity) using \texttt{qwen3.8-flash} across $150$ paired tasks ($120$ cross-movement, $30$ same-movement) comparing Hist2Style, StyleGallery, and HELIOS (\texttt{P11} $s=0.85$, matched at $C\approx 0.63$). Table~\ref{tab:supp-vlm} and \texttt{data/vlm\_evaluation.csv} report means and $95\%$ bootstrap confidence intervals.
-
-\begin{table}[h]
-\centering\scriptsize\renewcommand{\arraystretch}{0.90}\setlength{\tabcolsep}{2.0pt}
-\caption{\textbf{Blinded dual-axis VLM evaluation ($1$--$10$ scale, $150$ paired tasks).} Means and $95\%$ CIs for Hist2Style, StyleGallery, and HELIOS (\texttt{P11} $s=0.85$).}
-\label{tab:supp-vlm}
-\begin{tabular}{@{}llccc@{}}
-\toprule
-\textbf{Split} & \textbf{Axis} & \textbf{Hist2Style} & \textbf{StyleGallery} & \textbf{HELIOS (P11 $s{=}.85$)} \\
-\midrule
-Cross120 & Content & $9.625$ $[9.517,9.717]$ & $7.067$ $[6.558,7.567]$ & $6.517$ $[5.875,7.100]$ \\
-Cross120 & Style & $2.575$ $[2.258,2.917]$ & $4.450$ $[4.075,4.808]$ & $4.117$ $[3.558,4.717]$ \\
-Same30 & Content & $9.967$ $[9.900,10.000]$ & $6.900$ $[5.800,7.900]$ & $8.367$ $[7.667,8.933]$ \\
-Same30 & Style & $6.367$ $[5.133,7.533]$ & $6.233$ $[5.233,7.200]$ & $6.667$ $[5.800,7.467]$ \\
-All150 & Content & $9.693$ $[9.607,9.773]$ & $7.033$ $[6.447,7.580]$ & $6.887$ $[6.287,7.420]$ \\
-All150 & Style & $3.333$ $[2.987,3.680]$ & $4.807$ $[4.487,5.127]$ & $4.627$ $[4.140,5.160]$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The dual-axis VLM evaluation distinguishes content retention from target-movement expression in a manner consistent with automated trends: Hist2Style preserves source content strongly ($9.625$) with weak cross-movement transfer ($2.575$), whereas HELIOS improves cross-movement style over Hist2Style ($+1.542$, $95\%$ CI $[+0.958,+2.175]$) and same-movement content over StyleGallery ($+1.467$), while lagging StyleGallery on cross-movement content ($-0.550$) and showing non-significant overall All150 differences ($-0.147$ content, $-0.180$ style). Prompt template: blinded side-by-side image scoring of (1) source content/structure preservation ($1$--$10$) and (2) adherence to the named target artistic movement ($1$--$10$) without revealing method identities.
-
+\input{submission/protocol}
+\input{submission/implementation}
+\input{submission/frontier}
+\input{submission/mechanisms}
+\input{submission/visual}
+\input{submission/perception}
+\input{submission/generalization}
+\input{submission/efficiency}
 \end{document}

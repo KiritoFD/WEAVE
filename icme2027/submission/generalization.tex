@@ -1,0 +1,21 @@
+\sheet{S6}{Additional Generalization}
+\topic{Unseen works in the same five movements}
+We keep the WikiArt weights, mean movement prototypes, two-branch guidance and $s=.90$ fixed. Each of 150 additional sources is paired with all five movements. The 150 sources and 150 references are disjoint from each other, training and All750. Artists may recur. Holdout features use S10B reconstructions of cached latents, whereas All750 uses original RGB images.
+\begin{center}
+\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Evaluation set & Tasks & DINO-C & DINO-S & Top-1 & BSS\\
+\midrule
+All750 &750& .5739 & .5896 & 84.00\% & .6734\\
+Holdout-750 &750& .5897 & .5847 & 85.47\% & .6791\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\topic{Landscape photographs with a separately trained system}
+For Chinese Shan-shui, we retrain on ink wash, light crimson and blue-green paintings. Each triplet shows the source, StyleGallery with an exemplar, and HELIOS with a movement label ($s=1$, six nominal steps, seed 42). The first two rows show ink wash. The remaining rows pair light crimson on the left with blue-green on the right.
+
+\begin{center}
+\includegraphics[width=\linewidth,height=5.46in,keepaspectratio]{landscapes.jpg}
+\end{center}
+The ten examples were selected from 36 presets for visible movement characteristics and contour retention. They illustrate the retrained system's range. The quantitative comparison above uses only the WikiArt system.
+

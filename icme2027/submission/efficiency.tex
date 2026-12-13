@@ -1,0 +1,39 @@
+\sheet{S7}{Efficiency and Interactive Demo}
+\topic{Runtime protocol on a commodity GPU}
+All timings are measured under warm PyTorch FP16 eager execution on an RTX~3060 (12\,GB) at $512\times 512$ resolution, including encoding, conditioning extraction, core execution, and S10B decoding (\texttt{data/efficiency.csv}). The 4-branch and 2-branch P-Core measurements use the reference P-Core checkpoint, which shares the exact architecture, parameter count ($44.54$\,M), and two-branch computation graph as the final P-Core.
+
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Execution path & Batch & P evals & P median (ms) & E2E median (ms) & E2E p95 (ms) \\
+\midrule
+Standalone E-Core & 1 & 0 & 0.0 & 169.8 & -- \\
+Standalone E-Core & 4 & 0 & 0.0 & \textbf{160.4} & -- \\
+\midrule
+Reference 4-branch (4B) & 1 & 28 & 208.8 & 375.4 & 378.6 \\
+Reference 2-branch (2B) & 1 & 14 & 122.8 & 290.5 & 292.9 \\
+\midrule
+Reference 4-branch (4B) & 4 & 28 & 174.6 & 334.5 & 335.1 \\
+\textbf{Reference 2-branch (2B)} & 4 & \textbf{14} & \textbf{92.8} & \textbf{253.3} & \textbf{253.7} \\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+Releasing explicit structural conditioning in P-Core halves conditioning evaluations ($28\to 14$), accelerating the P-trajectory by $1.88\times$ at B4 ($174.6\to 92.8$\,ms/img; $1.70\times$ at B1) and end-to-end execution by $1.32\times$ at B4 ($334.5\to 253.3$\,ms/img, $3.95$\,img/s, $1.95$\,GB peak VRAM; $1.29\times$ at B1). Standalone E-Core runs in $160.4$\,ms/img at B4 ($6.23$\,img/s) and $169.8$\,ms/img at B1.
+
+\topic{Interactive demonstration video (\texttt{demo.mp4})}
+The accompanying anonymized video (\texttt{demo.mp4}) demonstrates interactive movement selection, continuous strength adjustment across appearance-editing and painterly-redrawing regimes, and cross-domain stylization on Chinese Shan-shui landscape photographs.
+
+\topic{Companion archive contents}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+File & Role \\
+\midrule
+\texttt{supplementary.pdf} & Complete technical appendix (S1--S7, 8 pages). \\
+\texttt{demo.mp4} & Anonymized interactive stylization demonstration. \\
+\texttt{README.txt} & Navigation guide and reproduction instructions. \\
+\texttt{data/*.csv} & Final operating frontier, paired sources, mechanistic ablations, VLM scores, and efficiency timings. \\
+\texttt{methods/final\_configuration.json} & Complete training hyperparameters, loss definitions, and 8-point redraw schedule. \\
+\texttt{scripts/reproduce\_results.py} & Standalone script to recompute matched-content estimates, bootstrap intervals, and summary tables. \\
+\bottomrule
+\end{tabularx}

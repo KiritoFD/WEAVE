@@ -1,0 +1,35 @@
+\sheet{S5.2}{Perceptual Evaluation}
+\begin{center}\small\begin{tabular}{@{}*{4}{p{1.23in}}@{}}Source & Hist2Style & StyleGallery & HELIOS\end{tabular}\\\includegraphics[width=5.35in]{detail461.png}\\\includegraphics[width=5.35in]{detail169.png}\end{center}
+
+{\small\textbf{Two Cross120 examples at $s=.85$.}  In the Rococo-to-Impressionism edit (top), the evaluator scored HELIOS 9/10 for content despite the loss of facial detail. In the Impressionism-to-Ukiyo-e edit (bottom), two trunks remain visible as the foliage merges into patches of color.}
+
+\topic{Blinded scoring of individual outputs}
+We sampled six All750 sources per movement without replacement and applied all five targets to each. For each target, we sampled three reference paintings from its 30-image evaluation bank and reused them across methods. We used one Python \texttt{Random(42)} stream, first drawing from source lists in benchmark order and then from reference lists sorted by filename. Both passes followed the movement order in S1.
+
+We sent one method's output at a time to \texttt{qwen3.8-flash} with temperature zero and thinking disabled. Each request included the source, the output, the target movement name and its three references. Method names were hidden. The 150 tasks across three methods yielded 450 responses, each with two integer scores. HELIOS used the final two-branch model at $s=.85$.
+
+\textbf{Scoring instructions (paraphrased).} Rate how faithfully the output preserves the source subjects and composition. Separately rate how well its visual style matches the named movement and reference paintings. Give each axis a score from 1 to 10, with higher scores indicating a closer match, and explain both scores.
+
+\topic{Scores and paired differences}
+\begingroup
+\renewcommand\arraystretch{1.2}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Tasks & Axis & Hist2Style & StyleGallery & HELIOS & $\Delta$ vs.\ StyleGallery & 95\% CI for $\Delta$\\
+\midrule
+All150   & Content & 9.693 & 7.033 & 6.887 & $-.147$ & $[-.587,+.313]$\\
+         & Style   & 3.333 & 4.807 & 4.627 & $-.180$ & $[-.653,+.307]$\\
+\midrule
+Cross120 & Content & 9.625 & 7.067 & 6.517 & $-.550$ & $[-.983,-.117]$\\
+         & Style   & 2.575 & 4.450 & 4.117 & $-.333$ & $[-.833,+.158]$\\
+\midrule
+Same30   & Content & 9.967 & 6.900 & 8.367 & $+1.467$ & $[+.533,+2.467]$\\
+         & Style   & 6.367 & 6.233 & 6.667 & $+.433$ & $[-.400,+1.267]$\\
+\bottomrule
+\end{tabular*}
+\endgroup
+
+Each difference subtracts the baseline score from the HELIOS score before rounding. We resampled 30 sources with replacement 10,000 times using NumPy's \texttt{default\_rng(42)}, keeping all targets and methods paired. Intervals use the 2.5th and 97.5th percentiles. The CSV includes task scores and both baseline comparisons.
+
+On Cross120, HELIOS scored $1.542$ points higher than Hist2Style for style (95\% CI $[+.958,+2.175]$). StyleGallery retained more source content than HELIOS, while the style difference interval included zero. On Same30, the content advantage reversed. These scores describe one automated evaluator.
+
