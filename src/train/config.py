@@ -418,7 +418,7 @@ class TrainingRequest:
         paired = all((self.e if core == 'E' else self.p).paired_rng for core in self.cores)
         if self.seed < 0:
             raise ValueError("seed must be nonnegative")
-        if self.scratch and self.seed != 42 and not paired:
+        if self.scratch and self.shared_init_dir is not None and self.seed != 42 and not paired:
             raise ValueError("R5 shared scratch initialization currently requires seed=42")
         if not self.scratch and (self.e.paired_rng or self.p.paired_rng or self.p.pool_c_fraction != .15):
             raise ValueError("paired RNG and Pool C ablations require scratch=true")

@@ -34,16 +34,12 @@ E-only 用于内容保持较强的工作区；E 输出也可以成为 P 的目�
 
 ## 证据和限制
 
-- 主协议 `Test750` 由 600 个 Cross600 任务与 150 个 Same150 控制组成；分组汇报。All750 BSS 先聚合两个分组，再按 0.8/0.2
-  组合。指标源和工作点索引以 [性能入口](../performance/README.md)为准。
-- 投稿候选报告 P11 在 `s=.90` 的 BSS `.6734`、Top-1 `84.00%`；在 `s=1.25` 的 Top-1
-  `92.40%`。更高风格命中伴随内容保持下降，不能把不同档位拼作单个全面胜出模型。
+- 主协议 `Test750` 由 600 个 Cross600 任务与 150 个 Same150 控制组成；分组汇报。对 C、DINO-S、CSD Top-1 各自按 `0.8×Cross600 + 0.2×Same150` 聚合，再计算一次非线性 All750 BSS；不平均 split-level BSS。指标源和工作点索引以 [性能入口](../performance/README.md)为准。
+- 投稿候选报告 P11 在 `s=.90` 的 All750 BSS `.6734`、All750 Top-1 `84.00%`（Cross600 `80.67%`、Same150 `97.33%`）；在 `s=1.25` 的 All750 Top-1 `92.40%`。更高风格命中伴随内容保持下降，不能把不同档位拼作单个全面胜出模型。
 - `Holdout-750` 并非完全 artist-disjoint；Test750 参与过开发。不同数据域、旧 V35 C2、其他 decoder 协议和新域实验各自保留边界。
 - 论文工作点由 [冻结投稿资产](../../icme2027/ADOPTED_CKPT_AND_RECIPE.md)登记。CMT 原始上传字节未核验时，投稿状态仍标记
   `SUBMITTED_BYTES_UNVERIFIED`。
 
 ## 训练与重建
 
-从[唯一训练配方](../training/V35_PRODUCTION.md)取得 E00/P11 配置、真实恢复状态和 smoke
-证据。从[资产与重建说明](../training/ASSETS_AND_REBUILD.md)及[机器资产清单](../reproduction/ASSET_MANIFEST.md)确认
-cache、固定输入和构建入口。模型、缓存或预检查的存在本身不证明训练已继续或完整质量已复现。
+从[唯一训练配方](../training/V35_PRODUCTION.md)取得 E00/P11 随机初始化配置和验证命令；旧 warm-start/resume 仅为历史证据，不是当前训练门槛。从[资产与重建说明](../training/ASSETS_AND_REBUILD.md)及[机器资产清单](../reproduction/ASSET_MANIFEST.md)确认 cache、固定输入和构建入口。配置预检查或短 smoke 不等于全量 CUDA 训练与质量验收。

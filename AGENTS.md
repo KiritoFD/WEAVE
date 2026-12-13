@@ -33,7 +33,7 @@ WEAVE 当前交付主线是 V35 派生 HELIOS：E-Core `E00_pixel4_frozen`、P-C
 
 ## 评测与研究记录
 
-- 固定 `Test750 = Cross600 + Same150`；两组分列。All750 BSS 先分别聚合后按 0.8/0.2 组合。固定任务、样本顺序、分割、解码和裁判版本不可静默变更。
+- 固定 `Test750 = Cross600 + Same150`；两组分列。对 C、DINO-S、CSD Top-1 各自先算 `All750 = 0.8×Cross600 + 0.2×Same150`，再用聚合后的指标计算一次非线性 BSS；禁止加权平均两个 split 的 BSS。固定任务、样本顺序、分割、解码和裁判版本不可静默变更。
 - 报告同时写明数据域、任务数、模型/EMA、训练 seed、推理工作点、裁判、GPU、精度与 batch。Test750 是已使用的闭集评测，不是未触碰的泛化集；Holdout
   的画家重叠按现有协议说明。
 - 保留负结果、失败机制和不确定性；不能把不同 seed、指标、decoder、任务或中间 checkpoint 拼成单一冠军。提交的论断必须能追溯至权威数据表与原始来源。
@@ -57,7 +57,7 @@ WEAVE 当前交付主线是 V35 派生 HELIOS：E-Core `E00_pixel4_frozen`、P-C
 - 仓库根目录由 `paths.py` 确定；脚本使用相对路径或该入口，不写特定机器的绝对路径入库。数据集与大权重默认不进入 Git。
 - 修改文档后运行 `pytest -q tests/test_markdown_links.py tests/test_no_absolute_paths.py
   tests/test_paths.py`。清理脚本或资产路径变化后再运行
-  `tests/test_72_cleanup_smoke.py`、`tests/test_r4_assets.py`及对应 build/warm-start smoke。
+  `tests/test_72_cleanup_smoke.py`、`tests/test_r4_assets.py`及对应 scratch/build smoke。
 - 测试失败需保留真实 traceback，并修复当前改动引入的问题；已知历史债务单独定位，不能删断链目标或跳过测试来制造通过。
 - 维护任务状态和已验证的回收/恢复结果写入
   [PROJECT_CLOSURE.md](docs/engineering/PROJECT_CLOSURE.md)。不要另建重复的权威配方、总账或并行项目主页。
@@ -89,6 +89,5 @@ WEAVE 当前交付主线是 V35 派生 HELIOS：E-Core `E00_pixel4_frozen`、P-C
 - 根 README 和 AGENTS 只说明当前主线、稳定规则和入口。每类信息保留一个权威页；其他兼容页给出简短指针，不复制会漂移的配方。
 - 当前模型数值写清实验臂、checkpoint/EMA、seed、任务集合、strength、decoder、referee
   与硬件。提交论文中的汇总指标前，按规范化逐任务数据重算并保存程序、输入身份和输出。
-- 研究台账保留失败路线与未解决缺口，区分 `EXACT_RESUME`、`WARM_START_VERIFIED`、`LOAD_ONLY` 和
-  `BLOCKED`。没有拿到的指标、原始提交字节或训练状态不补猜测值。
+- 研究台账保留失败路线与未解决缺口；历史 `EXACT_RESUME`、warm-start、`LOAD_ONLY`、`BLOCKED` 只用于描述已有证据，不构成本次训练门槛。没有拿到的指标、原始提交字节或训练状态不补猜测值。
 - 收尾文档只更新已核实的动作和实测空间账；逻辑删除字节、卷空闲空间与并发变化分开记录。一个任务的缓存回收不代表另一台机器或其他卷也已完成。

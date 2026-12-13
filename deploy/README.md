@@ -1,5 +1,7 @@
 # CLEAVE 3060 deployment package
 
+> **Historical V35/C2 release instructions.** This frozen package is not the adopted HELIOS E00/P11 runtime. Current single-image inference and its strength contract are documented in [`docs/reproduction/EVALUATION.md`](../docs/reproduction/EVALUATION.md) and implemented under `deploy/helios/`.
+
 This directory packages the frozen V35 inference implementation for reproducible RTX 3060 deployment. Source files are read from specified Git commits; live, uncommitted research changes are never copied. The compile_ps candidate keeps the accepted V35 weights, midpoint-startup six-step solver, four CFG branches, FP16 execution, and source protocol. Only fixed-shape P-Core/S10 compilation changes the execution path.
 
 The accepted S3 speed run used `compile_mode=""`; the new full Test750 evidence separately validates selectively compiled inference. A release is labeled `accepted` only when both E and P full-750 arms, their source contracts, fresh-generation receipts, frozen files, checkpoint bundle, config, and target environment all match their recorded hashes.

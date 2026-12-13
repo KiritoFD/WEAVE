@@ -15,12 +15,26 @@ WEAVE 是面向五种 WikiArt 画派的闭集图像风格迁移研究代码库�
 
 ## 开始使用
 
-1. 按[安装说明](INSTALL.md)准备 NVIDIA CUDA 环境。
-2. 查看[资产清单](docs/reproduction/ASSET_MANIFEST.md)，确认当前机器上的权重、源数据、缓存和裁判资产。
-3. 按[训练配方](docs/training/V35_PRODUCTION.md)运行配置检查或隔离 smoke。`--check`只验证配置和可见资产，不执行训练，也不证明 CUDA 训练、完整评测或从源重建已通过。
-4. 按[评测合同](docs/reproduction/EVALUATION.md)运行 E-only 或 E→A3→P 路径，并使用固定任务顺序和指定裁判报告结果。
+1. 按[安装说明](INSTALL.md)准备匹配的 NVIDIA CUDA 环境。
+2. 按[独立包说明](docs/training/STANDALONE_BACKUP.md)校验/自举 L 盘包，确认[资产清单](docs/reproduction/ASSET_MANIFEST.md)列出的私有权重、监督与缓存；公开依赖由固定下载脚本获取。
+3. 按[唯一训练配方](docs/training/V35_PRODUCTION.md)从随机初始化检查 E/P：
 
-Git checkout 不包含全部模型、数据和缓存。E00、P11 目前均有 CPU 单步 warm-start smoke 及完整恢复包写入/重载记录；这不等于 `EXACT_RESUME`，也没有验证 CUDA 训练性能。各缓存的实际验证等级见[缓存登记表](docs/reproduction/cache_registry.json)和[资产重建说明](docs/training/ASSETS_AND_REBUILD.md)。
+   ```bash
+   python train.py --config configs/helios/e_core_scratch.json --check
+   python train.py --config configs/helios/p_core_scratch.json --check
+   ```
+
+   `--check`只校验配置和可见资产，不执行训练，也不证明 CUDA 训练或完整评测已通过。
+4. 按[评测合同](docs/reproduction/EVALUATION.md)使用当前单图入口执行两条推理路径：
+
+   ```bash
+   python -m deploy.helios.infer --weights deploy/helios/weights.json --mode e --strength 0.30 --input input.png --output work/e.png --target 1
+   python -m deploy.helios.infer --weights deploy/helios/weights.json --mode p --strength 1.25 --input input.png --output work/p.png --target 1
+   ```
+
+   正式质量评测仍需固定任务、权重与裁判，并按[评测合同](docs/reproduction/EVALUATION.md)运行。
+
+Git checkout 不包含全部模型、数据和缓存。此前 E00/P11 CPU warm-start 与恢复包 smoke 仅为历史 loader 证据，不证明随机初始化 scratch 配方或 CUDA 训练已验证。各缓存的实际验证等级见[缓存登记表](docs/reproduction/cache_registry.json)和[资产重建说明](docs/training/ASSETS_AND_REBUILD.md)。
 
 ## 研究和维护入口
 

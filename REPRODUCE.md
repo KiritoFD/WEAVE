@@ -9,27 +9,20 @@
 用于高内容编辑；强风格路径为 E→A3→P，P11 使用 K1 推理条件和 2B 调度。权重
 SHA、使用档位和完整配方见[最终采纳记录](icme2027/ADOPTED_CKPT_AND_RECIPE.md)及[唯一训练合同](docs/training/V35_PRODUCTION.md)。
 
-Git checkout 不包含所有模型、源数据、训练状态和忽略的 cache。复现状态区分
-`EXACT_RESUME`、`WARM_START_VERIFIED`、`LOAD_ONLY`、`BLOCKED`；只有完整
-online/EMA、optimizer、scheduler、RNG、sampler 与 step 状态都能核对时才称 exact resume。EMA-only
-权重只能推理或初始化，不能伪装成原 optimizer 的续训。
+Git checkout 不包含全部模型、源数据和忽略的 cache。当前交付目标是从随机初始化按 E00/P11 配方训练两个核心；不要求 exact resume，也不从采纳的 E00/P11 推理权重初始化训练。历史 `EXACT_RESUME`、warm-start 和 load-only 记录只描述旧运行状态，不是当前训练门槛。
 
 ## 执行顺序
 
 1. 建立符合目标机器的 CUDA 环境，见[安装说明](INSTALL.md)。记录代码 commit、Python/PyTorch/CUDA 版本、GPU 与依赖 lock。
 2. 阅读[资产清单](docs/reproduction/ASSET_MANIFEST.md)，确认权重身份、训练状态、cache、原图、裁判和 task/reference manifest
    的来源、路径与状态。按[资产重建合同](docs/training/ASSETS_AND_REBUILD.md)获取或重建缺失依赖，不从历史 archive 隐式 fallback。
-3. 核对 E00/P11 权重和配置。分别运行配方中登记的 `--check`、load、warm-start/resume smoke；smoke 使用独立输出目录，不覆盖 canonical
-   权重。
-4. 按配方启动 E00 或 P11 的新训练。warm-start 从已采纳权重载入模型参数，创建新 optimizer/scheduler/seed 与 run identity；exact
-   resume 仅用于经完整 payload 验证的恢复包。
-5. 按[评测协议](docs/reproduction/EVALUATION.md)分别验证 E-only 与 E→A3→P。小样本图用于接口 smoke；正式质量结果必须使用冻结的 750
-   项顺序和裁判，并报告 Cross600、Same150 与 All750 聚合。
+3. 按唯一配方中的 `configs/helios/e_core_scratch.json` 与 `p_core_scratch.json` 执行隔离 asset root 下的 `--check`；确认训练配置没有 `init_from_weights` 或历史 resume 路径。
+4. 若启动训练，为每个核心指定独立 run/output identity 和 NVIDIA CUDA device；两者均从随机初始化开始，不复用最终推理权重或覆盖 canonical assets。
+5. 按[评测协议](docs/reproduction/EVALUATION.md)分别运行 E-only 与 E→A3→P11。单图命令用于路径 smoke；正式质量结果必须使用冻结的 750 项顺序和裁判，并报告 Cross600、Same150 与 All750 聚合。
 
 ## 当前任务与指标
 
-`Test750` 固定为 600 个 Cross600 跨画派任务与 150 个 Same150 同画派控制。Same150 必须执行真实模型路径，不得用恒等输出旁路。All750 BSS
-先聚合两个任务组再按 0.8/0.2 加权。该协议是调参所用闭集评测，不是未触碰的泛化集。独立 Holdout 的画家重叠和其他限制见评测合同。
+`Test750` 固定为 600 个 Cross600 跨画派任务与 150 个 Same150 同画派控制。Same150 必须执行真实模型路径，不得用恒等输出旁路。对 C、DINO-S、CSD Top-1 各自先算 `All750 = 0.8×Cross600 + 0.2×Same150`，再以三个聚合指标计算一次非线性 BSS；不得对 split-level BSS 加权。该协议是调参所用闭集评测，不是未触碰的泛化集。独立 Holdout 的画家重叠和其他限制见评测合同。
 
 S10 解码接收仓库格式的 scaled latent。通过 `src.utils.decode_s10` 统一解码，缩放因子 `.18215` 只由函数内部处理一次；decoder
 checkpoint 自带 PQC，PQC 只应用一次。不要用 SD-VAE decoder 替代最终 S10B 评测路径。

@@ -6,7 +6,7 @@
 
 | Role | Current consumers | Canonical input or build source | State and policy |
 |---|---|---|---|
-| Adopted E/P weights | inference, warm-start | E00 `runs/bundle_P00/ecore.pt`; P11 adopted SHA `5a175f4e…` (remote copy verified; local canonical path not yet registered) | `KEEP_FINAL`; exact identities take precedence over legacy version directories. |
+| Adopted E/P weights | inference only | E00 `runs/bundle_P00/ecore.pt`; P11 `@asset/models/adopted/P11/pcore_submitted_recipe_5a175f4e.pt` | `KEEP_FINAL`; scratch training starts from random initialization and does not consume adopted weights. |
 | A0 encoder / S10B decoder | RGB encode/decode, cache builder, E loss bridge | `runs/a0/a0_encoder_only.pt`; `deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt` | `KEEP_FINAL`; S10 latent scaling is .18215 and decoder PQC runs once. |
 | Ordered source images and split manifests | latent and structure cache build; teacher/pair lineage | WikiArt fitting inputs, frozen holdout/task IDs, preprocessing/source manifest | `KEEP_SOURCE`; preserve originals and order. Do not replace identity based on filename or a new encoder pass. |
 | V18 latent/structure cache | both E/P training, structure/Y16 inputs | `exp/v18/style_bank.py::build_or_load_ccf_cache`; portable new-domain builder `src.adapt.prepare` | Current files are local caches; rebuilding exact adopted WikiArt data requires the frozen source and A0/S10 versions. Treat existing bytes as derived cache only after builder parity and full input identity pass. |
@@ -19,7 +19,11 @@
 | Training feature dependencies | E pixel bridge/discriminator, P production SWD | pinned ConvNeXt-Tiny and VGG16 PyTorch weights | Public fixed weights may be downloaded by checksum; leave shared caches in place unless their WEAVE-only ownership is confirmed. |
 | Evaluation refs | measurement only | frozen `tasks_750.json`, `references_v1.json`, reference features, referee model revisions and CSD prototypes | Separate from training assets. Test750 is development, not blind holdout. Existing RGB/reference byte mismatch is explicitly recorded in the asset inventory. |
 
-The machine-readable cache ledger is [`docs/reproduction/cache_registry.json`](../reproduction/cache_registry.json). It describes current producers/consumers, expected keys, command, status and retention. The older V18/V32 names identify code lineage, not permission to preserve their entire historic directories or model families. `src.train.core.assets.load_r5_cnx_training_assets(core=..., canonical_assets=True)` reads only adopted train fields from the compact pack. Before retiring the 1.10 GB historical CNX file and its small duplicates, switch each adopted warm-start request to `canonical_assets=true` and pass the E/P smoke.
+The machine-readable cache ledger is [`docs/reproduction/cache_registry.json`](../reproduction/cache_registry.json). It describes current producers/consumers, expected keys, command, status and retention. The older V18/V32 names identify code lineage, not permission to preserve their entire historic directories or model families. `src.train.core.assets.load_r5_cnx_training_assets(core=..., canonical_assets=True)` reads only adopted train fields from the compact pack. Before retiring the 1.10 GB historical CNX file and its small duplicates, make the scratch E/P requests consume the compact pack and pass their isolated config check and scoped train smoke.
+
+## Packaged source-image scope
+
+The standalone package retains the 5,000-image curated source pool used by the existing fit lineage, not the entire 10,545-image WikiArt directory. It also retains the 150 ordered Test750 sources and only the 150 current reference files named by `references_v1.json`; file SHA grouping found 112 reference contents already in the curated pool, so those bytes are stored once with both logical paths mapped. The 121/150 current reference files whose bytes differ from the frozen manifest remain labeled as current RGB and are never substituted for the frozen scoring features. The original F1 Artist-Holdout source/spec file is absent from this checkout; its SHA/report evidence is retained, but the package does not claim to contain those raw sources.
 
 ## Build contract
 

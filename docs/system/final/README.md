@@ -1,6 +1,6 @@
 # HELIOS 历史证据索引
 
-现行闭集系统是 V35 派生 HELIOS，由 `E00_pixel4_frozen` 与 `P11_dc65_k8` 构成。模型权重、真实训练请求、P11 的 K1+2B 推理合同及 warm-start 状态只以[最终训练配方](../../training/V35_PRODUCTION.md)和[采纳权重记录](../../../icme2027/ADOPTED_CKPT_AND_RECIPE.md)为准。运行资产与缓存构建以[资产重建登记](../../training/ASSETS_AND_REBUILD.md)及[资产清单](../../reproduction/ASSET_MANIFEST.md)为准。
+现行闭集系统是 V35 派生 HELIOS，由 `E00_pixel4_frozen` 与 `P11_dc65_k8` 构成。模型权重、随机初始化训练请求、P11 的 K1+2B 推理合同只以[最终训练配方](../../training/V35_PRODUCTION.md)和[采纳权重记录](../../../icme2027/ADOPTED_CKPT_AND_RECIPE.md)为准。运行资产与缓存构建以[资产重建登记](../../training/ASSETS_AND_REBUILD.md)及[资产清单](../../reproduction/ASSET_MANIFEST.md)为准。
 
 本目录原专家交接报告记录了此前 V32 E、C2 P、P8 调度、V35 质量选择和训练数据审计。这里保留其机制解释、指标和失败路线供历史研究复核，不再维护第二套现行配方。报告中的“当前/现役”描述各自核查时点；C2/P8 权重与结果不代表 E00/P11。
 

@@ -1,6 +1,6 @@
 # E-Core｜高保真单步编辑与目标流形路由
 
-> 当前采纳权重为 `E00_pixel4_frozen`，11,131,268 参数，2800 updates，EMA β=.994，SHA-256 `08ee440630b796dc5c8b81f04bcbd461c3f9e5dae0d30b606dbcffef0c79af35`。E-only 为单次 E 前向；进入重绘时 E 输出作为 P 的草稿。权重与配方身份见[采纳记录](../../icme2027/ADOPTED_CKPT_AND_RECIPE.md)，运行和 warm-start 状态见[训练合同](../training/V35_PRODUCTION.md)。
+> 当前采纳推理权重为 `E00_pixel4_frozen`，11,131,268 参数，2800 updates，EMA β=.994，SHA-256 `08ee440630b796dc5c8b81f04bcbd461c3f9e5dae0d30b606dbcffef0c79af35`。E-only 为单次 E 前向；进入重绘时 E 输出作为 P 的草稿。现行 E scratch 配方从随机初始化训练；权重身份与推理工作点见[采纳记录](../../icme2027/ADOPTED_CKPT_AND_RECIPE.md)，训练合同见[唯一配方](../training/V35_PRODUCTION.md)。
 
 本文后续的 V32/V35 P7/P9 表格与比较是历史模型和协议证据，不能作为 E00 的现行测量。E00 采纳工作点见[最终配方及性能数据](../training/V35_PRODUCTION.md)。
 

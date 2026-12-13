@@ -136,7 +136,7 @@ def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path
                           style_bank_mode=cfg["style_bank_mode"])
             if cfg["run_seed"] is not None:
                 kwargs["r4_seed"] = int(cfg["run_seed"])
-                kwargs["r4_paired_rng"] = False
+                kwargs["r4_paired_rng"] = bool(cfg["paired_rng"])
             if cfg["init_from_weights"] is not None:
                 import paths
                 warmstart = Path(paths.resolve_config_path(cfg["init_from_weights"]))

@@ -22,8 +22,7 @@
   S10B。最终权重身份和论文工作点见[采纳记录](../icme2027/ADOPTED_CKPT_AND_RECIPE.md)。
 - **当前训练合同**：[V35_PRODUCTION.md](training/V35_PRODUCTION.md) 是唯一配方权威；历史 V35 C2 和其他版本参数均不得覆盖
   E00/P11 的真实配置。
-- **评测协议**：Test750 固定 Cross600 + Same150；两组分报。All750 BSS 先各自聚合再按 0.8/0.2
-  组合。详见[评测合同](reproduction/EVALUATION.md)。
+- **评测协议**：Test750 固定 Cross600 + Same150；两组分报。对 C、DINO-S、CSD Top-1 各自计算 `All750 = 0.8×Cross600 + 0.2×Same150`，然后由这三个聚合值计算一次非线性 BSS；不能对 split-level BSS 加权。详见[评测合同](reproduction/EVALUATION.md)。
 - **解码**：S10 接收仓库约定的 scaled latent。走 `decode_s10`，`.18215` 缩放与 checkpoint 自带的 PQC 恰好各应用一次。
 - **历史研究**：已淘汰路线继续以配置、代码、指标和必要代表性证据归档，不等于现行可运行模型。复现等级和缺项记在实验与资产台账中。
 - **投稿**：`../icme2027/` 文件冻结。上传 PDF/ZIP 字节尚未经 CMT 原始记录核验，状态为 `SUBMITTED_BYTES_UNVERIFIED`。

@@ -10,20 +10,20 @@
 |---|---|---|---|
 | V4–V18：监督目标与源风格锁定 | 拼贴伪标签可达性有限；直接分布/检索目标有崩塌、无操作或通用恢复偏置；单纯扩大自配对模型提高重建不等于跨风格编辑 | 具体路线判负，负结果保留；历史协议之间不直接排名 | [科学问题台账](EXPERIMENT_LEDGER.md) · [负结果与边界](negative-results/NEGATIVE_RESULTS.md) |
 | V19–V26：PRISM、条件空间与开放参考 | 正交商—纤维、A3 与 Stiefel/Q32 为后续系统提供机制证据；闭集 prototype、任意单参考和内容保持是不同任务，不能把单轴 DINO-S/Top-1 提升写成全指标支配 | 作为历史研究链归档；未覆盖当前闭集生产基线 | [历史 V6–V21 汇总](../performance/MASTER_LEDGER.md) · [系统组件证据](../system/final/README.md) |
-| V27–V35：闭集双核定型 | E 负责高内容编辑，强重绘走 E→A3→44.54M P C2→S10B；统一 Test750 的质量—强度工作点可复核 | **V35 Final 为当前生产基线** | [整体报告](../system/OVERALL_REPORT.md) · [系统定型](../system/final/README.md) · [V35 配方](../training/V35_PRODUCTION.md) |
-| R4/R5/R6：训练和推理候选 | 多项局部工作点改变 Top-1、内容或 LPIPS 的折衷；单 seed/跨 trainer 对照不等于独立种子因果。R6.3 early-stop 仍是计划 | 保留候选和负结果，不替代 V35；具体阶段完整度按各报告 | [R4.1 完整结果](../performance/protocol_comparison/r4_recipe_tuning_20261130/R4_RECIPE_TUNING_20261130.md) · [R5中期结果](../performance/protocol_comparison/r5_scratch_search_20261201/R5_INTERIM_ANALYSIS.md) · [R6.1归档](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md) · [配方状态](../training/V35_PRODUCTION.md) |
+| V27–V35：闭集双核定型 | E 负责高内容编辑，旧强重绘路径走 E→A3→P C2→S10B；统一 Test750 的质量—强度工作点可复核 | **历史 V35 C2 结果；现行采用 E00 + P11 HELIOS** | [整体报告](../system/OVERALL_REPORT.md) · [系统定型](../system/final/README.md) · [V35 配方](../training/V35_PRODUCTION.md) |
+| R4/R5/R6：训练和推理候选 | 多项局部工作点改变 Top-1、内容或 LPIPS 的折衷；单 seed/跨 trainer 对照不等于独立种子因果 | 保留候选和负结果作历史证据；不替代 E00/P11，也不构成本次交付训练门槛 | [R4.1 完整结果](../performance/protocol_comparison/r4_recipe_tuning_20261130/R4_RECIPE_TUNING_20261130.md) · [R5中期结果](../performance/protocol_comparison/r5_scratch_search_20261201/R5_INTERIM_ANALYSIS.md) · [R6.1归档](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md) · [配方状态](../training/V35_PRODUCTION.md) |
 | V36/V37 与 Artist-Holdout | V36 P+A3 仍是开放域 One-shot 基线；V37 指定 Reference E 续训未达到替换门槛。fresh Artist-Holdout 是独立新合同，结果不能回填为旧合同重现 | V36 保留；V37指定路线判负；fresh holdout 已完成但不证明实例笔触全面胜出 | [One-shot 总览](../one-shot/README.md) · [V37结果](../one-shot/V37_RESULTS.md) · [R3/F1证据](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/evidence/f1_final_report.json) |
 | R5-WikiArt / P2A-256 新域适配 | 新域 E/P 运行从 V35 主线配方派生，采用新缓存与 P 自蒸馏 teacher；不是原 V35 checkpoint 续训 | 训练与每域9臂 Test750 评分已完成；summary 和指标已本地核对。4090端已生成13,500张图像，完整图片/features/checkpoint交付包仍未本地逐文件验收；P2A类别不平衡且y16评测路径偏离正式主线，须单列协议解释 | [新域配方](../training/ADAPTATION_R5_P2A.md) · [4090结果摘要](../ablation/ADAPT4090_RESULTS_20261209.md) |
 
 ## 运行和回收状态边界
 
-历史4090快照只读观察到检索pane仍在运行；任何后续操作须重查实时process/tmux。R5/P2A、ShanShui、V35生产权重和备份冻结。旧A/B/C计划的时间戳不是实时状态。新域Test750结果已有两域各9臂摘要，4090端生成的13,500张图像及features/checkpoint交付包尚未在本地逐文件验收，外部baseline亦无同合同结果。
+本页中旧机器/队列时间戳均为历史现场，不代表当前活动状态。R5/P2A 与 ShanShui 结果按各自协议归档；4090/3060 当前清理与阻塞以 [项目收束记录](../engineering/PROJECT_CLOSURE.md) 最新日期小节为准。它们不改变 HELIOS 现行模型或训练合同。
 
 ## 当前配方身份
 
 | 层级 | 当前状态 | 边界 |
 |---|---|---|
-| Production | V35 Final：E 11.13M/2800/EMA .994；P C2 44.54M/3500/EMA .996；S10B 10.66M | 闭集五画派目标标签体系；P物理micro未知，不从示例config推断 |
+| Production | HELIOS：E00 11.13M/2800/EMA .994；P11 44.54M/3500/EMA .996；S10B 10.66M | 闭集五画派；唯一 scratch 配方从随机初始化训练，不以最终权重或历史 resume 初始化 |
 | Best observed | R6.1 seed42不同指标/强度有不同胜者；R5 E01/P04局部候选；它们均未替代Production | Patch-SWD、EMA和训练轨迹不同；单seed且多个分数用作筛选，不拼成一个最优模型 |
 | Recommended next | 固定候选+独立训练seed+预注册source holdout；分报Cross600、Same150、optimizer时间和stage wall | 尚未执行；不是早停器，不授权替换Production |
 
@@ -45,7 +45,7 @@
 
 ## 当前采用结论
 
-闭集五画派生产系统采用 **V35 Final**：E-Core 单独承担高内容编辑；强风格重绘使用 `E→A3→P-Core C2→S10B`。E 为 11.13M 参数、2,800 更新、选定 EMA .994；P 为 44.54M 参数、3,500 更新、选定 EMA .996；S10B 为 10.66M 参数。这是固定目标标签的五风格系统，不等于任意参考或开放域迁移。
+闭集五画派生产系统采用 **HELIOS E00 + P11**：E-Core 单独承担高内容编辑；强风格重绘使用 `E→A3→P-Core P11→S10B`。E 为 11.13M 参数、2,800 更新、后验 EMA .994；P 为 44.54M 参数、3,500 更新、后验 EMA .996；S10B 为 10.66M 参数。这是固定目标标签的五风格系统，不等于任意参考或开放域迁移。V35 C2 的下表数据保留作历史对照，不是当前权重声明。
 
 | V35 工作点 | Cross600 DINO-C | DINO-S | 目标 CSD Top-1 | 结论 |
 |---|---:|---:|---:|---|
@@ -54,7 +54,7 @@
 | E λ=1.00 | .5675 | .5077 | 66.83% | E-only 原生编辑 |
 | E→A3→P s=1.50 | .3435 | .5919 | 91.17% | 目标风格识别强，内容代价明显 |
 
-读数均为 `Test750 = Cross600 + Same150` 协议中的 Cross600 工作点；高风格 Top-1 不能单独说明内容/感知质量更好。详细全指标和Same150见[整体报告](../system/OVERALL_REPORT.md)，配方身份见[配方索引](BEST_RECIPES.md)和[系统训练合同](../system/final/README.md)。
+上表是历史 V35 C2 结果，读数为 `Test750 = Cross600 + Same150` 协议中的 Cross600 工作点；它不代表 HELIOS E00/P11。高风格 Top-1 不能单独说明内容/感知质量更好。详细全指标和Same150见[整体报告](../system/OVERALL_REPORT.md)，现行配方身份见[唯一训练合同](../training/V35_PRODUCTION.md)。
 
 ## 主要机制结论
 
@@ -69,7 +69,7 @@
 
 - V10.1 的近邻检索目标不等于风格分布梯度；V10.2 的恢复对齐不等于画派特异性。V10 旧实现里的零梯度问题与修正后的对照必须分开解释。
 - V13 所测局部 DWT token 不足以作为语义画派载体；V15–V18 的自配对生成能力不等于跨风格编辑能力。
-- R4/R5/R6 的候选多在特定工作点改变内容、风格或 LPIPS 的权衡，未替换 V35 Final。R6.1 是单训练 seed 的研究矩阵；R6.3 早停还是计划，不能称为已验证策略。
+- R4/R5/R6 的候选多在特定工作点改变内容、风格或 LPIPS 的权衡，未替换 HELIOS。R6.1 是单训练 seed 的研究矩阵；早停相关材料属于历史候选，不是本次交付训练门槛。
 - V37 的指定 One-shot Reference E 续训路线未通过替换 V36 P+A3 的门槛；fresh Artist-Holdout 是不同的评测合同。
 
 这些否定绑定于被测实现、训练数据、预算和协议，不外推为方法家族定理。每项证据及 `rejected / candidate / incomplete` 的边界见[负结果台账](negative-results/NEGATIVE_RESULTS.md)。

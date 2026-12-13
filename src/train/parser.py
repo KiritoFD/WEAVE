@@ -84,10 +84,11 @@ def validate_assets(request: TrainingRequest, root: Path) -> dict:
             raise FileNotFoundError("missing R6 runtime assets: " + ", ".join(missing))
         return {"files": {key: {"path": value} for key, value in runtime_assets.items()},
                 "runtime_loads": runtime_loads}
-    fixed_required = {"ccf_pool", "cnx_stiefel"}
+    fixed_required = {"ccf_pool"}
     passed_required = set()
     if "E" in request.cores:
         fixed_required.add("e_pool")
+        fixed_required.add("final_cnx" if request.e.canonical_assets else "cnx_stiefel")
         if request.scratch and request.evaluate:
             fixed_required.add("test750_struct")
         # The E pixel bridge and discriminator always use these frozen features;
@@ -100,7 +101,10 @@ def validate_assets(request: TrainingRequest, root: Path) -> dict:
             passed_required.add("source32_cache")
         if round(request.p.batch_size * request.p.pool_c_fraction) and not request.p.source32_adapter:
             passed_required.add("pool_c")
-        fixed_required.add("cnx_bank")
+        if request.p.canonical_assets:
+            fixed_required.add("final_cnx")
+        else:
+            fixed_required.update(("cnx_stiefel", "cnx_bank"))
         if not request.p.disable_s10_swd:
             passed_required |= {"convnext", "vgg16", "s10"}
         if request.evaluate:
@@ -113,6 +117,7 @@ def validate_assets(request: TrainingRequest, root: Path) -> dict:
     fixed = {
         "ccf_pool": "runs/v18/cache/ccf_pool_cache.pt", "cnx_stiefel": "runs/v32_nodino/cache/cnx_stiefel_cache.pt",
         "cnx_bank": "runs/v32_nodino/cache/k8_cnx417_bank.pt",
+        "final_cnx": "runs/v35_final/cache/final_cnx_assets.pt",
         "test750_struct": "runs/v18/cache/test750_struct_cache.pt",
         "e_pool": custom_e_pool,
     }
