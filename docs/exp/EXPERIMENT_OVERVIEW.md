@@ -1,6 +1,6 @@
 # WEAVE 实验总括与索引
 
-**更新时间：2026-12-10。** 本页先给研究路线和采用状态。完整历史实验身份、训练run、工作点评估及原始来源pointer见[规范化实验台账](EXPERIMENT_LEDGER.md)和[机器索引](data/research_experiments.json)；175,106行[来源总账](WEAVE_RUNS_INVENTORY_20261209.md)是文件及JSON切片来源层，不是独立实验计数。
+**更新时间：2026-12-14。** 本页先给研究路线和采用状态。完整历史实验身份、训练run、工作点评估及原始来源pointer见[规范化实验台账](EXPERIMENT_LEDGER.md)和[机器索引](data/research_experiments.json)；175,106行[来源总账](WEAVE_RUNS_INVENTORY_20261209.md)是文件及JSON切片来源层，不是独立实验计数。机器空间状态以单一权威[项目收束记录](../engineering/PROJECT_CLOSURE.md)最新日期项为准。
 
 ## 一页读懂实验主线
 

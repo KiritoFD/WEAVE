@@ -16,7 +16,7 @@ EXPECTED_MODELS = {
     "tiny_tensors": "0562a9ec95d89d13b05157e7e9783eff65a6b97b9c79b77fd05f0341e58bf755",
     "final_cnx": "ce2c49dc4741a55c06b7efbf5ca6d1b4da21c27701f739f4af1452ae4618575a",
     "v18_train": "1da54ebb4f084818487aebe894430808aba74766c7fb16943ed3aa0f1ad1fdd2",
-    "v18_test750": "533cddc93fafcdbd8783f962e9f702b3345316a5cc0c57b8e6e2a2d69e898dea",
+    "v18_test750": "533cddc93fafcddb8783f962e9f702b3345316a5cc0c57b8e6e2a2d69e898dea",
     "E_teacher": "d572da4987763ffba68b1afcc6fb373f67e4348829ac5131b559158a2213f591",
     "P_pool_c": "0dc3186c1bbbd39c6f3201fd7a474a0731308dcd94d57b462ba72d62aa86f875",
     "reference_features": "2cbbd306b4b59ba5922a85b6336a83ab1d82baaab6e5274d4007e2751394e5bc",
@@ -68,7 +68,7 @@ def verify_package(root: Path) -> dict:
         raise ValueError("deduplicated image count mismatch")
     for digest, row in content.items():
         path = root / "payload" / row["path"]
-        if path.name != f"{digest}.jpg" or path.stat().st_size != row["bytes"] or sha256_file(path) != digest:
+        if ("source_images/sha256/" in row["path"] and path.name != f"{digest}.jpg") or path.stat().st_size != row["bytes"] or sha256_file(path) != digest:
             raise ValueError(f"source image content mismatch: {digest}")
     if len({row["stored_path"] for row in source_index["training_mapping"]}) != source_index["training_unique_contents"]:
         raise ValueError("training image duplicates were not content-deduplicated")

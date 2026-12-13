@@ -1,6 +1,6 @@
 # HELIOS retained asset manifest
 
-**Status:** canonical model and input keep-list for the 2026-12-13 closeout. Paths are repository-relative unless marked otherwise. This page lists retained roles; it reports physical presence and SHA only where explicitly verified. The frozen adopted identities are in [`icme2027/ADOPTED_CKPT_AND_RECIPE.md`](../../icme2027/ADOPTED_CKPT_AND_RECIPE.md), and cache lineage is in [`cache_registry.json`](cache_registry.json).
+**Status:** canonical model and input keep-list for the 2026-12-14 HELIOS delivery. Paths are repository-relative unless marked otherwise. This page lists retained roles; it reports physical presence and SHA only where explicitly verified. The frozen adopted identities are in [`icme2027/ADOPTED_CKPT_AND_RECIPE.md`](../../icme2027/ADOPTED_CKPT_AND_RECIPE.md), and cache lineage is in [`cache_registry.json`](cache_registry.json).
 
 ## Adopted model weights
 

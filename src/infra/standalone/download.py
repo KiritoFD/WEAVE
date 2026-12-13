@@ -26,6 +26,8 @@ HF_FILES = {
     "CLIP": ["config.json", "preprocessor_config.json", "pytorch_model.bin", "merges.txt",
              "special_tokens_map.json", "tokenizer.json", "tokenizer_config.json", "vocab.json"],
 }
+CLIP_SOURCE = "git+https://github.com/openai/CLIP.git@d05afc436d78f1c48dc0dbf8e5980a9d471f35f6"
+LPIPS_SHA256 = "df73285e35b22355a2df87cdb6b70b343713b667eddbda73e1977e0c860835c0"
 
 
 def sha256_file(path: Path) -> str:
@@ -64,6 +66,11 @@ def main() -> None:
     assets = {name: fetch(url, cache / "torch/hub/checkpoints" / name, digest)
               for name, (url, digest) in TORCH_WEIGHTS.items()}
     if args.profile == "full-evaluation":
+        subprocess.run([sys.executable, "-m", "pip", "install", "lpips==0.1.4", CLIP_SOURCE], check=True)
+        import lpips
+        lpips_weights = Path(lpips.__file__).resolve().parent / "weights/v0.1/alex.pth"
+        if sha256_file(lpips_weights) != LPIPS_SHA256:
+            raise ValueError(f"pinned LPIPS Alex weight SHA-256 mismatch: {lpips_weights}")
         try:
             from huggingface_hub import snapshot_download
         except ImportError:
@@ -83,7 +90,10 @@ def main() -> None:
                                        "bytes": (local / rel).stat().st_size,
                                        "sha256": sha256_file(local / rel)} for rel in HF_FILES[name]]}
     manifest = {"schema": "weave_external_assets_v1", "profile": args.profile,
-                "assets": assets}
+                "assets": assets,
+                "python_dependencies": ({"lpips": "0.1.4", "openai_clip_commit": CLIP_SOURCE.rsplit("@", 1)[1],
+                                         "lpips_alex_sha256": LPIPS_SHA256}
+                                        if args.profile == "full-evaluation" else {})}
     cache.mkdir(parents=True, exist_ok=True)
     (cache / "external_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": "EXTERNAL_ASSETS_VERIFIED", "profile": args.profile,

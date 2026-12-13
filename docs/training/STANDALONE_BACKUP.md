@@ -56,7 +56,7 @@ python train.py --config configs/helios/e_core_scratch.json --check
 python train.py --config configs/helios/p_core_scratch.json --check
 ```
 
-First install a CUDA-compatible PyTorch/torchvision build, then `python -m pip install -r requirements.txt`. The public runtime downloader verifies exact ConvNeXt/VGG SHA-256 values. Full referee assets are retrieved with pinned repository revisions:
+First install a CUDA-compatible PyTorch/torchvision build, then `python -m pip install -r requirements.txt`. The public runtime downloader verifies exact ConvNeXt/VGG SHA-256 values. The full-evaluation profile also installs `lpips==0.1.4` and the OpenAI CLIP package at commit `d05afc436d78f1c48dc0dbf8e5980a9d471f35f6`; it verifies the LPIPS Alex weight SHA. Full referee assets are retrieved with pinned repository revisions:
 
 ```powershell
 python (Join-Path $restore 'DOWNLOAD_EXTERNAL_ASSETS.py') --cache-root $env:WEAVE_EVAL_CACHE_ROOT --profile full-evaluation

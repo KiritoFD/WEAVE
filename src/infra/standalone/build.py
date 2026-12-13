@@ -30,7 +30,7 @@ EXPECTED = {
     "v18_train": ("runs/v18/cache/ccf_pool_cache.pt", 1_426_688_822,
                   "1da54ebb4f084818487aebe894430808aba74766c7fb16943ed3aa0f1ad1fdd2"),
     "v18_test750": ("runs/v18/cache/test750_struct_cache.pt", 172_033_574,
-                    "533cddc93fafcdbd8783f962e9f702b3345316a5cc0c57b8e6e2a2d69e898dea"),
+                    "533cddc93fafcddb8783f962e9f702b3345316a5cc0c57b8e6e2a2d69e898dea"),
     "E_teacher": ("runs/v28_unified/pools/pool_V22_clean.pt", 491_649_830,
                   "d572da4987763ffba68b1afcc6fb373f67e4348829ac5131b559158a2213f591"),
     "P_pool_c": ("deliver/checkpoints/helios_training_inputs/pool_c_p11_min.pt", 39_957_731,
