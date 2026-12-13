@@ -1,6 +1,7 @@
 """P1.3 Semantic-Spatial branch decoupling & temporal release adapter for QwenImage21Pipeline."""
 from __future__ import annotations
 
+import gc
 import hashlib
 import json
 from pathlib import Path
@@ -50,7 +51,7 @@ class QwenBranchAdapter:
         semantic_cache_key: str | None = None,
     ) -> tuple[Image.Image, dict[str, Any]]:
         pipe = self.pipe
-        device = pipe._execution_device
+        device = next(pipe.transformer.parameters()).device
         multiple_of = pipe.vae_scale_factor * 2
         width = width // multiple_of * multiple_of
         height = height // multiple_of * multiple_of
@@ -251,15 +252,27 @@ def compute_task_config_hash(t: dict[str, Any]) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
 
 
+def _sem_cache_key(t: dict[str, Any]) -> str:
+    return hashlib.sha256(
+        json.dumps(
+            {"p": t["prompt"], "np": t.get("negative_prompt", ""), "s": t["semantic_paths"], "r": int(t.get("output_res", 512))},
+            sort_keys=True,
+        ).encode("utf-8")
+    ).hexdigest()[:16]
+
+
 def run_qwen_batch(model_dir: str, tasks_jsonl: str, results_jsonl: str) -> None:
-    """Process a JSONL batch of Qwen tasks with atomic resume, config-hash cache, and trajectory logging."""
+    """Two-phase GPU Qwen runner: (1) batch text_encoder on GPU + disk cache, (2) unload text_encoder, keep transformer+vae resident on GPU."""
     from diffusers import QwenImage21Pipeline  # type: ignore
+    from diffusers.pipelines.qwenimage21.pipeline_qwenimage21 import calculate_dimensions  # type: ignore
 
     tasks_path = Path(tasks_jsonl)
     res_path = Path(results_jsonl)
     res_path.parent.mkdir(parents=True, exist_ok=True)
     cache_dir = res_path.parents[1] / "_qwen_cache"
+    prompt_cache_dir = res_path.parents[1] / "_qwen_prompt_cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
+    prompt_cache_dir.mkdir(parents=True, exist_ok=True)
 
     done_ids: set[str] = set()
     if res_path.exists():
@@ -278,8 +291,60 @@ def run_qwen_batch(model_dir: str, tasks_jsonl: str, results_jsonl: str) -> None
     if not pending:
         return
 
+    # Identify tasks that actually need GPU generation (not hitting _qwen_cache)
+    need_gen: list[dict[str, Any]] = []
+    for t in pending:
+        cfg_hash = compute_task_config_hash(t)
+        out_p = Path(t["out_path"])
+        traj_p = t.get("save_trajectory_path") or (
+            str(res_path.parent / "trajectories" / f"{t['task_id']}.npz") if "conditioning_release" in str(out_p) else None
+        )
+        if not ((cache_dir / f"{cfg_hash}.png").exists() and (cache_dir / f"{cfg_hash}.json").exists() and traj_p is None):
+            need_gen.append(t)
+
     pipe = None
     adapter = None
+    if need_gen:
+        # Phase 1: Batch-encode all missing semantic prompts using text_encoder on GPU
+        missing_sem: dict[str, dict[str, Any]] = {}
+        for t in need_gen:
+            sk = _sem_cache_key(t)
+            if not (prompt_cache_dir / f"{sk}.pt").exists() and sk not in missing_sem:
+                missing_sem[sk] = t
+
+        pipe = QwenImage21Pipeline.from_pretrained(model_dir, torch_dtype=torch.bfloat16)
+        if missing_sem:
+            pipe.text_encoder.to("cuda")
+            t_enc0 = time.perf_counter()
+            with torch.inference_mode():
+                for sk, t in missing_sem.items():
+                    out_res = int(t.get("output_res", 512))
+                    sem_pils = []
+                    for sp in t["semantic_paths"]:
+                        im = Image.open(sp).convert("RGBA")
+                        tw, th, _ = calculate_dimensions(out_res * out_res, im.size[0] / im.size[1])
+                        sem_pils.append(pipe.image_processor.resize(im, width=tw, height=th))
+                    pe, pm, ipm = pipe.encode_prompt(image=sem_pils, prompt=t["prompt"], device="cuda", num_images_per_prompt=1)
+                    neg_p = t.get("negative_prompt", "")
+                    if float(t.get("cfg_scale", 4.0)) > 1.0 and bool(neg_p):
+                        ne, nm, nipm = pipe.encode_prompt(image=sem_pils, prompt=neg_p, device="cuda", num_images_per_prompt=1)
+                    else:
+                        ne = nm = nipm = None
+                    torch.save(
+                        (pe.cpu(), pm.cpu(), ipm.cpu(), ne.cpu() if ne is not None else None, nm.cpu() if nm is not None else None, nipm.cpu() if nipm is not None else None),
+                        prompt_cache_dir / f"{sk}.pt",
+                    )
+            print(f"[Qwen Phase 1] Encoded {len(missing_sem)} unique prompts on GPU in {time.perf_counter() - t_enc0:.1f}s")
+
+        # Unload text_encoder completely and keep transformer + vae resident on GPU (zero PCIe offload)
+        if hasattr(pipe, "text_encoder") and pipe.text_encoder is not None:
+            del pipe.text_encoder
+            pipe.text_encoder = None
+        gc.collect()
+        torch.cuda.empty_cache()
+        pipe.transformer.to("cuda")
+        pipe.vae.to("cuda")
+        adapter = QwenBranchAdapter(pipe)
 
     with res_path.open("a", encoding="utf-8") as fout:
         for t in pending:
@@ -289,7 +354,6 @@ def run_qwen_batch(model_dir: str, tasks_jsonl: str, results_jsonl: str) -> None
             out_p = Path(t["out_path"])
             out_p.parent.mkdir(parents=True, exist_ok=True)
 
-            # Determine trajectory save path if requested or in conditioning_release
             traj_p = t.get("save_trajectory_path")
             if traj_p is None and "conditioning_release" in str(out_p):
                 traj_p = str(res_path.parent / "trajectories" / f"{t['task_id']}.npz")
@@ -308,10 +372,10 @@ def run_qwen_batch(model_dir: str, tasks_jsonl: str, results_jsonl: str) -> None
                 fout.flush()
                 continue
 
-            if pipe is None:
-                pipe = QwenImage21Pipeline.from_pretrained(model_dir, torch_dtype=torch.bfloat16)
-                pipe.enable_model_cpu_offload()
-                adapter = QwenBranchAdapter(pipe)
+            assert adapter is not None
+            sem_key = _sem_cache_key(t)
+            if sem_key not in adapter._prompt_cache:
+                adapter._prompt_cache[sem_key] = torch.load(prompt_cache_dir / f"{sem_key}.pt", map_location="cpu", weights_only=True)
 
             sem_pils = [Image.open(p).convert("RGB") for p in t["semantic_paths"]]
             spa_pils = [Image.open(p).convert("RGB") for p in t["spatial_paths"]]
@@ -321,13 +385,7 @@ def run_qwen_batch(model_dir: str, tasks_jsonl: str, results_jsonl: str) -> None
             th = max(32, int(round(h * scale)) // 16 * 16)
             tw = max(32, int(round(w * scale)) // 16 * 16)
 
-            gate_2d = None
-            if t.get("spatial_gate_path"):
-                gate_2d = np.load(t["spatial_gate_path"])
-
-            sem_key = hashlib.sha256(
-                json.dumps({"p": t["prompt"], "np": t.get("negative_prompt", ""), "s": t["semantic_paths"], "r": out_res}, sort_keys=True).encode("utf-8")
-            ).hexdigest()[:16]
+            gate_2d = np.load(t["spatial_gate_path"]) if t.get("spatial_gate_path") else None
 
             pil_out, meta = adapter.generate(
                 prompt=t["prompt"],
