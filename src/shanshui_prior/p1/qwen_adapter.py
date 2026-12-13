@@ -1,6 +1,10 @@
 """P1.3 Semantic-Spatial branch decoupling & temporal release adapter for QwenImage21Pipeline."""
 from __future__ import annotations
 
+import hashlib
+import json
+from pathlib import Path
+import shutil
 import time
 from typing import Any
 
@@ -39,6 +43,9 @@ class QwenBranchAdapter:
         output_res: int = 512,
         seed: int = 42,
         schedule_knots: list[float] | None = None,
+        save_trajectory_path: str | Path | None = None,
+        fork_step: int | None = None,
+        spatial_gate_2d: np.ndarray | None = None,
     ) -> tuple[Image.Image, dict[str, Any]]:
         pipe = self.pipe
         device = pipe._execution_device
@@ -107,12 +114,29 @@ class QwenBranchAdapter:
             neg_pad_mask = torch.cat([neg_pad_mask, neg_pad_mask.new_ones(neg_pad_mask.shape[0], latents.shape[1] // 4)], dim=1)
 
         # Temporal release requires disabling KV cache so varying spatial condition is recomputed each step
-        is_dynamic = schedule_knots is not None
-        alphas = interpolate_schedule(schedule_knots, len(timesteps)) if is_dynamic else [1.0] * len(timesteps)
+        is_dynamic = (schedule_knots is not None) or (fork_step is not None)
+        alphas = interpolate_schedule(schedule_knots, len(timesteps)) if schedule_knots is not None else [1.0] * len(timesteps)
         cache_enabled = (not is_dynamic) and bool(pipe.transformer.config.causal_condition)
         n_blk = len(pipe.transformer.transformer_blocks)
         cond_cache = QwenImage21KVCache(n_blk) if cache_enabled else None
         neg_cache = QwenImage21KVCache(n_blk) if (cache_enabled and do_cfg) else None
+
+        # Precompute spatial token gate if provided for F2/F3 fork interventions
+        spa_token_gate = None
+        if spatial_gate_2d is not None and input_images_latents is not None:
+            # Map 2D gate to first spatial image tokens (src image tokens = (sh//16)*(sw//16))
+            import cv2
+            sw0, sh0 = spa_sizes[0]
+            gh, gw = sh0 // (pipe.vae_scale_factor * 2), sw0 // (pipe.vae_scale_factor * 2)
+            g_res = cv2.resize(spatial_gate_2d.astype(np.float32), (gw, gh), interpolation=cv2.INTER_AREA).ravel()
+            n_src_tok = len(g_res)
+            full_g = torch.ones((1, input_images_latents.shape[1], 1), device=device, dtype=input_images_latents.dtype)
+            if input_images_latents.shape[1] >= n_src_tok:
+                full_g[0, :n_src_tok, 0] = torch.from_numpy(g_res).to(device=device, dtype=input_images_latents.dtype)
+            spa_token_gate = full_g
+
+        traj_steps = {0, 2, 4, 6, 10, 15, max(0, len(timesteps) - 1)}
+        traj_buf: dict[str, np.ndarray] = {}
 
         torch.cuda.reset_peak_memory_stats()
         t0 = time.perf_counter()
@@ -120,7 +144,15 @@ class QwenBranchAdapter:
         for i, t in enumerate(timesteps):
             kv_mode = "extract" if (cache_enabled and i == 0) else ("cached" if cache_enabled else None)
             alpha_i = alphas[i]
-            cur_spa = input_images_latents * alpha_i if (input_images_latents is not None and is_dynamic) else input_images_latents
+            cur_spa = input_images_latents
+            if cur_spa is not None:
+                if fork_step is not None and i >= fork_step:
+                    if spa_token_gate is not None:
+                        cur_spa = cur_spa * spa_token_gate * alpha_i
+                    else:
+                        cur_spa = cur_spa * alpha_i
+                elif schedule_knots is not None:
+                    cur_spa = cur_spa * alpha_i
             model_in = torch.cat([cur_spa, latents], dim=1) if cur_spa is not None else latents
             ts_vec = t.expand(latents.shape[0]).to(latents.dtype)
 
@@ -152,7 +184,21 @@ class QwenBranchAdapter:
                     )[0][:, -latents.size(1) :]
                 noise_pred = neg_pred + cfg_scale * (noise_pred - neg_pred)
 
+            if save_trajectory_path is not None and i in traj_steps:
+                sigma_i = float(pipe.scheduler.sigmas[i]) if hasattr(pipe.scheduler, "sigmas") else float(t) / 1000.0
+                z0_hat = latents - sigma_i * noise_pred
+                z0_u = pipe._unpack_latents(z0_hat, height, width, pipe.vae_scale_factor).detach().cpu().to(torch.float16).numpy()[0, :, 0]
+                vt_u = pipe._unpack_latents(noise_pred, height, width, pipe.vae_scale_factor).detach().cpu().to(torch.float16).numpy()[0, :, 0]
+                traj_buf[f"s{i}_z0"] = z0_u
+                traj_buf[f"s{i}_vt"] = vt_u
+                traj_buf[f"s{i}_sigma"] = np.array([sigma_i], dtype=np.float32)
+
             latents = pipe.scheduler.step(noise_pred, t, latents, return_dict=False)[0]
+
+        if save_trajectory_path is not None and traj_buf:
+            tp = Path(save_trajectory_path)
+            tp.parent.mkdir(parents=True, exist_ok=True)
+            np.savez_compressed(tp, **traj_buf)
 
         latents = pipe._unpack_latents(latents, height, width, pipe.vae_scale_factor).to(pipe.vae.dtype)
         l_mean = torch.tensor(pipe.vae.config.latents_mean).view(1, pipe.vae.config.z_dim, 1, 1, 1).to(latents.device, latents.dtype)
@@ -170,16 +216,34 @@ class QwenBranchAdapter:
         }
 
 
+def compute_task_config_hash(t: dict[str, Any]) -> str:
+    """Deterministic hash of equivalent Qwen generation config (weights, prompt, inputs, seed, cache mode)."""
+    key_obj = {
+        "prompt": t.get("prompt", ""),
+        "negative_prompt": t.get("negative_prompt", ""),
+        "semantic_paths": [str(p) for p in t.get("semantic_paths", [])],
+        "spatial_paths": [str(p) for p in t.get("spatial_paths", [])],
+        "steps": int(t.get("steps", 20)),
+        "cfg_scale": float(t.get("cfg_scale", 4.0)),
+        "output_res": int(t.get("output_res", 512)),
+        "seed": int(t.get("seed", 42)),
+        "schedule_knots": t.get("schedule_knots"),
+        "fork_step": t.get("fork_step"),
+        "spatial_gate_path": t.get("spatial_gate_path"),
+    }
+    raw = json.dumps(key_obj, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+
+
 def run_qwen_batch(model_dir: str, tasks_jsonl: str, results_jsonl: str) -> None:
-    """Process a JSONL batch of Qwen tasks with atomic resume and decoupled/temporal support."""
-    import argparse
-    import json
-    from pathlib import Path
+    """Process a JSONL batch of Qwen tasks with atomic resume, config-hash cache, and trajectory logging."""
     from diffusers import QwenImage21Pipeline  # type: ignore
 
     tasks_path = Path(tasks_jsonl)
     res_path = Path(results_jsonl)
     res_path.parent.mkdir(parents=True, exist_ok=True)
+    cache_dir = res_path.parents[1] / "_qwen_cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
 
     done_ids: set[str] = set()
     if res_path.exists():
@@ -198,12 +262,41 @@ def run_qwen_batch(model_dir: str, tasks_jsonl: str, results_jsonl: str) -> None
     if not pending:
         return
 
-    pipe = QwenImage21Pipeline.from_pretrained(model_dir, torch_dtype=torch.bfloat16)
-    pipe.enable_model_cpu_offload()
-    adapter = QwenBranchAdapter(pipe)
+    pipe = None
+    adapter = None
 
     with res_path.open("a", encoding="utf-8") as fout:
         for t in pending:
+            cfg_hash = compute_task_config_hash(t)
+            cached_png = cache_dir / f"{cfg_hash}.png"
+            cached_meta = cache_dir / f"{cfg_hash}.json"
+            out_p = Path(t["out_path"])
+            out_p.parent.mkdir(parents=True, exist_ok=True)
+
+            # Determine trajectory save path if requested or in conditioning_release
+            traj_p = t.get("save_trajectory_path")
+            if traj_p is None and "conditioning_release" in str(out_p):
+                traj_p = str(res_path.parent / "trajectories" / f"{t['task_id']}.npz")
+
+            if cached_png.exists() and cached_meta.exists() and traj_p is None:
+                shutil.copy2(cached_png, out_p)
+                meta = json.loads(cached_meta.read_text(encoding="utf-8"))
+                meta["cache_hit"] = True
+                rec = {
+                    "task_id": t["task_id"],
+                    "out_path": str(out_p),
+                    **{k: v for k, v in t.items() if k not in {"prompt", "negative_prompt"}},
+                    **meta,
+                }
+                fout.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                fout.flush()
+                continue
+
+            if pipe is None:
+                pipe = QwenImage21Pipeline.from_pretrained(model_dir, torch_dtype=torch.bfloat16)
+                pipe.enable_model_cpu_offload()
+                adapter = QwenBranchAdapter(pipe)
+
             sem_pils = [Image.open(p).convert("RGB") for p in t["semantic_paths"]]
             spa_pils = [Image.open(p).convert("RGB") for p in t["spatial_paths"]]
             w, h = sem_pils[0].size
@@ -211,6 +304,10 @@ def run_qwen_batch(model_dir: str, tasks_jsonl: str, results_jsonl: str) -> None
             scale = out_res / float(max(w, h))
             th = max(32, int(round(h * scale)) // 16 * 16)
             tw = max(32, int(round(w * scale)) // 16 * 16)
+
+            gate_2d = None
+            if t.get("spatial_gate_path"):
+                gate_2d = np.load(t["spatial_gate_path"])
 
             pil_out, meta = adapter.generate(
                 prompt=t["prompt"],
@@ -224,13 +321,18 @@ def run_qwen_batch(model_dir: str, tasks_jsonl: str, results_jsonl: str) -> None
                 output_res=out_res,
                 seed=int(t.get("seed", 42)),
                 schedule_knots=t.get("schedule_knots"),
+                save_trajectory_path=traj_p,
+                fork_step=t.get("fork_step"),
+                spatial_gate_2d=gate_2d,
             )
-            out_p = Path(t["out_path"])
-            out_p.parent.mkdir(parents=True, exist_ok=True)
             pil_out.save(out_p)
+            pil_out.save(cached_png)
+            cached_meta.write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
             rec = {
                 "task_id": t["task_id"],
                 "out_path": str(out_p),
+                "traj_path": traj_p,
+                "cache_hit": False,
                 **{k: v for k, v in t.items() if k not in {"prompt", "negative_prompt"}},
                 **meta,
             }
