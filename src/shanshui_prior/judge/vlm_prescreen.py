@@ -154,7 +154,7 @@ def run_vlm_prescreen(cfg: ShanshuiPriorConfig, *, server_url: str, max_pairs: i
             src_uri = _img_to_b64_uri(Path(p["source_path"]))
             u1 = _img_to_b64_uri(Path(p["path_1"]))
             u2 = _img_to_b64_uri(Path(p["path_2"]))
-            prompt = VLM_RUBRIC.format(style_cn=STYLE_CN[p["style"]])
+            prompt = VLM_RUBRIC.replace("{style_cn}", STYLE_CN[p["style"]])
 
             flip = rng.random() < 0.5
             uris_fwd = [src_uri, u2, u1] if flip else [src_uri, u1, u2]
@@ -206,15 +206,138 @@ def run_vlm_prescreen(cfg: ShanshuiPriorConfig, *, server_url: str, max_pairs: i
     }
 
 
+SINGLE_RUBRIC = """你是一名中国传统山水画审美与学科先验盲评专家。
+输入：图1为原照片（仅作意象和空间关系参照），图2为生成的山水画候选。目标子风格为【{style_cn}】。
+请严格按以下 0–5 分制独立打分（0=极差/完全失败，3=合格，5=极佳），不要偏好更像照片或更鲜艳的图：
+1. void_layout：留白与虚实关系（云水/远景是否虚灵，山石实体是否成立）
+2. brush_ink：骨法用笔与墨韵（山石树木是否有笔势、皴擦、墨色层次，而非摄影噪点或过度平滑）
+3. abstraction：摄影痕迹消解（是否成功去掉相机纹理/真实反光/插画感，同时保留主要山水意象）
+4. style_fit：是否符合目标【{style_cn}】设色与画意（不把泛黄纸色或假印章当风格）
+5. overall_quality：综合画意与可信度
+
+仅输出合法 JSON（不要 Markdown 代码块）：
+{
+  "void_layout": 3,
+  "brush_ink": 3,
+  "abstraction": 3,
+  "style_fit": 3,
+  "overall_quality": 3,
+  "evidence": "25字以内具体可见依据"
+}"""
+
+
+def run_vlm_single_rubric(cfg: ShanshuiPriorConfig, *, server_url: str, max_sources: int = 12) -> dict[str, Any]:
+    """Position-bias-free single-image VLM rubric scoring [src, cand] -> induces pairwise_labels_single.jsonl."""
+    run_dir = cfg.run_dir
+    ann_dir = run_dir / "annotation"
+    ann_dir.mkdir(parents=True, exist_ok=True)
+    single_jsonl = ann_dir / "vlm_single_scores.jsonl"
+    pairs_jsonl = ann_dir / "pairwise_labels_single.jsonl"
+
+    pred_root = run_dir / "predictions/qwen"
+    manifest_rows = [json.loads(l) for l in (run_dir / "manifests/asset_manifest.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    dev_photos = sorted(
+        [r for r in manifest_rows if r["domain"] == "N_natural_photo" and r["split"] == "G_dev"],
+        key=lambda x: x["asset_id"],
+    )[:max_sources]
+    dev_map = {r["work_id"]: r for r in dev_photos}
+
+    arms = [d.name for d in sorted(pred_root.iterdir()) if d.is_dir() and d.name != "S3_draft"]
+    done_keys: set[str] = set()
+    existing_scores: list[dict[str, Any]] = []
+    if single_jsonl.exists():
+        for line in single_jsonl.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                rec = json.loads(line)
+                done_keys.add(rec["item_id"])
+                existing_scores.append(rec)
+
+    items = []
+    for arm in arms:
+        for p in sorted((pred_root / arm).glob("*.png")):
+            parts = p.stem.split("__")
+            if len(parts) != 2:
+                continue
+            src_id, style = parts
+            if src_id in dev_map:
+                iid = f"{arm}__{src_id}__{style}"
+                items.append({
+                    "item_id": iid, "arm": arm, "source_id": src_id,
+                    "source_path": dev_map[src_id]["path"], "style": style, "path": str(p),
+                })
+
+    pending = [it for it in items if it["item_id"] not in done_keys]
+    with single_jsonl.open("a", encoding="utf-8") as f:
+        for idx, it in enumerate(pending):
+            src_uri = _img_to_b64_uri(Path(it["source_path"]))
+            cand_uri = _img_to_b64_uri(Path(it["path"]))
+            prompt = SINGLE_RUBRIC.replace("{style_cn}", STYLE_CN[it["style"]])
+            res = _query_vlm(server_url, prompt, [src_uri, cand_uri])
+            axes = {}
+            for k in ("void_layout", "brush_ink", "abstraction", "style_fit", "overall_quality"):
+                try:
+                    axes[k] = float(res.get(k, 0))
+                except Exception:
+                    axes[k] = 0.0
+            composite = round(0.25 * axes["void_layout"] + 0.25 * axes["brush_ink"] + 0.20 * axes["abstraction"] + 0.15 * axes["style_fit"] + 0.15 * axes["overall_quality"], 4)
+            rec = {**it, "axes": axes, "composite_score": composite, "evidence": res.get("evidence", "")}
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            f.flush()
+            existing_scores.append(rec)
+            if (idx + 1) % 25 == 0:
+                print(f"[VLM-Single] {idx + 1}/{len(pending)} done", flush=True)
+
+    # Induce same-source, same-style pairs
+    by_task: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for rec in existing_scores:
+        by_task.setdefault((rec["source_id"], rec["style"]), []).append(rec)
+
+    induced_pairs = []
+    for (src_id, style), cands in sorted(by_task.items()):
+        cands = sorted(cands, key=lambda x: x["arm"])
+        for i in range(len(cands)):
+            for j in range(i + 1, len(cands)):
+                c1, c2 = cands[i], cands[j]
+                diff = c1["composite_score"] - c2["composite_score"]
+                if abs(diff) < 0.20:
+                    winner = "TIE"
+                elif diff > 0:
+                    winner = "A"
+                else:
+                    winner = "B"
+                induced_pairs.append({
+                    "pair_id": f"{src_id}__{style}__{c1['arm']}__vs__{c2['arm']}",
+                    "source_id": src_id,
+                    "source_path": c1["source_path"],
+                    "style": style,
+                    "arm_1": c1["arm"],
+                    "path_1": c1["path"],
+                    "score_1": c1["composite_score"],
+                    "arm_2": c2["arm"],
+                    "path_2": c2["path"],
+                    "score_2": c2["composite_score"],
+                    "overall_winner": winner,
+                    "rater_type": "VLM_Qwen3VL_8B_SingleRubric_Induced",
+                })
+    pairs_jsonl.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in induced_pairs) + "\n", encoding="utf-8")
+    decided = sum(1 for p in induced_pairs if p["overall_winner"] in {"A", "B"})
+    return {"scored_items": len(existing_scores), "induced_pairs": len(induced_pairs), "decided_pairs": decided}
+
+
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Run blind AB/BA VLM pre-screening.")
+    ap = argparse.ArgumentParser(description="Run blind AB/BA or single-image VLM pre-screening.")
     ap.add_argument("--config", required=True)
     ap.add_argument("--server-url", default="http://127.0.0.1:8091")
     ap.add_argument("--max-pairs", type=int, default=120)
+    ap.add_argument("--mode", default="abba", choices=["abba", "single"])
+    ap.add_argument("--max-sources", type=int, default=12)
     ap.add_argument("--no-abba", action="store_true")
     args = ap.parse_args()
     cfg = ShanshuiPriorConfig.from_json(args.config)
-    print(json.dumps(run_vlm_prescreen(cfg, server_url=args.server_url, max_pairs=args.max_pairs, ab_ba=not args.no_abba), indent=2))
+    if args.mode == "single":
+        print(json.dumps(run_vlm_single_rubric(cfg, server_url=args.server_url, max_sources=args.max_sources), indent=2))
+    else:
+        print(json.dumps(run_vlm_prescreen(cfg, server_url=args.server_url, max_pairs=args.max_pairs, ab_ba=not args.no_abba), indent=2))
 
 
 if __name__ == "__main__":

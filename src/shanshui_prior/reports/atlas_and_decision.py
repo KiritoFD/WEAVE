@@ -87,7 +87,9 @@ def run_atlas_and_decision(cfg: ShanshuiPriorConfig) -> dict[str, Any]:
     (reports_dir / "QWEN_FAILURE_ATLAS.md").write_text("\n".join(qwen_md) + "\n", encoding="utf-8")
 
     # 2. E4 Fixed-Pool Reranking simulation on G_dev (same source x style, selecting across available arms)
-    pairs_path = run_dir / "annotation/pairwise_labels.jsonl"
+    pairs_path = run_dir / "annotation/pairwise_labels_single.jsonl"
+    if not pairs_path.exists():
+        pairs_path = run_dir / "annotation/pairwise_labels.jsonl"
     e4_summary = {}
     if pairs_path.exists():
         pairs = [json.loads(l) for l in pairs_path.read_text(encoding="utf-8").splitlines() if l.strip()]

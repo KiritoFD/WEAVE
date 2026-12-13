@@ -53,9 +53,11 @@ def _cluster_bootstrap_acc(y_true: np.ndarray, y_prob: np.ndarray, clusters: np.
     return round(mean_acc, 4), round(float(lo), 4), round(float(hi), 4)
 
 
-def run_e3_alignment(cfg: ShanshuiPriorConfig) -> dict[str, Any]:
+def run_e3_alignment(cfg: ShanshuiPriorConfig, *, labels_name: str = "pairwise_labels_single.jsonl") -> dict[str, Any]:
     run_dir = cfg.run_dir
-    pairs_path = run_dir / "annotation/pairwise_labels.jsonl"
+    pairs_path = run_dir / "annotation" / labels_name
+    if not pairs_path.exists():
+        pairs_path = run_dir / "annotation/pairwise_labels.jsonl"
     if not pairs_path.exists():
         raise FileNotFoundError(f"Missing pairwise labels: {pairs_path}")
 
