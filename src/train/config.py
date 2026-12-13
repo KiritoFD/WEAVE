@@ -88,7 +88,9 @@ class PCoreConfig:
     swd_cond_mode: str = "content_only"
     style_instance_prob: float = 0.75
     style_bank_mode: str = "k8"
-    fused_adamw: bool = True
+    canonical_assets: bool = False
+    init_from_weights: str | None = None
+    init_from_weights_sha256: str | None = None
 
     def validate(self) -> None:
         _validate_optimization(self)
@@ -110,6 +112,9 @@ class PCoreConfig:
             raise ValueError("P drop_content_t_slope must be finite")
         if not isinstance(self.style_bank_mode, str) or self.style_bank_mode not in {"k8", "k1"}:
             raise ValueError("P style_bank_mode must be k8 or k1")
+        if type(self.canonical_assets) is not bool:
+            raise TypeError("P canonical_assets must be a JSON boolean")
+        _validate_warmstart(self.init_from_weights, self.init_from_weights_sha256, "P")
         if not isinstance(self.swd_cond_mode, str) or self.swd_cond_mode not in {"content_only", "split_3_3", "style_only_6"}:
             raise ValueError("P swd_cond_mode must be content_only, split_3_3, or style_only_6")
         if self.online_only and self.ema_weights:
@@ -221,6 +226,7 @@ class ECoreConfig:
     disable_lcn: bool = False
     include_gan_discriminator: bool = True
     include_cnx_discriminator: bool = True
+    canonical_assets: bool = False
     style_scale: float = 1.0
     checkpoint_interval: int = 200
     compute_dtype: str = "bf16"
@@ -237,9 +243,12 @@ class ECoreConfig:
     resume_interval_updates: int = 200
     posthoc_beta: float = 0.990
     pixel_stratified: bool = False
+    init_from_weights: str | None = None
+    init_from_weights_sha256: str | None = None
 
     def validate(self) -> None:
         _validate_optimization(self)
+        _validate_warmstart(self.init_from_weights, self.init_from_weights_sha256, "E")
         if not 0 <= self.posthoc_beta < 1:
             raise ValueError("posthoc_beta must be in [0,1)")
         if type(self.pixel_stratified) is not bool:
@@ -254,6 +263,8 @@ class ECoreConfig:
             raise TypeError("teacher_pool_sha256 must be a string or null")
         if self.priors_path is not None and not isinstance(self.priors_path, str):
             raise TypeError("priors_path must be a string or null")
+        if type(self.canonical_assets) is not bool:
+            raise TypeError("E canonical_assets must be a JSON boolean")
         if self.source_gate_mode not in {"release", "locked", "off"} or type(self.spatial_route) is not bool:
             raise ValueError("invalid E gate or route contract")
         if self.architecture == "flat_matched" and (self.source_gate_mode != "release" or not self.spatial_route):
@@ -342,6 +353,17 @@ def _validate_optimization(config) -> None:
         raise ValueError("checkpoint_interval must be positive")
 
 
+def _validate_warmstart(path: str | None, sha256: str | None, core: str) -> None:
+    if (path is None) != (sha256 is None):
+        raise ValueError(f"{core} init_from_weights and init_from_weights_sha256 must be set together")
+    if path is not None:
+        if not isinstance(path, str) or not path:
+            raise TypeError(f"{core} init_from_weights must be a nonempty path")
+        if (not isinstance(sha256, str) or len(sha256) != 64
+                or any(char not in "0123456789abcdef" for char in sha256)):
+            raise ValueError(f"{core} init_from_weights_sha256 must be a lowercase SHA-256")
+
+
 def _parse(cls, payload):
     if not isinstance(payload, dict):
         raise TypeError(f"{cls.__name__} must be a JSON object")
@@ -402,6 +424,9 @@ class TrainingRequest:
             raise ValueError("paired RNG and Pool C ablations require scratch=true")
         if any((self.p if core == "P" else self.e).online_only for core in self.cores) and not self.scratch:
             raise ValueError("online-only training requires scratch=true")
+        for core, config in (("P", self.p), ("E", self.e)):
+            if config.init_from_weights is not None and (core not in self.cores or not self.scratch):
+                raise ValueError(f"{core} init_from_weights requires that core and scratch=true")
         if not self.scratch and (self.e.architecture != "unet" or self.e.source_gate_mode != "release"
                                  or not self.e.spatial_route or not self.p.y16_input
                                  or not self.p.q32_input or self.p.source32_adapter):

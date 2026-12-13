@@ -12,11 +12,12 @@ import time
 
 from .common import ROOT, read, sha, write
 from .vlm_assets import _range_download
+import paths
 
 REPO_ID = "lmstudio-community/Qwen2.5-VL-7B-Instruct-GGUF"
 REVISION = "2d350a1a14df15a8df7c51f96fb680e566399488"
 DOWNLOAD_ENDPOINT = "https://hf-mirror.com"
-ASSET_DIR = Path("/mnt/i/Latent_Style/weights/qwen2.5-vl-7b-instruct-gguf")
+ASSET_DIR = paths.asset_root() / "weights" / "qwen2.5-vl-7b-instruct-gguf"
 FILES = {
     "Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf": {
         "bytes": 4_683_072_032,

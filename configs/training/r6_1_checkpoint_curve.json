@@ -1,6 +1,6 @@
 {
   "protocol": "v35_frozen_test750",
-  "evaluator_sha256": "499600e92ba282a93a06bd78f9b853bd0d1f787e3d9d68e34bdbf028145b162d",
+  "evaluator_sha256": "f67c97ca194b1acfdad174a5714d9860083fc803d62e646e1d7d8e5eb94a3a93",
   "output_dir": "runs/r6_1_zero_copy/checkpoint_curve/P256_dense_early_stop_test750_20261203",
   "device": "cuda:0",
   "formal_arms_dir": "runs/r6_1_zero_copy/R6.1_ZeroCopy_4090_seed42_b256_e96/arms",
@@ -21,13 +21,13 @@
     "runs/v34_frontier/cache/v34_analytic_priors.pt",
     "runs/v34_frontier/cache/v34_style_instances.pt",
     "eval_protocol/cache/references_v1_features.pt",
-    "/root/Workspace/pseudo_gt_24h/csd_proto.pt",
-    "/root/Workspace/eval_cache/hf/hub/models--tomg-group-umd--CSD-ViT-L/snapshots/5bc26a6fb0487f3f00a2a7313135103a005b1b67/pytorch_model.bin"
+    "@asset/pseudo_gt_24h/csd_proto.pt",
+    "@asset/eval_cache/hf/hub/models--tomg-group-umd--CSD-ViT-L/snapshots/5bc26a6fb0487f3f00a2a7313135103a005b1b67/pytorch_model.bin"
   ],
   "required_asset_globs": [
-    "/root/Workspace/eval_cache/hf/hub/models--facebook--dinov2-small/snapshots/*/config.json",
-    "/root/Workspace/eval_cache/hf/hub/models--facebook--dinov2-small/snapshots/*/model.safetensors",
-    "/root/Workspace/eval_cache/hf/hub/models--openai--clip-vit-base-patch32/snapshots/*/config.json"
+    "@asset/eval_cache/hf/hub/models--facebook--dinov2-small/snapshots/*/config.json",
+    "@asset/eval_cache/hf/hub/models--facebook--dinov2-small/snapshots/*/model.safetensors",
+    "@asset/eval_cache/hf/hub/models--openai--clip-vit-base-patch32/snapshots/*/config.json"
   ],
   "formal_endpoints": {
     "P111": {"step": 3500, "s100_eval_sha256": "ec69728119e80bc8ec37e76963bc11219a11b576860381ccb32b4a9f8bf296e7"},

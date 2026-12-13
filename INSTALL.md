@@ -1,33 +1,39 @@
-# CLEAVE 环境与入口
+# WEAVE 安装说明
 
-更新：2026-12-08。项目从源码目录运行，当前训练入口为 `python train.py --config <JSON>`，活跃实现位于 `src/`；旧15-epoch、batch8与根 `config.json` 配方见[历史安装说明](docs/archive/historical/setup/INSTALL_LEGACY.md)，不作为当前 E/P 复训规格。
+本页说明运行当前 HELIOS 工作流所需的软件环境。模型权重、训练 cache、源数据和裁判权重不由 `pip install` 或 Git clone
+自动提供；逐项资产以[机器清单](docs/reproduction/ASSET_MANIFEST.md)为准。
 
-## 环境选择
+## 运行环境
 
-使用 NVIDIA CUDA 环境。`requirements.txt` 当前要求 Python依赖包括 `torch>=2.3`、`torchvision>=0.18`；Torch与torchvision须选择同一兼容版本及适合驱动的CUDA wheel，安装命令见[依赖文件](requirements.txt)。旧说明的Torch2.1.2 pin已移至历史页。
+- NVIDIA GPU、可用 NVIDIA 驱动及与其匹配的 CUDA PyTorch wheel。
+- Python 与依赖范围见 [`requirements.txt`](requirements.txt)。不要在活动的 4090/3060
+  训练或服务环境里升级依赖；使用独立环境或对应机器已冻结的项目 release。
+- PyTorch 与 torchvision 需要相互兼容。CUDA wheel 版本按目标驱动和机器环境选取，不从旧报告的单次版本记录推断通用版本。
 
-远端运行使用各自冻结环境和release中的源码，不在正在训练或提供推理服务的环境执行升级。4090现有消融使用 `/opt/conda/envs/cu121/bin/python`；3060本轮评测使用 `C:\Program Files\Python312\python.exe`、Torch2.11.0+cu128。两者是本次运行环境记录，不能据此声称干净clone在任意版本上均已验证。
+新建独立环境后，在仓库根目录安装并核对：
 
-新建独立环境后，从仓库根安装依赖：
-
-```bash
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 python -m pip check
 python -c "import torch; assert torch.cuda.is_available(); print(torch.__version__, torch.version.cuda, torch.cuda.get_device_name(0))"
 ```
 
-运行所需的checkpoint、teacher/latent/结构缓存、原图、裁判权重另行提供。`pip install`不准备它们，Git checkout也不包含全部生成资产；先核[资产清单](docs/reproduction/ASSET_MANIFEST.md)和[复现合同](docs/reproduction/README.md)。
+选择 NVIDIA 官方提供、与显卡驱动匹配的 PyTorch/torchvision wheel；如果 `requirements.txt` 将来显式约束该组合，以维护中的依赖文件和 lock
+记录为准。
 
-## 检查与执行
+## 运行检查
 
-```bash
-python train.py --config configs/training/ablation/small_batch_e_4090.json --check
+```powershell
+python train.py --help
+python train.py --config <E00-or-P11-config.json> --check
 ```
 
-`--check`校验typed JSON、训练配方和资产合同，成功不等于训练或GPU质量验收；该例是本轮E小batch合同，应在完整资产可用的独立release中执行。正式执行去掉 `--check`，每卡串行并保存完整运行manifest、online/EMA与恢复状态；具体预算、配对随机数与三seed边界见[消融训练合同](docs/ablation/training_contract.md)。
+训练入口为 `python train.py --config <JSON>`；`--check`只验证配置、当前代码和可见资产合同，不进行训练，也不证明历史训练状态已恢复。E00/P11 的精确
+warm-start 或 resume 配置、命令和验收等级由[唯一训练配方](docs/training/V35_PRODUCTION.md)记录。正式训练去掉 `--check`
+前，先确认任务、输出目录、配置、checkpoint、cache 和 GPU 状态。
 
-推理和完整Test750按[评测合同](docs/reproduction/EVALUATION.md)执行，S10解码的缩放与PQC恰好各应用一次。已测硬件/精度/batch、生产采用与研究候选见[工程首页](docs/engineering/README.md)及[3060部署结果](docs/system/optimization/3060_DEPLOYMENT_RESULT.md)。
-
-## 当前维护位置
-
-[项目文档首页](docs/README.md)集中连接模型、方法、理论、工程、复现和论文；[消融进度](docs/ablation/progress.md)记录双卡真实状态，[项目收束记录](docs/engineering/PROJECT_CLOSURE.md)记录本轮入口整理与实际清理。历史[REPRODUCE](REPRODUCE.md)保留旧论文口径，当前规格以 `docs/reproduction/` 为准。
+推理、cache 构建、完整 Test750
+与裁判下载见[复现入口](REPRODUCE.md)、[资产重建合同](docs/training/ASSETS_AND_REBUILD.md)和[评测协议](docs/reproduction/EVALUATION.md)。

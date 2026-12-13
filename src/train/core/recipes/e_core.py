@@ -56,6 +56,7 @@ R5_E_DEFAULTS = {
     "teacher_pool_path": None, "teacher_pool_sha256": None, "priors_path": None,
     "teacher_pair_fraction": 1.0, "teacher_pair_seed": 20261130,
     "cache_root": None,
+    "canonical_assets": False,
     "seed": SEED_V32,
     "run_seed": SEED_V32,
     "paired_rng": False,

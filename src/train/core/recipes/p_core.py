@@ -32,6 +32,8 @@ def train_pcore_v35(
     r5_ema_specs: tuple[dict, ...] | None = None,
     shared_init_provenance: dict[str, Any] | None = None,
     r5_init_path: Path | None = None,
+    r5_warmstart_path: Path | None = None,
+    r5_warmstart_sha256: str | None = None,
     provenance: dict[str, Any] | None = None,
     r5_muon_calibration: dict[str, Any] | None = None,
     r5_muon_control_lr: float | None = None,
@@ -78,7 +80,8 @@ def train_pcore_v35(
                "muon_scale", "muon_calibration_sha256", "muon_calibration", "muon_control_lr",
                "muon_control_arm", "provenance", "paired_rng", "seed", "run_seed", "pool_c_fraction",
         "resume_interval_updates", "posthoc_beta", "y16_coefficient",
-        "drop_content_prob", "drop_content_t_slope", "swd_cond_mode", "style_instance_prob", "style_bank_mode"}
+        "drop_content_prob", "drop_content_t_slope", "swd_cond_mode", "style_instance_prob", "style_bank_mode",
+        "canonical_assets", "initialization", "warmstart_source_sha256"}
     if set(values) - allowed:
         raise ValueError(f"unknown R5 P recipe fields: {sorted(set(values) - allowed)}")
     if values and r5_init_path is None:
@@ -165,6 +168,8 @@ def train_pcore_v35(
         r4_s10_path=s10_path,
         r5_recipe=values if values else None,
         r5_init_path=r5_init_path,
+        r5_warmstart_path=r5_warmstart_path,
+        r5_warmstart_sha256=r5_warmstart_sha256,
         r5_provenance=r5_provenance,
         r5_ema_specs=r5_ema_specs,
         r5_shared_init_provenance=shared_init_provenance,

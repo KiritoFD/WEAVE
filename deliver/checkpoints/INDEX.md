@@ -1,48 +1,17 @@
-# checkpoints/ 索引
+# Checkpoint assets
 
-**本目录同时存放两个互不相关的工作流的权重。** 按子目录区分，不要混用。
+**Current HELIOS status:** adopted E00/P11 are tracked by [`docs/reproduction/ASSET_MANIFEST.md`](../../docs/reproduction/ASSET_MANIFEST.md). No V6/V6-next weight in this directory is a current HELIOS checkpoint or recommended model.
 
-| 子目录 | 工作流 | 文件数 | 大小 | 清单 |
-|---|---|---:|---:|---|
-| `runs/v6/`、`runs/v6_next/` | **V6 风格迁移（本轮）** | **14** | **33.2 MB** | [`MANIFEST.json`](MANIFEST.json) |
-| `runs/vae_style_vae/`、`runs/vae_decoder_prune/` | VAE / Decoder（另一工作流，从 4090 拉回） | 4 | 293.2 MB | [`README_VAE_DECODERS.md`](README_VAE_DECODERS.md) |
+## Current retained model dependency
 
-**两套权重没有任何依赖关系**，不要因为同在一个目录就配对使用。
+| Path | Role | Status |
+|---|---|---|
+| `runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt` | Frozen S10B decoder with its trained `post_quant_conv`; 10.66M parameters | `KEEP_FINAL`; see [`README_VAE_DECODERS.md`](README_VAE_DECODERS.md) for the A0 compatibility contract. |
 
----
+## Historical V6/V6-next retirement record
 
-## V6 风格迁移（14 个，33.2 MB）
+`MANIFEST.json` excludes 14 small legacy V6 generator/probe checkpoints from the current keep list and records them as `RETIRED_LOCAL_UNTRACKED`, preserving their byte counts and abbreviated SHA values for audit. They total 34,811,669 logical bytes, are untracked in Git and have no current HELIOS consumer. Their physical deletion was deferred because the local command was blocked and historical tools still contain static path references, so the files remain on this workstation. They are not a canonical keep asset or a cold backup. Historical evidence, measurements and conclusions remain in `deliver/docs/`, `deliver/table/`, the protocol score data and the experiment ledger.
 
-`MANIFEST.json` 记录每个文件的 SHA256 前 16 位与字节数。
+Older `tools/v6*`, `tools/v7*`, `tools/v7r*` and `tools/vae_suite` scripts contain static references to these old filenames. They are archived research utilities, not HELIOS runtime consumers. They are excluded from the current checkpoint inventory. Their historical research can be resumed only if a retired checkpoint is intentionally restored from a separately authorized source; this closeout does not preserve one.
 
-| Checkpoint | 参数 | 机制（在 ckpt 的 `args` 里） | 用途 |
-|---|---:|---|---|
-| `runs/v6/Q2a_embed_style/Q2a_embed_style.pt` | 217,824 | `rank=0.001 embed=0.3` | **Oracle 的 Direct 部分；蒸馏教师** |
-| `runs/v6_next/probes/r1_r1.pt` | 815,941 | R1 critic（width 64） | **Oracle 的梯度来源** |
-| `runs/v6/P1_B3_distill20/P1_B3_distill20.pt` | 217,824 | `distill=20` | **推荐工作点**（Cross600 20.8% / DINO-C 0.810） |
-| `runs/v6/P1_B4_distill50/P1_B4_distill50.pt` | 217,824 | `distill=50` | 更强风格（24.2% / 0.796） |
-| `runs/v6/P1_B0_ctrl218/P1_B0_ctrl218.pt` | 217,824 | 无辅助损失 | B3/B4 的对照 |
-| `runs/v6/P1_B1_distill218/P1_B1_distill218.pt` | 217,824 | `distill=1` | λ 过小的证据 |
-| `runs/v6/P1_B2c_ctrl845/P1_B2c_ctrl845.pt` | 845,008 | 无辅助损失 | **等宽对照（排除容量解释）** |
-| `runs/v6/P1_B2_distill845/P1_B2_distill845.pt` | 845,008 | `distill=1` | 等宽蒸馏 |
-| `runs/v6/P2_G0_bf16/P2_G0_bf16.pt` | 217,824 | 无辅助损失 | P2 对照 |
-| `runs/v6/P2_G1a_bf16/P2_G1a_bf16.pt` | 217,824 | `rank=0.001` | 弱 ranking |
-| `runs/v6/P2_G1b_bf16/P2_G1b_bf16.pt` | 217,824 | `rank=0.003` | 强 ranking |
-| `runs/v6/L11_k1024_dim16/L11_k1024_dim16.pt` | 217,824 | 无辅助损失 | 原始轻量基线 |
-| `runs/v6/L8_k1024_dim32/L8_k1024_dim32.pt` | 845,008 | 无辅助损失 | 宽度对照 |
-| `runs/v6/score_diff/score_diff_net.pt` | 3,274,180 | ScoreDiff 24/12 步 | 强风格参照 |
-
-**Oracle 必须同时用 `Q2a_embed_style.pt` + `r1_r1.pt`** —— 它不是独立模型：
-先跑 Q2a 得 `z_out`，再对冻结 R1 求一次 `∇_z margin_target`，沿该方向走 RMS 0.25。
-
-**`P1_B2c_ctrl845` 必须与 `P1_B2_distill845` 一起用** —— 它是等宽无蒸馏对照，
-单独给 B2 就无法支撑"容量不是瓶颈"这个结论。
-
-校验：`python deliver/verify_checkpoints.py`（14/14 通过）
-
----
-
-## 注意：`.pt` 被 `.gitignore` 排除
-
-仓库的 `.gitignore` 里有 `*.pt`，所以**这些权重不在 git 里**，只存在于本地磁盘。
-交付时需要拷贝 `deliver/` 目录本身，不能只 `git clone`。
+The E00/P11 adopted weights and their trainability closures are not indexed here because their canonical locations are in the private training/runtime asset manifest. Do not substitute the accepted 2026-11-30 V35 E/C2 deployment bundle for adopted E00/P11.

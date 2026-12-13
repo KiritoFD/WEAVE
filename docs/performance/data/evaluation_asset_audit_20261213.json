@@ -1,0 +1,133 @@
+{
+  "schema": "weave_final_evaluation_asset_audit_v1",
+  "audit_date": "2026-12-13",
+  "scope": {
+    "gpu_initialized": false,
+    "full_inference_run": false,
+    "cache_deleted": false,
+    "metrics_source": "Existing authoritative aggregate results; no model outputs regenerated.",
+    "row_level_limit": "Local final paper table has aggregate points but no per-task E00/P11 evaluation rows. BSS was recalculated from stored All750 aggregates; this is not fresh task-level scoring."
+  },
+  "protocol": {
+    "canonical_tasks": {
+      "path": "eval_protocol/tasks_750.json",
+      "bytes": 547742,
+      "sha256": "8b578c2bc421f954fba2d76c64ed763d1a91c01522c29181d88f1231b83bbb12",
+      "duplicate_path": "deliver/testset/protocol/tasks_750.json",
+      "duplicate_byte_identical": true,
+      "counts": {
+        "tasks": 750,
+        "unique_task_ids": 750,
+        "sources": 150,
+        "targets_per_source": 5,
+        "cross600": 600,
+        "same150": 150,
+        "style_id_order": ["Early_Renaissance", "Impressionism", "Minimalism", "Rococo", "Ukiyo_e"]
+      }
+    },
+    "reference_manifest": {
+      "path": "eval_protocol/references_v1.json",
+      "bytes": 65146,
+      "sha256": "e1666131c4e8b51fa62419e48b18ee057ccf19fbeee8805ed529f3220dbedff6",
+      "reference_count": 150,
+      "references_per_style": 30
+    },
+    "current_reference_jpeg_byte_hashes": {
+      "exact_matches": 29,
+      "drift": 121,
+      "matches_by_style": {
+        "Early_Renaissance": "7/30",
+        "Impressionism": "6/30",
+        "Minimalism": "8/30",
+        "Rococo": "5/30",
+        "Ukiyo_e": "3/30"
+      },
+      "meaning": "Existing audit compares current JPEG file-byte SHA256 values against references_v1.json. Frozen features preserve the historical scorer contract, but have no per-reference RGB or decoded-pixel hashes; current files cannot be claimed as byte-identical or used to claim a fresh original-RGB reference rerun."
+    }
+  },
+  "scoring_assets": {
+    "source_features": {
+      "path": "runs/v6_r2/cache/tasks750_source_features.pt",
+      "bytes": 482857209,
+      "sha256": "e5f14575030a7dc352d121afcb10613cdce82f49a1a93b4c48677aa022f634c6",
+      "sha_basis": "Reused the 2026-12-12 CPU audit in docs/experiments/p_2b_aligned_10h_20261212/assets.json and independently verified local file SHA256.",
+      "schema": {
+        "z_src": {"count": 150, "sample_shape": [1, 4, 64, 64], "dtype": "float32"},
+        "raw_rgb": {"count": 150, "sample_shape": [3, 512, 512], "dtype": "float32"},
+        "raw_csd": {"count": 150, "sample_shape": [768], "dtype": "float32"},
+        "raw_dino": {"count": 150, "sample_shape": [384], "dtype": "float32"},
+        "rt_rgb": {"count": 150, "sample_shape": [3, 512, 512], "dtype": "float32"},
+        "rt_csd": {"count": 150, "sample_shape": [768], "dtype": "float32"},
+        "rt_dino": {"count": 150, "sample_shape": [384], "dtype": "float32"},
+        "task_source_stems_all_present": true,
+        "sampled_and_iterated_floating_values_finite": true
+      }
+    },
+    "reference_features": {
+      "path": "eval_protocol/cache/references_v1_features.pt",
+      "bytes": 244917,
+      "sha256": "2cbbd306b4b59ba5922a85b6336a83ab1d82baaab6e5274d4007e2751394e5bc",
+      "schema": "Per-style DINO CLS [30,384], five CLIP prototypes [512].",
+      "all_tensors_finite": true
+    },
+    "consumers": [
+      "src/eval/measure.py",
+      "src/eval/aligned_experiment/scoring.py",
+      "src/utils/features.py"
+    ],
+    "behavior": "Scoring reads tasks_750.json, frozen source features, frozen DINO/CLIP reference features, CSD prototypes, generated RGB output and referee weights. references_v1.json supplies reference stems for leave-source-out scoring. Scoring does not read current reference JPEG pixels."
+  },
+  "paper_metrics": {
+    "source": "docs/performance/data/paper_frontier_final.json",
+    "p11_weight_sha256": "5a175f4e281185fad53d48ea95d824ef2e3a2095a7493fa5472c517e3492e1e0",
+    "formula": "BSS=-0.2*ln((exp(-5*C)+exp(-20*(S-0.411641))+exp(-5*((T-0.20)/0.80)))/3); All750 metrics are task-weighted 0.8*Cross600 + 0.2*Same150.",
+    "points": [
+      {
+        "arm": "P11_ref_2b_s090",
+        "strength": 0.9,
+        "counts": [750, 600, 150],
+        "all750": {
+          "dino_c": 0.5738517965873083,
+          "dino_s": 0.5896497588753701,
+          "csd_top1_percent": 84.0,
+          "clip_s": 0.7621321845849355,
+          "lpips": 0.5541535093386968,
+          "bss": 0.673377666780574
+        },
+        "cross600_top1_percent": 80.66666666666666,
+        "same150_top1_percent": 97.33333333333334,
+        "bss_recalculated": 0.673377666780574,
+        "bss_absolute_difference": 0.0,
+        "all750_weighted_aggregation_max_abs_difference": 1.1102230246251565e-16
+      },
+      {
+        "arm": "P11_ref_2b_s125",
+        "strength": 1.25,
+        "counts": [750, 600, 150],
+        "all750": {
+          "dino_c": 0.40452437767758964,
+          "dino_s": 0.6245479133725167,
+          "csd_top1_percent": 92.4,
+          "clip_s": 0.7858664395014445,
+          "lpips": 0.6544460189342499,
+          "bss": 0.5896534277173042
+        },
+        "cross600_top1_percent": 91.16666666666666,
+        "same150_top1_percent": 97.33333333333334,
+        "bss_recalculated": 0.5896534277173042,
+        "bss_absolute_difference": 0.0,
+        "all750_weighted_aggregation_max_abs_difference": 1.4210854715202004e-14
+      }
+    ],
+    "e00_bss_check": {
+      "source": "docs/performance/all_ckpts_metrics_20261211.csv, E00_pixel4_frozen posthoc EMA beta .994, step 2800",
+      "bss_recalculated_from_rounded_csv_metrics": {
+        "l050": {"stored": 0.327852, "recalculated": 0.32785102607777333, "absolute_difference": 9.739222266436087e-7},
+        "l075": {"stored": 0.459084, "recalculated": 0.4590845418415869, "absolute_difference": 5.418415869318238e-7},
+        "l090": {"stored": 0.506346, "recalculated": 0.506347079231145, "absolute_difference": 1.0792311450069647e-6},
+        "l100": {"stored": 0.581959, "recalculated": 0.5819586416823765, "absolute_difference": 3.5831762346116847e-7}
+      },
+      "limit": "Differences are consistent with recalculation from CSV values rounded to six decimals."
+    }
+  }
+}

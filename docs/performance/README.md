@@ -1,12 +1,33 @@
 # Performance｜统一评测与前沿
 
-当前 CLEAVE Final 的模型与因果结论见 [System](../system/README.md)。本目录维护统一性能证据和绘图，不再承担 E/P、Conditioning 或 Decoder 的原理说明。
+当前胜出系统为 V35 派生 HELIOS：E-Core `E00_pixel4_frozen` 与 P-Core `P11_dc65_k8`。本目录维护统一性能证据和绘图，不再承担 E/P、Conditioning 或 Decoder 的原理说明。
 
 当前主图、机器可读总表与绘图脚本从本页链接。旧 V6–V21 累计材料见[历史总账](MASTER_LEDGER.md)，不应作为唯一或最新的评测来源；跨任务集、checkpoint lineage 和评分协议的结果继续分组报告。
 
 当前跨组件结果见[整体实验报告](../system/OVERALL_REPORT.md)；同一输出的两种聚合见[Cross600 / All750对照](protocol_comparison/README.md)。
 
-## 当前正式结果
+## HELIOS 最终实测
+
+当前采用权重身份、最终任务协议和完整 90 点 JSON 汇总见 [paper_frontier_final.json](data/paper_frontier_final.json)。[metrics.csv](metrics.csv) 增补的 12 行将 P11 Cross600 实测和 E00 独立实测接入旧跨代表。CSV 保持 Cross600 主指标列语义，All750 BSS 只在先分别聚合 Cross600 与 Same150 后计算，并保留在最终 JSON 与论文记录中。
+
+| 路径 / checkpoint | 工作点 | All750 DINO-C | DINO-S | CSD Top-1 | LPIPS | BSS | 状态 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| E-only E00 EMA β=.994, step 2800 | λ=1.00 | 0.6052 | 0.5360 | 75.20% | 0.5549 | 0.5820 | All750 实测，来源 `all_ckpts_metrics_20261211.csv` |
+| E00 + P11 EMA β=.996, step 3500, K1, 2B | s=.90 | 0.5739 | 0.5896 | 84.00% | 0.5542 | 0.6734 | All750 实测，固定 I09 |
+| E00 + P11 EMA β=.996, step 3500, K1, 2B | s=1.00 | 0.5260 | 0.6052 | 82.00% | 0.5778 | 0.6546 | All750 实测，固定 I09 |
+| E00 + P11 EMA β=.996, step 3500, K1, 2B | s=1.25 | 0.4045 | 0.6245 | 92.40% | 0.6544 | 0.5897 | All750 实测，固定 I09 |
+
+权重身份：E00 `08ee4406…`；P11 `5a175f4e…`。I09 为 `λ=.90, τ₀=.67, w_mul=1.20, late_boost=0`。主指标 All750 BSS 分别使用 `C=0.8×Cross600+0.2×Same150`、同样权重的 DINO-S 和 CSD Top-1 聚合后计算；All750 行不能从 Cross600-only CSV 推导。
+
+P11 的 `s=.90` 分组读数为 Cross600 `C=.5291, S=.5744, Top-1=80.67%`，Same150 `C=.7529, S=.6508, Top-1=97.33%`。`s=1.25` 提高 Top-1 到 92.40%，同时 All750 DINO-C 降到 .4045、LPIPS 增到 .6544，因此不是均衡默认点。最终 JSON 中的 All750 汇总由相同两组测量加权计算。
+
+`I09_combo1` 的超参筛选是 200-task 探索结果（BSS .6476）；上表数值是固定该配方后单独完成的 All750 测量。[P3](P3_10H_FINAL_REPORT_20261212.md)、[P4](P4_8H_FINAL_REPORT_20261212.md) 和 [I09 search](P4_P11_INFER_SEARCH_20261212.md) 保留较早 P11 与 P15 的原始范围。P15 或早期 P11 配方分数不取代最终 E00+P11 结果。
+
+12 月 13 日的 [VLM 小样本评审](VLM_PERCEPTUAL_EVAL_20261213.md) 使用 Cross120+Same30，不等于冻结 Test750；首组使用旧本地 `deploy_bundle_v35`，后续 P11 s=.85 比较是独立轮次。该评审只作感知补充，不混入 All750 排名。
+
+## 历史正式结果与机制专题
+
+以下结果用于历史证据和组件验收，不改变当前冠军身份。
 
 | 入口 | 内容 |
 |---|---|
@@ -32,10 +53,11 @@
 
 ## 历史台账与绘图
 
-`MASTER_LEDGER.md` 保留 V6–V21 的历史累计证据。其原始曲线、未完分支和跨期复核仍可回查；当前 Production/候选身份及最新结果请以本页和专题报告为准。
+`MASTER_LEDGER.md` 是冻结的 V6–V21 历史叙述与分数，不是当前研究总账。新实验结论以 [docs/exp/EXPERIMENT_LEDGER.md](../exp/EXPERIMENT_LEDGER.md) 为权威；当前模型和曲线以本页及 `data/paper_frontier_final.json` 为准。
 
-- [MASTER_LEDGER](MASTER_LEDGER.md)、[metrics.csv](metrics.csv)、[metrics.json](metrics.json)：历史跨代台账，不保证涵盖所有 V35 点；最终结果以 P8/P9/P7 原始 JSON 为准。
-- [build_metrics.py](build_metrics.py)：历史聚合入口；[plot_cleave_pareto.py](plot_cleave_pareto.py)：最新图表，读取归档的原始 JSON。
+- [MASTER_LEDGER](MASTER_LEDGER.md)、[metrics.csv](metrics.csv)：冻结历史 Cross600 表，另含 12 行有来源的 E00/P11 最终 Cross600 读数。
+- [metrics.json](metrics.json)：较早版本的历史派生表，未含最新 12 行；避免用旧脚本覆盖 `metrics.csv`。运行 `python docs/performance/build_metrics.py --append-final-measurements` 可幂等地补入 E00/P11 当前结果，并保留已有 531 行历史记录。
+- [build_metrics.py](build_metrics.py)：历史聚合入口及显式的最终行增补选项；[plot_cleave_pareto.py](plot_cleave_pareto.py)：旧图表脚本，不含 All750 BSS 的新结果。
 - [pareto.md](pareto.md)：非支配计算、外部基线与图例规范；历史协议不得冒充当前质量。
 - 代表性输出图在执行端的 images / runs 等未跟踪目录；不能因 README 提及就假定 Git 内存在。
 

@@ -1,7 +1,8 @@
 $ErrorActionPreference = 'Stop'
 $taskName = 'WEAVE-3060-WSL-Keepalive'
 $taskUser = [Security.Principal.WindowsIdentity]::GetCurrent().Name
-$action = New-ScheduledTaskAction -Execute 'C:\Windows\System32\wsl.exe' -Argument '-d Ubuntu-22.04 --exec sleep infinity'
+$wsl = (Get-Command wsl.exe -ErrorAction Stop).Source
+$action = New-ScheduledTaskAction -Execute $wsl -Argument '-d Ubuntu-22.04 --exec sleep infinity'
 $principal = New-ScheduledTaskPrincipal -UserId $taskUser -LogonType S4U -RunLevel Highest
 $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -StartWhenAvailable
 if (-not (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue)) {

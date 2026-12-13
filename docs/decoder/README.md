@@ -2,13 +2,15 @@
 
 > 10,657,943 参数（终稿 ledger），原版49.49M，参数减少78.5%。S10B 是旧 S10 同权重独立打包，不是另一次训练、不是 C1 响应蒸馏模型。
 
+S10B 是现行 E00+P11 路线的冻结解码器。已采纳资产 SHA-256 `ac0bf25007d28b2234aa6afcfeab3dd35242f5aef69f9ed49194a9a2ba83a58d`，canonical 文件入口见[资产清单](../reproduction/ASSET_MANIFEST.md)。下面的 P8/P9b 固定 latent 对照属于历史证据；不能当作 P11 重新评测。
+
 ## 1. 为什么解码器是独立贡献
 
 生成器输出的是编辑 latent，不是自然重建 latent。同一编辑 latent 在不同 decoder 上可能产生不同的源纹理残留、目标判别与感知表现。剪枝不仅降低计算，还改变了输出响应。必须固定 Encoder、最终 latent 与裁判，只替换 decoder，才能归因。
 
 S10 采用 Taylor 结构剪枝与真实图 L1/LPIPS 感知恢复，最终 widths_forward=[64,128,192,256]（standalone 配置）。不依赖额外生成模型。历史 C0/C1 重建更接近官方，但下游目标判别反而不及旧 S10。
 
-## 2. 最新固定 latent 对照：统一 P8 latent（P9b）
+## 2. 历史固定 latent 对照：统一 P8 latent（P9b）
 
 | 工作点 | D0 原版 Top-1 | D1 WikiArt FT Top-1 | D2 S10B Top-1 | D2−D0 |
 |---|---:|---:|---:|---:|

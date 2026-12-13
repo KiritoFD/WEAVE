@@ -1,17 +1,12 @@
-# Training recipes and recovery
+# Training
 
-Updated 2026-12-10. The sole maintained Production recipe is [V35_PRODUCTION.md](V35_PRODUCTION.md). Recipe, asset identity, backup acceptance and live execution are separate records.
+**Status:** HELIOS E00+P11 is the sole current closed-set five-style training route. Historical V0–V34, old C2/P8, P00 and unselected arms are retired from active use.
 
-| Page | Purpose |
-|---|---|
-| [V35 Production recipe](V35_PRODUCTION.md) | Adopted E/P training objectives, budgets, assets and exact recovery boundaries. |
-| [R5 and P2A adaptation recipes](ADAPTATION_R5_P2A.md) | How the two new-domain recipes inherit V35 and where data, teacher and loss settings change. |
-| [Assets, downloads and rebuild](ASSETS_AND_REBUILD.md) | Which inputs are required, public download sources, local/remote source locations, and rebuild limits. |
-| [Retention and cleanup record](CLEANUP_AND_RETENTION_20261209.md) | V35 identity hashes, protected assets and dated deletion receipts. |
-| [Backup closure and acceptance](BACKUP_PLAN_20261209.md) | Verified workstation payload and its 2026-12-10 copy to the 3060 F: HDD, linked from I:. |
+- [Final recipe and trainability status](V35_PRODUCTION.md) is the only current model/optimizer contract.
+- [Assets, cache registry and rebuild steps](ASSETS_AND_REBUILD.md) identify each input by role, current consumer, build source and verification level.
+- [Reproduction asset manifest](../reproduction/ASSET_MANIFEST.md) records canonical final assets and bounded historical exceptions.
+- [R5/P2A adaptation research](ADAPTATION_R5_P2A.md) is a distinct new-domain research contract, not a second production recipe.
 
-The accepted archive covers 7,119 manifest items / 10,189,586,679 B: the V35 payload plus selected R5 recovery files. This is a physical backup acceptance, not a deployment or retraining result. Live disk/service snapshots and unresolved package delivery belong in the [single progress record](../exp/WEAVE_CLEANUP_PROGRESS_20261210.md).
+Before a full run, validate an explicit request with `python train.py --config <JSON> --check`, then run the isolated warm-start smoke defined by the E/P recovery receipt. `--check`, a small training smoke and the complete Test750 quality gate establish different claims. Never treat a retired checkpoint or accepted older deployment package as an adopted E00/P11 training source.
 
-R5-WikiArt and P2A-256 are V35-derived scratch adaptations with distinct data/evaluator contracts; their [results](../ablation/ADAPT4090_RESULTS_20261209.md) do not replace the Production protocol.
-
-`--check`, smoke, `TRAINED`, image generation, scoring, full Test750 acceptance and local package recovery are separate states. The resolved run request and primary metrics/evidence outrank a scaffold config or older operational snapshot. Never infer a current remote session from this index.
+The 2026-12-09 backup/retention pages describe the preceding V35-era policy. They are dated historical records and do not override the current closeout policy in [`cleanup.md`](../../cleanup.md) or [`PROJECT_CLOSURE.md`](../engineering/PROJECT_CLOSURE.md).

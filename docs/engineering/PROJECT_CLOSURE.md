@@ -1,5 +1,43 @@
 # 项目整理、清理与收束记录
 
+## 2026-12-13 HELIOS 最终收束执行结果
+
+本节是当前状态；其后的 2026-12-08 快照和维护日志仅作历史记录，不能作为本轮资产状态。
+
+| 项目 | 实测或验证结果 |
+|---|---|
+| 唯一现役路线 | V35 派生 HELIOS，E00 `08ee4406…` + P11 `5a175f4e…`。本地 E00 推理 EMA 与 E/Z 保留副本已核 SHA；P11 精确提交权重在 E/Z 备份已核 SHA。旧 C2/P8 部署包身份不同，不作替代。 |
+| 完整恢复状态 | 两个采纳模型均未找到匹配的完整历史 resume。E 的 R5 all-SWD-off resume 与采纳配方不兼容；P11 原训练 `resume_interval_updates=0`。不伪造 optimizer/RNG，改用 EMA 热启动。 |
+| E 热启动 | `configs/helios/e_core_warmstart.json --check` 为 READY。CPU 一步真实训练通过，保存并重载含 G/D 模型、两组 optimizer、sampler、RNG 的 full resume，144,356,022 B，SHA `a620473a…`。回执 `work/helios_e00_smoke/receipt.json`。 |
+| P 热启动 | 完整请求 `configs/helios/p_core_warmstart.json` 使用 P11 64/32 完整配方；热启动 smoke 使用独立 `configs/helios/p_core_cpu_smoke.json`，batch20/micro4 以满足 Pool C paired sampler。一步 CPU 更新、full resume 写出和重载通过，534,647,989 B，SHA `b20e8949…`；回执 `configs/helios/p_core_warmstart_cpu_smoke_receipt.json`。 |
+| 推理入口 | 新增独立 `deploy/helios/` E-only 与 E→A3→P11 I09/K1/2B/S10B 路径。4070 单图 CUDA smoke 两条路线均输出有限 512×512 RGB；这不是 Test750 质量验收。私有回执位于 `archives/post_submission_20261213_061100/receipts/`。 |
+| V18 cache | `scripts/maintenance/v18_cache.py` 有 build/smoke 入口。隔离 CPU 2 行训练 latent→C64/Y64 smoke 通过，C64 max abs 0.00391，Y64 0.00146。完整 4,400 行+Test750 CUDA build 未运行；Test750 对照中 C64 通过，DINO16 超出容差，保持 `SMOKE_PENDING`。 |
+| V32/CNX 与 Pool C | 93,538,335 B 精确条件包通过对照；E/P/Test750 loader 字段一致，Q32 样本误差 max abs 0.001953125，A3 重建 max abs 小于 2e-7。P11 Pool C 从 463,970,065 B 精简至 39,957,731 B，节省 91.39%，y16 转换逐元素相等。 |
+| 论文指标 | 原 531 行历史 CSV 字节保持，幂等追加 4 行 E00 与 8 行 HELIOS Cross600 结果。P11 s=.90 All750 BSS 重算为 0.6733777；BSS 保持在按 Cross600/Same150 加权的 All750 JSON，不混入 Cross600-only CSV。冻结 `icme2027/` 无差异。 |
+| 评测边界 | 两份 750 任务表逐字节一致：600 Cross600、150 Same150。参考图当前只 29/150 匹配旧文件哈希，121/150 漂移；评分实际使用冻结特征缓存，禁止把新参考图伪称原裁判。 |
+| 文档与工程 | 唯一训练配方为 `docs/training/V35_PRODUCTION.md`；171/171 tracked docs Markdown 在 [分类矩阵](../archive/document_disposition_20261213.csv) 中有唯一 disposition。`e_core.py` 1479 行，`p_core.py` 1480 行；README 入口已指向 HELIOS。 |
+
+### 实际空间变化
+
+| 主机/卷 | 启动空闲 | 收束后空闲 | 空闲变化 | 已归因删除 |
+|---|---:|---:|---:|---:|
+| 4090 `/root/Workspace` NVMe | 511,361,232,896 B | 最后成功实测 1,166,602,235,904 B | +655,241,003,008 B | 归档 7 批删除 412,975,612,605 B logical，按 inode 估算释放 411,390,189,568 B；`runs/` 13 个批次删除 208,491,782,508 B logical / 208,499,376,128 B allocated。最后一次 SSH `du/df` 超时，故 runs 当前约 98.8 GB 是按 106,684,207,104 B 上次实测再扣最后 7,884,816,384 B 的估算，不冒充现场测量。归档和运行批次逐路径回执在远端 `/tmp/weave_4090_runs_*_receipt.json` 及忽略目录 `.work/weave_consolidation_20261213/4090_archive_batches/`。 |
+| 3060 I: | 211,932,893,184 B | 228,909,191,168 B | +16,976,297,984 B | 逐批有回执逻辑删除 16,973,473,902 B，含 V16/V21/V6/V22/V34/V35/V36/V37、旧部署 E/P 权重和已完成部署 raw shards；旧 V18/V32 现行 cache 仍保留。 |
+| 3060 F: | 113,418,616,832 B | 最近记录 136,069,238,784 B | +22,650,621,952 B | 有回执逻辑删除 22,261,267,250 B，含 P0–P4 distillation 权重、smoke、旧部署 E/P 权重和 TRT canary。另有 7 个 379,254,020 B TRT 文件在并发清理间隔内消失，非本执行者删除且无回执，不计入归因；F 空闲变化与归因差额包含该未归因删除及并发分配。 |
+
+4090 启动时 `archives/workspace_consolidated_20261210` 为 511,361,232,896 B，最后实测 99,971,043,328 B；`runs/` 启动时 315,184,828,416 B，最后实测 114,569,023,488 B（其后又有逐批删除，当前真实大小因 SSH 超时未能复核）。4090 空闲增量高于已归因 inode 回收，I/F 空闲值也受并发项目写入影响；分开报告卷变化和逐批 receipt，不把所有自由空间增量归因到本任务。
+
+当前明确保护的大目录/依赖包括：4090 `exp/WEAVE_4090_24H_20261210` 423,423,516,672 B（含已完成研究记录及最终 P11 来源，按需清理拆解）、本地 V18 1,426,688,822 B latent/structure cache、V32 1,101,876,204 B旧布局 cache（仅在最终 compact loader 配置验证后可删；历史工具仍读旧路径）、E00 teacher targets 491,649,830 B、Test750 DINO16 cache parity 未通过的限制。3060 I:保留 V18 1,844,529,309 B cache 和 V32 1,101,876,204 B旧布局资产，直到训练闭包和历史消费者边界完成验证。P111 formal R6.1 状态仍冲突为 RUNNING/step2000 且带旧锁，完整 resume 保留并列为 BLOCKED，不按已完成路线清除。
+
+### 验收与回执
+
+- 指定核心和新增专项测试最终为 49 passed、1 skipped；另一轮文档/训练/性能专项为 44 passed、1 skipped。绝对路径护栏 3/3 通过，历史例外仅按逐文件 SHA 锁定，不豁免目录。
+- `git diff --check`、`compileall`、配置/registry JSON 校验通过；论文目录 clean。
+- CUDA 训练 smoke 没有运行，因为 4090 正在运行 ShanShui P1/P2 且显存约 18.8 GiB 被占用；E/P CPU smoke 是规格明确允许的空闲 GPU 不可用分支。全量 V18 CUDA cache rebuild、Full Test750/All750 质量验收均未运行。
+- 4090 每批文件清单与逐文件删除回执在被忽略的 `.work/weave_consolidation_20261213/`；3060 逐路径回执在各自 `I:\Latent_Style\WEAVE\cleanup_receipts\` 与 F 盘 cleanup receipts。所有只读备份仍在其原 E/Z 私有根；没有复制整仓或把退役模型搬到冷档。
+- 截止当前已归因退役的资产规模：4090 archives 412.98 GB logical + runs 208.49 GB logical，3060 I/F 合计 39.23 GB logical，合计约 660.70 GB logical。该数按批次 receipts 汇总，另有上述 379.25 MB 未归因 TRT 删除不计。不能基于已登记候选计算“≥90% 数量/≥80% 大二进制”门槛，因为启动时未形成跨两机统一候选分母；在可达且获得确切终态证据的退役组上已实际删除数千模型和张量文件。4090 剩余最大保护/待核大项包括 ShanShui 用户项目、WEAVE 24H 已完成但含 P11 来源的 423.42 GB 执行目录、以及被冻结的新域 ADAPT_R5 41.71 GB / ADAPT_P2A 14.89 GB 子树；未把它们算入退役候选。
+- 变更按主题作本地 git commit；不 push、不改公开仓库权限、不改写 Git 历史。未跟踪用户文件 `WEAVE_FINAL_CONSOLIDATION_SPEC.md` 和 Shan-shui 配置不纳入提交。
+
 更新：2026-12-08，Asia/Shanghai。本文记录已完成的整理和实际删除；消融仍在双卡运行，B/C与核心三seed整体尚未验收。
 
 ## 权威入口与职责

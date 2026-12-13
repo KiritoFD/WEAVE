@@ -1,26 +1,28 @@
-# E-Core 专篇：论文采纳权重、监督血缘与完整训练配方
+# E-Core 历史专篇：V32 监督血缘与训练记录
 
-**核查日期：2026-11-29。** 本章只描述论文采纳的闭集 E-Core：`runs/v32_nodino/ecore/ECore_NoDINO/ECore_NoDINO_final.pt`，不把 V28 Adv1NFE、V29 E、V36/V37 Reference E 或 One-shot 模型当成该权重。
+> **状态：历史记录，现行权重已由 E00 取代。** 当前采纳模型是 `E00_pixel4_frozen`，2800 updates、EMA β=.994，SHA-256 `08ee440630b796dc5c8b81f04bcbd461c3f9e5dae0d30b606dbcffef0c79af35`。本章记录 V32 `ECore_NoDINO` 的训练血缘和实现审计，不作为 E00 的训练请求或权重说明。E00 的现行身份、恢复状态和启动命令见[最终配方](../../training/V35_PRODUCTION.md)与[采纳记录](../../../icme2027/ADOPTED_CKPT_AND_RECIPE.md)。
 
-## 1. 结论先行：到底训练了什么
+**核查日期：2026-11-29。** 本章只描述当时的 V32 E-Core：`runs/v32_nodino/ecore/ECore_NoDINO/ECore_NoDINO_final.pt`，不把 V28 Adv1NFE、V29 E、V36/V37 Reference E 或 One-shot 模型当成该权重。它现已被采纳 E00 取代。
 
-论文采用的 E-Core 是从随机初始化训练的 `UnifiedHybridUNet`，11,131,268 个可训练参数，训练入口是当前仍存在的 [`train_ecore_nodino.py`](../../../exp/v32_nodino/train_ecore_nodino.py)，不是只有论文摘要的复原。checkpoint 实测 `step=2800`、`arch="unet"`、`nodino=true`，只保存 EMA、类条件统计、解析 latent priors 和模型元信息，没有 online weights、optimizer、EMA shadow 更新前状态、D/G、采样 RNG state 或中途 resume checkpoint。
+## 1. 历史 V32 结论：当时训练了什么
+
+V32 历史 E-Core 是从随机初始化训练的 `UnifiedHybridUNet`，11,131,268 个可训练参数；其训练入口为 [`train_ecore_nodino.py`](../../../exp/v32_nodino/train_ecore_nodino.py)。该 checkpoint 实测 `step=2800`、`arch="unet"`、`nodino=true`，只保存 EMA、类条件统计、解析 latent priors 和模型元信息，没有 online weights、optimizer、EMA shadow 更新前状态、D/G、采样 RNG state 或中途 resume checkpoint。它已由 E00 取代为现行权重。
 
 “Zero-DINO”准确地描述了 V32 E **学生的表征、训练前向和部署前向**：学生接收灰度 ConvNeXt Stage-3 Stiefel `Q32`、Zero-DINO 417-D 类风格统计以及结构图，不调用 DINO 特征，也未从 DINO 训练的 E 权重 warm-start。但其监督目标池 `pool_V22_clean.pt` 是由 **V22 Peak1500 + P1 生成**的；`V22CleanTeacher` 在产生伪标签时显式消费 `dino_16` 和 V19 的 fiber/style features。因此不能把本权重说成“教师、伪标签、学生训练和部署所有祖先都完全不含 DINO”。训练目标是由有 DINO 祖先的强教师生成，学生则以新初始化、无 DINO 条件重新拟合该目标。完整 lineage 在第 5 节。
 
 | 核查项 | 已确认事实 | 对复现/结论的影响 |
 |---|---|---|
-| 模型 | `UnifiedHybridUNet(stats_dim=417)`，11,131,268 参数 | 当前检查点与 class shape 一致 |
+| 模型 | V32 `UnifiedHybridUNet(stats_dim=417)`，11,131,268 参数 | 历史检查点与 class shape 一致 |
 | 初始化 | 训练代码构造新模型；未加载学生预训练权重 | “student 从头训”成立；不意味着伪标签从头或无 DINO |
 | 优化步数 | checkpoint `step=2800` | 是实际 checkpoint 元数据，不只是函数默认值 |
 | checkpoint 权重 | EMA state；EMA 更新系数 `.006`（等效 EMA beta `.994`） | 部署/质量报告使用 EMA；没有当前在线模型对照 |
 | 有监督前向 | latent Huber + Haar 高频 + S10 感知/结构项 + 渐进 adversarial generator 项 | 四者在同一训练方案中组合，不能把总体成绩单因果归给单一项 |
 | 学生 Q32 / style | CNX Stage-3 灰度 Q32；417-D Oklab+Haar+RGB-CNX 类统计 | 当前学生前向和部署不需要 DINO |
 | 伪标签血缘 | V22 Peak1500 + P1；老版本 `dino_16` / fiber 条件 | DINO-free student ≠ DINO-free teacher supervision |
-| 完整本地复训条件 | E checkpoint 和 V32 CNX 资产在本地；V18 原始训练 cache、V19 foundation cache、V22 pool 当前缺失 | 可以加载/检查 EMA；当前 checkout 不能据此完整重跑训练 |
+| 当时的完整复训条件审计 | E checkpoint 和 V32 CNX 资产在本地；V18 原始训练 cache、V19 foundation cache、V22 pool 在该快照中缺失 | 不能据该快照推断当前缓存状态；以新的资产重建登记为准 |
 | 官方实际训练时长/显存 | E 报告没有单独保存这两个值 | 不从相邻 P-Core 的 27.14 分钟 / 16.19 GB 倒推 E 数值 |
 
-权重 SHA256 在当前磁盘重算为 `9e226f6f8d1fc82f5aaf4d0f74954447008355f58b50080171fc89f4283535dc`，与 [`cleanup.md`](../../../cleanup.md) 热保留账本一致。当前文件系统确认文件大小 **44,586,942 bytes**（约44.6 MB / 42.5 MiB），与 V32 历史报告一致；MB/MiB 的不同呈现不构成文件内容差异。
+该 V32 EMA 检查点的历史 SHA256 为 `9e226f6f8d1fc82f5aaf4d0f74954447008355f58b50080171fc89f4283535dc`，原始文件大小记录为 **44,586,942 bytes**（约44.6 MB / 42.5 MiB）。这不是 E00 的身份或当前保留状态；后者以采纳权重记录和资产清单为准。
 
 ## 2. E-Core 在系统里的角色与数学接口
 
@@ -266,7 +268,7 @@ python -c "import torch; p='runs/v32_nodino/ecore/ECore_NoDINO/ECore_NoDINO_fina
 
 应得到 `2800 11131268 unet True torch.Size([5, 417]) ['P_C','P_Y','mu_c','std_c']`。官方 checkpoint SHA256 用 `Get-FileHash ... -Algorithm SHA256` 核验。权重加载不能证明训练 cache、teacher pool 和特征权重已齐全。
 
-## 8. 当前运行数据：本机可确认项与不可确认项
+## 8. 历史审计快照：本机当时可确认项与缺口
 
 | 项目 | 可确认来源 | 结果与限制 |
 |---|---|---|
@@ -282,7 +284,7 @@ python -c "import torch; p='runs/v32_nodino/ecore/ECore_NoDINO/ECore_NoDINO_fina
 
 因此目前可做权重/推理代码审计，但不能声称“在当前 G:\WEAVE checkout 可从原始数据完整训练复现”。按 [V32 报告](../../archive/README.md)，4090 的 P-Core 训练实测为 27.14 分钟、峰值 16.191GB；这是另一个网络的环境参考，不是 E 的容量基准。
 
-## 9. V28→V32 选择证据：哪些结果支持当前 E
+## 9. V28→V32 选择证据：历史 E 的选择依据
 
 V28 历史实验回答了“单步学生如何学成一致映射”；V32 由从头训练的 E 用新 CNX Q32 重新拟合选定监督池。下表保留原始 protocol 标签与样本数，避免把候选筛选、300 样本教师审计、750任务测试和 V35 因果消融混成一种证据。
 
@@ -325,7 +327,7 @@ V32 清除学生端 DINO 表征：Frozen CNX Tiny Stage-3（12.348M 特征网络
 
 注意，V32报表里 `s100 vs V29` 以及 V28/V32 中若干对测试集指标做 checkpoint/候选比较，都意味着 test750 已参与闭集研发选择；它是冻结协议的主要正式测量集，不应再被称作完全未接触的 holdout。作品级 Holdout、Artist-Holdout 的严格独立结论另行报告。
 
-## 10. 推理/生产协同：E 的张量相同，调用点不同
+## 10. 历史 V35 推理协同：E 张量相同，调用点不同
 
 正式高内容出口：生产调用 `run_e_only(rgb, tid, λ, eps, use_a3=False)`，E 输出后 S10B decode，不加载 P；V35系统按 `E` 主线定位高内容 `λ≤.75`。强风格重绘：`run_e_to_p` 根据 `make_v35_schedule(s)` 设定 E 的 `draft_lambda`、从 CNX scene key 匹配目标 K8、得到 E draft，再在 E 外部执行 A3，并调用 P。V35 s=.85 的 locked schedule 用 E λ=.75；s=1.00 用 E λ=.90。**评测 E-only λ、P knob s 和 E draft λ 是三个可不同的量**，不要抄成一个 strength 参数。
 
@@ -333,7 +335,7 @@ V32 清除学生端 DINO 表征：Frozen CNX Tiny Stage-3（12.348M 特征网络
 
 模型报告把 E 标为1-NFE，是一次E forward。高内容 RGB→RGB 完整pipeline还包含A0 encode、结构/CNX提取、S10 decode；计时须看完整系统入口。4090老报告将 V32 E `41.68ms b1 / 30.20ms/img b16` 标签为“冷启动”，但对应重复循环/预热不证明包含进程启动和权重加载；本报告把它保留为2026-11-25的**历史已加载RGB→RGB计时**。论文当前表列的warm速度是另一测量/运行配置，应以 [`paper.tex`](../../../icme2027/paper.tex) 和同轮 deployment JSON 为准，不把模型裸forward、host E2E与process cold混报。
 
-## 11. 当前没有探索/没有证明的 E 结论
+## 11. 历史研究未探索/未证明的 E 结论
 
 以下项目不是本权重已做完的 sweep；列出它们是为了避免交专家时误读旧 P / Reference E 结果：
 
@@ -354,7 +356,9 @@ V32 清除学生端 DINO 表征：Frozen CNX Tiny Stage-3（12.348M 特征网络
 
 特别注意 E λ=1 仅将 DINO-S 推到 `.508` 左右、Ukiyo-e 只有约 16% Top-1。不能用提高单步强度这一句话推断能解决该弱项；高强度跨风格纹理合成在系统里由 P-Core承担。
 
-## 12. 建议专家按低风险到高风险的调参顺序
+## 12. 归档的专家调参建议
+
+> 本节保留原评审建议以说明历史研究边界；本轮收束不继续该实验队列。当前执行目标见[最终配方](../../training/V35_PRODUCTION.md)和[资产重建登记](../../training/ASSETS_AND_REBUILD.md)。
 
 以下均为**未来待验证实验计划，不是现有实测结论**。每轮先补齐恢复资产和预注册独立指标，再训练；不直接消耗闭集 test750 做超参选择。
 
@@ -368,7 +372,7 @@ V32 清除学生端 DINO 表征：Frozen CNX Tiny Stage-3（12.348M 特征网络
 
 单独扩 E 容量、把 λ1 的低风格分数作为唯一目标、只延长 steps、换 Muon、或提高 D 强度都不是当前证据支持的第一动作。若专家预算只能做一个主问题，优先做监督血缘/输入域确认；当前还不能区分性能天花板来自学生容量、教师分布、重建域偏差或 loss 平衡。
 
-## 13. 只读复核 / 训练入口
+## 13. 历史权重检查入口
 
 报告完成没有启动任何 GPU 任务。专家准备复现时可先做 CPU checkpoint 检查；完整训练须恢复下列依赖后再进入排队：
 
@@ -376,14 +380,10 @@ V32 清除学生端 DINO 表征：Frozen CNX Tiny Stage-3（12.348M 特征网络
 # 只读权重元信息与摘要
 python -c "import torch; p='runs/v32_nodino/ecore/ECore_NoDINO/ECore_NoDINO_final.pt'; c=torch.load(p,map_location='cpu',weights_only=False); print({k:c[k] for k in ['step','params','arch','nodino']}); print('raw_stats',tuple(c['raw_stats'].shape),'priors',sorted(c['priors']))"
 
-# 正式训练入口（当前 checkout 缺少若干必需缓存/教师池；先恢复资产并核 hash）
-python -m exp.v32_nodino.train_ecore_nodino --device cuda
-
-# smoke 参数不是质量评测；不会替代 2800-step 训练和 test750
-python -m exp.v32_nodino.train_ecore_nodino --device cuda --smoke
+这些命令只检查历史 V32 checkpoint，不作为 E00 训练或恢复命令。E00 当前小步 warm-start 验收以[最终配方](../../training/V35_PRODUCTION.md)登记的结果和独立输出为准。
 ```
 
-入口当前 smoke 固定为 6 steps，正式默认 `updates=2800`，使用 CUDA 且按脚本自己的 sanitizer 配置环境。`--updates` 当前只对 CLI 暴露，batch/LR 等高级设置没有 JSON config 暴露，函数级直接调用才可传参。恢复训练前应修改/扩展正式 recipe manifest 记录所有参数、资产 SHA、RNG、online/EMA/optimizer/D/sampler 状态和最后完整 step；不能把旧最终 EMA 包装成可续训 checkpoint。
+历史入口的 smoke 固定为 6 steps，正式默认 `updates=2800`；这些限制不描述 E00。当前训练配置、初始化方式和 warm-start smoke 结果以最终配方的机器记录为准。
 
 ## 14. 代码与报告索引
 

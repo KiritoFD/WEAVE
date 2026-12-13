@@ -146,6 +146,8 @@ def _train_pcore_v34_impl(
     r4_calibration_path: Path | None = None,
     r4_should_stop=None,
     r5_init_path: Path | None = None,
+    r5_warmstart_path: Path | None = None,
+    r5_warmstart_sha256: str | None = None,
     r5_recipe: dict[str, Any] | None = None,
     r5_provenance: dict[str, Any] | None = None,
     r5_ema_specs: tuple[dict, ...] | None = None,
@@ -224,6 +226,12 @@ def _train_pcore_v34_impl(
         expected_run_seed = int(r5_recipe.get("run_seed", 42))
         if expected_run_seed != int(r4_seed):
             raise ValueError("P caller seed differs from the frozen R5 recipe run_seed")
+    if r5_warmstart_path is not None:
+        from src.train.core.warmstart.weights import validate_p_warmstart
+        validate_p_warmstart(r5_warmstart_path, r5_warmstart_sha256, r5_recipe, r5_enabled,
+                             r7_online_only, resume_interval_updates, r5_resume_from, smoke_steps)
+    elif r5_warmstart_sha256 is not None:
+        raise ValueError("P warm-start requires both a weight path and its SHA-256")
     if source32_adapter and (not r5_enabled or not r5_init_path.is_file()):
         raise FileNotFoundError("pure32 C3 requires the baseline arm's immutable shared step0")
     if not r4_paired_rng and r4_seed != 42 and not r7_online_only:
@@ -334,7 +342,8 @@ def _train_pcore_v34_impl(
 
     adapt_root = Path(r5_recipe["cache_root"]) if r5_enabled and r5_recipe and "cache_root" in r5_recipe else None
     assets = (load_adapt_cnx_training_assets(adapt_root / "runs/v32_nodino/cache", core="P")
-              if adapt_root is not None else load_r5_cnx_training_assets(core="P") if r5_enabled
+              if adapt_root is not None else load_r5_cnx_training_assets(
+                  core="P", canonical_assets=bool(r5_recipe and r5_recipe["canonical_assets"])) if r5_enabled
               else build_or_load_cnx_assets(device=device))
     if r5_should_stop is not None and r5_should_stop() and not smoke_steps:
         raise InterruptedError("P execution deadline reached after asset loading")
@@ -464,39 +473,19 @@ def _train_pcore_v34_impl(
             ema.coarse_noise_power = 2.0
     init_path = None
     init_sha = None
-    if r4_warmstart_ckpt is not None:
-        init_path = r4_warmstart_ckpt
-        warm = torch.load(r4_warmstart_ckpt, map_location="cpu", weights_only=False)
-        warm_cfg = warm.get("cfg", {})
-        for key in ("base_dim", "u_dim", "cond_dim", "use_adapter"):
-            if key in warm_cfg and warm_cfg[key] != cfg.get(key):
-                raise ValueError(f"R4 P warm-start architecture mismatch for {key}: {warm_cfg[key]} != {cfg.get(key)}")
-        model.load_state_dict(warm["ema"], strict=True)
-        if ema is not None:
-            ema.load_state_dict(warm["ema"], strict=True)
-    elif r4_enabled and r4_initial_state_label == "online":
-        from exp.v35_final import C2_V34_CKPT
-        init_path = C2_V34_CKPT
-        warm = torch.load(C2_V34_CKPT, map_location="cpu", weights_only=False)
-        if "online" not in warm:
-            raise KeyError("C2 checkpoint has no online state; refusing to substitute EMA")
-        model.load_state_dict(warm["online"], strict=True)
-        if ema is not None:
-            ema.load_state_dict(model.state_dict(), strict=True)
-        del warm
-    elif r4_enabled and r4_initial_state_label in {"ema", "burn0"}:
-        from exp.v35_final import C2_V34_CKPT
-        init_path = C2_V34_CKPT
-        warm = torch.load(C2_V34_CKPT, map_location="cpu", weights_only=False)
-        model.load_state_dict(warm["ema"], strict=True)
-        if ema is not None:
-            ema.load_state_dict(warm["ema"], strict=True)
-        del warm
-    elif r4_initial_state_label not in {"ema", "burn0", "online", None}:
-        raise ValueError(f"unsupported P initialization state: {r4_initial_state_label}")
+    from src.train.core.warmstart.weights import load_legacy_p_warmstart
+    init_path, r4_initial_state_label, initialized_r4 = load_legacy_p_warmstart(
+        model, ema, r4_warmstart_ckpt, r4_enabled, r4_initial_state_label, cfg)
     r5_init_sha = None
     if r5_enabled:
-        if r6_zero_copy and arm_name == "P111":
+        if r5_warmstart_path is not None:
+            from src.train.core.warmstart.weights import initialize_p_from_ema
+            actual_sha256, r5_init_sha = initialize_p_from_ema(
+                model, ema, r5_warmstart_path, r5_warmstart_sha256,
+                r5_init_path, int(r4_seed), dict(r5_provenance or {}), cfg)
+            cfg["initialization"] = "external_ema_warmstart"
+            cfg["warmstart_source_sha256"] = actual_sha256
+        elif r6_zero_copy and arm_name == "P111":
             initial_state = {key: value.detach().clone() for key, value in model.state_dict().items()}
             atomic_save({"model": initial_state, "step": 0, "seed": r4_seed if r4_paired_rng else 42,
                          "config": cfg}, r5_init_path)
@@ -546,7 +535,8 @@ def _train_pcore_v34_impl(
                          **({} if r6_zero_copy else {"state_sha256": r5_init_sha}),
                          "provenance": dict(r5_shared_init_provenance or r5_provenance or {}),
                          "config": cfg}, r5_init_path)
-        cfg["initialization"] = "shared_random_step0"
+        if r5_warmstart_path is None:
+            cfg["initialization"] = "shared_random_step0"
         if not r6_zero_copy:
             cfg["initialization_sha256"] = r5_init_sha
     r5_shadows = ([{"spec": dict(spec), "state": {key: value.detach().clone()
@@ -555,13 +545,10 @@ def _train_pcore_v34_impl(
                   if r5_enabled and not r7_online_only else None)
     if r7_online_only:
         r5_shadows = []
-    initialized_r4 = bool(r4_enabled and (r4_warmstart_ckpt is not None or r4_initial_state_label in {"ema", "online", "burn0"}))
     if initialized_r4:
         init_sha = sha256_file(init_path)
-        cfg["r4_initial_state"] = "external_ema" if r4_warmstart_ckpt else r4_initial_state_label
+        cfg["r4_initial_state"] = r4_initial_state_label
         cfg["r4_optimizer_reset"] = True
-        if "warm" in locals():
-            del warm
     if r4_enabled and not initialized_r4 and not r5_enabled:
         raise ValueError("R4 P requires an explicit EMA warm-start source")
     if r4_enabled:
@@ -1371,15 +1358,25 @@ def _train_pcore_v34_impl(
                 _save_resume(step)
             raise InterruptedError(f"P arm stopped safely after optimizer step {step}; resume saved to {resume_p}")
 
-    vram_gb = torch.cuda.max_memory_allocated(device) / (1024.0 ** 3)
+    vram_gb = torch.cuda.max_memory_allocated(device) / (1024.0 ** 3) if str(device).startswith("cuda") else 0.0
     tot_gb = vram_total_gb(device)
     print(f"[{arm_name}] Peak VRAM = {vram_gb:.2f} / {tot_gb:.1f} GB ({(100.0 * vram_gb / tot_gb) if tot_gb > 0 else 0:.1f}%)", flush=True)
     elapsed_min = round((time.monotonic() - t0) / 60.0, 2)
     if smoke_steps > 0:
+        resume_path = None
+        if r7_online_only and resume_interval_updates > 0:
+            resume_path = _save_resume(target_steps, final=True)
+            from src.train.core.warmstart.weights import verify_resume_smoke
+            checked_path = verify_resume_smoke(
+                run_dir, model, opt, sample_generator, synthetic_q_generator, restore_rng_state)
+            if checked_path != resume_path:
+                raise ValueError("P smoke resumed an unexpected checkpoint")
         del model, opt, swd_critic, ema
         torch.cuda.empty_cache()
         return {"arm": arm_name, "cfg": cfg, "run_dir": str(run_dir),
-                "peak_vram_gb": round(vram_gb, 3), "elapsed_min": elapsed_min}
+                "peak_vram_gb": round(vram_gb, 3), "elapsed_min": elapsed_min,
+                **({"full_resume": str(resume_path), "full_resume_reloaded": True}
+                   if resume_path else {})}
 
     if r5_should_stop is not None and r5_should_stop() and not r7_online_only:
         raise InterruptedError("P execution deadline reached before final online weights")

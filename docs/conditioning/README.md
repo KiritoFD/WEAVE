@@ -1,6 +1,6 @@
 # Conditioning｜选择性信息过滤
 
-> 公共内容、风格与路由模块。E 和 P 共享布局表征，但各自的结构注入与训练目标不同。核心结论不是“去掉所有风格信息”，而是阻断错误的二阶统计通路，同时保留对象关系。
+> 现行 E00+P11 共用的内容、风格与路由模块。两核共享布局表征，但结构注入与训练目标不同。当前推理使用 Q32 与冻结统计；P 的风格路由取 K1 均值。核心结论不是“去掉所有风格信息”，而是阻断错误的二阶统计通路，同时保留对象关系。
 
 ## 1. 当前数据流
 
@@ -44,7 +44,7 @@ Gram 接近20%随机，不代表空间风格泄漏为零。生产正交误差 V3
 
 ## 4. 风格条件：多模态重要，更多维度不是答案
 
-历史 V22 冻结权重中 K1/K4/K8 Top-1 46.0/60.8/61.5%；K8+Core-kNN 61.5%，随机实例61.0%。这支持保留多个目标模式，不证明 K=8 是普适最优。当前保留 K8、417-D 统计，目标标签与路由由训练侧先验提供；无需测试参考图的空间 Value。
+历史 V22 冻结权重中 K1/K4/K8 Top-1 46.0/60.8/61.5%；K8+Core-kNN 61.5%，随机实例61.0%。这支持训练期保留多个目标模式，不证明 K=8 是普适最优。当前保存 K8、417-D 统计供训练配方使用，P11 推理按最终合同从中取 K1 均值；目标条件来自固定资产，无需测试参考图的空间 Value。
 
 - V26 局部 Value 注入污染内容，移除 V 后 C 约+.050；不否定所有局部性，但不重试该路径。
 - V33 Q64+ 与32×32 Adapter 提高固定起点内容，却未提升等 C 风格前沿；V34 同容量联合训练仍失败。
@@ -54,6 +54,6 @@ Gram 接近20%随机，不代表空间风格泄漏为零。生产正交误差 V3
 
 ## 5. 资产与源码
 
-W_stiefel_cnx（384×32）来自 runs/v32_nodino/cache/cnx_stiefel_cache.pt；K8 来自 k8_cnx417_bank.pt；Y16 投影来自 runs/v18/cache/ccf_pool_cache.pt。当前 loader 仍需大缓存，部署包提取须先通过同输入 parity；训练缓存与 PCA 拟合数据要冷存。见 [cleanup](../../cleanup.md) 与 [System profile](../system/3060_PROFILE_OPTIMIZATION.md)。
+现行推理需要 Q32 基、luma 投影、K8/417-D 统计及 A3/E 先验的紧凑张量。历史路径名 `runs/v32_nodino/`、`runs/v18/` 不构成必须保留的完整 cache 树；当前精确键、生成命令、依赖及验证等级以[资产与重建登记](../training/ASSETS_AND_REBUILD.md)和[机器资产清单](../reproduction/ASSET_MANIFEST.md)为准。迁移或拆分张量后须以固定输入比对输出，再退休派生 cache。
 
-原始证据：[V21 Stiefel](../archive/README.md) · [V22](../archive/README.md) · [V32](../archive/README.md) · [V33](../archive/README.md) · [V34](../archive/README.md) · [P3](../archive/README.md) · [P4](../archive/README.md)。V32 特征提取/缓存源码当前 main 未齐全，实际运行环境必须归档。
+原始证据：[V21 Stiefel](../archive/README.md) · [V22](../archive/README.md) · [V32](../archive/README.md) · [V33](../archive/README.md) · [V34](../archive/README.md) · [P3](../archive/README.md) · [P4](../archive/README.md)。这些来源说明历史构建过程；当前重建状态以资产登记和 smoke 收据为准。

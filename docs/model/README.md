@@ -1,16 +1,16 @@
 # CLEAVE 模型组件
 
-本目录按现役模型职责维护入口。参数、结构、latent 合约与训练 lineage 以各组件页及 `docs/system/final/` 权威交接为准。不要把历史候选、One-shot 或 R6.1 单 seed 臂混作闭集生产模型。
+本目录按现役模型职责维护入口。现行闭集系统是 V35 派生 HELIOS，采纳 E-Core 为 `E00_pixel4_frozen`，P-Core 为 `P11_dc65_k8`。参数、结构、latent 合约与历史 lineage 见各组件页；当前训练与推理合同以[最终配方](../training/V35_PRODUCTION.md)和[采纳权重记录](../../icme2027/ADOPTED_CKPT_AND_RECIPE.md)为准。历史候选、One-shot 或单 seed 研究臂不属于当前交付模型。
 
 | 组件 | 当前闭集身份 | 组件说明 |
 |---|---|---|
 | Encoder | 艺术微调 A0，34,163,664 活跃参数 | 本页 § A0 |
-| E-Core | 11,131,268 参数，2800 updates，EMA β=.994 | [单步编辑与草稿生成](../e-core/README.md) |
-| P-Core | C2 44,540,532 参数，3500 updates，EMA β=.996 | [latent Flow Matching 重绘](../p-core/README.md) |
+| E-Core | `E00_pixel4_frozen`，11,131,268 参数，2800 updates，EMA β=.994 | [单步编辑与草稿生成](../e-core/README.md) |
+| P-Core | `P11_dc65_k8`，44,540,532 参数，3500 updates，EMA β=.996 | [latent Flow Matching 重绘](../p-core/README.md) |
 | Conditioning | ConvNeXt Q32 与闭集 K8/417-D | [条件表征与路由](../conditioning/README.md) |
 | Decoder | S10B 10,657,943 参数，含 PQC | [缩放 latent 解码合同](../decoder/README.md) |
 
-系统级接口见[架构和张量流](../architecture/README.md)。单一正式/最佳候选配方见[最佳训练配方](../exp/BEST_RECIPES.md)。它链接到 [E 配方与 lineage](../system/final/01_E_CORE.md)、[P 配方](../system/final/02_P_CORE.md) 及 [完整系统/复现说明](../system/final/03_SYSTEM_AND_REPRODUCTION.md)。
+系统级接口见[架构和张量流](../architecture/README.md)。唯一当前训练合同见[最终配方](../training/V35_PRODUCTION.md)；[E-Core 历史与 lineage](../system/final/01_E_CORE.md)、[P-Core 历史证据](../system/final/02_P_CORE.md)及[系统复现边界](../system/final/03_SYSTEM_AND_REPRODUCTION.md)用于解释组件机制和先前实验，不覆盖采纳权重身份。
 
 ## 明确边界
 

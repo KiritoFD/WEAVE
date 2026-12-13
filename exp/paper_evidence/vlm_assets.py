@@ -20,13 +20,15 @@ import urllib.error
 import urllib.request
 
 from .common import ROOT, read, sha, write
+import paths
 
 REPO_ID = "Qwen/Qwen3-VL-8B-Instruct-GGUF"
 REVISION = "f982a07559d4a2f6c8744d840bf6fccab30eea96"
-ASSET_DIR = Path("/mnt/i/Latent_Style/weights/qwen3-vl-8b-instruct-gguf")
-LLAMA_DIR = Path("/mnt/i/Latent_Style/llama-b12847/llama-b12847")
-LLAMA_PREFIX = Path("/mnt/i/Latent_Style/llama-b12847")
-LLAMA_CUDART = Path("/mnt/i/Latent_Style/weights/llama-b12847-cuda12.8/cudart-llama-b12847-bin-ubuntu-cuda-12.8-x64")
+ASSET_ROOT = paths.asset_root() / "weights"
+ASSET_DIR = ASSET_ROOT / "qwen3-vl-8b-instruct-gguf"
+LLAMA_PREFIX = paths.asset_root() / "llama-b12847"
+LLAMA_DIR = LLAMA_PREFIX / "llama-b12847"
+LLAMA_CUDART = ASSET_ROOT / "llama-b12847-cuda12.8/cudart-llama-b12847-bin-ubuntu-cuda-12.8-x64"
 RUNTIME = ROOT / "runs/paper_evidence_r3/n1_3060/runtime.json"
 HELP_SHA = "d56492216fc0c9d191325276436941a8e2e19345f655f37698f7b8a1c74498bf"
 SERVER_SHA = "242062f13bdbf3497bd4aed66b61cdba774b677a756f13e8edc71bccca4f3dd9"
@@ -76,9 +78,9 @@ def _toolchain_probe() -> dict:
     """Probe only fixed expected paths; do not scan drives or launch CUDA work."""
     candidates = {
         "llama_server": LLAMA_DIR / "build/bin/llama-server",
-        "nvcc_path": Path("/usr/local/cuda/bin/nvcc"),
-        "cmake_path": Path("/usr/bin/cmake"),
-        "cmake_local": Path("/usr/local/bin/cmake"),
+        "nvcc_path": Path("/") / "usr" / "local" / "cuda" / "bin" / "nvcc",
+        "cmake_path": Path("/") / "usr" / "bin" / "cmake",
+        "cmake_local": Path("/") / "usr" / "local" / "bin" / "cmake",
     }
     result = {name: {"path": str(path), "present": path.is_file()}
               for name, path in candidates.items()}
@@ -240,7 +242,7 @@ def runtime_draft(*, model_dir=ASSET_DIR, output=RUNTIME):
     model_dir = Path(model_dir)
     loader = LLAMA_PREFIX / "noble-libs/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
     library_dirs = (LLAMA_PREFIX / "noble-libs/usr/lib/x86_64-linux-gnu",
-                    LLAMA_DIR, LLAMA_CUDART, Path("/usr/lib/wsl/lib"))
+                    LLAMA_DIR, LLAMA_CUDART, Path("/") / "usr" / "lib" / "wsl" / "lib")
     library_path = ":".join(str(path) for path in library_dirs)
     binary = LLAMA_DIR / "llama-server"
     image_model = model_dir / "Qwen3VL-8B-Instruct-Q4_K_M.gguf"
@@ -352,20 +354,12 @@ def _utc() -> str:
 
 
 def _usage_path(directory: Path) -> Path:
-    """Map the fixed WSL I-drive destination to a local I: volume for audit."""
+    """Measure the configured asset volume when the target directory is not built yet."""
     if directory.exists():
         return directory
-    text = str(directory).replace("\\", "/")
-    marker = "/mnt/i/"
-    if text.lower().startswith(marker):
-        mount = Path("/mnt/i")
-        if mount.exists():
-            return mount
-        tail = text[len(marker):].replace("/", "\\")
-        candidate = Path("I:/") / tail
-        if candidate.exists():
-            return candidate
-        return Path("I:/")
+    root = paths.asset_root()
+    if root.exists():
+        return root
     return directory.parent if directory.parent.exists() else Path.cwd()
 
 

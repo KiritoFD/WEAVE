@@ -6,6 +6,8 @@
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -26,11 +28,11 @@ MACHINE_LOCAL_FILES = {
     "AGENTS.md",
 }
 
-KNOWN_DEBT: set[str] = {
-    "exp/stage1_recipe/README.md",
-    "exp/stage1_recipe/training/oneshot_p.py",
-    "exp/stage1_recipe/training/reference_e.py",
-}
+DEBT_INDEX = PROJECT_ROOT / "tests/known_absolute_path_debt.json"
+DEBT_RECORD = json.loads(DEBT_INDEX.read_text(encoding="utf-8"))
+if DEBT_RECORD["schema"] != "exact_absolute_path_debt_v1":
+    raise ValueError("Unsupported absolute-path debt index")
+KNOWN_DEBT_HASHES = {name: record["sha256"] for name, record in DEBT_RECORD["entries"].items()}
 
 _MNT_PREFIX = "/" + "mnt/[a-z]/"
 _HOME_PREFIX = "/" + "home/"
@@ -89,11 +91,10 @@ def find_violations(files: Iterable[Path]) -> dict[str, list[int]]:
 
 
 def _is_allowed(rel: str) -> bool:
-    return (
-        rel.startswith(WHITELIST_PREFIXES)
-        or rel in MACHINE_LOCAL_FILES
-        or rel in KNOWN_DEBT
-    )
+    if rel.startswith(WHITELIST_PREFIXES) or rel in MACHINE_LOCAL_FILES:
+        return True
+    expected = KNOWN_DEBT_HASHES.get(rel)
+    return expected is not None and hashlib.sha256((PROJECT_ROOT / rel).read_bytes()).hexdigest() == expected
 
 
 def test_no_absolute_paths_outside_known_debt() -> None:
@@ -106,10 +107,15 @@ def test_no_absolute_paths_outside_known_debt() -> None:
 
 
 def test_known_debt_entries_are_current() -> None:
-    """改完的文件必须从 KNOWN_DEBT 移除，避免清单腐化。"""
+    """Hash-pinned exceptions must still exist unchanged and still contain path debt."""
     violations = find_violations(_repo_files())
-    stale = sorted(name for name in KNOWN_DEBT if name not in violations)
-    assert not stale, "以下条目已无绝对路径，请从 KNOWN_DEBT 删除：\n" + "\n".join(
+    stale = []
+    for name, expected in KNOWN_DEBT_HASHES.items():
+        path = PROJECT_ROOT / name
+        actual = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+        if name not in violations or actual != expected:
+            stale.append(name)
+    assert not stale, "以下精确例外已改变或不再含路径，请复核并删除登记：\n" + "\n".join(
         f"  {name}" for name in stale
     )
 

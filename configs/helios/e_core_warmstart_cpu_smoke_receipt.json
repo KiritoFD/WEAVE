@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-13",
+  "core": "E",
+  "status": "WARM_START_VERIFIED_CPU",
+  "canonical_weight": {
+    "path": "runs/bundle_P00/ecore.pt",
+    "bytes": 44596946,
+    "sha256": "08ee440630b796dc5c8b81f04bcbd461c3f9e5dae0d30b606dbcffef0c79af35",
+    "step": 2800,
+    "parameters": 11131268,
+    "weight_type": "posthoc_snapshot_ema",
+    "beta": 0.994
+  },
+  "exact_resume_search": {
+    "path": "backups/retest_r5_20261209/E00_resume_final.pt",
+    "bytes": 411803517,
+    "sha256": "3f981a0802fadd89f4b865f0c85b4b430fea32b684ae6e5ee8baad721bd88a9f",
+    "status": "INCOMPATIBLE_R5_EXPERIMENT",
+    "reason": "All-SWD-off R5 E00 recipe with effective batch 192; it cannot resume the adopted V32 E00 route."
+  },
+  "warmstart_config": "configs/helios/e_core_warmstart.json",
+  "check": {
+    "command": "python train.py --config configs/helios/e_core_warmstart.json --check",
+    "status": "READY",
+    "log": "work/helios_e00_smoke/check.log"
+  },
+  "smoke": {
+    "command": "python train.py --config work/helios_e00_smoke/e_core_cpu_smoke.json --smoke-steps 1",
+    "status": "SMOKE",
+    "device": "cpu",
+    "updates": 1,
+    "loss_latent": 0.282,
+    "loss_pixel": 0.1251,
+    "loss_adversarial": 0.0,
+    "discriminator_loss": 1.148,
+    "generator_grad_norm": 0.6,
+    "config_sha256": "f23a554dcd421f8ab60b0213d1eacd75b941f508e7052d1695d16670f5a34248",
+    "run_dir": "work/helios_e00_smoke/output/smoke_1step_20261213T150214458949/helios_e00_warmstart_cpu",
+    "resume_path": "work/helios_e00_smoke/output/smoke_1step_20261213T150214458949/helios_e00_warmstart_cpu/e/ecore/helios_e00_warmstart_cpu/resume/step_000001.pt",
+    "resume_bytes": 144356022,
+    "resume_sha256": "a620473aac6b822a95d571139fdd86715da336fd211a7e552893cdd7fc2f087e",
+    "resume_reload_validation": "step, recipe, init identity, pair selection, model weights verified; optimizer and sampler/RNG payload present",
+    "cuda_smoke": "NOT_RUN_BUSY_UNRELATED_GPU_JOB",
+    "note": "One first smoke attempt exposed R5 recipe parsing and CPU VRAM reporting assumptions; both were fixed before the passing run.",
+    "tracked_equivalent_config": "configs/helios/e_core_cpu_smoke.json",
+    "tracked_equivalent_config_sha256": "9c58958d67a5384f4aebc54f131a537868ec58c5e9093a1816287d9e51903228"
+  }
+}

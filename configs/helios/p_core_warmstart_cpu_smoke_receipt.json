@@ -1,0 +1,44 @@
+{
+  "schema": "helios_p_warmstart_smoke_receipt_v1",
+  "run": "P11_HELIOS_WARMSTART_CPU_SMOKE_20261213",
+  "status": "WARM_START_VERIFIED",
+  "resume_status": "full_resume_saved_and_reloaded",
+  "device": "cpu",
+  "cuda_smoke": "not_run_4090_owned_gpu_active_shanshui",
+  "config_path": "configs/helios/p_core_cpu_smoke.json",
+  "config_sha256": "176686e6ea47229e2f7cf70d1e59d2996136aef23c4292509406e75763c9083c",
+  "source_checkpoint": {
+    "path": "@asset/models/adopted/P11/pcore_submitted_recipe_5a175f4e.pt",
+    "sha256": "5a175f4e281185fad53d48ea95d824ef2e3a2095a7493fa5472c517e3492e1e0",
+    "weight_type": "posthoc_snapshot_ema",
+    "step": 3500
+  },
+  "training": {
+    "updates": 1,
+    "batch_size": 20,
+    "micro": 4,
+    "pool_c_fraction": 0.15,
+    "paired_rng": true,
+    "canonical_assets": true,
+    "pool_c_path": "deliver/checkpoints/helios_training_inputs/pool_c_p11_min.pt",
+    "architecture": "K8/A0, 44,540,532 parameters",
+    "optimizer": "fresh AdamW",
+    "metrics": {
+      "phuber": 0.8605,
+      "st": 0.0108,
+      "pixel_swd": 0.0,
+      "grad_norm": 0.2,
+      "seconds_per_update": 12.219
+    }
+  },
+  "fresh_initialization_state_sha256": "361ace89ef8a5e42e355f06fa4dd376b499576dbda67e0180bfc15b9ee9b9c88",
+  "full_resume": {
+    "path": "runs/helios_warmstart_smoke/smoke_1step_20261213T151637207139/P11_HELIOS_WARMSTART_CPU_SMOKE_20261213/p/P11_HELIOS_WARMSTART_CPU_SMOKE_20261213/resume/step_000001.pt",
+    "step": 1,
+    "bytes": 534647989,
+    "sha256": "b20e8949f9a6839dcde78fbad0e3132c19c82112bdd577816e00378b3adf34c6",
+    "optimizer_state_entries": 118,
+    "reloaded": true
+  },
+  "limits": "CPU one-step smoke verifies load/forward/backward/optimizer/full-resume serialization only; no CUDA throughput or full All750 evaluation."
+}

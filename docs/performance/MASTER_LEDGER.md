@@ -1,13 +1,13 @@
-# WEAVE / PRISM 全局实验结论与全量数据总台账（Master Ledger · V6 → V21）
+# WEAVE / PRISM 历史性能总账（V6 → V21）
 
-> **历史快照 / 勘误（2026-11-21）**：本文正文按 **V6–V21** 阶段写作；标题中“唯一总台账”“最新收官”和下文“任意参考全面超越 StyleGallery”均是**当时视角**，不代表 V22–V26 最终裁决。机器可读的 [metrics.csv](metrics.csv) 当前已有 **531 条数据行**，而本文首行的“265 条”是旧快照，不是实时行数。最新结论看 [根 README](../../README.md)、[模型资产](../archive/README.md)、[V25 台账](../archive/README.md)、[V26 诊断](../archive/README.md) 与 [V26-L 进度](../archive/README.md)。
+> **历史正文保留，当前结论以现行入口为准**：正文记录 V6–V21 研究时期的结果和当时解释，不代表当前模型或全仓唯一结论。WEAVE 当前胜出路线为 HELIOS（V35 派生 E00 + P11）。最终权重身份、I09 配方、Test750 结果和当前数据入口见[性能首页](README.md)、[paper_frontier_final.json](data/paper_frontier_final.json)及[最终配方](../training/V35_PRODUCTION.md)。
 >
-> **最重要的比较边界**：V20 强工作点使用**闭集五画派原型**，不等同于严格任意参考；V21 单参考 DINO-S **0.6006** 高于 StyleGallery **0.5604**，但 DINO-C **0.3970** 远低于其 **0.6113**，**不存在严格内容—风格双轴全胜**。Q32 将所测 Gram 探针降到五分类随机底线，只证明二阶统计去泄漏，未证明最终网络生成增益。历史记录保留，后续结论以受控数据为准。
+> **历史口径仍有效**：V20 强工作点使用闭集五画派原型；V21 单参考记录的 DINO-S 与内容代价应按下方原协议理解。Q32 的 Gram 探针结果只证明所测二阶统计去泄漏，不证明最终网络生成增益。跨任务集、decoder、权重和分割的数值不合并排名。
 
 ---
 
 
-**更新日期**：2026-11-18 · **统一基准**：`eval_protocol/tasks_750.json`（Cross600 主读数 + Same150 恒等控制）· **解码口径**：`S10` 剪枝解码器（10.66M，全仓唯一正式口径）· **机读数据**：[`metrics.csv`](metrics.csv)（**265 行 × 25 列**）与 [`metrics.json`](metrics.json)（**104 个非支配帕累托点**）。
+**历史数据范围**：V6–V21 原始 Cross600/S10 台账。`metrics.csv` 保留历史行，并增补 2026-12-11 的 E00 独立实测与 2026-12-12 的 HELIOS E00+P11 Cross600 实测；All750 BSS 不从这些 Cross600 行推导，见首页与 `data/paper_frontier_final.json` 的分组聚合。历史机读 `metrics.json` 尚未重建到新增最终行，勿将其当当前权威总表。
 
 ---
 

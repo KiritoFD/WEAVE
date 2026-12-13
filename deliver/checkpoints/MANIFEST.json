@@ -1,58 +1,43 @@
 {
-  "runs/v6/L11_k1024_dim16/L11_k1024_dim16.pt": {
-    "sha256_16": "b7a7d1420e2b12f7",
-    "bytes": 907093
+  "schema": "weave_checkpoint_registry_v2",
+  "updated": "2026-12-13",
+  "canonical_current_manifest": "../../docs/reproduction/ASSET_MANIFEST.md",
+  "scope": "Current model checkpoint keep-list for HELIOS. Historical V6 entries are explicitly retired and are not recommended/current.",
+  "current_assets": [
+    {
+      "path": "runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt",
+      "role": "HELIOS S10 decoder",
+      "status": "KEEP_FINAL",
+      "bytes": 42682134,
+      "sha256": "ac0bf25007d28b2234aa6afcfeab3dd35242f5aef69f9ed49194a9a2ba83a58d",
+      "required_by": ["E00 training bridge", "P11 training SWD", "HELIOS inference"]
+    }
+  ],
+  "historical_retired": [
+    {"path":"runs/v6/L11_k1024_dim16/L11_k1024_dim16.pt","sha256_16":"b7a7d1420e2b12f7","bytes":907093,"status":"HISTORICAL_RETIRED","tracked":false,"binary_deleted":false,"reason":"V6 closed; not consumed by HELIOS."},
+    {"path":"runs/v6/L8_k1024_dim32/L8_k1024_dim32.pt","sha256_16":"3648e473dae934ab","bytes":3415774,"status":"HISTORICAL_RETIRED","tracked":false,"binary_deleted":false,"reason":"V6 closed; not consumed by HELIOS."},
+    {"path":"runs/v6/P1_B0_ctrl218/P1_B0_ctrl218.pt","sha256_16":"9190ee3df477d9e6","bytes":907303,"status":"HISTORICAL_RETIRED","tracked":false,"binary_deleted":false,"reason":"V6 control closed; measurements remain in historical data."},
+    {"path":"runs/v6/P1_B1_distill218/P1_B1_distill218.pt","sha256_16":"81a1c0b18a594329","bytes":907724,"status":"HISTORICAL_RETIRED","tracked":false,"binary_deleted":false,"reason":"V6 control closed; measurements remain in historical data."},
+    {"path":"runs/v6/P1_B2_distill845/P1_B2_distill845.pt","sha256_16":"c56a1ddc319b563c","bytes":3416524,"status":"HISTORICAL_RETIRED","tracked":false,"binary_deleted":false,"reason":"V6 control closed; measurements remain in historical data."},
+    {"path":"runs/v6/P1_B2c_ctrl845/P1_B2c_ctrl845.pt","sha256_16":"9f5ae0ab4ba18b74","bytes":3416158,"status":"HISTORICAL_RETIRED","tracked":false,"binary_deleted":false,"reason":"V6 control closed; measurements remain in historical data."},
+    {"path":"runs/v6/P1_B3_distill20/P1_B3_distill20.pt","sha256_16":"d825b016afffe168","bytes":907605,"status":"HISTORICAL_RETIRED","tracked":false,"binary_deleted":false,"reason":"V6 student closed; result retained as evidence, not an active model."},
+    {"path":"runs/v6/P1_B4_distill50/P1_B4_distill50.pt","sha256_16":"2716436fe0ee9993","bytes":907605,"status":"HISTORICAL_RETIRED","tracked":false,"binary_deleted":false,"reason":"V6 student closed; result retained as evidence, not an active model."},
+    {"path":"runs/v6/P2_G0_bf16/P2_G0_bf16.pt","sha256_16":"9b789c8fdf006552","bytes":906818,"status":"HISTORICAL_RETIRED","tracked":false,"binary_deleted":false,"reason":"V6 control closed; measurements remain in historical data."},
+    {"path":"runs/v6/P2_G1a_bf16/P2_G1a_bf16.pt","sha256_16":"87713ae7aa063286","bytes":906937,"status":"HISTORICAL_RETIRED","tracked":false,"binary_deleted":false,"reason":"V6 control closed; measurements remain in historical data."},
+    {"path":"runs/v6/P2_G1b_bf16/P2_G1b_bf16.pt","sha256_16":"1a11f9b431e66f35","bytes":906937,"status":"HISTORICAL_RETIRED","tracked":false,"binary_deleted":false,"reason":"V6 control closed; measurements remain in historical data."},
+    {"path":"runs/v6/Q2a_embed_style/Q2a_embed_style.pt","sha256_16":"e08b3a7f72c6002e","bytes":907413,"status":"HISTORICAL_RETIRED","tracked":false,"binary_deleted":false,"reason":"V6 oracle student closed; paired R1 probe plus old generators are historical only."},
+    {"path":"runs/v6/score_diff/score_diff_net.pt","sha256_16":"6ae87438babc4921","bytes":13127593,"status":"HISTORICAL_RETIRED","tracked":false,"binary_deleted":false,"reason":"V6 score-diffusion route closed; no HELIOS consumer."},
+    {"path":"runs/v6_next/probes/r1_r1.pt","sha256_16":"944bf27b90bf4631","bytes":3270185,"status":"HISTORICAL_RETIRED","tracked":false,"binary_deleted":false,"reason":"V6 oracle critic route closed; no HELIOS consumer."}
+  ],
+  "retirement_receipt": {
+    "asset_count": 14,
+    "logical_bytes": 34811669,
+    "status": "RETIRED_LOCAL_UNTRACKED",
+    "binary_deleted": false,
+    "tracked_in_git": false,
+    "current_helios_consumers": [],
+    "deferred_execution_reason": "Physical deletion command was blocked by command policy. Historical tools still contain static checkpoint-path references. Leave local files untouched in this closeout and exclude them from canonical retention budgets.",
+    "scope": "The 14 manifest paths below under deliver/checkpoints/runs/v6 and runs/v6_next only."
   },
-  "runs/v6/L8_k1024_dim32/L8_k1024_dim32.pt": {
-    "sha256_16": "3648e473dae934ab",
-    "bytes": 3415774
-  },
-  "runs/v6/P1_B0_ctrl218/P1_B0_ctrl218.pt": {
-    "sha256_16": "9190ee3df477d9e6",
-    "bytes": 907303
-  },
-  "runs/v6/P1_B1_distill218/P1_B1_distill218.pt": {
-    "sha256_16": "81a1c0b18a594329",
-    "bytes": 907724
-  },
-  "runs/v6/P1_B2_distill845/P1_B2_distill845.pt": {
-    "sha256_16": "c56a1ddc319b563c",
-    "bytes": 3416524
-  },
-  "runs/v6/P1_B2c_ctrl845/P1_B2c_ctrl845.pt": {
-    "sha256_16": "9f5ae0ab4ba18b74",
-    "bytes": 3416158
-  },
-  "runs/v6/P1_B3_distill20/P1_B3_distill20.pt": {
-    "sha256_16": "d825b016afffe168",
-    "bytes": 907605
-  },
-  "runs/v6/P1_B4_distill50/P1_B4_distill50.pt": {
-    "sha256_16": "2716436fe0ee9993",
-    "bytes": 907605
-  },
-  "runs/v6/P2_G0_bf16/P2_G0_bf16.pt": {
-    "sha256_16": "9b789c8fdf006552",
-    "bytes": 906818
-  },
-  "runs/v6/P2_G1a_bf16/P2_G1a_bf16.pt": {
-    "sha256_16": "87713ae7aa063286",
-    "bytes": 906937
-  },
-  "runs/v6/P2_G1b_bf16/P2_G1b_bf16.pt": {
-    "sha256_16": "1a11f9b431e66f35",
-    "bytes": 906937
-  },
-  "runs/v6/Q2a_embed_style/Q2a_embed_style.pt": {
-    "sha256_16": "e08b3a7f72c6002e",
-    "bytes": 907413
-  },
-  "runs/v6/score_diff/score_diff_net.pt": {
-    "sha256_16": "6ae87438babc4921",
-    "bytes": 13127593
-  },
-  "runs/v6_next/probes/r1_r1.pt": {
-    "sha256_16": "944bf27b90bf4631",
-    "bytes": 3270185
-  }
+  "retirement_policy": "These binaries are not part of the HELIOS canonical keep bundle. Historical source utilities contain static references but no current HELIOS consumer. No cold backup is designated."
 }

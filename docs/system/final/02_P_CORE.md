@@ -1,12 +1,14 @@
-# 02 · P-Core：目标流形上的条件重绘
+# 02 · P-Core 历史专篇：C2 训练及 P8 评测记录
 
-**核查对象：**论文采纳的闭集 CLEAVE Final 中 P-Core 主权重 `C2_44m_q32_final.pt`；**代码与原始记录已核查至 2026-11-29**。本章将“C2 实际训练”“后来隔离消融”“推理期 A3/调度”分开记述，以免将主权重不存在的训练监督嫁接到它身上。
+> **状态：历史记录，不是现行 HELIOS 训练配方。** 当前采纳 P-Core 为 `P11_dc65_k8`，3500 updates、EMA β=.996，`drop_content=0.65`，SHA-256 `5a175f4e281185fad53d48ea95d824ef2e3a2095a7493fa5472c517e3492e1e0`。本章的 C2 权重审计、训练请求和 P8 推理结果只用于历史证据，不应套用于 P11。当前运行配置、K1+2B 调度与恢复状态见[最终配方](../../training/V35_PRODUCTION.md)及[采纳权重记录](../../../icme2027/ADOPTED_CKPT_AND_RECIPE.md)。
+
+**历史核查对象：**闭集 P-Core 的前代主权重 `C2_44m_q32_final.pt`；**代码与原始记录已核查至 2026-11-29**。本章区分 C2 实际训练、后来隔离消融和推理期 A3/调度，避免把该历史权重没有使用的监督嫁接到它身上。现行 P11 配方见本页顶部链接。
 
 相关章节：[E-Core 配方](01_E_CORE.md) · [系统、复现与资产](03_SYSTEM_AND_REPRODUCTION.md) · [历史证据和最终调参建议](04_EVIDENCE_AND_TUNING.md)。报告入口见 [performance-final README](README.md)。
 
-## 1. 主权重与复现入口
+## 1. 历史 C2 权重审计与复现来源
 
-| 项目 | 论文采用值 |
+| 项目 | 历史 C2 记录 |
 |---|---|
 | checkpoint | `runs/v34_frontier/stage_c/C2_44m_q32/C2_44m_q32_final.pt` |
 | 权重 | EMA，训练更新 3500；checkpoint `step=3500` 表示 optimizer updates |
@@ -15,7 +17,7 @@
 | 原始运行记录 | `train_min=44.34 min`, `peak_vram_gb=7.248`（C2 `arm_report.json` 原始字段） |
 | 论文侧典型推理配置 | 6 名义积分步；完整 P8 调度数值见 [03 系统章](03_SYSTEM_AND_REPRODUCTION.md) |
 
-训练与加载入口：[`stage_c_capacity.py`](../../../exp/v34_frontier/stage_c_capacity.py)、[`train_common.py`](../../../exp/v34_frontier/train_common.py)、[`pcore_model.py`](../../../exp/v29_biglittle/pcore_model.py)、[`models.py`](../../../exp/v33_semantic_control/models.py)、[`common.py`](../../../exp/v35_final/common.py)。阶段原始汇总为 [`stage_c_report.json`](../../archive/README.md)；权重 `arm_report.json` 的机器本地报告当前位于 `runs/v34_frontier/stage_c/C2_44m_q32/`，历史归档中的 C2 规格亦保存在 [`V34_FRONTIER_REPORT.md`](../../archive/README.md)。
+历史训练与加载入口：[`stage_c_capacity.py`](../../../exp/v34_frontier/stage_c_capacity.py)、[`train_common.py`](../../../exp/v34_frontier/train_common.py)、[`pcore_model.py`](../../../exp/v29_biglittle/pcore_model.py)、[`models.py`](../../../exp/v33_semantic_control/models.py)、[`common.py`](../../../exp/v35_final/common.py)。阶段原始汇总为 [`stage_c_report.json`](../../archive/README.md)；C2 的 `arm_report.json` 曾位于其 run 目录，历史归档中的 C2 规格亦保存在 [`V34_FRONTIER_REPORT.md`](../../archive/README.md)。
 
 ### 1.1 参数核对：旧的 22M 主干与当前 44M
 
@@ -29,13 +31,13 @@
 | 内容条件 `q32_16` | `(B,32,16,16)` | Stiefel 极分解商后的粗布局条件，仅注入 16×16 瓶颈 |
 | 亮度条件 `y16_lcn` | `(B,1,16,16)` | 源图低频布局/亮度局部对比归一化；也是唯一另一个瓶颈空间条件 |
 | 时间 `tau` | sinusoidal 64-D，sin/cos，频率编码乘 1000 | 噪声到数据 Flow 时间 |
-| gamma | 标量经 16-D sinusoidal embedding | 控制 Q32 从高保真细布局至 4×4 粗骨架的注入强度；历史 gamma 起初为 false，当前 C2/V35 主干已启用 |
+| gamma | 标量经 16-D sinusoidal embedding | 控制 Q32 从高保真细布局至 4×4 粗骨架的注入强度；历史早期配置关闭，C2/V35 主干启用 |
 | 全局 `cond_mlp` | input `64+5+417+2+16=504`；两层 Linear，384 hidden | `Linear(504,384)→SiLU→Linear(384,384)→SiLU`，包括 dropout flags |
 | 输出 | `(B,4,64,64)` | 速度场；末层卷积权重和 bias 零初始化 |
 
 网络细节由 [`PCoreSLFUNet`](../../../exp/v29_biglittle/pcore_model.py) 定义；每个PureStyle残差块含两次`GroupNorm(16)→FiLM(cond)→SiLU→3×3 Conv`并加残差。Q32经`Conv2d(32,160,1)→GroupNorm(16)→SiLU→Conv2d(160,80,1)`形成80通道布局图，与1通道y16合为81通道，仅送入16×16的两组SPADE块；SPADE由`GroupNorm→3×3 Conv(struct,64)→SiLU→3×3 Conv(64,2w)`空间调制、3×3主干卷积、第二次归一化/AdaFiLM/3×3卷积构成。瓶颈为LayerNorm + 8头多头自注意力。残差FiLM块、SPADE和瓶颈注意力位于[`slf_flow.py`](../../../exp/v20/slf_flow.py)与[`ccf_model.py`](../../../exp/v18/ccf_model.py)。`dino_proj`是沿用的成员变量名称，其输入是当前ConvNeXt-derived Q32，并非DINO patch。主网络没有被当前交付改成Q64+、32×32 SemanticControlAdapter或test-reference Value支路。
 
-## 2. C2 的训练数据与精确采样
+## 2. C2 历史训练数据与精确采样
 
 ### 2.1 可核实的训练集
 
@@ -68,7 +70,7 @@
 - **gamma：**40% 样本固定 gamma=1；其余在 `[0.15,1]` 连续均匀抽取。
 - **随机变量：**每样本独立 `epsilon~N(0,I)`、`tau~U[0,1]`。C2 主配方没有 E-Core/A3 bridge 样本掺入。
 
-## 3. C2 训练目标与全部 loss
+## 3. C2 历史训练目标与全部 loss
 
 设经缩放的真实目标 latent 为 `z1`，独立标准高斯噪声为 `epsilon`，时间 `tau~U[0,1]`：
 
@@ -128,7 +130,7 @@ L_{pix}=0.25L_{mom}+0.25L_{VGG\text{-}SWD}+0.32L_{CNX\text{-}SWD}+0.12L_{Haar}.
 
 最终 C2 没有 LPIPS / DINO / CSD / CLIP 训练损失，没有风格分类 loss，没有 E-Core endpoint bridge。V34 `analytic_mode='A0'`，普通 FM 从 `tau=0` 高斯噪声路径拟合真实 latent；A3 是冻结模型的推理输入解析校准。不要因 `D_merged` 分支的实现而把 bridge 目标写到最终配方。详见第 10 节。
 
-## 4. 优化、学习率、EMA、随机种子与 checkpoint
+## 4. C2 历史优化、学习率、EMA、随机种子与 checkpoint
 
 | 设置 | C2 代码值 / 状态 |
 |---|---|
@@ -145,7 +147,7 @@ L_{pix}=0.25L_{mom}+0.25L_{VGG\text{-}SWD}+0.32L_{CNX\text{-}SWD}+0.12L_{Haar}.
 | 梯度 clipping | `clip_grad_norm_(...,1.0,error_if_nonfinite=True)` |
 | 精度与 kernels | 主干 BF16 autocast；TF32 开启；cuDNN benchmark 开启；训练缓存及损失标量主要 float32 |
 | core / Pool C 比例 | 109 自配对 + 19 Pool C，每步精确 |
-| 数据 RNG | 由当前Stage C代码推导`seed_offset=200`; `seed_all(SEED_V34+200)=20261334`，`SEED_V34=20261134`；C2权重cfg未单独保存seed。core/style cache和预构建资产另有各自seed，完整随机流不等于单一该值 |
+| 数据 RNG | 由当时 Stage C 代码推导 `seed_offset=200`; `seed_all(SEED_V34+200)=20261334`，`SEED_V34=20261134`；C2 权重 cfg 未单独保存 seed。core/style cache 和预构建资产另有各自 seed，完整随机流不等于单一该值 |
 | checkpoint 周期 | 每 500 更新 atomic save online、EMA、optimizer state、step 和 cfg；最终权重只保存 EMA、cfg、step、时间和峰值显存 |
 
 **精确计数边界：**Stage-C 运行代码中 batch=128 推导 micro64×2、swd_micro=6；但所存 C2 `arm_report.json` 没记录 micro/accum/swd_micro，只记录完成时间和 `peak_vram_gb=7.248`。论文历史总结将 64×2 / swd_micro6 报告为 V35 44M 重训消融设置（P3/P4：约 41.5–41.6 分钟、约18.95GB）；它们不应被写成由 C2 原始 checkpoint manifest 直接实证的测量。代码静态默认也不等于历史运行 runtime 实际所取 tier。若要重建训练，只能将 Stage-C 调用参数、当前 `tier_micro_accum` 实现及真实 GPU 状态一起固定并存入新 manifest。
@@ -156,7 +158,7 @@ C2 最终权重包只有 `ema,cfg,step,train_min,peak_vram_gb,nodino`，没有 o
 
 运行时产物本地核验：[`C2 arm_report.json`](../../../runs/v34_frontier/stage_c/C2_44m_q32/arm_report.json)；需要训练恢复能力时应从启动起保存 optimizer、scheduler、online、EMA、RNG（Python/NumPy/CPU/CUDA）、数据采样状态及源码版本/哈希，不能只保存最终 EMA。
 
-## 5. 训练资产和 conditioning 的算法定义
+## 5. 历史训练资产和 conditioning 的算法定义
 
 ### 5.1 Q32：正交商用于丢弃聚合通道相关而保留粗空间布局
 
@@ -170,7 +172,7 @@ C2 最终权重包只有 `ema,cfg,step,train_min,peak_vram_gb,nodino`，没有 o
 
 没有采纳 V34 里实验过的 continuous per-instance kNN conditioning：B1 inst417 / B2 inst1101 增加样本级变化，但 matched-C 前沿都低于离散 K8；原因与结果见 [`stage_b_report.json`](../../archive/README.md)。
 
-## 6. 训练采纳理由（为何是 C2）
+## 6. 历史采用理由（为何当时选择 C2）
 
 C2 是 V34 Stage C 四臂同训练目标、数据量与 3500 更新的 capacity×adapter 析因结果，而不是“最大的自然胜出”：
 
@@ -246,7 +248,9 @@ Stage C 的 C1（22M+6.98M adapter）与 C3（44M+7.17M adapter）均降低匹�
 
 0% Pool C 在强风格与 Same150端低于15%配方；Whiten32/PCA保留强烈 Gram 风格可辨性；V34 continuous instance 417D/1101D 路线的 matched-C frontier 低于离散 K8。证据细节见第7节和归档 JSON。以上为已实测负/弱结果，不把“还没按另一种 seed/另一种目标重训”表述成普遍不可能。
 
-## 11. 下一轮调参建议与实际证据等级
+## 11. 归档调参建议与当时证据等级
+
+> 本节候选实验是 2026-11-29 的研究建议，已由当前结项目标取代，不是当前训练队列。
 
 建议首先针对 P8/P9 报告仍暴露的弱点开展**少量高价值控制实验**，避免再次无目的扩宽架构搜索。模型仅在 Core-5 闭集条件内受训；本章数值只说明该设置。
 
@@ -262,9 +266,11 @@ Stage C 的 C1（22M+6.98M adapter）与 C3（44M+7.17M adapter）均降低匹�
 | P3 — 强度工作点/逐派门控 | 为实际产品用途在训练集缓存和无触碰holdout上预注册内容保留阈值；按目前失败画派优先最小改动的 per-style schedule或均衡 sampler；若修改测试目标，需要同时比较5派而非只看总体 Top-1 | s085弱派显著失衡，s150端可恢复；任何只抬平均Top-1的改动可能扩大风格/内容牺牲 | 当前统一强度轨迹及分类结果**已测**；逐派自适应 **未测** |
 | P4 — 容量/条件布局 | 除非新监督机制先有 train-only支持，否则不优先扩到 base_dim240，也不把 Q64/32 high恢复到主干；如果重新测试，应同训练步/样本噪声/监督、2 seed及预先注册的资源预算 | 58.04M Unified共享单干对照在 s1.0/1.25/1.5的Top-1分别低 CLEAVE双核+12.17/+18/+16.50pp；Q64 S2 也低于 Q32+C2 | **限定的等参数共享对照和 adapter factorial 已测**；“所有共享架构普遍失败”未证明 |
 
-### 最小下一轮串行方案（建议，而非本次已运行）
+### 归档的研究建议（已由最终收束目标取代）
 
-先补齐资产、完整resume、train-only校准与独立holdout清单。第一轮只有**baseline与一个random6候选**，同初始化/seed/数据/噪声，500–1000updates只用于淘汰坏趋势；其余严格固定C2配方。不把这个先导当正式质量。候选有稳定趋势后才完成3500updates，并加第二共同seed、完整test750和独立holdout；采用以matched-C/多强度前沿、Same150、错目标与来源簇bootstrap CI为准。
+下述内容保留为 2026-11-29 的专家建议记录，不是当前项目待办或授权训练计划。最终收束阶段以保留 HELIOS 当前闭包、清理退役资产、运行有界 warm-start smoke 和核验重建链为目标。
+
+历史建议曾提出先补齐资产、完整 resume、train-only校准与独立holdout，再做 baseline/random6 候选并视趋势延长训练。该研究提案已归档，不作为本轮执行步骤。
 
 SWD取样效果明确后，才考虑10/15/20% Pool C局部先导或一个loss扰动，保持单因素。原0%负/弱结果优先复用，不默认再开八个完整训练臂；池内Real/Fwd与brightness替换、训练时长或容量属于后续独立问题。所有候选按[04 §7–8](04_EVIDENCE_AND_TUNING.md)的预算/停止门执行，不能用train loss下降代替图像质量。本次没有启动这些训练。
 

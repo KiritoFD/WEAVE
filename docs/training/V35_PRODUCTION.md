@@ -1,66 +1,73 @@
-# V35 Production training recipe
+# HELIOS final training recipe
 
-This is the adopted closed-set five-style Production recipe and the sole current operational recipe entry. Component mechanisms and scientific evidence remain in the linked E/P handoffs; current asset presence and missing upstream dependencies are in [ASSETS_AND_REBUILD.md](ASSETS_AND_REBUILD.md) and the dated [asset manifest](../reproduction/ASSET_MANIFEST.md).
+**Status:** current model contract, adopted 2026-12-13. E00 and P11 are both `WARM_START_VERIFIED_CPU` by one-step CPU smokes with full-resume write/reload. CUDA smokes were not run because the available GPUs were occupied by unrelated ShanShui work.
 
-## Training chain
+**Scope:** the V35-derived closed-set five-style system with E-Core `E00_pixel4_frozen` and P-Core `P11_dc65_k8`. This is the only current model route. Old V35 C2, P00 and earlier V0–V34 arms are historical and are not alternative production recipes.
 
-```text
-clean five-style RGB pool + task/reference identities
-  -> A0 posterior-mean latent, scaled by 0.18215
-  -> V18 train/holdout/test structure and luma cache
-  -> V19/V20 training-only fiber/core-bank lineage
-  -> V32 ConvNeXt Stiefel Q32, K8/417-D bank, E raw statistics
-  -> V28 V22-clean two-tier E teacher pool + Pool C real-target pairs
-  -> P-Core C2 Flow Matching, 3,500 updates
-  -> E-Core V22 hiC/hiS distillation, 2,800 updates
-  -> fixed Test750 scoring with independent referees and S10B
+**Authority:** adopted checkpoint and paper results are indexed by [`icme2027/ADOPTED_CKPT_AND_RECIPE.md`](../../icme2027/ADOPTED_CKPT_AND_RECIPE.md); current asset locations and verification state are in the [asset manifest](../reproduction/ASSET_MANIFEST.md); build contracts are in [ASSETS_AND_REBUILD.md](ASSETS_AND_REBUILD.md). The paper subtree remains frozen.
+
+## Adopted system
+
+| Core | Adopted identity | Training selection | Use |
+|---|---|---|---|
+| E-Core | `E00_pixel4_frozen`, 11.13M parameters | 2,800 updates, EMA β=.994; SHA256 `08ee440630b796dc5c8b81f04bcbd461c3f9e5dae0d30b606dbcffef0c79af35` | E-only high-content editing and the draft that initializes P |
+| P-Core | `P11_dc65_k8`, 44.54M parameters | 3,500 updates, EMA β=.996, content drop .65; SHA256 `5a175f4e281185fad53d48ea95d824ef2e3a2095a7493fa5472c517e3492e1e0` | Balanced and deep repainting through E→A3→P |
+| Decoder | A0 encoder + S10B decoder | Frozen assets; S10 latent scale .18215 and PQC applied exactly once | Common RGB/latent interface |
+
+P00 (`cb7d…`) is a historical comparison weight. It is not the final deep-repaint model. The final P route uses P11 with inference K1 mean, 2B and the adopted I09 schedule. At the paper's measured center point (`s=.90`), P11 reports All750 BSS .6734 and Cross600 target Top-1 84.00%; at `s=1.25`, Top-1 is 92.40% with the corresponding content and perceptual trade-offs in the adopted paper table. E λ=1.00 reports BSS .5820. All750 metrics aggregate the .8 Cross600 and .2 Same150 components before BSS calculation.
+
+## Training contract
+
+E and P have different targets. E predicts a source-to-target-strength draft from the fixed high-content/high-style teacher endpoints. P learns latent flow matching on self-pairs plus Pool C real targets; it is not an image-regression student of E. A3 is a parameter-free inference startpoint transform, not another trained network.
+
+The resolved P11 request is [`P11_dc65_k8_20261212e.json`](../../configs/p_2b_aligned_10h_20261212/P11_dc65_k8_20261212e.json). The remote run receipt confirms seed/run-seed 42, 3,500 updates, batch 64/micro 32, AdamW LR 3e-4, warmup 200, cosine floor 2e-5, Pool C fraction .15, paired RNG, BF16, S10 SWD on the first six stages, K8 training bank, content drop .65 and style-instance probability .75. It ran online-only with trajectory interval 100 and `resume_interval_updates=0`; its configured `shared_init_dir` is seed-42 scratch initialization, not an optimizer resume. The adopted post-hoc EMA checkpoint has SHA256 `5a175f4e281185dc5c8b81ea95d824ef2e3a2095a7493fa5472c517e3492e1e0`. The final request is retained locally; its complete remote resolved manifest and runnable recovery receipt are being verified.
+
+The adopted E00 file is [`runs/bundle_P00/ecore.pt`](../../runs/bundle_P00/ecore.pt), 44,596,946 bytes, SHA256 `08ee440630b796dc5c8b81f04bcbd461c3f9e5dae0d30b606dbcffef0c79af35`, step 2,800, 11,131,268 parameters. It is `posthoc_snapshot_ema` β=.994 formed from 29 online snapshots at 100-update intervals, not an exact per-update EMA. The recovered E request/run manifest remains incomplete. The only found complete E resume is for the separate R5 all-SWD-off arm and does not match adopted E00, so it cannot be used as E00 exact resume.
+
+| Status | Meaning | Current evidence |
+|---|---|---|
+| `EXACT_RESUME` | Online weights, optimizer/scheduler, RNG, sampler, step and other required mutable state loaded from a matching full-state manifest | Not established for adopted E00 or P11. The R5 E resume belongs to a different all-SWD-off recipe; P11's `resume_interval_updates=0` produced no periodic full-state resume. |
+| `WARM_START_VERIFIED_CPU` | Adopted weights initialized a new optimizer/scheduler/seed and completed a CPU update, with new resume saved and reloaded | E00 and P11 both passed isolated one-step graph smokes below. This confirms CPU feasibility, not CUDA performance. |
+| `WARM_START_PENDING_SMOKE` | Adopted weights and request assets resolve, but optimizer-update/save/reload is not yet verified | Neither adopted core remains in this state. |
+| `BLOCKED` | A required current input or model contract is unavailable | Use only for the affected core or stage. |
+
+Never reconstruct an old optimizer or RNG state from an EMA checkpoint. If a matching full resume is unavailable, warm-start from the adopted weights with new optimizer, scheduler and seed, and keep the smoke output isolated from final assets.
+
+The adopted E00 request is [`configs/helios/e_core_warmstart.json`](../../configs/helios/e_core_warmstart.json). Its parser, local weight SHA and asset check returned `READY`:
+
+```bash
+python train.py --config configs/helios/e_core_warmstart.json --check
 ```
 
-E and P are separate models. P's training target is a real latent flow-matching velocity; it is not trained to regress V22 teacher images. E learns the source-to-target-strength mapping from consistent hiC/hiS teacher endpoints. Pool C contributes reverse real-art pairs to P. A3 is an inference startpoint transform, not a third trained model.
+CUDA was occupied by an unrelated ShanShui task, so the full E training graph was exercised for one update on CPU using the preserved isolated request [`configs/helios/e_core_cpu_smoke.json`](../../configs/helios/e_core_cpu_smoke.json):
 
-## Adopted settings
+```bash
+python train.py --config configs/helios/e_core_cpu_smoke.json --smoke-steps 1
+```
 
-| Core | Production identity | Objective and optimizer | Schedule | Fixed published EMA |
-|---|---|---|---|---|
-| E-Core | `UnifiedHybridUNet`, 11,131,268 parameters; V32/V35 lineage | Huber β=.06 + 0.20 Haar HF; pixel bridge weight .38 through frozen S10/VGG/Oklab/ConvNeXt/Haar; Moments, GSS, LCN and conditional Patch GAN are enabled. Production also enables VGG and ConvNeXt/RGB Patch-SWD. AdamW G LR 4.5e-4, D LR 2e-4; betas (.5,.99). | 2,800 updates; effective batch 96; micro 32×3; pixel micro 4; warmup 150; min LR ratio .08; grad clip G/D 1.5/2.0; GAN starts at 350 and ramps over 300 updates. | β=.994 |
-| P-Core C2 | `PCoreSLFUNet`, 44,540,532 parameters, base 208 / condition 384 / style 417-D | Noise-to-data Flow Matching; Pseudo-Huber δ=.05 + Y16 coefficient .10; 109 self-pairs + 19 Pool C targets in effective batch 128. Pool C fraction .15. AdamW LR 3e-4, betas (.9,.99), weight decay 1e-4. Production endpoint Patch-SWD remains enabled. | 3,500 updates; effective batch 128; warmup 200; cosine floor 2e-5; gradient clip 1.0. Historical micro was tier-dependent; C2 checkpoint report did not record the runtime micro. | β=.996 |
+The smoke returned `SMOKE`, completed one E update, and wrote/reloaded `step_000001.pt` with optimizer, RNG and sampler state (144,356,022 bytes, SHA256 `a620473aac6b822a95d571139fdd86715da336fd211a7e552893cdd7fc2f087e`). The exact executed request is ignored under `work/`; [`configs/helios/e_core_cpu_smoke.json`](../../configs/helios/e_core_cpu_smoke.json) is a byte-identical tracked equivalent. The [E smoke receipt](../../configs/helios/e_core_warmstart_cpu_smoke_receipt.json) records the original command, metrics and resume identity. This verifies CPU warm-start feasibility, not CUDA training performance.
 
-Both use BF16 autocast. P's C2 report records 44.34 minutes and peak allocated 7.248 GiB on its recorded run; E's source/config lineage is described in the E handoff. Do not convert these historical timings to other machines or batches.
+The adopted P warm-start request is [`configs/helios/p_core_warmstart.json`](../../configs/helios/p_core_warmstart.json). It retains the P11 full training contract: batch 64/micro 32, 3,500 updates, AdamW, LR 3e-4, warmup 200, cosine floor 2e-5, Pool C .15, paired RNG, S10 SWD on first6, K8 and content drop .65. It initializes from the adopted P11 hash, uses canonical fitted assets and writes periodic full resumes every 100 updates. Its next full training launch must use the declared CUDA device and isolated output path.
 
-### Production identity versus observed candidates
-
-| Status | Evidence | Interpretation |
-|---|---|---|
-| **Production** | Frozen V35 E `ECore_NoDINO_final.pt`, step 2,800, EMA .994; P `C2_44m_q32_final.pt`, step 3,500, EMA .996; S10B decoder. | This remains the adopted closed-set recipe. R6.1 and later observations do not automatically replace these weights. |
-| **Best observed, metric-specific** | R6.1 seed42 E001 at λ=.75 has Q=6.41424, Top-1=39.67%; E101 has Top-1=45.83% at that comparison point but lower Q than E111. P_y16_micro has Q=5.54827 at s=1.00; P2500 has Top-1=62.67% at s=1.00. | These are different candidate arms/workpoints from an 18-arm, single-seed matrix with E Patch-SWD off; metrics name different winners and are not a joint recipe ranking. See the [full R6.1 results](../archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md). |
-| **Recommended next, not run** | Compare fixed 2,800/3,500 update budgets with an independent training seed and a pre-registered source-level holdout; report Cross600, Same150, EMA and online weights, physical batch/micro, optimizer time and stage wall time separately. | This is a research recommendation only. It defines no early-stop rule and does not authorize a training run or production change. |
-
-R6.1 is not a replacement Production setting: its E candidates disabled Patch-SWD, its metrics vary by EMA/strength, and it used seed42. The P111 dense trajectory is incomplete (25/35 checkpoints, 50/76 planned incremental evaluations, interrupted at step2200); its best observed step is a retrospective subtrajectory oracle, not a deployable early-stopping policy. The later R6.3 online/EMA composition remains a plan, not a verified result.
-
-## Required assets by phase
-
-| Phase | Minimum inputs read by that phase | Role |
-|---|---|---|
-| P update loop | `runs/v18/cache/ccf_pool_cache.pt`; `runs/v32_nodino/cache/cnx_stiefel_cache.pt`; `k8_cnx417_bank.pt`; `runs/v28_unified/pools/pool_C.pt`; VGG/ConvNeXt/S10 for Production SWD; source code/config and step0 or resume state | 4,400 training latents/conditions, Q32/K8, 15% real target pairs, frozen image-space referee/bridge. |
-| E update loop | V18 cache; CNX Stiefel training Q32 and E raw statistics; `pool_V22_clean.pt`; VGG/ConvNeXt/S10 for the production pixel/discriminator losses; source/config and step0 or resume state | 4,400 source rows, fixed two-tier teacher targets and frozen bridge/discriminator assets. |
-| Full asset rebuild | original identity-filtered image pool, A0, S10, task/reference lists, DINO/V21/V22 teacher lineage, V20 core bank, VGG/ConvNeXt, build code and manifests | Recreates latent/cache/teacher ancestry. This full chain is not currently self-contained: V20 `core_knn_bank.pt` is absent and some historical upstream manifests/weights are not distributed. |
-| Test750 evaluation | tasks/reference manifests, E/P checkpoint(s), A0, S10, CSD/DINO/CLIP/LPIPS referee stack and reference features | 750 ordered tasks = Cross600 + Same150; Same tasks must run through the model. |
-
-The exact path and current-worktree presence audit is [ASSET_MANIFEST.md](../reproduction/ASSET_MANIFEST.md). JSON CLI, `--check`, matrix parser and exact resume-state rules are summarized below. Component evidence remains in [E-Core](../system/final/01_E_CORE.md), [P-Core](../system/final/02_P_CORE.md), [system/reproduction](../system/final/03_SYSTEM_AND_REPRODUCTION.md) and [tuning evidence](../system/final/04_EVIDENCE_AND_TUNING.md).
-
-## Commands and what they prove
+The exact CPU smoke request is [`configs/helios/p_core_cpu_smoke.json`](../../configs/helios/p_core_cpu_smoke.json); it retains the same P11 initialization and objective but uses batch 20/micro 4 to satisfy the sampler's .15 Pool C row-count precondition and CPU execution. Its receipt is [`p_core_warmstart_cpu_smoke_receipt.json`](../../configs/helios/p_core_warmstart_cpu_smoke_receipt.json). The adopted P11 model SHA was rechecked at the authorized E: backup. Validate the production request and run the isolated smoke with the authorized backup and pinned evaluation cache:
 
 ```powershell
-python train.py --config configs/training/e_core_v35.json --check
-python train.py --config configs/training/p_core_v35.json --check
+$env:WEAVE_ASSET_ROOT = 'E:\WEAVE_PRIVATE_BACKUP\post_submission_20261213_061100'
+$env:WEAVE_EVAL_CACHE_ROOT = 'G:\WEAVE\backups\training_v35_20261209\payload\eval_cache'
+python train.py --config configs/helios/p_core_warmstart.json --check
+python train.py --config configs/helios/p_core_cpu_smoke.json --smoke-steps 1
 ```
 
-These are example requests that validate the current parser, resolved asset paths and callable trainer contracts. They do not reproduce the original run byte for byte. Removing `--check` launches CUDA work. Formal E/P EMA files omit optimizer, scheduler, online weights and RNG/sampler state; use them for initialization/inference, not exact optimizer continuation. To reproduce a new training run, freeze a unique run name, explicit JSON, source manifest, complete assets and full resume state before launch.
+The production request's `--check` returns `READY` with those roots; neither it nor the smoke request embeds machine-specific paths. The smoke uses three Pool C rows per effective batch and completed one CPU update. It wrote/reloaded the full resume (534,647,989 bytes, SHA256 `b20e8949f9a6839dcde78fbad0e3132c19c82112bdd577816e00378b3adf34c6`, 118 optimizer state entries). Metrics were pseudo-Huber .8605, style .0108, Pixel-SWD 0, gradient norm .20, and 12.219 seconds/update. CUDA smoke and full All750 evaluation remain separate gates; the 4090 stayed reserved for the unrelated ShanShui run. Do not replace P11 with local P00 or older C2 files.
 
-The root [`train.py`](../../train.py) dispatches JSON to the strict `TrainingRequest`, `ECoreConfig`, `PCoreConfig` and `AssetPaths` dataclasses in `src.train.parser`; unknown fields fail. The canonical form is `python train.py --config <json>` (`--json` is an alias). `--check` validates the current parser/assets/trainer contract and performs no training; it does not rebuild caches or prove historical run identity. Omitting it launches the configured CUDA work. `--plan-only` and `--only` apply to matrix requests; `--smoke-steps N` runs a separate smoke output without final evaluation, so neither config presence nor smoke status is a trained/evaluated result.
+## Current runtime and rebuild boundary
 
-The checked-in `configs/training/e_core_v35.json` and `p_core_v35.json` are parser-compatible example requests (`v35_e_example` / `v35_p_example`), not archived exact historical run manifests. In particular, P has `micro: null` in its example JSON, and the C2 report does not record the physical micro used by that historical run; retain **micro unknown** rather than borrowing a later code default. R6.1 uses its own matrix parser and is a separate seed42 candidate experiment.
+The original local 3060 release is a separately accepted historical deployment package. It contains an earlier V35 E/C2 model and must not be used as a source for current E00/P11 assets. The adopted paper hashes and the runtime path registry are authoritative; a matching filename is not sufficient.
 
-For exact continuation, a resume must retain online weights, all selected EMA shadows, optimizer and scheduler state, Python/NumPy/CPU/CUDA RNG, sampler position, update number, resolved config and source/asset fingerprints. The published E/P Production EMA checkpoints do not contain that complete state; they support inference or initialization, not seamless optimizer continuation. R6.1's zero-copy exception also does not write the normal source/asset provenance closure, so do not claim that its matrix config alone recreates the historical runs.
+The full training closure includes E00/P11 weights or a valid full resume, E's fixed teacher targets, P's Pool C targets, the ordered WikiArt fit/holdout inputs, A0/S10, fitted luma/Q32/K8/A3 tensors, ConvNeXt/VGG training features, source code and a resolved request. Keep the smallest canonical copy of non-regenerable adopted targets and fitted tensors. Rebuild large per-image latent, structure and feature caches only through the [cache registry and build contract](ASSETS_AND_REBUILD.md). Exact from-scratch reconstruction of missing historical V20/V22 teacher lineage is not implied by a cache smoke test.
 
-The V35 caches and pools can be consumed from their existing verified paths, but a Git clone alone cannot rebuild the entire history: the V20 core KNN bank and parts of the original upstream teacher/index manifests are absent. See [assets and rebuild limits](ASSETS_AND_REBUILD.md) and the dated [asset manifest](../reproduction/ASSET_MANIFEST.md). The [Test750 evaluation contract](../reproduction/EVALUATION.md) is separate from training and reports Cross600 plus Same150 without a same-image bypass.
+Production E/P use fixed Test750 identities for evaluation. Report Cross600 and Same150 separately; same-image tasks remain in the model path. Test750 has been used for development and is not an untouched holdout. The accepted deployment's full-run gates are deployment-specific evidence, not a new All750 evaluation of the adopted P11 checkpoint.
+
+## Historical boundary
+
+V0–V34, old V35 C2/P8, P00 and unselected E/P arms retain their scientific records, source/config references and structured measurements in the [experiment ledger](../exp/EXPERIMENT_LEDGER.md), [negative-results record](../exp/negative-results/NEGATIVE_RESULTS.md), and [normalized data indexes](../exp/data/). Their checkpoints, optimizer states, EMA trajectories, raw outputs and derived caches are retired after the corresponding information and current dependencies have been extracted. Exact old-trajectory resume and byte-identical old output reconstruction are not promised.

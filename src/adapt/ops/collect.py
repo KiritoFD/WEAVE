@@ -7,8 +7,9 @@ from pathlib import Path
 import tarfile
 
 from PIL import Image
+import paths
 
-BASE = Path('/root/Workspace')
+BASE = paths.WEAVE_ROOT.parent
 OUT = BASE / 'WEAVE_ADAPT_R5/runs/adapt_r5/ops/delivery_20261209'
 ARMS = ('E_l050', 'E_l075', 'E_l090', 'E_l100', 'P_s060', 'P_s085',
         'P_s100', 'P_s125', 'P_s150')

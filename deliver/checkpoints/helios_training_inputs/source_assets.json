@@ -53,8 +53,8 @@
     {
       "path": "deliver/checkpoints/helios_training_inputs/pool_c_p11_min.pt",
       "role": "fixed Pool C training tensors consumed by adopted P11",
-      "bytes": 49173731,
-      "sha256": "87691e8371cd77bdb0da015c758124ecdd25514c436ddde6c0494178da723eab",
+      "bytes": 39957731,
+      "sha256": "0dc3186c1bbbd39c6f3201fd7a474a0731308dcd94d57b462ba72d62aa86f875",
       "status": "FIXED_SOURCE_ASSET",
       "source": {
         "path": "runs/v28_unified/pools/pool_C.pt",
@@ -62,15 +62,21 @@
         "sha256": "c6bd799201c55eb6f14ef0b567a59a9ef7480dd1ce5171fbbe481d5fc5e783b1",
         "builder": "exp/v28_unified/t3_reverse.py::build_t3_pool",
         "rebuild_status": "MISSING_UNRECONSTRUCTABLE",
-        "rebuild_boundary": "Full upstream closure requires the historical V20 core bank, V22 teacher and selector/features; retain the exact selected tensors for current P11 training.",
+        "rebuild_boundary": "The synthetic y_64 and selected real z depend on historical V20/V22/selector outputs; retain the exact consumed tensors for current P11.",
         "extracted_keys": [
           "real_idx",
           "tid",
           "y_64",
           "z_real"
         ],
+        "stored_keys": [
+          "real_idx",
+          "tid",
+          "y16",
+          "z_real"
+        ],
         "row_identity": "1200 rows; real_idx in V18 train.z[4400] bounds; V18 train.sid[real_idx] equals tid; 600 rows each for styles 0 and 4.",
-        "extraction": "Exact tensor extraction, no value conversion or row reordering; recipe_hash preserved."
+        "extraction": "real_idx, tid and z_real copied exactly; y_64 converted with src.model.blocks.coarse_y16_lcn then stored as float16; output equals the original loader transform exactly; recipe_hash preserved."
       },
       "schema": {
         "real_idx": {
@@ -85,12 +91,12 @@
           ],
           "dtype": "torch.int64"
         },
-        "y_64": {
+        "y16": {
           "shape": [
             1200,
             1,
-            64,
-            64
+            16,
+            16
           ],
           "dtype": "torch.float16"
         },
@@ -103,15 +109,17 @@
           ],
           "dtype": "torch.float16"
         }
-      }
+      },
+      "schema_version": 1
     }
   ],
   "validation": {
     "pool_c_v18_alignment": "PASS",
     "pool_c_exact_tensor_extraction": "PASS",
     "teacher_pool_mmap_schema": "PASS",
-    "p11_pool_conditions_cpu_smoke": "PASS: src.train.core.p_conditions.load_pool_conditions; 64 effective batch, 10 Pool-C rows, exact 1200-row source tensor shapes/dtypes, finite outputs, q16 row mapping.",
-    "e00_teacher_pair_cpu_smoke": "PASS: src.train.core.e_core.select_teacher_pair_rows; 1500 source rows, 7500 pairs, 1500 same / 6000 cross, 300 sources/style.",
-    "cuda_training_smoke": "NOT_RUN: worker task scoped to asset closure; parent E00/P11 agents own end-to-end optimizer smoke and GPU safety."
+    "pool_c_y64_to_consumed_y16_exact": "PASS",
+    "p11_pool_conditions_cpu_smoke": "PASS: schema v1 load_pool_conditions; 64 effective batch, 10 Pool-C rows, exact y16 transform and z_real/real_idx/tid equality to source, shape/dtype/finite and q16 row mapping.",
+    "e00_teacher_pair_cpu_smoke": "PASS: 1500 source rows, 7500 pairs, 1500 same / 6000 cross, 300 sources/style.",
+    "cuda_training_smoke": "NOT_RUN: parent E00/P11 agents own end-to-end optimizer smoke and GPU safety."
   }
 }

@@ -269,7 +269,7 @@ def build_a3_priors(cache_path: Path, out: Path, device: str, core_bank_path: st
     u_y = _py_unit_vec(p_y)
     core_bank = torch.load(Path(core_bank_path), map_location="cpu", weights_only=False)
     z = tr["z"].float()
-    n = len(cache["styles"])
+    n = len(core_bank["core_idx_per_style"])
     mu_low, std_low, mu_c, std_c = [], [], [], []
     for s in range(n):
         zs = z[core_bank["core_idx_per_style"][s].long()].to(device)

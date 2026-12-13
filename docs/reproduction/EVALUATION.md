@@ -1,10 +1,10 @@
-# 评价复现
+# HELIOS 评价复现
 
-严格区分“运行模型产生输出”和“测量已保存输出”。正式数值、评价协议和已通过部署门控的范围见[评价协议](../exp/EVALUATION_PROTOCOL.md)。
+**Status:** fixed evaluation contract for the adopted E00/P11 system. Adopted paper readouts are in the frozen [`icme2027/ADOPTED_CKPT_AND_RECIPE.md`](../../icme2027/ADOPTED_CKPT_AND_RECIPE.md); this page owns protocol and runnable evaluation boundaries. Strictly distinguish generating model outputs from measuring saved outputs.
 
-## 已验收的 3060 RGB→RGB 发布运行
+## Historical accepted 3060 deployment release
 
-冻结发布包在 `runs/deploy_3060/package/`，manifest 的 `acceptance_status=accepted`，设备为 RTX 3060 12GB WSL2、`compile_ps`。包内包含8个推理模型/条件资产、冻结源码、环境/配置、完整任务结果、验收及 SHA 清单；不含训练原始数据、教师池或完整裁判资产，不能用于从零复训。
+冻结发布包在 `runs/deploy_3060/package/`，manifest 的 `acceptance_status=accepted`，设备为 RTX 3060 12GB WSL2、`compile_ps`。它包含早期 V35 E/C2 模型，不包含采纳的 E00/P11；因此它仍证明自己的部署版本通过了发布门控，但不是当前最终权重验收或训练来源。包内有8个推理模型/条件资产、冻结源码、环境/配置、完整任务结果和 SHA 清单；不含训练原始数据、教师池或完整裁判资产，不能用于从零复训。
 
 解包并按 [`deploy/README.md`](../../deploy/README.md) 安装兼容环境后：
 
@@ -55,17 +55,17 @@ python -m src.eval.measure --raw runs/<run>/raw/<arm> --out runs/<run>/measured/
 
 对于独立源图 Holdout，应使用 Holdout 自己的 spec/runner，不能将 `tasks_750.json` 或 reference features 移植过去。跨方法比较可复用已测 raw `eval.json`，前提是逐任务 task ID 和源目标合同一致。
 
-## 4. 生产 Test750 和 paired gate
+## 4. Published adopted results and historical release gate
 
-发布包的 `evidence/acceptance.json` 是当前正式生产质量验收的证据。E λ=.75 和 E→P s=.72 两臂分别由新生成 750 个任务；对 S3 基线做 150 source cluster、2000 次 paired bootstrap。五项 non-inferiority gate 为 DINO-C、DINO-S、Cross600 CSD Top-1、Same150 CSD Top-1、LPIPS。具体差值/区间和 legacy generation contract 情况在[部署报告](../system/optimization/3060_DEPLOYMENT_RESULT.md)。原始 eval 与 receipt 的 SHA 文件保留在 release `evidence/`。
+The adopted E00/P11 paper endpoints and their measured quality/strength trade-offs are in `icme2027/ADOPTED_CKPT_AND_RECIPE.md`; they are not the older deployment bundle's acceptance test. The release's `evidence/acceptance.json` is valid only for its frozen early V35 E/C2 `compile_ps` package: E λ=.75 and E→P s=.72 each ran 750 tasks and passed the stated five non-inferiority checks against the package's optimized baseline. It must not be cited as a quality gate for P11. The report is [3060 deployment result](../system/optimization/3060_DEPLOYMENT_RESULT.md), and its raw/eval hashes remain under the frozen release `evidence/`.
 
-如果要在新的模型或配置上重新生成完整测量，部署源码提供如下入口：
+To generate a complete deployment test for a new frozen package, the deployment code exposes:
 
 ```bash
 python -m deploy.optimize --stage full --candidate deploy/configs/compile_ps.json
 ```
 
-这个命令通过已冻结的 `runs/deploy_3060/frozen/`、bundle 和设备执行 E/P 750 任务；它需要 GPU、显存、目标环境、固定输入和 ref assets。此次复现文档整理没有启动它。新配置不能复用旧模型验收结果成为 accepted，必须重走冻结、source contract 和新全量配对门。
+This command operates on the frozen source tree, bundle and target device recorded by that deployment path. It requires a GPU, pinned environment, fixed inputs and referee assets. A new adopted E00/P11 package needs its own frozen source contract and full 750-task gate; old package acceptance does not transfer. No new full 750 run is implied by this protocol page.
 
 ## 5. R6 checkpoint curve 的前置门
 

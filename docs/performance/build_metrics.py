@@ -51,6 +51,9 @@ D5_ALIAS = {
     "styleshot": "StyleShot", "stytr2": "StyTr2", "wct": "WCT",
 }
 
+FINAL_ROWS_SOURCE = PERF / "data" / "paper_frontier_final.json"
+E_CORE_ROWS_SOURCE = PERF / "all_ckpts_metrics_20261211.csv"
+
 
 def read_json(path: Path):
     if not path.is_file():
@@ -445,6 +448,66 @@ def collect_all() -> list[dict]:
     return rows
 
 
+def final_performance_rows() -> list[dict]:
+    """Return adopted E00 and E00+P11 measurements in Cross600 form."""
+    source = read_json(FINAL_ROWS_SOURCE)
+    rows = []
+
+    with E_CORE_ROWS_SOURCE.open(encoding="utf-8-sig", newline="") as f:
+        e_rows = csv.DictReader(f)
+        for record in e_rows:
+            if (record["arm_or_pair"] != "E00_pixel4_frozen"
+                    or record["eval_tag"] != "evaluation"
+                    or record["weight_type"] != "posthoc_snapshot_ema"
+                    or record["knob"] not in ("l050", "l075", "l090", "l100")):
+                continue
+            knob = record["knob"]
+            row = blank_row(
+                f"HELIOS E00 E-only {knob}", "HELIOS-E00", is_diagnostic=False,
+                decoder="A0/S10B",
+                eval_source=f"docs/performance/all_ckpts_metrics_20261211.csv ({record['ckpt_name']}, step {record['step']}, {knob}; E00 SHA256={source['weights_sha256']['E00_ecore']})",
+            )
+            row.update({
+                "n_cross": 600,
+                "dino_c": float(record["cross600_dino_c"]),
+                "dino_s": float(record["cross600_dino_s"]),
+                "target_top1": float(record["cross600_csd_top1"]),
+                "lpips": float(record["cross600_lpips"]),
+                "same_dino_c": float(record["same150_dino_c"]),
+                "same_top1": float(record["same150_csd_top1"]),
+            })
+            rows.append(row)
+
+    for record in source["curves_90pts"]["P11_k1_2b"]:
+        row = blank_row(
+            f"HELIOS E00+P11 K1 2B s{record['s']:.2f}", "HELIOS-P11",
+            decoder="A0/S10B", is_diagnostic=False,
+            eval_source=f"docs/performance/data/paper_frontier_final.json#/curves_90pts/P11_k1_2b/{record['arm']} (E00 SHA256={source['weights_sha256']['E00_ecore']}; P-Core SHA256={source['weights_sha256']['P11_pcore']})",
+        )
+        row.update({
+            "n_cross": record["n_cross"],
+            "dino_c": record["cross600"]["dino_c"],
+            "dino_s": record["cross600"]["dino_s"],
+            "clip_s": record["cross600"]["clip_s"],
+            "style_affinity": (record["cross600"]["dino_s"] + record["cross600"]["clip_s"]) / 2,
+            "target_top1": record["cross600"]["csd_top1"] / 100,
+            "lpips": record["cross600"]["lpips"],
+            "same_dino_s": record["same150"]["dino_s"],
+            "same_dino_c": record["same150"]["dino_c"],
+            "same_top1": record["same150"]["csd_top1"] / 100,
+        })
+        rows.append(row)
+
+    return rows
+
+
+def merge_final_rows(existing: list[dict], final_rows: list[dict]) -> list[dict]:
+    keys = {(row["arm"], row["protocol"]) for row in existing}
+    return existing + [
+        row for row in final_rows if (row["arm"], row["protocol"]) not in keys
+    ]
+
+
 def mark_pareto(rows: list[dict]):
     for r in rows:
         r["pareto"] = False
@@ -569,7 +632,19 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--plot-existing-ledger", action="store_true",
                         help="Render the figure without rebuilding metrics.csv or metrics.json.")
+    parser.add_argument("--append-final-measurements", action="store_true",
+                        help="Append only missing final E00 and E00+P11 rows to metrics.csv.")
     args = parser.parse_args()
+    if args.append_final_measurements:
+        path = PERF / "metrics.csv"
+        with path.open(encoding="utf-8-sig", newline="") as f:
+            existing = list(csv.DictReader(f))
+        rows = merge_final_rows(existing, final_performance_rows())[len(existing):]
+        with path.open("a", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=COLS, extrasaction="ignore")
+            writer.writerows(rows)
+        print(f"[Final measurements] appended {len(rows)} rows -> docs/performance/metrics.csv")
+        return
     if args.plot_existing_ledger:
         with (PERF / "metrics.csv").open(encoding="utf-8-sig", newline="") as f:
             rows = list(csv.DictReader(f))

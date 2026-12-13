@@ -23,6 +23,11 @@ def _recipe(request: TrainingRequest, core: str, root: Path) -> dict:
     config.pop("online_only")
     config.pop("trajectory_interval")
     config.pop("resume_interval_updates")
+    warmstart_path = config.pop("init_from_weights")
+    warmstart_sha256 = config.pop("init_from_weights_sha256")
+    if warmstart_path is not None:
+        config["initialization"] = "external_ema_warmstart"
+        config["warmstart_source_sha256"] = warmstart_sha256
     config["seed"] = request.seed
     config["optimizer"] = config.pop("optimizer", "adamw")
     config["muon_scale"] = float(config.pop("muon_scale", 1.0))
@@ -56,8 +61,9 @@ def _recipe(request: TrainingRequest, core: str, root: Path) -> dict:
                 Path(config["teacher_pool_path"]).read_bytes()).hexdigest()
     else:
         config["run_seed"] = int(request.p.run_seed if request.p.run_seed is not None else request.seed)
+        config["canonical_assets"] = bool(request.p.canonical_assets)
         config["fused_adamw"] = True
-        for key in ("disable_y16", "y16_input", "q32_input", "source32_adapter", "source32_input", "archive_checkpoints", "compute_dtype", "channels_last", "fused_adamw",
+        for key in ("disable_y16", "y16_input", "q32_input", "source32_adapter", "source32_input", "archive_checkpoints", "compute_dtype", "channels_last", "fused_adamw", "init_from_weights", "init_from_weights_sha256",
                     "compile_mode", "cuda_graph", "r6_zero_copy", "ema_weights"):
             config.pop(key, None)
         config.pop("updates", None)
@@ -90,6 +96,8 @@ def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path
         init_root = run_root
         configured_init_dir = request.shared_init_dir
         init_dir = ((root / configured_init_dir).resolve() if configured_init_dir else init_root / "init")
+        if (request.e if core == "E" else request.p).init_from_weights is not None:
+            init_dir = run_root / "init_from_weights" / core.lower()
         # Pure32 smoke reads the baseline step0 but writes only its isolated run.
         if request.smoke_steps and not (core == "P" and request.p.source32_adapter):
             init_dir = run_root / "init_smoke"
@@ -129,6 +137,14 @@ def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path
             if cfg["run_seed"] is not None:
                 kwargs["r4_seed"] = int(cfg["run_seed"])
                 kwargs["r4_paired_rng"] = False
+            if cfg["init_from_weights"] is not None:
+                import paths
+                warmstart = Path(paths.resolve_config_path(cfg["init_from_weights"]))
+                actual_sha256 = hashlib.sha256(warmstart.read_bytes()).hexdigest()
+                if actual_sha256 != cfg["init_from_weights_sha256"]:
+                    raise ValueError(f"P warm-start SHA mismatch: {warmstart}")
+                kwargs.update(r5_warmstart_path=warmstart,
+                              r5_warmstart_sha256=actual_sha256)
             kwargs.update(pool_c_path=assets["pool_c"], pool_c_fraction=cfg["pool_c_fraction"], r5_recipe=recipe,
                           r5_ema_specs=() if cfg["online_only"] else _selected_ema_specs(cfg["ema_weights"], "P"),
                           r5_init_path=init_path,
@@ -194,6 +210,14 @@ def trainer_call(request: TrainingRequest, core: str, root: Path, run_root: Path
                   "smoke_steps": request.smoke_steps, "r6_zero_copy": cfg["r6_zero_copy"],
                   "compute_dtype": cfg["compute_dtype"], "channels_last": cfg["channels_last"],
                   "fused_adamw": cfg["fused_adamw"]}
+        if cfg["init_from_weights"] is not None:
+            import paths
+            warmstart = Path(paths.resolve_config_path(cfg["init_from_weights"]))
+            actual_sha256 = hashlib.sha256(warmstart.read_bytes()).hexdigest()
+            if actual_sha256 != cfg["init_from_weights_sha256"]:
+                raise ValueError(f"E warm-start SHA mismatch: {warmstart}")
+            kwargs.update(r5_init_from_weights=warmstart,
+                          r5_init_from_weights_sha256=actual_sha256)
         return train_ecore_nodino, (request.run_name,), kwargs
 
     if core == "P":
@@ -269,7 +293,7 @@ def execute_request(request: TrainingRequest, *, root: Path, run_root: Path, on_
                 from src.train.core.assets import load_r5_test750_q32, load_cache
                 from src.train.core.evaluation.e_core import evaluate_ecore_nodino
                 cached_test = load_cache("runs/v18/cache/test750_struct_cache.pt", mmap=True)
-                eval_q32 = load_r5_test750_q32()
+                eval_q32 = load_r5_test750_q32(canonical_assets=request.e.canonical_assets)
             if should_stop is not None and should_stop():
                 results[core] = {"status": "TRAINED", **result}
                 if on_core_update:

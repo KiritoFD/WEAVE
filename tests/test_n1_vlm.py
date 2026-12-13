@@ -104,7 +104,7 @@ def test_cluster_bootstrap_keeps_unequal_cluster_weighting_distinct():
 def test_preverified_missing_input_skips_both_positions_without_api_attempts(tmp_path):
     pair_id, task_id, role, relative = sorted(judge.EXPECTED_MISSING_INPUTS)[0]
     pair = {"pair_id": pair_id, "task_id": task_id, "track": "C", "source_id": "source",
-            "images": {role: {"resolved": False, "path": "/mnt/i/Latent_Style/WEAVE/" + relative}}}
+            "images": {role: {"resolved": False, "path": "mount/WEAVE/" + relative}}}
     assert judge.run_pairs(tmp_path, [pair], {}, {"protocol_hash": "fixed"}, "formal") == []
     skipped = judge.records(tmp_path / "missing_inputs.jsonl")
     assert len(skipped) == 2 and {row["order"] for row in skipped} == {0, 1}
@@ -113,6 +113,6 @@ def test_preverified_missing_input_skips_both_positions_without_api_attempts(tmp
     assert report["status"] == "partial"
     assert report["n_expected_calls"] == 840
     assert report["n_preverified_missing_calls"] == 2
-    pair["images"][role]["path"] = "/mnt/i/Latent_Style/WEAVE/unexpected.jpg"
+    pair["images"][role]["path"] = "mount/WEAVE/unexpected.jpg"
     with pytest.raises(ValueError, match="Unexpected unresolved"):
         judge.run_pairs(tmp_path, [pair], {}, {"protocol_hash": "fixed"}, "formal")

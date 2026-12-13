@@ -26,10 +26,10 @@ The matched five-arm queue is intended to resolve those gaps: the `no_gan`, `no_
 
 ## Run on the 3060
 
-Repository root on WSL is `/mnt/i/Latent_Style/WEAVE`. The source archive is materialized once at `runs/deploy_3060/e_swd/pixel_ablation_source`; workers import only that copied source. Keep the queue in tmux, then start the five-arm queue serially:
+Run from the repository root. The source archive is materialized once at `runs/deploy_3060/e_swd/pixel_ablation_source`; workers import only that copied source. Keep the queue in tmux, then start the five-arm queue serially:
 
 ```bash
-export WEAVE_ROOT=/mnt/i/Latent_Style/WEAVE
+export WEAVE_ROOT="$(git rev-parse --show-toplevel)"
 python3 -u deploy/training/train/train.py --config deploy/training/config.json
 ```
 

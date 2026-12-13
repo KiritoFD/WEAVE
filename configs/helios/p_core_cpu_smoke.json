@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "cores": ["P"],
+  "device": "cpu",
+  "evaluate": false,
+  "scratch": true,
+  "seed": 42,
+  "run_name": "P11_HELIOS_WARMSTART_CPU_SMOKE_20261213",
+  "output_dir": "runs/helios_warmstart_smoke",
+  "p": {
+    "updates": 3500,
+    "lr": 0.0003,
+    "batch_size": 20,
+    "micro": 4,
+    "warmup_steps": 200,
+    "min_lr": 0.00002,
+    "checkpoint_interval": 200,
+    "disable_s10_swd": false,
+    "swd_policy": "first6",
+    "paired_rng": true,
+    "run_seed": 42,
+    "pool_c_fraction": 0.15,
+    "online_only": true,
+    "trajectory_interval": 1,
+    "resume_interval_updates": 1,
+    "posthoc_beta": 0.996,
+    "drop_content_prob": 0.65,
+    "style_instance_prob": 0.75,
+    "style_bank_mode": "k8",
+    "canonical_assets": true,
+    "fused_adamw": false,
+    "init_from_weights": "@asset/models/adopted/P11/pcore_submitted_recipe_5a175f4e.pt",
+    "init_from_weights_sha256": "5a175f4e281185fad53d48ea95d824ef2e3a2095a7493fa5472c517e3492e1e0"
+  },
+  "assets": {
+    "convnext": "@weights/convnext_tiny-983f1562.pth",
+    "vgg16": "@weights/vgg16-397923af.pth",
+    "s10": "deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt",
+    "pool_c": "deliver/checkpoints/helios_training_inputs/pool_c_p11_min.pt"
+  }
+}

@@ -32,8 +32,19 @@ def load_pool_conditions(path: Path, fraction: float, *, batch_size: int,
         return (None, y16[:0], z[:0], y16[:0] if y_mode == "real" else None,
                 empty, empty, q16[:0], q32_hi[:0] if q32_hi is not None else None)
     pool = torch.load(path, map_location="cpu", weights_only=False)
-    py = coarse_y(pool["y_64"].float()).half()
-    pz, tid, ridx = pool["z_real"], pool["tid"].long(), pool["real_idx"].long()
+    if "schema_version" in pool:
+        if pool["schema_version"] != 1:
+            raise ValueError(f"unsupported Pool C schema version: {pool['schema_version']}")
+        py = pool["y16"]
+        pz = pool["z_real"]
+        if (py.shape[1:] != (1, 16, 16) or py.dtype != torch.float16
+                or pz.shape[1:] != (4, 64, 64) or pz.dtype != torch.float16
+                or pool["real_idx"].dtype != torch.int64 or pool["tid"].dtype != torch.int64):
+            raise ValueError("Pool C schema v1 tensors differ from P11 contract")
+    else:
+        py = coarse_y(pool["y_64"].float()).half()
+        pz = pool["z_real"]
+    tid, ridx = pool["tid"].long(), pool["real_idx"].long()
     if not len(tid) or len(tid) != len(ridx) or bool(((ridx < 0) | (ridx >= len(z))).any()):
         raise ValueError("Pool C indices/rows are invalid")
     py_real = (project_y(pz.float(), w_luma.cpu().float(), b_luma.cpu().float()).half()

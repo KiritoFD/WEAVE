@@ -125,10 +125,21 @@ def validate_assets(request: TrainingRequest, root: Path) -> dict:
     import torch
     schemas = {}
     for key, fields in (("e_pool", {"src", "tid", "same", "hiC", "hiS"}),
-                        ("pool_c", {"real_idx", "tid", "y_64", "z_real"})):
+                        ("pool_c", {"real_idx", "tid", "z_real"})):
         if key not in resolved:
             continue
         pool = torch.load(resolved[key], map_location="cpu", weights_only=False, mmap=True)
+        compact_pool_c = key == "pool_c" and "schema_version" in pool
+        if compact_pool_c:
+            if pool["schema_version"] != 1:
+                raise ValueError(f"unsupported Pool C schema version: {pool['schema_version']}")
+            fields |= {"y16"}
+            if (pool["y16"].shape[1:] != (1, 16, 16) or pool["y16"].dtype != torch.float16
+                    or pool["z_real"].shape[1:] != (4, 64, 64) or pool["z_real"].dtype != torch.float16
+                    or pool["real_idx"].dtype != torch.int64 or pool["tid"].dtype != torch.int64):
+                raise ValueError("Pool C schema v1 tensor shapes differ from P11 contract")
+        elif key == "pool_c":
+            fields |= {"y_64"}
         if not fields.issubset(pool):
             raise ValueError(f"{key} lacks fields {sorted(fields - set(pool))}")
         if len({len(pool[name]) for name in fields}) != 1:

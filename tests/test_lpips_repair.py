@@ -14,7 +14,7 @@ def original_f1(tmp_path):
     records, tasks, rows = [], [], []
     for source in range(150):
         artist = f"artist-{source % 38}"
-        record = dict(path=f"I:\\data\\source_{source}.jpg", artist=artist,
+        record = dict(path=f"dataset/source_{source}.jpg", artist=artist,
                       art_slug=artist, style="Symbolism")
         records.append(record)
         stem = f"art_ho_{source:03d}__{artist}__source_{source}"

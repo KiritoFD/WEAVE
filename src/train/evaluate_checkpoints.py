@@ -75,8 +75,16 @@ def summarize_point(path: Path, tasks: list[tuple[str, int, int]], strength: flo
 
 
 def asset_path(source: Path, relative: str) -> Path:
+    if relative.startswith("@asset/"):
+        return (source.parent / relative.removeprefix("@asset/")).resolve()
     path = Path(relative)
     return path.resolve() if path.is_absolute() else (source / path).resolve()
+
+
+def asset_glob(source: Path, pattern: str) -> list[str]:
+    if pattern.startswith("@asset/"):
+        return glob.glob(str(source.parent / pattern.removeprefix("@asset/")))
+    return glob.glob(pattern) if Path(pattern).is_absolute() else glob.glob(str(source / pattern))
 
 
 def checkpoint_plan(config: dict, source: Path, *, check_inputs: bool = False) -> tuple[list[Checkpoint], list[dict]]:
@@ -168,7 +176,7 @@ def checkpoint_plan(config: dict, source: Path, *, check_inputs: bool = False) -
         if not asset.is_file():
             unavailable.append({"path": str(asset), "reason": "required evaluation asset missing"})
     for pattern in config["required_asset_globs"]:
-        matches = glob.glob(pattern) if Path(pattern).is_absolute() else list(source.glob(pattern))
+        matches = asset_glob(source, pattern)
         if not matches:
             unavailable.append({"path": pattern if Path(pattern).is_absolute() else str(source / pattern),
                                 "reason": "required frozen model files missing"})
@@ -197,7 +205,7 @@ def run_curve(source: Path, output_root: Path, config: dict, checkpoints: list[C
     required_paths = [asset_path(source, relative) for relative in config["required_assets"]]
     missing_assets = [str(path) for path in required_paths if not path.is_file()]
     for pattern in config["required_asset_globs"]:
-        matches = glob.glob(pattern) if Path(pattern).is_absolute() else list(source.glob(pattern))
+        matches = asset_glob(source, pattern)
         if not matches:
             missing_assets.append(pattern if Path(pattern).is_absolute() else str(source / pattern))
     if missing_assets:

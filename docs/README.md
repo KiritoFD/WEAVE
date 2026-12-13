@@ -1,33 +1,29 @@
-# CLEAVE / WEAVE 文档
+# WEAVE 文档导航
 
-当前只保留一套权威入口：**论文在根目录 [`icme2027/`](../icme2027/README.md)**；历史版本、试验快照和旧审查统一进入 [`archive/`](archive/README.md)。
+当前唯一交付主线是 V35 派生 HELIOS，E00 + P11。根[README](../README.md)介绍系统和常用入口；本页按问题链接到各领域权威说明。`icme2027/`
+是冻结论文目录，不属于日常配方或运行状态文档。
 
-## 当前入口
-
-| 问题 | 入口 |
+| 需要了解 | 权威入口 |
 |---|---|
-| 论文源码、PDF、图表与构建 | [`icme2027/`](../icme2027/README.md) |
-| 系统架构与张量流 | [architecture/](architecture/README.md) |
-| 模型组件与权重合同 | [model/](model/README.md) |
-| 方法、损失与理论边界 | [method/](method/README.md) · [theory/](theory/README.md) |
-| 系统结果与唯一训练配方 | [system/](system/README.md) · [training/V35 Production](training/V35_PRODUCTION.md) |
-| 实验记录总括、阶段状态与索引 | [总括索引](exp/EXPERIMENT_OVERVIEW.md) · [完整问题台账](exp/EXPERIMENT_LEDGER.md) · [逐实验负结果](exp/negative-results/NEGATIVE_RESULTS.md) |
-| 4090 磁盘占用与清理决策 | [WEAVE 存储决策表](exp/WEAVE_4090_STORAGE_DECISION_20261211.md) |
-| 训练恢复与新域证据 | [training/](training/README.md) · [4090新域结果](ablation/ADAPT4090_RESULTS_20261209.md) |
-| A/B/C 消融计划与结果 | [ablation/](ablation/plan.md) · [进度快照](ablation/progress.md) · [结论](ablation/conclusions.md) |
-| 性能台账与 Pareto | [performance/](performance/README.md) |
-| 复现、资产与部署 | [reproduction/](reproduction/README.md) · [engineering/](engineering/README.md) |
-| 中文报告与演示 | [presentation/](presentation/README.md) |
+| 从安装到评测的当前运行链 | [安装](../INSTALL.md) · [复现](../REPRODUCE.md) · [评测协议](reproduction/EVALUATION.md) |
+| 当前模型、组件与张量接口 | [系统](system/README.md) · [模型](model/README.md) · [架构](architecture/README.md) |
+| E-Core、P-Core、条件和解码 | [E-Core](e-core/README.md) · [P-Core](p-core/README.md) · [Conditioning](conditioning/README.md) · [Decoder](decoder/README.md) |
+| 唯一训练配方与缓存构建 | [训练导航](training/README.md) · [V35 Production 配方](training/V35_PRODUCTION.md) · [资产与重建](training/ASSETS_AND_REBUILD.md) |
+| 权重、源数据、公共依赖和机器路径 | [资产清单](reproduction/ASSET_MANIFEST.md) · [复现说明](reproduction/README.md) |
+| 实验经过、证据与失败结论 | [研究总览](exp/EXPERIMENT_OVERVIEW.md) · [实验台账](exp/EXPERIMENT_LEDGER.md) · [负结果](exp/negative-results/NEGATIVE_RESULTS.md) |
+| 规范化实验与性能数据 | [实验机器索引](exp/data/research_experiments.json) · [性能入口](performance/README.md) |
+| 维护、运行设施与项目收束 | [工程导航](engineering/README.md) · [训练设施](engineering/TRAINING_INFRA.md) · [收束报告](engineering/PROJECT_CLOSURE.md) · [清理入口](../cleanup.md) |
+| 历史原始资料和复现等级 | [归档说明](archive/README.md) |
+| 中文报告与演示 | [演示导航](presentation/README.md) |
 
-## 状态分层
+## 当前合同
 
-- **冻结生产基线**：V35 Final，E-Core 11.13M、P-Core 44.54M、S10B 10.66M；详细合同见 [system/final/](system/final/README.md)。
-- **最近记录的研究状态**：A1–A5 固定权重矩阵已验收；B/C及多 seed 仍有未完成项。状态以 [消融进度](ablation/progress.md) 顶部时间戳为准，不把历史队列记录当成实时运行。
-- **历史记录**：R6.1/R6.3、V8–V35、R3 审查和旧 PRISM 材料只用于追溯，不覆盖当前结论。
-
-## 协议
-
-- `test750 = Cross600 + Same150`；All750 只是同输出聚合，不是新的泛化集。
-- 生成端 Zero-DINO 不等于训练祖先从未使用 DINO；裁判 DINO/CSD/CLIP/LPIPS 必须独立披露。
-- 名义 6 步含 midpoint 首步，实际为 7 次 P 调用、28 个单条件等价评估加 1 次 E。
-- S10 解码使用仓库 scaled latent，`decode_s10` 内部只除以 `.18215` 一次，PQC 恰好应用一次。
+- **当前模型**：E-Core `E00_pixel4_frozen`、P-Core `P11_dc65_k8`、A0、Q32/K8 条件、A3 与
+  S10B。最终权重身份和论文工作点见[采纳记录](../icme2027/ADOPTED_CKPT_AND_RECIPE.md)。
+- **当前训练合同**：[V35_PRODUCTION.md](training/V35_PRODUCTION.md) 是唯一配方权威；历史 V35 C2 和其他版本参数均不得覆盖
+  E00/P11 的真实配置。
+- **评测协议**：Test750 固定 Cross600 + Same150；两组分报。All750 BSS 先各自聚合再按 0.8/0.2
+  组合。详见[评测合同](reproduction/EVALUATION.md)。
+- **解码**：S10 接收仓库约定的 scaled latent。走 `decode_s10`，`.18215` 缩放与 checkpoint 自带的 PQC 恰好各应用一次。
+- **历史研究**：已淘汰路线继续以配置、代码、指标和必要代表性证据归档，不等于现行可运行模型。复现等级和缺项记在实验与资产台账中。
+- **投稿**：`../icme2027/` 文件冻结。上传 PDF/ZIP 字节尚未经 CMT 原始记录核验，状态为 `SUBMITTED_BYTES_UNVERIFIED`。

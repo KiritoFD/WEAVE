@@ -1,6 +1,8 @@
 # E-Core｜高保真单步编辑与目标流形路由
 
-> 11,131,268 参数 · 1-NFE · 当前权重 ECore_NoDINO，非历史 V28/DINO 版本。生成路径不依赖 P-Core。系统调度见 [System](../system/README.md)，内容条件见 [Conditioning](../conditioning/README.md)。
+> 当前采纳权重为 `E00_pixel4_frozen`，11,131,268 参数，2800 updates，EMA β=.994，SHA-256 `08ee440630b796dc5c8b81f04bcbd461c3f9e5dae0d30b606dbcffef0c79af35`。E-only 为单次 E 前向；进入重绘时 E 输出作为 P 的草稿。权重与配方身份见[采纳记录](../../icme2027/ADOPTED_CKPT_AND_RECIPE.md)，运行和 warm-start 状态见[训练合同](../training/V35_PRODUCTION.md)。
+
+本文后续的 V32/V35 P7/P9 表格与比较是历史模型和协议证据，不能作为 E00 的现行测量。E00 采纳工作点见[最终配方及性能数据](../training/V35_PRODUCTION.md)。
 
 ## 1. 职责与接口
 
@@ -32,7 +34,7 @@ E 不是 P 的廉价近似，而是学习明确的跨画派编辑映射。它同
 
 以上是历史 V28 工作点，不能混作现役 E 的同构消融。来源：[原始报告](../archive/README.md)。
 
-## 3. 当前独立能力与高内容覆盖
+## 3. 历史 V35 P7/P9 独立能力与高内容覆盖
 
 | 现役路径（V35 P7/P9a） | C | S | Top-1 |
 |---|---:|---:|---:|
@@ -46,7 +48,7 @@ E 不是 P 的廉价近似，而是学习明确的跨画派编辑映射。它同
 
 原生 E 四档来自 P7 JSON；Same150 Top-1 为98.00%、98.67%、98.00%、98.67%，LPIPS 为.2285/.4041/.4734/.5959。原生 E 与 E+A3 是不同配置，不用它们拼接成单一实测曲线。V32 原生 E l100 报 .5674/.5077/67.17%；与 P7 微差须保留协议标识。历史 V32 完整已加载 RGB→RGB 4090：B1 41.68ms、B16 30.20ms/img（33.1 img/s），不是 V28 的12.97ms 计时窗口，也非当前3060实测。
 
-## 4. 最强因果证据：E 决定 P 从哪里开始
+## 4. 历史 V35 P1 因果证据：E 决定 P 从哪里开始
 
 固定现役44M P、同一调度/噪声，仅替换草稿（V35 P1）：
 
@@ -68,12 +70,12 @@ s100 的正误目标 2×2：
 
 固定 P 正确条件，纠正草稿 +65.33pp；固定正确草稿，纠正 P 条件 +16.00pp。两者为不同简单效应，不可相加为总收益。证明当前半噪调度下草稿主导目标流形选择，P 仍有独立作用。纯噪端另属不同调度。
 
-## 5. 已关闭的路线与边界
+## 5. 历史路线裁决与证据边界
 
 单步 TTO 裸推或穿透学生优化未能突破前沿（V28 TTO2 S=.5072 @ C=.6395；穿透学生产生撤销编辑捷径）；多教师择优、离散强度锚、无约束残差回归不再重试。E 的极限风格分仍约 .508；Uki 在 P7 l100 仅15.8%，需要 P 补足，而非把 E 强行扩容成全谱单步模型。P9 的 E/P 交界 latent RMSE=.1935，连续旋钮的视觉过渡尚未闭合。
 
-## 6. 资产与复现入口
+## 6. 历史 E 权重与复现出处
 
-- 权重：runs/v32_nodino/ecore/ECore_NoDINO/ECore_NoDINO_final.pt，EMA；含 raw_stats/priors。保留 V22 教师缓存与训练配方冷档，详见 [cleanup](../../cleanup.md)。
+- 上表及本节所述 `runs/v32_nodino/ecore/ECore_NoDINO/ECore_NoDINO_final.pt` 是此前 V32 EMA 检查点，已由 E00 取代为现行采纳权重。旧教师缓存和训练状态按项目收束规则处置；当前保留与重建边界见[资产重建说明](../training/ASSETS_AND_REBUILD.md)。
 - 实现：[student_models.py](../../exp/v28_unified/student_models.py)，[最终加载及调度](../../exp/v35_final/common.py)。部分 V32 训练源码在当前 main 缺失，不能仅凭摘要精确重训。
 - 原始证据：[V32 Zero-DINO](../archive/README.md) · [V35 P1](../archive/README.md) · [P7](../archive/README.md) · [P9](../archive/README.md)。

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="${WEAVE_ROOT:-/mnt/i/Latent_Style/WEAVE}"
+ROOT="${WEAVE_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 cd "$ROOT"
 mkdir -p runs/deploy_3060
 

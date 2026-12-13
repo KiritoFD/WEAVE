@@ -9,7 +9,8 @@ The accepted S3 speed run used `compile_mode=""`; the new full Test750 evidence 
 The persistent WSL session for the 3060 GPU can be launched with tmux. It holds a Linux-filesystem lock and serializes the baseline and candidate probes:
 
 ```bash
-cd /mnt/i/Latent_Style/WEAVE
+export WEAVE_ROOT="$(git rev-parse --show-toplevel)"
+cd "$WEAVE_ROOT"
 tmux new-session -d -s cleave-deploy 'bash deploy/run_3060.sh'
 tail -f runs/deploy_3060/probe.log
 ```
@@ -123,9 +124,9 @@ All configs preserve midpoint startup, six P-Core steps, four CFG branches, FP16
 For a repeatable component profile on the exact accepted release, first ensure the 3060 is idle, then run from the release/repository environment with its bundle, frozen sources and pinned dependencies:
 
 ```bash
-cd /mnt/i/Latent_Style/WEAVE
-export WEAVE_ROOT=/mnt/i/Latent_Style/WEAVE
-export CLEAVE_FROZEN_ROOT=/mnt/i/Latent_Style/WEAVE/runs/deploy_3060/isolated_release_test/cleave_3060_compile_ps/frozen
+export WEAVE_ROOT="$(git rev-parse --show-toplevel)"
+cd "$WEAVE_ROOT"
+export CLEAVE_FROZEN_ROOT="$WEAVE_ROOT/runs/deploy_3060/isolated_release_test/cleave_3060_compile_ps/frozen"
 python -m deploy.profile \
   --bundle runs/deploy_3060/isolated_release_test/cleave_3060_compile_ps/bundle \
   --config runs/deploy_3060/isolated_release_test/cleave_3060_compile_ps/config.json \
@@ -140,9 +141,9 @@ The shown command mirrors the accepted `profile_final` source and configuration 
 The fixed-checkpoint 4/6-step and training-bank comparisons live under `deploy/trials/`; they do not change the accepted package or production configuration. The completed five-arm results are summarized in [`docs/system/optimization/3060_SIMPLIFICATION_RESULTS.md`](../docs/system/optimization/3060_SIMPLIFICATION_RESULTS.md) and full evidence is [`docs/performance/data/3060_simplifications.json`](../docs/performance/data/3060_simplifications.json). The resumable Test750 queue and its immutable generation contracts are described in `deploy/trials/matrix.json`. Launch it only on an idle 3060, with the accepted package bundle and the queue lock enabled:
 
 ```bash
-cd /mnt/i/Latent_Style/WEAVE
-export WEAVE_ROOT=/mnt/i/Latent_Style/WEAVE
-export CLEAVE_FROZEN_ROOT=/mnt/i/Latent_Style/WEAVE/runs/deploy_3060/isolated_release_test/cleave_3060_compile_ps/frozen
+export WEAVE_ROOT="$(git rev-parse --show-toplevel)"
+cd "$WEAVE_ROOT"
+export CLEAVE_FROZEN_ROOT="$WEAVE_ROOT/runs/deploy_3060/isolated_release_test/cleave_3060_compile_ps/frozen"
 tmux new-session -d -s cleave-deploy-simplifications \
   'python3 -u -m deploy.trials.run --stage queue --bundle runs/deploy_3060/isolated_release_test/cleave_3060_compile_ps/bundle'
 ```

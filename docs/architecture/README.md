@@ -1,6 +1,6 @@
 # 系统架构
 
-CLEAVE 将高内容编辑与较强风格重绘分配给不同路径，共享 RGB 编码、结构条件和输出解码。完整系统架构图及图内模块名见[论文 Fig. 1](../paper_zh/figures/fig1_cleave_architecture_en.svg)。图和此页按现役 V35 闭集系统理解。
+现行闭集主线是 V35 派生 HELIOS，由采纳的 E00 编辑核与 P11 重绘核组成。两核共享 RGB 编码、结构条件和 S10B 输出解码。论文 Fig. 1 与本页展示系统张量流，模型身份和配方以[最终配方](../training/V35_PRODUCTION.md)及[采纳权重记录](../../icme2027/ADOPTED_CKPT_AND_RECIPE.md)为准。历史 V35/P8 数值不自动代表 E00/P11。
 
 ```mermaid
 flowchart LR
@@ -36,7 +36,7 @@ E+P+S10B 为 66,329,743 个生成与解码参数；加上 A0、ConvNeXt 条件�
 
 输入为 `RGB01: B×3×512×512`。A0 前处理变换到 `[-1,1]`，经冻结 encoder 和 `quant_conv` 取 posterior mean，再乘 `0.18215` 得 `z_s: B×4×64×64` scaled latent。生产 S10B 接收 scaled latent；使用 `decode_s10` 在内部反缩放并应用 checkpoint 自带 PQC 一次。
 
-灰度源图进入冻结 ImageNet ConvNeXt-Tiny Stage 3，计算 `Q32: B×32×16×16`；目标标签和场景 key 路由 K8 的417维条件。Q32限制二阶通道相关，不保证去除所有风格信息。E另接 `C64`，P另接 `Y16`。各条件的来源与限制见[Conditioning](../conditioning/README.md)和[最终系统复现合同](../system/final/03_SYSTEM_AND_REPRODUCTION.md)。
+灰度源图进入冻结 ImageNet ConvNeXt-Tiny Stage 3，计算 `Q32: B×32×16×16`；目标标签和场景 key 训练路由使用 K8 的417维条件，P 推理按采纳配方使用 K1 均值。Q32限制二阶通道相关，不保证去除所有风格信息。E另接 `C64`，P另接 `Y16`。各条件的来源与限制见[Conditioning](../conditioning/README.md)和[最终系统复现合同](../system/final/03_SYSTEM_AND_REPRODUCTION.md)。
 
 | 组件 | 输入 → 输出 | 实现 / 契约 |
 |---|---|---|
@@ -48,7 +48,7 @@ E+P+S10B 为 66,329,743 个生成与解码参数；加上 A0、ConvNeXt 条件�
 | S10B | scaled latent → RGB01 | `decode_s10`内部反缩放，PQC恰好一次；[Decoder合同](../decoder/README.md) · [`src/utils/vae.py`](../../src/utils/vae.py) |
 | 评价 | Test750 = Cross600 + Same150 | 分开报告Cross/Same；依据[评价协议](../exp/EVALUATION_PROTOCOL.md) |
 
-模型族入口见[模型组件](../model/README.md)，算法与损失见[方法](../method/README.md)，训练合同与资产重建见[training](../training/README.md)和[最佳配方](../exp/BEST_RECIPES.md)。
+模型族入口见[模型组件](../model/README.md)，算法与损失见[方法](../method/README.md)，训练合同与资产重建见[training](../training/README.md)、[最终配方](../training/V35_PRODUCTION.md)和[资产重建说明](../training/ASSETS_AND_REBUILD.md)。
 
 ## 路径、旋钮与评价边界
 
@@ -58,4 +58,4 @@ E高内容路径接S10B，一次E前向，不调用P。重绘路径先用A3校�
 
 E-only与重绘使用不同结构尺度，切换存在离散latent跳变。Test750须分列Cross600和Same150，可附All750但不能把它当新的泛化集合。One-shot、holdout、新域或不同裁判/分辨率各自独立协议，不合并排行榜。
 
-生产架构数字来自[系统与复现权威报告](../system/final/03_SYSTEM_AND_REPRODUCTION.md)。闭集固定 latent 消融及主张边界参见[R3 证据台账](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)。R6.1 的新候选不能依据最大单点替换 V35 生产架构。
+参数与张量接口数字描述组件实现，不表示每条路径都会运行全部模块。P8 调度、NFE 和其工作点表属于历史评测记录，P11 的最终推理旋钮以[最终配方](../training/V35_PRODUCTION.md)及其引用的评测数据为准。闭集固定 latent 消融及主张边界参见[R3 证据台账](../archive/historical/reviews/CLEAVE_PAPER_REVIEW_R3/01_EVIDENCE_LEDGER.md)。

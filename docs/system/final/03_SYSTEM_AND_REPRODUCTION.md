@@ -1,8 +1,10 @@
 # 双核系统、推理配方与复现契约
 
-> **资产状态覆盖（2026-12-08）**：本文后文的missing条目保留为原审计快照；当前V18结构/latent缓存、V22 teacher pool及Pool C已存在，V20旧bank仍未确认可用，逐文件presence、SHA、schema和消费者以[当前资产清单](../../reproduction/ASSET_MANIFEST.md)为准，不能沿用旧missing判断当前复训能力。
+> **版本边界：** 本页保存 2026-12-08 前后的 V35/P8 系统审计与通用张量接口，不能作为当前 P11 训练请求或缓存状态。现行闭集权重为 E00+P11；训练/推理命令见[最终配方](../../training/V35_PRODUCTION.md)，当前依赖及构建验证见[资产与重建登记](../../training/ASSETS_AND_REBUILD.md)。本文含“当前/现役”的具体观测是原审计时点的快照，重建和资产存在状态须以新登记为准。
 
-本文记录论文采纳的闭集系统如何把 E、Conditioning、A3、P 和 S10B 接成两条路径。P 与 E 的训练细节见[01 E-Core](01_E_CORE.md)与[02 P-Core](02_P_CORE.md)；历史证据、未探索项和专家建议见[04 决策报告](04_EVIDENCE_AND_TUNING.md)。
+> **资产审计快照（2026-12-08）**：本页后文的存在/缺失判断只描述当时盘点；本轮当前资产及构建状态以[资产清单](../../reproduction/ASSET_MANIFEST.md)和[资产重建登记](../../training/ASSETS_AND_REBUILD.md)为准。
+
+本文记录历史 V35/P8 系统如何把 E、Conditioning、A3、P 和 S10B 接成两条路径。当前 E00/P11 训练细节和运行命令见[最终配方](../../training/V35_PRODUCTION.md)；旧 E/P 训练审计见[01 E-Core](01_E_CORE.md)与[02 P-Core](02_P_CORE.md)，历史实验结论见[04 决策报告](04_EVIDENCE_AND_TUNING.md)。
 
 ## 1. 系统边界与单请求路径
 
@@ -22,7 +24,7 @@ RGB source (512²)
 
 - E-only 高内容输出不调用 P；E→A3→P 为更强重绘路径。模型参数不是每个请求都同时活跃参数的表示。
 - 生成/解码参数：E11.131M+P44.541M+S10B10.658M=66.330M；再计A0编码34.16M与ConvNeXt Stage3 12.35M，**完整系统活跃组件参数账**为112.841M，A3无参数。这是两路径组件并集，不等于一次E-only请求或某个PyTorch进程实际常驻量。reference loader实例化整套AutoencoderKL并搬到设备，含未执行的decoder；实际显存与驻留参数应另测，不能由112.84M直接换算。
-- 当前热权重与统计资产见[清理与保留清单](../../../cleanup.md)。本次已在本地核对 E/P/A0/S10/K8/A3 文件大小和 SHA256，精确值见第8节；没有从独立备份恢复或重跑 GPU 质量评测。
+- 历史审计时的热权重与统计资产记录见当时的清理清单。E/P 旧权重、A0/S10/K8/A3 大小和 SHA256 记录在本章第 8 节；这不是当前保留清单，也没有构成本轮 GPU 质量验收。
 
 ## 2. Conditioners：共享的是布局契约，不是所有训练目标
 
@@ -183,28 +185,28 @@ S10B 是 Taylor channel pruning `[64,128,192,256]` forward widths 后真实图 `
 - 论文使用 `Zero-DINO` 的核心语义为最终活动 generator 与当前部署 conditioning 不调用 DINO。E 的教师 target 继承自 V22 Peak1500 + P1；teacher 配对/筛选存在 DINO feature 历史血缘。因此严谨外部措辞应陈述“无 DINO 测试期依赖，且最终 student active forward 不用 DINO feature”，而不是“该系统所有训练监督和资产从未接触 DINO”。
 - P8 wrong-target 控制在 s085 Top-1 .5783→.0150，显示五类闭集条件使用，但它不表示开放式任意参考迁移能力。
 
-## 8. 本地复现和实际交接
+## 8. 历史本地复现审计和交接快照
 
-当前工作区中核心训练文件存在：[E trainer](../../../exp/v32_nodino/train_ecore_nodino.py)、[P trainer](../../../exp/v34_frontier/train_common.py)、[模型](../../../exp/v29_biglittle/pcore_model.py)、[Q32资产生成](../../../exp/v32_nodino/build_cnx_assets.py)、[最终校准/评测](../../../exp/v35_final)。部分组件旧 README 所说源码缺失与当前工作树不符；但源代码存在不等于缓存、VAE、WikiArt manifest、原随机种子及中间权重完整。
+当时审计的工作区包含这些核心文件：[E trainer](../../../exp/v32_nodino/train_ecore_nodino.py)、[P trainer](../../../exp/v34_frontier/train_common.py)、[模型](../../../exp/v29_biglittle/pcore_model.py)、[Q32资产生成](../../../exp/v32_nodino/build_cnx_assets.py)、[历史校准/评测](../../../exp/v35_final)。这些记录不证明当前路径仍存在，也不代表当前 E00/P11 入口。
 
-### 8.1 本地核对的权重与统计资产
+### 8.1 历史本地核对的权重与统计资产
 
-以下SHA256为本次在本地磁盘核对的文件hash，不是张量hash，也不是GPU重新验收。大小用bytes，避免MB/MiB混淆。
+以下SHA256是历史交接审计时在本地磁盘核对的文件字节hash，不是张量hash或当前 canonical 资产声明，也不是本轮 GPU 验收。E/P 项是已被 E00/P11 取代的旧候选身份。
 
 | 部件 / 实际路径 | 大小bytes | SHA256 |
 |---|---:|---|
-| E `runs/v32_nodino/ecore/ECore_NoDINO/ECore_NoDINO_final.pt` | 44,586,942 | `9e226f6f8d1fc82f5aaf4d0f74954447008355f58b50080171fc89f4283535dc` |
-| P `runs/v34_frontier/stage_c/C2_44m_q32/C2_44m_q32_final.pt` | 178,204,478 | `50bcbb4fbc3daf527a0349d2e68b604914c216fae3ac9746b2a49efb3c36ad4c` |
+| 历史 V32 E `runs/v32_nodino/ecore/ECore_NoDINO/ECore_NoDINO_final.pt`（已退役） | 44,586,942 | `9e226f6f8d1fc82f5aaf4d0f74954447008355f58b50080171fc89f4283535dc` |
+| 历史 C2 P `runs/v34_frontier/stage_c/C2_44m_q32/C2_44m_q32_final.pt`（已退役） | 178,204,478 | `50bcbb4fbc3daf527a0349d2e68b604914c216fae3ac9746b2a49efb3c36ad4c` |
 | S10 `deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt` | 42,682,134 | `ac0bf25007d28b2234aa6afcfeab3dd35242f5aef69f9ed49194a9a2ba83a58d` |
 | A0 `runs/a0/a0_encoder_only.pt` | 136,691,814 | `70715532435ad6c254d69c21090d08a22f33f63b242320da034bdadcbbff1eee` |
 | K8 `runs/v32_nodino/cache/k8_cnx417_bank.pt` | 5,552,862 | `481851e86278161bc7b77de2c514646e0d9f0ca0f5184412072783de710ff43a` |
 | A3 `runs/v34_frontier/cache/v34_analytic_priors.pt` | 3,208 | `ae88d1423af9643dcaf779a46c848c2cecb6260f86021d776a79590667af0571` |
 
-Stiefel大缓存本地存在，1,101,876,204bytes，`W_stiefel_cnx:384×32`；本次未对该1.1GB文件重算hash。`runs/v35_final/cache/v35_tiny_tensors.pt` 和test750结构缓存存在；打包仍应纳入独立hash及来源。E step2800/P step3500与EMA键、模型构型和参数数已CPU读取核对，不能称为GPU加载推理验证。C2原run44.34min/peak7.248GiB；后续V35重训41.5min/约18.95GiB不同run不能覆盖原manifest。
+历史审计还记录了1,101,876,204 bytes Stiefel cache、`runs/v35_final/cache/v35_tiny_tensors.pt` 与 test750 结构 cache。该大小和 presence 不是本轮实时盘点。E/P 旧权重的 CPU 检查不等于 GPU 推理验收；C2 原 run 44.34min/peak7.248GiB 与后续 P3/P4 消融约 41.5min/18.95GiB 属于不同运行记录。
 
-### 8.2 当前缺失的原始训练资产
+### 8.2 历史快照标记的训练资产缺口
 
-已检查下列路径，本地**不存在**：
+当时记录为本地缺失的路径如下；当前 presence 和可重建性见新资产清单：
 
 | 缺失路径 | 影响 |
 |---|---|
@@ -214,14 +216,9 @@ Stiefel大缓存本地存在，1,101,876,204bytes，`W_stiefel_cnx:384×32`；�
 | `runs/v28_unified/pools/pool_V22_clean.pt` | E的7500行一致teacher targets缺失 |
 | `runs/v28_unified/pools/pool_C.pt` | P的real target/synthetic Y16/real_idx跨作品池缺失 |
 
-这不证明远端或冷备份没有；本次未扫描远端，不把历史SSH快照写成实时可用性。当前V29/V32核心文件存在但被gitignore，正式交接需显式纳入源码包，不能只给一个Git commit。复训前至少补齐：
+这不证明其他盘或机器上没有，也不证明本轮仍缺失。旧 V29/V32 源码快照不再定义现行训练包；E00/P11 当前源码、数据和 warm-start 闭包见[最终配方](../../training/V35_PRODUCTION.md)。
 
-- train_4400 latent/结构与原始ID manifest，V22 clean teacher pair pool，Pool C 真实目标latent/合成 Y16/`real_idx` 和版本哈希；
-- 艺术微调A0 encoder与ConvNeXt权重版本，V32 Stiefel基、K8银行、两套417-D归一化统计、P_Y/P_C/A3先验、luma projection；
-- E老师缓存及精确 target generation 配置、P optimizer/online/EMA/RNG/sampler resume；
-- 解码器和referee checkpoint、test750/holdout/task IDs、环境版本与硬件上实际速度日志。
-
-### 8.3 本次审阅的关键源码指纹
+### 8.3 历史审阅记录的关键源码指纹
 
 核查基准HEAD为 `b6fd826abe02a07653f4241526f08253b07366b5`，以下是**本地工作树实际文件字节**的SHA256；不声称这些都是训练时原始版本。V28/V29/V32部分文件被gitignore，引用链接方便本机审阅，但Git文档提交不会自动把这些源码收入仓库。专家复现时应另收源码快照并核对指纹；本报告把这个缺口明示，不把commit号当成完整源码包。
 
@@ -239,7 +236,7 @@ Stiefel大缓存本地存在，1,101,876,204bytes，`W_stiefel_cnx:384×32`；�
 | `tools/vae_suite/decoder_train.py` | `edec284ad9a169a9d275b9ea1518a5c95a0e24eb7adf9143e44578282dd9110c` |
 | `exp/deploy_v35/pipeline.py` | `9c5b17b8a975976ef7d38774f05c22c3e18b8f09974dd9d4fe7ea56cb3145cb4` |
 
-### 8.4 最短交接与核验顺序
+### 8.4 当前重建和恢复入口
 
 1. **资产层：** 先按上表恢复缺失pool、ID/artist/split manifests与teacher来源；确认索引范围、shape、hash和scaled latent约定。优先复用已有缓存，不重新生成750图。
 2. **代码层：** 保留 [`train_ecore_nodino.py`](../../../exp/v32_nodino/train_ecore_nodino.py)、[`train_common.py`](../../../exp/v34_frontier/train_common.py)、依赖的V18/V19/V20/V21/V22/V28/V29/V32源码快照和Python/torch/diffusers/torchvision版本；所有默认参数与实际run覆盖分开记录。训练数值参考01/02，不沿用旧V28/Wdim96参数。
@@ -250,4 +247,4 @@ Stiefel大缓存本地存在，1,101,876,204bytes，`W_stiefel_cnx:384×32`；�
 
 工程optimized/fast/TRT/enc20/CFG学生是另行验证的部署候选；本报告锁定的论文基础模型仍为原A0/E/P/S10权重。已验证部署边界见[优化结果](../optimization/RESULTS.md)，不能把训练侧latent校准或局部速度探针当成全量质量采纳条件。
 
-本报告是核查过的源码、原始结果和资产清单交接。当前核心权重可用，完整复训池缺失，尚不能称为单机clone后一键重现的训练包；这项限制与“配方已整理完成”分别陈述。
+本页旧系统盘点已历史化。当前完整程度和缺项按上述唯一训练配方、资产登记和本轮 smoke 收据报告，不沿用本文旧权重与缓存的 presence 结论。

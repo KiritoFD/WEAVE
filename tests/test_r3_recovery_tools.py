@@ -72,9 +72,9 @@ def test_archived_baseline_filename_rules_match_all_saved_outputs():
             assert len({task["source_stem"] for task in tasks if task["task_id"] in set(missing)}) == 1
 
 
-def test_upload_creates_missing_image_root_before_method_directory():
+def test_upload_creates_missing_image_root_before_method_directory(monkeypatch):
     class RemoteDirectories:
-        paths = {"I:/Latent_Style/WEAVE/docs/performance"}
+        paths = {"workspace/docs/performance"}
 
         def stat(self, path):
             if path not in self.paths:
@@ -85,6 +85,7 @@ def test_upload_creates_missing_image_root_before_method_directory():
             self.paths.add(path)
 
     remote = RemoteDirectories()
+    monkeypatch.setattr(transfer, "REMOTE_ROOT", "workspace/docs/performance")
     transfer._mkdirs(remote, transfer.REMOTE_ROOT)
     transfer._mkdirs(remote, transfer.REMOTE_ROOT + "/styleshot")
     assert transfer.REMOTE_ROOT + "/styleshot" in remote.paths

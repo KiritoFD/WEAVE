@@ -1,77 +1,54 @@
-# CLEAVE / WEAVE
+# WEAVE | HELIOS
 
-**CLEAVE 是一个闭集、目标标签驱动的图像风格迁移系统。** 高内容编辑由 `E-Core` 单步输出，强风格重绘则执行 `E→A3→P-Core`：先形成目标导向草稿，再进行流式重绘。两路共享 A0 内容编码，并由紧凑 S10B 解码。
+WEAVE 是五种 WikiArt 画派上的闭集图像风格迁移研究代码库。当前唯一交付主线是 V35 派生的 **HELIOS 双核系统**，由 E-Core `E00_pixel4_frozen`
+与 P-Core `P11_dc65_k8` 构成。历史版本保留为实验记录，不作为当前模型或训练配方。
 
-当前 Production 为 **V35 Final**。研究重点是双核分工、条件中的选择性信息过滤，以及内容—风格权衡下的推理效率；以下六项发现分别绑定实验协议，不合并成跨数据域、参考合同或指标的全面优势。
+## 当前系统
 
-## 六项科学发现
+| 角色 | 当前身份 | 用途 |
+|---|---|---|
+| E-Core | `E00_pixel4_frozen`，11.13M 参数，2,800 次更新，EMA β=.994 | 高内容编辑，并为 P-Core 生成目标导向草稿 |
+| P-Core | `P11_dc65_k8`，44.54M 参数，3,500 次更新，EMA β=.996，`drop_content=.65` | 通过流匹配执行更强目标风格重绘 |
+| 编码与条件 | 艺术微调 A0，Q32、K8/417-D、K1 均值与 A3 先验 | 将 RGB、内容结构和目标画派信息送入两个核心 |
+| 解码 | S10B，10.66M 参数 | 将仓库约定的 scaled latent 解码成 RGB |
 
-### 1. 目标导向草稿决定了已测 P 路径的风格响应
+高内容强度走 E-only；需要更强目标风格时走 E→A3→P。A3 是 P 输入起点的变换，不是第三个神经网络。均衡与深重绘使用 P11、K1 均值条件和 2B 调度；P00
+仅作为文档中登记的参考测速或受控消融权重。
 
-在固定 V35 P、调度与 `Test750 = Cross600 + Same150` 的 P1 起点干预中，`s=1` 的源 latent、解析色度匹配、E 草稿、E+A3 草稿，对应 Cross600 CSD Top-1 为 **10.17%、17.17%、66.17%、69.00%**。
+权重身份、哈希和投稿工作点以[采纳模型记录](icme2027/ADOPTED_CKPT_AND_RECIPE.md)为准。当前训练参数、初始化状态和 smoke
+证据以[唯一训练配方](docs/training/V35_PRODUCTION.md)为准。两者职责不同，不能根据旧版本目录、历史 `best` 文件名或其它臂的指标改变当前模型身份。
 
-相对色度起点，E 草稿提升 **49.00pp**（源簇95% CI `[45.50,52.33]`），同时 DINO-C 降 `.2033`、LPIPS 增 `.1907`；加 A3 再提升 **2.83pp**（CI `[.67,5.00]`）。
+## 快速开始
 
-这支持该系统中目标草稿和解析起点的作用。固定旋钮的提升伴随内容变化，不能当成等内容全面优势，也不能与其他阶段收益相加。[P1 机制证据](docs/method/DUAL_CORE_TRANSPORT.md)
+1. 按[安装说明](INSTALL.md)准备匹配的 NVIDIA CUDA、PyTorch 和项目依赖。
+2. 通过[复现入口](REPRODUCE.md)核对权重、训练资产、源数据、裁判、任务与样本顺序。
+3. 使用配方页所列的 E00 或 P11 JSON 配置运行 `python train.py --config <JSON> --check`。该命令只校验解析和资产合同，不进行训练。
+4. 训练前确认当前 GPU 和输出目录，再去掉 `--check`，使用独立 run 身份执行实际 CUDA 工作。
+5. 按[评测协议](docs/reproduction/EVALUATION.md)分别检查 E-only、E→A3→P 与 Test750 质量。
 
-### 2. Q32 抑制被测二阶泄漏，仍保留可辨识的空间信息
+权重-only 初始化会创建新的 optimizer、scheduler 和随机数状态；它不能还原原有 optimizer
+的精确续训。仅在完整的权重、optimizer、scheduler、RNG、sampler 和 update 状态都经过载荷验证时，才报告 exact resume。Git checkout
+不包含所有模型、cache
+和源数据；缺项和资产等级见[资产清单](docs/reproduction/ASSET_MANIFEST.md)，构建流程见[资产与重建说明](docs/training/ASSETS_AND_REBUILD.md)。
 
-V32 ConvNeXt 灰度特征的五类 Gram probe 为 **91.33%**；Stiefel Q32 降到 **20.67%**，接近20%随机水平，而空间布局 probe 仍为 **76.33%**。
+## 研究与结果
 
-这是表示探针的结果，不能替代 Test750 生成质量，也不支持“内容条件已移除全部风格信息”。[Q32 条件机制](docs/method/STIEFEL_QUOTIENT.md)
+主评测 `Test750` 固定为 600 个 Cross600 跨画派任务和 150 个 Same150 同画派控制，两组分别报告。All750 BSS 先聚合组内结果，再按 0.8/0.2
+组合。它是参与过开发的闭集协议，不是未触碰的泛化集。
 
-### 3. 紧凑解码器在相同 latent 上改变了质量权衡
+论文工作点展示了不同风格强度下的内容—风格取舍：P11 在 `s=.90` 的 All750 BSS 为 .6734、Cross600 Top-1 为 84.00%；`s=1.25` 的
+Cross600 Top-1 为 92.40%。不能把不同工作点合并成一个全面最优结论。其它数据域、holdout、基线和裁判的范围分别见论文采纳记录、实验总览与性能台账。
 
-P9b 固定 P8 latents 和任务的 Cross600 比较中，S10B 相对 SD-VAE decoder 在 `s=.85/1.00/1.50` 的目标 Top-1 分别 **+7.33/+12.17/+8.33pp**。`s=1` 时 DINO-C **−.01123**、DINO-S **+.00332**、LPIPS **−.00149**，各有源簇 CI。
+- [文档总导航](docs/README.md)：按系统、组件、训练、评测、实验和性能主题寻找当前资料。
+- [实验总览](docs/exp/EXPERIMENT_OVERVIEW.md)、[实验台账](docs/exp/EXPERIMENT_LEDGER.md)和[负结果记录](docs/exp/negative-results/NEGATIVE_RESULTS.md)：研究路线、正负证据及缺口。
+- [结构化实验索引](docs/exp/data/research_experiments.json)：连接实验、运行、评测与来源。
+- [性能入口](docs/performance/README.md)：规范指标数据、速度记录与图表。
+- S10 只经 `src.utils.decode_s10` 接收 scaled latent；`.18215` 缩放和 checkpoint 自带的 PQC 均恰好应用一次。
 
-参数由49.49M降至10.66M（**−78.5%**）；另一次独立 decoder 模块计时为 **3.43×**，不能作为 RGB 端到端加速倍率。S10B 是既有 S10 权重的独立封装，不能将同 latent 效应归因于新的蒸馏训练或 Taylor 剪枝单因素。[Decoder 谱系与证据](docs/method/SPECTRAL_DECODER.md)
+## 论文与维护
 
-### 4. Pool C 与条件配方需要区分局部收益和训练 seed
+`icme2027/` 是冻结的投稿构建和证据目录；本轮工程维护不改动其中的论文、图表或已提交候选。CMT 上传的原始 PDF/ZIP 字节尚未核验，状态为
+`SUBMITTED_BYTES_UNVERIFIED`。
 
-P3 报告中，`s=1.25` 的15% Pool C 相对0% self-match，Top-1 **+2.67pp**（源簇 CI `[+.50,+4.83]`），但比较两侧的训练 seed 不同。
-
-P4 在共同 seed **20262134** 下复核 Stiefel 相对白化：`s=1` Top-1 **+6.67pp**（CI `[+4.50,+8.83]`），同时 DINO-C 低 `.0302`、LPIPS 高 `.0123`。当前15%为 Production 选择，尚无 seed 级 Pool C 独立因果矩阵。[Pool C 与条件实验](docs/method/POOL_C.md)
-
-### 5. 双核专门化优于一个已测共享主干候选，优势因指标而异
-
-P9e 的 `s=1` 固定点、同任务 Cross600、150源配对比较中，E+P 相对 Unified58M 的 Top-1 **+12.17pp**（95% CI `[+8.83,+15.67]`）、DINO-C `+.0827`、LPIPS `−.0902`，但 DINO-S `−.0185`。
-
-共享主干58.04M略大于 E+P 生成参数55.67M，二者监督却并非等同。这支持当前任务和配方中的专门化选择，不是针对所有共享架构的双核定理。[P9 系统对照](docs/method/DUAL_CORE_TRANSPORT.md)
-
-### 6. 推理加速必须同时满足端点合同与质量门
-
-RTX 3060 final_v2 已验收的 warm、resident、RGB→RGB `compile_ps` B1 点：E `λ=.75` **169.72→112.44ms/img（1.51×）**；P `s=.72` **357.08→227.83ms/img（1.57×）**。
-
-两个点均通过完整750任务、150源簇的非劣门；结论限于该3060编译部署合同，不与4090历史 B16 延迟或 decoder-only TRT 倍率直接比较。
-
-V35 名义六步积分器含 midpoint 首步，实际执行7个四分支 P 调用，即28个单条件等价评估，再加1次 E，共 **29 NFE**。[效率证据与协议](docs/system/optimization/3060_DEPLOYMENT_RESULT.md)
-
-## 模型状态与复现
-
-**Production：V35 Final。** E 为11.13M、2,800 updates、EMA `.994`；P C2 为44.54M、3,500 updates、EMA `.996`；S10B 为10.66M。历史 P 的物理 micro 未记录，保持 unknown；示例配置不代表原始 run manifest。
-
-**Best observed：按协议、指标和工作点分别记录。** P9e 的同任务比较中，E+P 在 Top-1、DINO-C、LPIPS 上优于已测 Unified58M，而 DINO-S 较低。R6.1 单 seed42 矩阵中，E/P 在不同 Q、Top-1 和强度轴的候选也不同；Patch-SWD-off、不同 EMA 和训练轨迹不能拼成一个“新最佳模型”。[R6.1 完整数值](docs/archive/historical/experiments/r6_1/CLEAVE_R6.1_RESULTS_20261203.md)
-
-**Recommended next（未执行）。** 冻结候选后，用独立训练 seed 及预注册源级 holdout 复核，分报 Cross600、Same150、EMA/online、训练计算时间和阶段墙钟；未验证的早停规则不进入 Production。
-
-训练入口是 `python train.py --config <json>`。`--check` 只检查当前代码、配置与资产合同，不证明历史 run 已被复现。
-
-- [Production 配方](docs/training/V35_PRODUCTION.md) · [资产获取与重建边界](docs/training/ASSETS_AND_REBUILD.md) · [资产清单](docs/reproduction/ASSET_MANIFEST.md)
-- [实验总览](docs/exp/EXPERIMENT_OVERVIEW.md) · [唯一实验台账](docs/exp/EXPERIMENT_LEDGER.md) · [规范化机器索引](docs/exp/data/research_experiments.json) · [负结果台账](docs/exp/negative-results/NEGATIVE_RESULTS.md)
-
-## 评价边界
-
-闭集主协议 `Test750` 固定为600个跨画派任务加150个同画派控制，Cross 与 Same 分列。目标分类变高不等于内容质量更好。
-
-V36 One-shot、fresh Artist-Holdout、山水、R5-WikiArt 和 P2A-256 各有独立数据、参考及 evaluator 合同，不与 WikiArt 五类主榜混合。
-
-R5/P2A 的完整图片、features 与 checkpoint 交付仍未全部本地回收；阶段、协议限制和缺口见[新域结果记录](docs/ablation/ADAPT4090_RESULTS_20261209.md)。
-
-## 论文与导航
-
-- [中文技术报告与PDF](docs/presentation/CLEAVE_TECHNICAL_REPORT_CN.md) · [ICME 2027英文论文](icme2027/paper.tex)
-- [架构](docs/architecture/README.md) · [模型](docs/model/README.md) · [方法](docs/method/README.md) · [理论](docs/theory/README.md) · [训练](docs/training/README.md) · [工程](docs/engineering/README.md)
-- [研究考古与收尾基线](docs/exp/WEAVE_CLEANUP_PROGRESS_20261210.md) · [收尾任务与唯一计划](docs/exp/_consolidation/PLAN.md)
-- [性能与Pareto目录](docs/performance/README.md) · [docs 全站导航](docs/README.md) · [archive 证据索引](docs/archive/README.md)
-
-原始评测与本地未跟踪资产的存在状态以对应 manifest 为准。
+[维护与退役入口](cleanup.md)指向稳定资产纪律和实际回收收据。每卷的空间变化、训练与缓存验证、批次回执和未解决风险记录在[项目收束报告](docs/engineering/PROJECT_CLOSURE.md)。独立的
+Shan-shui、DiT、One-shot 项目、原始数据、活动任务与共享模型资产不属于历史 WEAVE 退役对象。

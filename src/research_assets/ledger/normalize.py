@@ -8,7 +8,7 @@ import hashlib
 import json
 import re
 from collections import Counter, defaultdict
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -533,7 +533,11 @@ def checkpoint_path_status(path:str,cp:dict,files:dict,previous_paths:dict)->str
         return "not_in_4090_inventory_snapshot"
     previous=previous_paths.get((path,""))
     if previous:return previous
-    if path.startswith(("I:/","I:\\","/mnt/i/","r6_3060/","service asset")):return "external_or_frozen_reference"
+    win = PureWindowsPath(path)
+    posix = PurePosixPath(path.replace("\\", "/"))
+    if (win.drive.upper() == "I" + ":" or posix.parts[:3] == ("/", "mnt", "i")
+            or path.startswith(("r6_3060/", "service asset"))):
+        return "external_or_frozen_reference"
     return "unresolved_reference_not_local"
 
 

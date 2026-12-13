@@ -63,6 +63,29 @@ def _r5_cnx_features(path: str, modified_ns: int, size_bytes: int, split: str) -
 
 
 @lru_cache(maxsize=2)
+def _final_cnx_pack(path: str, modified_ns: int, size_bytes: int) -> dict:
+    del modified_ns, size_bytes
+    return torch.load(Path(path), map_location="cpu", weights_only=False, mmap=True)
+
+
+def load_final_cnx_training_assets(*, core: str) -> dict:
+    """Load the compact, exact WikiArt CNX tensors pinned for final E00/P11 warm-starts."""
+    if core not in {"E", "P"}:
+        raise ValueError("final CNX core must be E or P")
+    path = REPO / "runs/v35_final/cache/final_cnx_assets.pt"
+    stat = path.stat()
+    packed = _final_cnx_pack(str(path), stat.st_mtime_ns, stat.st_size)
+    stiefel = packed["stiefel"]
+    result = {"stiefel": {"train": stiefel["train"]}}
+    if core == "E":
+        result["stiefel"]["W_stiefel_cnx"] = stiefel["W_stiefel_cnx"]
+        result["ec_stats"] = packed["ec_stats"]
+    else:
+        result["bank"] = packed["bank"]
+    return result
+
+
+@lru_cache(maxsize=2)
 def _r5_k8_bank(path: str, modified_ns: int, size_bytes: int) -> dict:
     del modified_ns, size_bytes
     packed = torch.load(Path(path), map_location="cpu", weights_only=False, mmap=True)
@@ -70,8 +93,10 @@ def _r5_k8_bank(path: str, modified_ns: int, size_bytes: int) -> dict:
     return {key: packed[key] for key in keys}
 
 
-def load_r5_cnx_training_assets(*, core: str) -> dict:
-    """Load training-only CNX features, avoiding 1+ GiB holdout/test activation caches."""
+def load_r5_cnx_training_assets(*, core: str, canonical_assets: bool = False) -> dict:
+    """Load standard R5 tensors or the explicit compact E00/P11 bundle."""
+    if canonical_assets:
+        return load_final_cnx_training_assets(core=core)
     if core not in {"P", "E"}:
         raise ValueError("R5 core must be P or E")
     cache_dir = REPO / "runs/v32_nodino/cache"
@@ -100,7 +125,11 @@ def load_adapt_cnx_training_assets(cache_dir: Path, *, core: str) -> dict:
     return result
 
 
-def load_r5_test750_q32() -> torch.Tensor:
+def load_r5_test750_q32(*, canonical_assets: bool = False) -> torch.Tensor:
+    if canonical_assets:
+        path = REPO / "runs/v35_final/cache/final_cnx_assets.pt"
+        stat = path.stat()
+        return _final_cnx_pack(str(path), stat.st_mtime_ns, stat.st_size)["stiefel"]["test750"]["q32"]
     cache_dir = REPO / "runs/v32_nodino/cache"
     path = cache_dir / "cnx_stiefel_cache.pt"
     stat = path.stat()
