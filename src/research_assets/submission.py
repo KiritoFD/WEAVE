@@ -22,7 +22,7 @@ FILES = (
     "methods/final_configuration.json", "scripts/reproduce_results.py",
 )
 PRIVATE = re.compile(
-    r"weave|cleave|\b[a-z]:[\\/]|" + "/" + "root/|" + "/" + "home/|127\.0\.0\.1|localhost",
+    r"weave|cleave|\b[a-z]:[\\/]|" + "/" + "root/|" + "/" + "home/|127[.]0[.]0[.]1|localhost",
     re.I,
 )
 
