@@ -169,7 +169,8 @@ class HeliosDraftGenerator:
         seed: int = 42,
     ) -> tuple[Image.Image, dict[str, Any]]:
         eng = self.engine
-        tid = eng.style_to_tid[style]
+        style_key = style if style in eng.styles else eng.styles[0]
+        tid = eng.styles.index(style_key)
         tid_t = torch.tensor([tid], dtype=torch.long, device=eng.device)
         rgb512 = src_img.convert("RGB").resize((512, 512), Image.Resampling.BICUBIC)
         arr = np.asarray(rgb512, dtype=np.float32) / 255.0

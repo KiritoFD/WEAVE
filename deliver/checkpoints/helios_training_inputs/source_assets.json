@@ -1,0 +1,117 @@
+{
+  "schema": "weave_helios_teacher_pool_source_assets_v1",
+  "assets": [
+    {
+      "path": "runs/v28_unified/pools/pool_V22_clean.pt",
+      "role": "fixed V22 teacher endpoint pairs consumed by adopted E00",
+      "bytes": 491649830,
+      "sha256": "d572da4987763ffba68b1afcc6fb373f67e4348829ac5131b559158a2213f591",
+      "status": "FIXED_SOURCE_ASSET",
+      "builder": "exp/v28_unified/phase3_4_5.py::build_pool_v22_clean",
+      "rebuild_status": "MISSING_UNRECONSTRUCTABLE",
+      "rebuild_boundary": "Full upstream closure requires the historical V20 core bank, V22 teacher and exact training-image identities; retain this compact five-field teacher pool.",
+      "schema": {
+        "src": {
+          "shape": [
+            7500
+          ],
+          "dtype": "torch.int64"
+        },
+        "tid": {
+          "shape": [
+            7500
+          ],
+          "dtype": "torch.int64"
+        },
+        "same": {
+          "shape": [
+            7500
+          ],
+          "dtype": "torch.bool"
+        },
+        "hiC": {
+          "shape": [
+            7500,
+            4,
+            64,
+            64
+          ],
+          "dtype": "torch.float16"
+        },
+        "hiS": {
+          "shape": [
+            7500,
+            4,
+            64,
+            64
+          ],
+          "dtype": "torch.float16"
+        }
+      },
+      "rows": 7500
+    },
+    {
+      "path": "deliver/checkpoints/helios_training_inputs/pool_c_p11_min.pt",
+      "role": "fixed Pool C training tensors consumed by adopted P11",
+      "bytes": 49173731,
+      "sha256": "87691e8371cd77bdb0da015c758124ecdd25514c436ddde6c0494178da723eab",
+      "status": "FIXED_SOURCE_ASSET",
+      "source": {
+        "path": "runs/v28_unified/pools/pool_C.pt",
+        "bytes": 463970065,
+        "sha256": "c6bd799201c55eb6f14ef0b567a59a9ef7480dd1ce5171fbbe481d5fc5e783b1",
+        "builder": "exp/v28_unified/t3_reverse.py::build_t3_pool",
+        "rebuild_status": "MISSING_UNRECONSTRUCTABLE",
+        "rebuild_boundary": "Full upstream closure requires the historical V20 core bank, V22 teacher and selector/features; retain the exact selected tensors for current P11 training.",
+        "extracted_keys": [
+          "real_idx",
+          "tid",
+          "y_64",
+          "z_real"
+        ],
+        "row_identity": "1200 rows; real_idx in V18 train.z[4400] bounds; V18 train.sid[real_idx] equals tid; 600 rows each for styles 0 and 4.",
+        "extraction": "Exact tensor extraction, no value conversion or row reordering; recipe_hash preserved."
+      },
+      "schema": {
+        "real_idx": {
+          "shape": [
+            1200
+          ],
+          "dtype": "torch.int64"
+        },
+        "tid": {
+          "shape": [
+            1200
+          ],
+          "dtype": "torch.int64"
+        },
+        "y_64": {
+          "shape": [
+            1200,
+            1,
+            64,
+            64
+          ],
+          "dtype": "torch.float16"
+        },
+        "z_real": {
+          "shape": [
+            1200,
+            4,
+            64,
+            64
+          ],
+          "dtype": "torch.float16"
+        }
+      }
+    }
+  ],
+  "validation": {
+    "pool_c_v18_alignment": "PASS",
+    "pool_c_exact_tensor_extraction": "PASS",
+    "teacher_pool_mmap_schema": "PASS",
+    "p11_pool_conditions_cpu_smoke": "PASS: src.train.core.p_conditions.load_pool_conditions; 64 effective batch, 10 Pool-C rows, exact 1200-row source tensor shapes/dtypes, finite outputs, q16 row mapping.",
+    "e00_teacher_pair_cpu_smoke": "PASS: src.train.core.e_core.select_teacher_pair_rows; 1500 source rows, 7500 pairs, 1500 same / 6000 cross, 300 sources/style.",
+    "cuda_training_smoke": "NOT_RUN: worker task scoped to asset closure; parent E00/P11 agents own end-to-end optimizer smoke and GPU safety."
+  }
+}
