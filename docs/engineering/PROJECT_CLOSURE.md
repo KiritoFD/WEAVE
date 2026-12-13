@@ -15,7 +15,7 @@
 | V32/CNX 与 Pool C | 93,538,335 B 精确条件包通过对照；E/P/Test750 loader 字段一致，Q32 样本误差 max abs 0.001953125，A3 重建 max abs 小于 2e-7。P11 Pool C 从 463,970,065 B 精简至 39,957,731 B，节省 91.39%，y16 转换逐元素相等。 |
 | 论文指标 | 原 531 行历史 CSV 字节保持，幂等追加 4 行 E00 与 8 行 HELIOS Cross600 结果。P11 s=.90 All750 BSS 重算为 0.6733777；BSS 保持在按 Cross600/Same150 加权的 All750 JSON，不混入 Cross600-only CSV。冻结 `icme2027/` 无差异。 |
 | 评测边界 | 两份 750 任务表逐字节一致：600 Cross600、150 Same150。参考图当前只 29/150 匹配旧文件哈希，121/150 漂移；评分实际使用冻结特征缓存，禁止把新参考图伪称原裁判。 |
-| 文档与工程 | 唯一训练配方为 `docs/training/V35_PRODUCTION.md`；171/171 tracked docs Markdown 在 [分类矩阵](../archive/document_disposition_20261213.csv) 中有唯一 disposition。`e_core.py` 1479 行，`p_core.py` 1480 行；README 入口已指向 HELIOS。 |
+| 文档与工程 | 唯一训练配方为 `docs/training/V35_PRODUCTION.md`；原始 171 份 tracked Markdown 基线已分类，新增 V0–V26 历史退役页后当前 172/172 份均在[分类矩阵](../archive/document_disposition_20261213.csv)中有唯一 disposition。`e_core.py` 1479 行，`p_core.py` 1480 行；README 入口已指向 HELIOS。 |
 
 ### 实际空间变化
 
