@@ -11,6 +11,8 @@ import tarfile
 import zipfile
 from pathlib import Path, PurePosixPath
 
+from .download import HF_MODELS
+
 STYLES = ("Early_Renaissance", "Impressionism", "Minimalism", "Rococo", "Ukiyo_e")
 EXPECTED = {
     "E00": ("runs/bundle_P00/ecore.pt", 44_596_946,
