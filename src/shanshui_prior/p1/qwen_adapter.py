@@ -27,6 +27,7 @@ class QwenBranchAdapter:
 
     def __init__(self, pipe) -> None:
         self.pipe = pipe
+        self._prompt_cache: dict[str, tuple[Any, ...]] = {}
 
     @torch.inference_mode()
     def generate(
@@ -46,6 +47,7 @@ class QwenBranchAdapter:
         save_trajectory_path: str | Path | None = None,
         fork_step: int | None = None,
         spatial_gate_2d: np.ndarray | None = None,
+        semantic_cache_key: str | None = None,
     ) -> tuple[Image.Image, dict[str, Any]]:
         pipe = self.pipe
         device = pipe._execution_device
@@ -86,13 +88,27 @@ class QwenBranchAdapter:
             spa_sizes = sem_sizes
 
         do_cfg = cfg_scale > 1.0 and bool(negative_prompt)
-        prompt_embeds, prompt_mask, img_pad_mask = pipe.encode_prompt(
-            image=sem_pils, prompt=prompt, device=device, num_images_per_prompt=1
-        )
-        if do_cfg:
-            neg_embeds, neg_mask, neg_pad_mask = pipe.encode_prompt(
-                image=sem_pils, prompt=negative_prompt, device=device, num_images_per_prompt=1
+        if semantic_cache_key is not None and semantic_cache_key in self._prompt_cache:
+            c_pe, c_pm, c_ipm, c_ne, c_nm, c_nipm = self._prompt_cache[semantic_cache_key]
+            prompt_embeds, prompt_mask, img_pad_mask = c_pe.to(device), c_pm.to(device), c_ipm.to(device)
+            if do_cfg and c_ne is not None:
+                neg_embeds, neg_mask, neg_pad_mask = c_ne.to(device), c_nm.to(device), c_nipm.to(device)
+        else:
+            prompt_embeds, prompt_mask, img_pad_mask = pipe.encode_prompt(
+                image=sem_pils, prompt=prompt, device=device, num_images_per_prompt=1
             )
+            neg_embeds = neg_mask = neg_pad_mask = None
+            if do_cfg:
+                neg_embeds, neg_mask, neg_pad_mask = pipe.encode_prompt(
+                    image=sem_pils, prompt=negative_prompt, device=device, num_images_per_prompt=1
+                )
+            if semantic_cache_key is not None:
+                self._prompt_cache[semantic_cache_key] = (
+                    prompt_embeds.cpu(), prompt_mask.cpu(), img_pad_mask.cpu(),
+                    neg_embeds.cpu() if neg_embeds is not None else None,
+                    neg_mask.cpu() if neg_mask is not None else None,
+                    neg_pad_mask.cpu() if neg_pad_mask is not None else None,
+                )
 
         gen = torch.Generator(device="cuda").manual_seed(seed)
         latents, input_images_latents = pipe.prepare_latents(
@@ -309,6 +325,10 @@ def run_qwen_batch(model_dir: str, tasks_jsonl: str, results_jsonl: str) -> None
             if t.get("spatial_gate_path"):
                 gate_2d = np.load(t["spatial_gate_path"])
 
+            sem_key = hashlib.sha256(
+                json.dumps({"p": t["prompt"], "np": t.get("negative_prompt", ""), "s": t["semantic_paths"], "r": out_res}, sort_keys=True).encode("utf-8")
+            ).hexdigest()[:16]
+
             pil_out, meta = adapter.generate(
                 prompt=t["prompt"],
                 negative_prompt=t.get("negative_prompt", ""),
@@ -324,6 +344,7 @@ def run_qwen_batch(model_dir: str, tasks_jsonl: str, results_jsonl: str) -> None
                 save_trajectory_path=traj_p,
                 fork_step=t.get("fork_step"),
                 spatial_gate_2d=gate_2d,
+                semantic_cache_key=sem_key,
             )
             pil_out.save(out_p)
             pil_out.save(cached_png)
