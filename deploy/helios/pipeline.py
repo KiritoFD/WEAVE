@@ -17,6 +17,7 @@ from src.model.conditioning import ConvNeXtTinyStage3Extractor
 from src.eval.ablation.cfg_branches import branch_spec, combine, eval_branches
 from src.model.blocks import project_latent_y16_lcn
 from src.train.core.support.analytic import reconstruct_analytic_draft
+from src.utils.vae import decode_s10
 from src.utils.structure import rgb_to_structure_64
 
 ADOPTED_SHA256 = {
@@ -273,9 +274,8 @@ class HeliosPipeline:
                 previous = v1
         else:
             z = ze
-        # decode_s10 contract: divide the scaled latent once; the checkpoint owns one PQC.
-        z_unscaled = (z / SCALING_FACTOR).to(torch.float16)
-        rgb = self.s10(z_unscaled).float().mul(0.5).add(0.5).clamp(0.0, 1.0)
+        # Shared S10 wrapper divides the scaled latent once; the checkpoint owns one PQC.
+        rgb = decode_s10(self.s10, z, dtype=torch.float16, output_cpu=False)
         if not torch.isfinite(rgb).all():
             raise FloatingPointError("HELIOS output contains non-finite RGB values")
         return rgb
