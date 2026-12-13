@@ -41,6 +41,7 @@ def verify_package(root: Path) -> dict:
         raise ValueError("package manifest contains duplicates or itself")
     actual = {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()
               and path.relative_to(root).parts[0] != "external_assets"
+              and "__pycache__" not in path.parts and path.suffix != ".pyc"
               and path.relative_to(root).as_posix() != "manifests/package_files.jsonl"}
     if actual != set(expected):
         raise ValueError(f"package file set mismatch: missing={len(set(expected)-actual)} extra={len(actual-set(expected))}")

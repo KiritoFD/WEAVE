@@ -50,6 +50,7 @@ python .\verify_package.py .
 $env:WEAVE_ROOT = (Resolve-Path (Join-Path $restore 'payload')).Path
 $env:WEAVE_ASSET_ROOT = $env:WEAVE_ROOT
 $env:WEAVE_EVAL_CACHE_ROOT = Join-Path $restore 'external_assets\eval_cache'
+$env:PYTHONDONTWRITEBYTECODE = '1'
 python .\DOWNLOAD_EXTERNAL_ASSETS.py --cache-root $env:WEAVE_EVAL_CACHE_ROOT --profile runtime
 Set-Location $env:WEAVE_ROOT
 python train.py --config configs/helios/e_core_scratch.json --check
@@ -69,8 +70,10 @@ The two scratch checks use the package-contained V18 cache and canonical fixed c
 After installing the repository's CUDA-compatible requirements and downloading runtime weights, use any RGB input image:
 
 ```powershell
-python -m deploy.helios.infer --weights deploy/helios/weights.json --mode e --strength 0.30 --input <image> --output work/e_only.png --target 1 --seed 20261185
-python -m deploy.helios.infer --weights deploy/helios/weights.json --mode p --strength 1.25 --input <image> --output work/p11_s125.png --target 1 --seed 20261185
+$eOutput = Join-Path $restore 'package_smokes\e_only.png'
+$pOutput = Join-Path $restore 'package_smokes\p11_s125.png'
+python -m deploy.helios.infer --weights deploy/helios/weights.json --mode e --strength 0.30 --input data/test/Early_Renaissance/Early_Renaissance__andrea-mantegna_adoration-of-the-magi-central-panel-from-the-altarpiece.jpg --output $eOutput --target 1 --seed 20261185
+python -m deploy.helios.infer --weights deploy/helios/weights.json --mode p --strength 1.25 --input data/test/Early_Renaissance/Early_Renaissance__andrea-mantegna_adoration-of-the-magi-central-panel-from-the-altarpiece.jpg --output $pOutput --target 1 --seed 20261185
 ```
 
 Supported E and P strengths are the finite points in the frozen inference grid, not an interpolation guarantee. The E route loads no P model. The P route uses the matched P11 schedule, K1 mean, two-branch six-step solver and S10B `.18215`/PQC contract. An inference smoke is not a Test750 quality score.
