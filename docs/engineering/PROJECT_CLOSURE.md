@@ -14,8 +14,11 @@
 | 图像/模型闭包 | 含有序 4,400 fit + 300 holdout 行、SHA 去重 4,996 张实际训练/评测图像、150 Test750 source、150 reference 映射及最终 E00/P11/A0/S10B、监督/条件/裁判闭包；未包含 10,545 张完整 WikiArt。reference 仅 29/150 与冻结 JPEG SHA 相同，121 张当前 RGB 漂移与冻结 feature 身份分开记录。 |
 | 自举与测试 | 空目录恢复后 `verify_package.py` 为 `PACKAGE_OK`；ConvNeXt/VGG runtime 下载共 `667,853,102 B` 且 SHA 校验成功；文档/路径测试 11 passed，HELIOS inference 测试 6 passed。实际恢复命令见[standalone 指南](../training/STANDALONE_BACKUP.md)。 |
 | 本机 L 盘临时清理 | 删除本轮 staging、两份独立恢复目录及旧输入 restore 共 `35,309` 文件 / `21,282,996,645 B` logical；L 盘空闲从 `283,018,645,504 B` 增至 `304,377,630,720 B`（实测增量 `21,358,985,216 B`）。清理回执 `.work/helios_final_delivery_20261214/l_temporary_cleanup.json`。 |
+| 本机 G 盘整理 | 删除 1 GiB CrystalDiskMark 临时文件、两份经 SHA/字节验证的重复 VGG/Base64 文件、130 个重复渲染/PDF 文件、441 个恢复包内可重建 `.pyc` 和 50 MiB 带宽测试文件；logical 合计 `1,826,201,415 B`。G 盘空闲首测 `77,994,913,792 B`，末测 `79,808,983,040 B`；并发分配变化按逐批回执分别记录。回执 `.work/helios_final_delivery_20261214/g_drive_cleanup_receipt.json`、`g_duplicate_cleanup_receipt.json`、`g_bwtest_cleanup_receipt.json`。 |
 | 4090 退役批次 | 逐文件回执合计 `609,630,855,619 B` logical、估算 allocated `610,629,152,768 B`，483,591 files、1,147 symlinks；最终 `runs/` 为 `32,506,496,494 B` logical，24H 目录由约 423.42 GB 降到 `1,715,154,019 B`。最终卷空闲实测 `1,774,848,770,048 B`。回执已取回 `.work/helios_final_delivery_20261214/remote_receipts/`。 |
-| 保护项与 3060 | 4090 ShanShui 活动数据/流程未触碰；`runs/` 剩余主体含 ShanShui、V18 训练闭包和适配数据，24H 剩余为研究记录/配置与可下载评测缓存。独立 `WEAVE_VAE` 约 51 GB 归档未动。3060 与 `3060-v4` SSH 本轮均超时，未执行新删除，也不据旧回执推断当前卷状态。 |
+| 3060:42 清理 | 已核验主机 `USER-20250629DN` / GPU UUID `GPU-e5246026-3194-ef25-6d57-b0d17d33c780`。I 盘按回执退役 6 个可由留存 ONNX 重建的旧 TensorRT engine 与 35 个源码配对 `.pyc`，共 `538,478,593 B` logical；I 盘可用由 `230,406,336,512 B` 增至最后实测 `230,944,874,496 B`，期间差额按回执区分。逐文件回执在 `.work/helios_final_delivery_20261214/remote_receipts_3060/`。 |
+| 3060 保护项 | 仍运行的模型文件传输进程及其 `runs/bundle_P00` 目标未触碰；V16 未转换 raw arm、V18/V32 资产、ONNX 与 TRT 基准报告保留。F 盘 `cold_storage`、备份和其他项目未动；F 盘可用最后实测 `136,069,238,784 B`。 |
+| 4090 与其他大项保护 | ShanShui 活动数据/流程未触碰；`runs/` 剩余主体含 ShanShui、V18 训练闭包和适配数据，24H 剩余为研究记录/配置与可下载评测缓存。独立 `WEAVE_VAE` 约 51 GB 归档未动。 |
 | 仓库状态 | `icme2027/` 未修改；没有公开推送。最终归档保留在本机私有 L 盘。 |
 
 最终交付逐项回执（包替换、空目录恢复、自举下载、推理、清理）位于本机忽略目录 `.work/helios_final_delivery_20261214/`。
