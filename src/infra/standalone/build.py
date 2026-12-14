@@ -13,7 +13,6 @@ from pathlib import Path, PurePosixPath
 
 from .download import HF_MODELS
 
-STYLES = ("Early_Renaissance", "Impressionism", "Minimalism", "Rococo", "Ukiyo_e")
 EXPECTED = {
     "E00": ("runs/bundle_P00/ecore.pt", 44_596_946,
             "08ee440630b796dc5c8b81f04bcbd461c3f9e5dae0d30b606dbcffef0c79af35"),
@@ -50,10 +49,6 @@ def sha256_file(path: Path) -> str:
         for block in iter(lambda: stream.read(8 * 1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
-
-
-def canonical_pid(value: str) -> str:
-    return Path(value.replace("\\", "/")).stem.split("__")[-1].casefold()
 
 
 def copy_verified(source: Path, destination: Path, size: int, digest: str) -> None:
@@ -102,86 +97,69 @@ def store_image(source: Path, payload: Path, content: dict[str, dict], stored_re
     return digest, rel
 
 
-def image_closure(repo: Path, raw_root: Path, payload: Path) -> dict:
+def image_closure(repo: Path, source_payload: Path, payload: Path) -> dict:
     import torch
 
-    raw_manifest_path = raw_root.parent / "wikiart_new_512_manifest.json"
-    raw_manifest = json.loads(raw_manifest_path.read_text(encoding="utf-8-sig"))["files"]
-    wiki_rows = [json.loads(line) for line in
-                 (repo / "weights_local/wikiart_new_512/manifest.jsonl").read_text(encoding="utf-8-sig").splitlines()
-                 if line]
-    wiki_by_key = {}
-    for row in wiki_rows:
-        wiki_by_key.setdefault((STYLES.index(row["style"]), canonical_pid(row["filename"])), row)
-    d5_by_key = {}
-    for sid, style in enumerate(STYLES):
-        for path in sorted((repo / "datasets/distinct5_512/train" / style).iterdir()):
-            if path.is_file() and path.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}:
-                d5_by_key.setdefault((sid, canonical_pid(path.name)), path)
+    source_index_path = source_payload / "assets/source_image_index.json"
+    source_index = json.loads(source_index_path.read_text(encoding="utf-8"))
+    if (source_index["training_rows"] != 4700 or source_index["test750_sources"] != 150
+            or source_index["reference_images"] != 150):
+        raise ValueError("source package does not contain the verified 4,700/150/150 image closure")
+    source_content = source_index["content_files"]
+    content: dict[str, dict] = {}
+
+    def copy_content(digest: str, stored: str) -> str:
+        if digest in content:
+            return content[digest]["path"]
+        record = source_content[digest]
+        source = source_payload / record["path"]
+        if source.stat().st_size != record["bytes"] or sha256_file(source) != digest:
+            raise ValueError("source package image identity failed: " + record["path"])
+        destination = payload / stored
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, destination)
+        content[digest] = {"path": stored, "bytes": record["bytes"]}
+        return stored
 
     cache = torch.load(repo / "runs/v18/cache/ccf_pool_cache.pt", map_location="cpu", weights_only=False, mmap=True)
-    content: dict[str, dict] = {}
     rows = []
+    source_rows = {(row["split"], row["row"]): row for row in source_index["training_mapping"]}
+    if len(source_rows) != 4700:
+        raise ValueError("source image index does not have 4,700 unique train/holdout row keys")
     for split in ("train", "holdout"):
         ids, sids = cache[split]["ids"], cache[split]["sid"].tolist()
         for index, (cache_id, sid) in enumerate(zip(ids, sids)):
-            key = (int(sid), canonical_pid(cache_id))
-            if cache_id.startswith("d5__"):
-                source = d5_by_key.get(key)
-                origin = "curated_d5"
-                source_rel = source.relative_to(repo).as_posix() if source else ""
-                source_identity = cache_id.removeprefix("d5__")
-            elif key in d5_by_key:
-                source = d5_by_key[key]
-                origin = "curated_d5_identity_alias"
-                source_rel = source.relative_to(repo).as_posix()
-                source_identity = cache_id
-            else:
-                row = wiki_by_key.get(key)
-                if row is None:
-                    source = d5_by_key.get(key)
-                    origin = "curated_d5_alias"
-                    source_rel = source.relative_to(repo).as_posix() if source else ""
-                    source_identity = cache_id
-                else:
-                    sub = "train/train" if row.get("provenance") == "official_train" else "test/test"
-                    numeric_rel = f"{sub}/{row['id']}.jpg"
-                    metadata = raw_manifest[numeric_rel]
-                    source = raw_root / numeric_rel
-                    if source.stat().st_size != metadata["bytes"] or sha256_file(source) != metadata["sha256"]:
-                        raise ValueError(f"raw WikiArt identity mismatch: {numeric_rel}")
-                    origin = "wikiart_numeric_source"
-                    source_rel = numeric_rel
-                    source_identity = row["filename"]
-            if source is None:
-                raise FileNotFoundError(f"unmapped V18 cache row: {split}[{index}] {cache_id}")
-            digest, stored = store_image(source, payload, content)
-            rows.append({"split": split, "row": index, "style_id": int(sid), "cache_id": cache_id,
-                         "origin": origin, "source_identity": source_identity, "source_rel": source_rel, "sha256": digest,
-                         "stored_path": stored})
+            source_row = source_rows[(split, index)]
+            if source_row["cache_id"] != cache_id or source_row["style_id"] != int(sid):
+                raise ValueError(f"ordered V18 source identity mismatch at {split}[{index}]")
+            digest = source_row["sha256"]
+            stored = copy_content(digest, f"assets/source_images/sha256/{digest}.jpg")
+            rows.append({**source_row, "stored_path": stored})
     if len(rows) != 4700 or sum(row["split"] == "train" for row in rows) != 4400:
         raise ValueError(f"V18 source closure must be 4,400+300 rows, got {len(rows)}")
 
     tasks = json.loads((repo / "eval_protocol/tasks_750.json").read_text(encoding="utf-8"))["sources"]
+    source_tasks = {row["source_path"]: row for row in source_index["test750_mapping"]}
     test_rows = []
     for task in tasks:
         rel = Path(task["source_rel_path"])
-        source = repo / rel
-        if sha256_file(source) in content:
-            raise ValueError(f"Test750 source content overlaps a fitted or holdout image: {rel}")
-        digest, stored = store_image(source, payload, content, rel.as_posix())
+        source_task = source_tasks[rel.as_posix()]
+        digest = source_task["sha256"]
         if digest != task["source_sha256"]:
             raise ValueError(f"Test750 source SHA mismatch: {rel}")
+        stored = copy_content(digest, rel.as_posix())
         test_rows.append({"source_path": rel.as_posix(), "sha256": digest, "stored_path": stored})
     if len({row["source_path"] for row in test_rows}) != 150:
         raise ValueError("Test750 source manifest must resolve to 150 unique files")
 
     refs = json.loads((repo / "eval_protocol/references_v1.json").read_text(encoding="utf-8"))["references"]
+    source_refs = {(row["style"], row["stem"]): row for row in source_index["reference_mapping"]}
     ref_rows = []
     for style, images in refs.items():
         for row in images:
-            source = repo / row["rel_path"]
-            digest, stored = store_image(source, payload, content)
+            source_ref = source_refs[(style, row["stem"])]
+            digest = source_ref["current_sha256"]
+            stored = copy_content(digest, f"assets/source_images/sha256/{digest}.jpg")
             ref_rows.append({"style": style, "style_id": row["style_id"], "stem": row["stem"],
                              "source_path": row["rel_path"], "current_sha256": digest,
                              "frozen_sha256": row["sha256"], "frozen_bytes_match": digest == row["sha256"],
@@ -237,7 +215,8 @@ def main() -> None:
                         "models/adopted/P11/pcore_submitted_recipe_5a175f4e.pt")
     parser.add_argument("--csd-prototype", type=Path,
                         default=Path(os.environ.get("WEAVE_CSD_PROTOTYPE", Path.cwd().parent / "pseudo_gt_24h/csd_proto.pt")))
-    parser.add_argument("--wikiart-raw-root", required=True, type=Path)
+    parser.add_argument("--source-payload-root", required=True, type=Path,
+                        help="verified prior package payload containing assets/source_image_index.json and its 4,996 actual image files")
     parser.add_argument("--repo-root", type=Path, default=Path.cwd())
     args = parser.parse_args()
     repo, package = args.repo_root.resolve(), args.package_root.resolve()
@@ -246,7 +225,7 @@ def main() -> None:
     package.mkdir(parents=True, exist_ok=True)
     payload = package / "payload"
     commit = extract_committed_source(repo, payload)
-    source_images = image_closure(repo, args.wikiart_raw_root.resolve(), payload)
+    source_images = image_closure(repo, args.source_payload_root.resolve(), payload)
 
     p11_size, p11_sha = P11
     copy_verified(args.p11.resolve(), payload / "models/adopted/P11/pcore_submitted_recipe_5a175f4e.pt",

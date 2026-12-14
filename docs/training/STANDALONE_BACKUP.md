@@ -30,13 +30,13 @@ Build to a new empty staging directory and a temporary archive; the old L packag
 python -m src.infra.standalone.build `
   --package-root <new-empty-staging> `
   --archive <new-archive.zip> `
-  --p11 <authorized-P11-checkpoint> `
-  --csd-prototype <verified-csd-prototype> `
-  --wikiart-raw-root <verified-source>/wikiart_new_512
+  --p11 <verified-payload>/models/adopted/P11/pcore_submitted_recipe_5a175f4e.pt `
+  --csd-prototype <verified-payload>/pseudo_gt_24h/csd_proto.pt `
+  --source-payload-root <verified-payload>
 python -m src.infra.standalone.verify <new-empty-staging>
 ```
 
-The builder requires a clean committed source tree, checks the exact final model and fixed-asset sizes/SHA, verifies the source image identity maps, writes the per-file manifest and creates a ZIP plus SHA-256 sidecar. Keep the L drive/volume private; the package includes no credentials or full Git history.
+The builder requires a clean committed source tree, checks the exact final model and fixed-asset sizes/SHA, verifies each row in the prior package's 4,700-image source index against the V18 cache, copies only those selected source images and the required evaluation set, writes the per-file manifest and creates a ZIP plus SHA-256 sidecar. It does not require a separate full 10,545-image corpus. Keep the L drive/volume private; the package includes no credentials or full Git history.
 
 ## Restore from an empty directory
 
