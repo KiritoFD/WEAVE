@@ -40,11 +40,12 @@ The builder requires a clean committed source tree, checks the exact final model
 
 ## Restore from an empty directory
 
-Extract the final ZIP to a new empty directory. On Windows, replace the sample archive path before running:
+Run from the directory containing the final ZIP. The restore subdirectory must not already exist:
 
 ```powershell
-$restore = 'L:\HELIOS_RESTORE_TEST'
-Expand-Archive -LiteralPath 'L:\path\to\WEAVE_HELIOS_FINAL.zip' -DestinationPath $restore
+$restore = Join-Path $PWD 'restore_empty'
+if (Test-Path $restore) { throw "restore directory already exists: $restore" }
+Expand-Archive -LiteralPath (Join-Path $PWD 'WEAVE_HELIOS_FINAL.zip') -DestinationPath $restore
 Set-Location $restore
 python .\verify_package.py .
 $env:WEAVE_ROOT = (Resolve-Path (Join-Path $restore 'payload')).Path
