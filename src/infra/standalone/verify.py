@@ -62,8 +62,20 @@ def verify_package(root: Path) -> dict:
     source_index = json.loads(source_index_path.read_text(encoding="utf-8"))
     if (source_index["training_rows"] != 4700 or source_index["test750_sources"] != 150
             or source_index["reference_images"] != 150 or source_index["reference_frozen_sha_matches"] != 29
-            or source_index["reference_current_rgb_drift"] != 121):
+            or source_index["reference_current_rgb_drift"] != 121
+            or source_index["training_unique_contents"] != 4696):
         raise ValueError("packaged source/evaluation identity counts differ from the verified closure")
+    training_rows = source_index["training_mapping"]
+    row_keys = [(row["split"], row["row"]) for row in training_rows]
+    if len(row_keys) != 4700 or len(set(row_keys)) != 4700:
+        raise ValueError("training source row identities are incomplete or duplicated")
+    for split, count in (("train", 4400), ("holdout", 300)):
+        selected = [row for row in training_rows if row["split"] == split]
+        if len(selected) != count or [row["row"] for row in selected] != list(range(count)):
+            raise ValueError(f"{split} source identity order/count mismatch")
+        if any(sum(row["style_id"] == style for row in selected) != (880 if split == "train" else 60)
+               for style in range(5)):
+            raise ValueError(f"{split} source style counts differ from the adopted 5-style split")
     content = source_index["content_files"]
     if len(content) != source_index["unique_image_files"]:
         raise ValueError("deduplicated image count mismatch")
@@ -71,7 +83,7 @@ def verify_package(root: Path) -> dict:
         path = root / "payload" / row["path"]
         if ("source_images/sha256/" in row["path"] and path.name != f"{digest}.jpg") or path.stat().st_size != row["bytes"] or sha256_file(path) != digest:
             raise ValueError(f"source image content mismatch: {digest}")
-    if len({row["stored_path"] for row in source_index["training_mapping"]}) != source_index["training_unique_contents"]:
+    if len({row["stored_path"] for row in training_rows}) != source_index["training_unique_contents"]:
         raise ValueError("training image duplicates were not content-deduplicated")
 
     for filename, core in (("e_core_scratch.json", "E"), ("p_core_scratch.json", "P")):

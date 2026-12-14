@@ -187,7 +187,10 @@ def write_package_manifest(package: Path) -> list[dict]:
         role = "source_code" if rel.startswith("payload/") else "bootstrap_tool" if rel.endswith((".py", ".ps1")) else "package_metadata"
         if "source_images/sha256/" in rel:
             role = "training_or_evaluation_image"
-        elif rel.startswith("payload/runs/") or rel.startswith("payload/deliver/") or rel.startswith("payload/models/"):
+        elif rel.startswith("payload/data/test/"):
+            role = "test750_source_image"
+        elif rel.startswith(("payload/runs/", "payload/deliver/", "payload/models/",
+                             "payload/pseudo_gt_24h/", "payload/eval_protocol/cache/")):
             role = "fixed_training_or_inference_asset"
         rows.append({"path": rel, "bytes": path.stat().st_size, "sha256": sha256_file(path), "role": role})
     manifest = package / "manifests/package_files.jsonl"
