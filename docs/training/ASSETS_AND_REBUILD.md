@@ -23,7 +23,7 @@ The machine-readable cache ledger is [`docs/reproduction/cache_registry.json`](.
 
 ## Packaged source-image scope
 
-The standalone package retains the 5,000-image curated source pool used by the existing fit lineage, not the entire 10,545-image WikiArt directory. It also retains the 150 ordered Test750 sources and only the 150 current reference files named by `references_v1.json`; file SHA grouping found 112 reference contents already in the curated pool, so those bytes are stored once with both logical paths mapped. The 121/150 current reference files whose bytes differ from the frozen manifest remain labeled as current RGB and are never substituted for the frozen scoring features. The original F1 Artist-Holdout source/spec file is absent from this checkout; its SHA/report evidence is retained, but the package does not claim to contain those raw sources.
+The standalone package retains exactly the ordered V18 training-source closure (4,400 fit + 300 holdout rows), not all 5,000 curated candidates or the full 10,545-image WikiArt tree. Identity resolution maps 2,745 rows to curated D5 images and 1,955 to selected numeric-ID WikiArt source files; four duplicate SHA contents yield 4,696 unique training images. It also retains 150 ordered Test750 sources and 150 current reference images, for 4,996 unique source/evaluation contents overall. The 121/150 current reference files whose bytes differ from the frozen manifest remain labeled as current RGB and are never substituted for the frozen scoring features. The original F1 Artist-Holdout source/spec file is absent from this checkout; its SHA/report evidence is retained, but the package does not claim to contain those raw sources.
 
 ## Build contract
 
