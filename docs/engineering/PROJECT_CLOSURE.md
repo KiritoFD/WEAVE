@@ -1,8 +1,28 @@
 # 项目整理、清理与收束记录
 
-## 2026-12-13 HELIOS 最终收束执行结果
+## 2026-12-14 HELIOS 最终交付收束
 
-本节是当前状态；其后的 2026-12-08 快照和维护日志仅作历史记录，不能作为本轮资产状态。
+本节是当前实测状态。下方 2026-12-13 内容保留为当日快照，不能覆盖本节记录。
+
+| 项目 | 实测或验证结果 |
+|---|---|
+| 唯一现役路线与训练合同 | E00 `08ee4406…` + P11 `5a175f4e…`。随机初始化请求为 `configs/helios/e_core_scratch.json` 与 `p_core_scratch.json`，分别 2,800/3,500 updates；恢复无需历史 optimizer/EMA/resume。最终配方见[训练合同](../training/V35_PRODUCTION.md)。 |
+| 空目录 scratch 检查 | 最终归档解包到独立空目录后，E/P `python train.py --config … --check` 均通过，路径与固定训练资产均解析到恢复目录或其 runtime 下载缓存；检查不等于正式训练。 |
+| 随机初始化单步 smoke | E、P 各一步 CPU 更新通过；记录 latent/pixel loss `.3701/.2055`、P pseudo-Huber/style `1.2835/.1212`，回执 `.work/helios_final_delivery_20261214/random_init_cpu_smokes.json`。未跑 CUDA 训练 smoke、全量训练或质量评测。 |
+| 最终包推理 | 最终 ZIP 的独立恢复副本上，RTX 4070 Laptop GPU 单图 E-only λ=.30 与 E→A3→P11 s=1.25 均成功，输出 finite 512×512 RGB；P 用 K1/2B 六步，两个命令和逐权重 SHA 回执在 `.work/helios_final_delivery_20261214/final_{e,p}_inference.json`。这不是 Test750 质量分。 |
+| L 盘最终 standalone 包 | 原私有备份路径 `WEAVE_BOOTSTRAP_20261211/WEAVE_HELIOS_FINAL.zip` 已被新版替换；`4,434,568,828 B`，SHA256 `8d360215316bfb957e272506cbc853d03078ff29b84e03ba5ea04958b5fbfb6c`，sidecar 同值。归档源提交 `960ad6b15de5abc8601caec4af08c92232cd5574`，8,823 ZIP entries，展开 `4,818,810,351 B`；包 manifest 8,822 个文件、`4,816,864,174 B`。低于 50 GB 上限。 |
+| 图像/模型闭包 | 含有序 4,400 fit + 300 holdout 行、SHA 去重 4,996 张实际训练/评测图像、150 Test750 source、150 reference 映射及最终 E00/P11/A0/S10B、监督/条件/裁判闭包；未包含 10,545 张完整 WikiArt。reference 仅 29/150 与冻结 JPEG SHA 相同，121 张当前 RGB 漂移与冻结 feature 身份分开记录。 |
+| 自举与测试 | 空目录恢复后 `verify_package.py` 为 `PACKAGE_OK`；ConvNeXt/VGG runtime 下载共 `667,853,102 B` 且 SHA 校验成功；文档/路径测试 11 passed，HELIOS inference 测试 6 passed。实际恢复命令见[standalone 指南](../training/STANDALONE_BACKUP.md)。 |
+| 本机 L 盘临时清理 | 删除本轮 staging、两份独立恢复目录及旧输入 restore 共 `35,309` 文件 / `21,282,996,645 B` logical；L 盘空闲从 `283,018,645,504 B` 增至 `304,377,630,720 B`（实测增量 `21,358,985,216 B`）。清理回执 `.work/helios_final_delivery_20261214/l_temporary_cleanup.json`。 |
+| 4090 退役批次 | 逐文件回执合计 `609,630,855,619 B` logical、估算 allocated `610,629,152,768 B`，483,591 files、1,147 symlinks；最终 `runs/` 为 `32,506,496,494 B` logical，24H 目录由约 423.42 GB 降到 `1,715,154,019 B`。最终卷空闲实测 `1,774,848,770,048 B`。回执已取回 `.work/helios_final_delivery_20261214/remote_receipts/`。 |
+| 保护项与 3060 | 4090 ShanShui 活动数据/流程未触碰；`runs/` 剩余主体含 ShanShui、V18 训练闭包和适配数据，24H 剩余为研究记录/配置与可下载评测缓存。独立 `WEAVE_VAE` 约 51 GB 归档未动。3060 与 `3060-v4` SSH 本轮均超时，未执行新删除，也不据旧回执推断当前卷状态。 |
+| 仓库状态 | `icme2027/` 未修改；没有公开推送。最终归档保留在本机私有 L 盘。 |
+
+最终交付逐项回执（包替换、空目录恢复、自举下载、推理、清理）位于本机忽略目录 `.work/helios_final_delivery_20261214/`。
+
+## 2026-12-13 HELIOS 最终收束执行结果（历史快照）
+
+本节只描述 2026-12-13 当日状态；2026-12-08 快照和后续维护日志同为历史记录，不能覆盖上方最终状态。
 
 | 项目 | 实测或验证结果 |
 |---|---|
