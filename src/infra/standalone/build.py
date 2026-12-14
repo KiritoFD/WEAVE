@@ -7,7 +7,6 @@ import json
 import os
 import shutil
 import subprocess
-import tarfile
 import zipfile
 from pathlib import Path, PurePosixPath
 
@@ -67,17 +66,22 @@ def extract_committed_source(repo: Path, destination: Path) -> str:
         raise RuntimeError("commit tracked source changes before packaging; builder exports HEAD only")
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, check=True,
                             capture_output=True, text=True).stdout.strip()
-    process = subprocess.Popen(["git", "archive", "--format=tar", "HEAD"], cwd=repo, stdout=subprocess.PIPE)
-    assert process.stdout is not None
     destination.mkdir(parents=True, exist_ok=True)
-    with tarfile.open(fileobj=process.stdout, mode="r|") as archive:
-        for member in archive:
-            rel = PurePosixPath(member.name)
-            if rel.is_absolute() or ".." in rel.parts or rel.as_posix() == ".agent_goal.md":
-                continue
-            archive.extract(member, destination, filter="data")
-    if process.wait() != 0:
-        raise RuntimeError("git archive failed")
+    tracked = subprocess.run(["git", "ls-tree", "-r", "--name-only", "-z", "HEAD"], cwd=repo,
+                             check=True, capture_output=True).stdout
+    for raw_path in tracked.split(b"\0"):
+        if not raw_path:
+            continue
+        rel = PurePosixPath(os.fsdecode(raw_path))
+        if rel.is_absolute() or ".." in rel.parts or rel.as_posix() == ".agent_goal.md":
+            continue
+        source, target = repo.joinpath(*rel.parts), destination.joinpath(*rel.parts)
+        if source.is_symlink():
+            raise RuntimeError(f"tracked source symlink must be resolved before packaging: {rel}")
+        if not source.is_file():
+            raise FileNotFoundError(source)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
     return commit
 
 
