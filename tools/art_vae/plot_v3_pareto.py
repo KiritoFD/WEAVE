@@ -86,9 +86,9 @@ def main() -> None:
         [p for p in v3 if p["mode"] == "P"], "#dc2626", "s")
     if args.v2_results is not None:
         v2 = json.loads(args.v2_results.read_text(encoding="utf-8"))["points"]
-        curves["V2 E-only (style-CE VAE)"] = (
+        curves["V2R E-only (corrected style-CE)"] = (
             [p for p in v2 if p["mode"] == "E"], "#0e7490", "o")
-        curves["V2 E->P (style-CE VAE)"] = (
+        curves["V2R E->P (corrected style-CE)"] = (
             [p for p in v2 if p["mode"] == "P"], "#2563eb", "s")
     for label, (pts, _, _) in curves.items():
         mapped = []
