@@ -123,7 +123,7 @@ def main() -> None:
     enc_a0 = _load_a0_encoder(args.a0_orig, args.device)
     std_new = _measure_std(enc_new, images, args.device)
     std_a0 = _measure_std(enc_a0, images, args.device)
-    alpha = float(min(max(std_a0 / max(std_new, 1e-12), 0.90), 1.30))
+    alpha = float(min(max(std_a0 / max(std_new, 1e-12), 0.90), 1.60))
     print(f"[rescale] std_new={std_new:.6f} std_a0={std_a0:.6f} alpha={alpha:.6f}", flush=True)
 
     # Reconstruction invariance check on posterior means (unscaled space).
