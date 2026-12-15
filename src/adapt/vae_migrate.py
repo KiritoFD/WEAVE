@@ -194,6 +194,7 @@ def main() -> None:
     ap.add_argument("--new-encoder", default="runs/vae_helios/v2_style_ce_7k/exports/step7000_vae_encoder.pt")
     ap.add_argument("--new-decoder", default="runs/vae_helios/v2_style_ce_7k/exports/step7000_s10b_decoder.pt")
     ap.add_argument("--tasks", default="eval_protocol/tasks_750.json")
+    ap.add_argument("--old-n2c", default="/root/Workspace/WEAVE/runs/v9_local_4070/cache/n2c_z.pt")
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--skip-test750", action="store_true")
@@ -370,6 +371,8 @@ def main() -> None:
         f_u = extract_features(z_u, new_dec, cnx_ext, device)
         idx_t = torch.tensor(task_idx, dtype=torch.long)
         test_c64 = f_u["c_64"][idx_t]
+        test_gray = f_u["cnx_gray"][idx_t].half().cpu()
+        test_z = z_u[idx_t].half().cpu()
         test_struct_payload = {
             "c_64": test_c64,
             "source_sha256": [sha_by_source[t["source_rel_path"]] for t in tasks],
@@ -378,7 +381,14 @@ def main() -> None:
         test_src_meta = {"rows": len(tasks), "unique_sources": len(uniq),
                          "source_order": "tasks_750.json order"}
         _atomic_save(test_struct_payload, out_test_struct)
-        print(f"  [Test750] wrote {out_test_struct} shape={tuple(test_c64.shape)}", flush=True)
+        _atomic_save(test_z, exp_dir / "test750_z_src.pt")
+        old_n2c_path = _resolve(root, args.old_n2c)
+        old_n2c = torch.load(old_n2c_path, map_location="cpu", weights_only=False)
+        if old_n2c.get("task_ids") is not None and list(old_n2c["task_ids"]) != [t["task_id"] for t in tasks]:
+            raise ValueError("old n2c task_ids do not match tasks_750 order")
+        _atomic_save({"task_ids": old_n2c.get("task_ids", [t["task_id"] for t in tasks]),
+                      "z_src": test_z.float()}, root / "runs/v9_local_4070/cache/n2c_z.pt")
+        print(f"  [Test750] wrote {out_test_struct} shape={tuple(test_c64.shape)} + n2c_z", flush=True)
 
     stiefel_payload = {
         "W_stiefel_cnx": W_old,
@@ -387,7 +397,7 @@ def main() -> None:
         "migration": {"basis": "fixed old W_stiefel_cnx", "features": "new V2 decoded RGB"},
     }
     if test_q32 is not None:
-        stiefel_payload["test750"] = {"q32": test_q32}
+        stiefel_payload["test750"] = {"q32": test_q32, "cnx_gray": test_gray}
     _atomic_save(stiefel_payload, out_cnx_dir / "cnx_stiefel_cache.pt")
     bank_payload = {
         "k_sub": k_sub,
@@ -500,6 +510,10 @@ def main() -> None:
     }
     if out_test_struct.exists():
         files["test750_struct"] = out_test_struct
+    if (exp_dir / "test750_z_src.pt").exists():
+        files["test750_z_src"] = exp_dir / "test750_z_src.pt"
+    if (root / "runs/v9_local_4070/cache/n2c_z.pt").exists():
+        files["test750_n2c_z"] = root / "runs/v9_local_4070/cache/n2c_z.pt"
     if out_teacher.exists():
         files["teacher_pool"] = out_teacher
     manifest = {
