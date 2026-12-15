@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "run_name": "v2r_p11_seed42_b64",
+  "cores": [
+    "P"
+  ],
+  "device": "cuda:0",
+  "output_dir": "runs/vae_helios/v2r_corrected/downstream",
+  "evaluate": false,
+  "scratch": true,
+  "seed": 42,
+  "p": {
+    "updates": 3500,
+    "lr": 0.0003,
+    "batch_size": 64,
+    "micro": 32,
+    "betas": [
+      0.9,
+      0.99
+    ],
+    "weight_decay": 0.0001,
+    "ema_decay": 0.996,
+    "warmup_steps": 200,
+    "min_lr": 2e-05,
+    "grad_clip": 1.0,
+    "checkpoint_interval": 200,
+    "disable_s10_swd": false,
+    "swd_policy": "first6",
+    "paired_rng": true,
+    "run_seed": 42,
+    "pool_c_fraction": 0.15,
+    "disable_y16": false,
+    "y16_input": true,
+    "q32_input": true,
+    "source32_adapter": false,
+    "source32_input": true,
+    "y16_coefficient": 0.1,
+    "drop_content_t_slope": 0.0,
+    "swd_cond_mode": "content_only",
+    "pixel_cap_ratio": 0.25,
+    "compile_mode": "none",
+    "cuda_graph": false,
+    "online_only": true,
+    "trajectory_interval": 100,
+    "resume_interval_updates": 0,
+    "posthoc_beta": 0.996,
+    "drop_content_prob": 0.65,
+    "style_instance_prob": 0.75,
+    "style_bank_mode": "k8",
+    "canonical_assets": false,
+    "fused_adamw": true,
+    "compute_dtype": "bf16",
+    "channels_last": true
+  },
+  "assets": {
+    "convnext": "@weights/convnext_tiny-983f1562.pth",
+    "vgg16": "@weights/vgg16-397923af.pth",
+    "s10": "runs/vae_helios/v2r_corrected/exports_rescaled/s10b_decoder_rescaled.pt",
+    "pool_c": "runs/vae_helios/v2r_corrected/pool_c_v2.pt",
+    "eval_ecore_checkpoint": "runs/bundle_P00/ecore.pt"
+  }
+}
