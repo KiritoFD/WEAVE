@@ -75,4 +75,65 @@ Latent 健康统计：
 
 ## 2. V3 Dual CE
 
-V3 训练入口、Content Head、Q32 缓存构建脚本和 [v3_dual_ce.json](../../../configs/vae_helios/v3_dual_ce.json) 已就绪；V3 结果将在训练与下游评测完成后补记。V3 每个 250-step checkpoint 均保存 `s10b_decoder`、`vae_encoder`、`style_head`、`content_head` 的推理快照，避免再次丢失中间权重。
+### 2.1 VAE 训练
+
+- 配置：[v3_dual_ce.json](../../../configs/vae_helios/v3_dual_ce.json)（与 V2 同一 `training` 超参，额外打开 `content`）。
+- 校准：`lambda_s = 0.014595`（20%），`lambda_c = 0.072801`（10%），均未触发裁剪（`[1e-4, 10.0]`）。
+- 训练：8192 updates，155.96 分钟；每 250 step 保存 `last.pt` 与无 optimizer 推理快照（decoder/encoder/style_head/content_head）。
+- 最佳验证（step 8000，256 holdout，按 `best_val` 的最低 recon LPIPS 选取）：L1 `0.066427`，LPIPS `0.073928`，PSNR `24.7886`，136-way style acc `0.2695`，content cos `0.2545`，`z_std = 0.7134`。step 8192 为 L1 `0.066383`、LPIPS `0.073979`。
+
+下游使用 **step 8000** 权重迁移（独立部署根 `WEAVE_VAE_HELIOS_V3`，不覆盖 V2 资产）：教师 bridge 诊断重解码 L1 `0.012455`；新 latent train mean `0.033921`、std `0.767206`、rms `0.767955`。
+
+### 2.2 下游训练
+
+| Core | Run | Updates | Batch/micro | 时间 | 峰值显存 | 权重 |
+|---|---|---:|---|---:|---:|---|
+| P | `v3_8k_p11_seed42_b224` | 3500 | 224/112 | 62.39 min | 20.377 GB | online + posthoc EMA β=.996 |
+| E | `v3_8k_e00_seed42` | 2800 | 32/32 (pixel_micro=4) | 16.87 min | 14.284 GB | online + posthoc EMA β=.994 |
+
+P 的 batch 224/micro 112 是此前按显存目标（约 20 GB）放大的变体，与采纳配方 batch/micro 64/32 不同（相同 updates 下样本抽样量为 3.5 倍），比较时须保留该差异说明。E 保持采纳 batch 合同。
+
+### 2.3 Test750 评测（All750）
+
+固定协议：[eval_v3_downstream.py](../../../tools/art_vae/eval_v3_downstream.py) 经 `deploy.helios` 管线（E-only λ 离散点；E→P 用 I09 调度 K1+2B 离散强度点、`EVAL_SEED=20261185`）生成，经 `src.eval.measure` 裁判（DINOv2-small / CSD ViT-L / CLIP ViT-B/32 / LPIPS-Alex）量测。每项指标先算 `All750 = 0.8×Cross600 + 0.2×Same150`，再计算一次 BSS（`S0=.411641, T0=.20`）。逐行结果见 [results_v3_test750.csv](results_v3_test750.csv) 与 [results_v3_test750.json](results_v3_test750.json)。
+
+E-only（All750）：
+
+| λ | DINO-C | DINO-S | CSD Top-1 | LPIPS | BSS |
+|---:|---:|---:|---:|---:|---:|
+| 0.30 | 0.9238 | 0.4361 | 21.20% | 0.2166 | 0.1320 |
+| 0.40 | 0.8847 | 0.4507 | 31.20% | 0.2942 | 0.2265 |
+| 0.50 | 0.8439 | 0.4658 | 43.07% | 0.3476 | 0.3254 |
+| 0.75 | 0.7638 | 0.5021 | 57.60% | 0.3956 | 0.4736 |
+| 0.90 | 0.7134 | 0.5136 | 63.07% | 0.4372 | 0.5171 |
+| 1.00 | 0.6015 | 0.5306 | 68.93% | 0.5476 | 0.5528 |
+
+E→P（All750）：
+
+| s | DINO-C | DINO-S | CSD Top-1 | LPIPS | BSS |
+|---:|---:|---:|---:|---:|---:|
+| 0.75 | 0.6470 | 0.5492 | 70.67% | 0.5207 | 0.6054 |
+| 0.80 | 0.5699 | 0.5726 | 80.40% | 0.5551 | 0.6425 |
+| 0.85 | 0.5892 | 0.5656 | 78.40% | 0.5472 | 0.6363 |
+| 0.90 | 0.5301 | 0.5858 | 83.87% | 0.5718 | 0.6441 |
+| 0.95 | 0.5042 | 0.5926 | 85.07% | 0.5836 | 0.6368 |
+| 1.00 | 0.4891 | 0.5983 | 82.27% | 0.5903 | 0.6262 |
+| 1.10 | 0.4318 | 0.6162 | 88.67% | 0.6294 | 0.6048 |
+| 1.25 | 0.4007 | 0.6327 | 90.93% | 0.6547 | 0.5878 |
+
+![V3 Pareto](fig_v3_pareto.png)
+
+等内容点（DINO-C = 0.6304 线性插值）与各自最佳 BSS：
+
+| 曲线 | Top-1@C | BSS@C | 最佳 BSS |
+|---|---:|---:|---:|
+| 采纳 E00 (E-only) | 70.60% | 0.5545 | 0.5681 (λ=1.00) |
+| V3 E-only | 67.42% | 0.5436 | 0.5528 (λ=1.00) |
+| 采纳 E→P11 (K1+2B) | 79.63% | 0.6594 | 0.6734 (s=0.90) |
+| V3 E→P | 72.88% | 0.6143 | 0.6441 (s=0.90) |
+
+### 2.4 判读与边界
+
+- **E-only**：V3 曲线与采纳 E00 基本重合，略低（等内容 Top-1 −3.18pp、BSS −0.011；最佳 BSS −0.015）。λ=0.75 单点略高于采纳曲线，但整体无前沿外移。
+- **E→P**：V3 曲线位于采纳 P11 前沿下方（最佳 BSS `0.6441` vs `0.6734`，等内容 BSS −0.045、Top-1 −6.75pp）；仅高强度端点 s=1.25 接近采纳点（BSS `0.5878` vs `0.5897`）。本轮单种子结果不支持“双正则提升下游前沿”的结论。
+- 边界：P 使用放大 batch（224/112）而非采纳 batch（64/32），优化预算不同；仅 seed 42 一次训练；Test750 为已使用开发集而非未触碰泛化集；采纳曲线只有聚合指标（[paper_frontier_final.json](../../performance/data/paper_frontier_final.json)），未做与采纳权重的逐任务配对 bootstrap。V2 下游重训受 `pixel_micro=1` 污染（见上文 [E_PIXEL_MICRO.md](E_PIXEL_MICRO.md)），本轮不作干净的 V2↔V3 下游差值。
