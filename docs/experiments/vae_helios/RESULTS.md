@@ -69,7 +69,9 @@ Latent 健康统计：
 | train | 0.060159 | 0.760774 | 0.763148 | [0.8282, 0.8964, 0.6250, 0.6228] |
 | holdout | 0.064148 | 0.753229 | 0.755955 | [0.8046, 0.8729, 0.6520, 0.6190] |
 
-下游配置：[p_core_v2_7k.json](../../../configs/vae_helios/p_core_v2_7k.json)（P11，batch 224/micro 112，3,500 updates）、[e_core_v2_7k.json](../../../configs/vae_helios/e_core_v2_7k.json)（E00，2,800 updates）。截至本页记录，下游训练已停止，尚无完整下游评测结果。
+下游配置：[p_core_v2_7k.json](../../../configs/vae_helios/p_core_v2_7k.json)（P11，batch 224/micro 112，3,500 updates）、[e_core_v2_7k.json](../../../configs/vae_helios/e_core_v2_7k.json)（E00，2,800 updates）。
+
+下游训练与评测的后续结果见 [E_PIXEL_MICRO.md](E_PIXEL_MICRO.md)：P 已在 3060 以保守 batch 完成重训，E 因显存改为 `pixel_micro=1` 后 E-only 与 E+P 曲线均明显低于论文点，`pixel_micro` 对像素监督样本数与对抗信号的影响被确认为主要嫌疑因素，px=4 对照待补。
 
 ## 2. V3 Dual CE
 

@@ -123,3 +123,5 @@ python -m tools.art_vae.build_q32_cache \
 ## 7. 下游资产迁移
 
 V2 step 7000 的迁移由 [vae_migrate.py](../../../src/adapt/vae_migrate.py) 完成，重建 V18 train/holdout latent、C64/Y64、luma projection、Test750 source latent、固定 Stiefel 基 Q32、K8 bank、E raw stats、A3 priors、E 教师池和 P Pool C。迁移结果与哈希见 [RESULTS.md](RESULTS.md) 及下游训练配置 [p_core_v2_7k.json](../../../configs/vae_helios/p_core_v2_7k.json)、[e_core_v2_7k.json](../../../configs/vae_helios/e_core_v2_7k.json)。每个 latent 空间的资产必须与其 VAE SHA 绑定，不能跨空间混用。
+
+下游 E/P 在迁移资产上的重训结果与 `pixel_micro` 的影响见 [E_PIXEL_MICRO.md](E_PIXEL_MICRO.md)。

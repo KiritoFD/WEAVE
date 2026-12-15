@@ -30,7 +30,7 @@ STYLES = ["Early_Renaissance", "Impressionism", "Minimalism", "Rococo", "Ukiyo_e
 def _image_groups(batches: list[dict], limit: int):
     remaining = limit
     for batch in batches:
-        if remaining == 0:
+        if limit and remaining == 0:
             break
         ids = batch["ids"]
         keep = len(ids) if limit == 0 else min(len(ids), remaining)
