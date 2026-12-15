@@ -699,7 +699,7 @@ def main() -> None:
     if len(batch_sampler) != n_batches_needed:
         raise RuntimeError("batch sampler length mismatch")
     remaining_batches = batch_sampler[start_step:]
-    loader_kwargs = {"batch_size": None, "batch_sampler": remaining_batches,
+    loader_kwargs = {"batch_sampler": remaining_batches,
                      "num_workers": cfg.data.num_workers, "pin_memory": True,
                      "persistent_workers": cfg.data.num_workers > 0}
     if cfg.data.num_workers > 0:

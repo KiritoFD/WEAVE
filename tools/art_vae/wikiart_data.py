@@ -109,7 +109,7 @@ class WikiArtRGBDataset(Dataset):
     def __getitem__(self, pos: int):
         with Image.open(self.paths[pos]) as im:
             rgb = im.convert("RGB").resize((512, 512), Image.BICUBIC)
-            arr = np.asarray(rgb, dtype=np.uint8)
+            arr = np.array(rgb, dtype=np.uint8, copy=True)
         x = torch.from_numpy(np.ascontiguousarray(arr)).permute(2, 0, 1).float().div_(127.5).sub_(1.0)
         return {
             "x": x,
@@ -122,5 +122,5 @@ def decode_rgb_tensor(path: Path) -> torch.Tensor:
     """Single-file helper used by parity/smoke checks."""
     with Image.open(path) as im:
         rgb = im.convert("RGB").resize((512, 512), Image.BICUBIC)
-        arr = np.asarray(rgb, dtype=np.uint8)
+        arr = np.array(rgb, dtype=np.uint8, copy=True)
     return torch.from_numpy(np.ascontiguousarray(arr)).permute(2, 0, 1).float().div_(127.5).sub_(1.0)
