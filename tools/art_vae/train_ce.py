@@ -1,18 +1,20 @@
-"""HELIOS-VAE V2: reconstruction + latent style classifier CE.
+"""HELIOS-VAE V2/V3: reconstruction + latent style/content regularisers.
 
 Full WikiArt S10B pool (78,661 train / 2,048 holdout), native 136-style labels.
-Initialised from frozen A0 encoder + S10B decoder. Only the latent style head
-regulariser is added on top of the existing reconstruction recipe:
+Initialised from frozen A0 encoder + S10B decoder.
 
-    L = L_rec + lambda_s * CE(H_s(0.18215 * mu), y_style)
+    V2: L = L_rec + lambda_s * CE(H_s(0.18215 * mu), y_style)
+    V3: L = L_rec + lambda_s * CE(H_s(z), y_style)
+                  + lambda_c * mean_i (1 - cos(H_c(z)_i, Q32(x)_i))
 
-lambda_s is calibrated once on fixed early batches to target a 20% style /
-reconstruction latent-gradient norm ratio. No content head, no latent sampling
-change, no architecture change to E/P.
+Both regulariser weights are calibrated once on fixed early batches against the
+reconstruction latent-gradient norm (style 20%, content 10%). No content head
+in V2, no latent sampling change, no architecture change to E/P.
 
 Usage:
     python -m tools.art_vae.train_ce --config configs/vae_helios/v2_style_ce.json --check
     python -m tools.art_vae.train_ce --config configs/vae_helios/v2_style_ce.json
+    python -m tools.art_vae.train_ce --config configs/vae_helios/v3_dual_ce.json --check
 """
 from __future__ import annotations
 
@@ -34,8 +36,8 @@ from diffusers import AutoencoderKL
 from diffusers.models.autoencoders.vae import Decoder, DiagonalGaussianDistribution
 from torch.utils.data import DataLoader, Subset
 
-from tools.art_vae.heads import LatentStyleHead
-from tools.art_vae.losses import ReconstructionLossTensors
+from tools.art_vae.heads import LatentContentHead, LatentStyleHead
+from tools.art_vae.losses import ReconstructionLossTensors, content_cosine_loss
 from tools.art_vae.wikiart_data import WikiArtRGBDataset
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -99,6 +101,16 @@ class ReconConfig:
 
 
 @dataclass(frozen=True)
+class ContentConfig:
+    enabled: bool = False
+    q32_train_cache: str = ""
+    q32_holdout_cache: str = ""
+    grad_share: float = 0.1
+    weight_min: float = 1e-4
+    weight_max: float = 10.0
+
+
+@dataclass(frozen=True)
 class V2Config:
     schema_version: int
     run_name: str
@@ -109,6 +121,7 @@ class V2Config:
     model: ModelConfig
     training: TrainingConfig
     recon: ReconConfig
+    content: ContentConfig = field(default_factory=ContentConfig)
 
     def validate(self) -> None:
         if self.schema_version != 1:
@@ -116,7 +129,7 @@ class V2Config:
         if not self.run_name or any(c in self.run_name for c in "/\\"):
             raise ValueError("run_name must be path-safe")
         if not self.device or self.device == "cpu":
-            raise ValueError("VAE V2 training is NVIDIA CUDA only")
+            raise ValueError("VAE training is NVIDIA CUDA only")
         t = self.training
         if t.updates <= 0 or not (0 <= t.stage_a_updates < t.updates):
             raise ValueError("invalid updates / stage_a_updates")
@@ -143,11 +156,20 @@ class V2Config:
         if self.model.scaling_factor <= 0 or self.model.num_styles <= 0:
             raise ValueError("invalid model scaling/num_styles")
         if self.data.resolution != 512:
-            raise ValueError("V2 fixes 512x512 RGB preprocessing")
+            raise ValueError("training fixes 512x512 RGB preprocessing")
         if self.recon.kl_reduction not in {"elem", "sum"}:
             raise ValueError("invalid KL reduction")
         if self.recon.lam_p < 0 or self.recon.beta < 0:
             raise ValueError("invalid reconstruction coefficients")
+        if type(self.content.enabled) is not bool:
+            raise TypeError("content.enabled must be a JSON boolean")
+        if self.content.enabled:
+            if not self.content.q32_train_cache or not self.content.q32_holdout_cache:
+                raise ValueError("content.q32_train_cache/q32_holdout_cache are required when enabled")
+            if self.content.grad_share <= 0:
+                raise ValueError("invalid content grad_share")
+            if self.content.weight_min <= 0 or self.content.weight_max < self.content.weight_min:
+                raise ValueError("invalid content weight bounds")
 
 
 def _parse_dataclass(cls, payload, name: str):
@@ -179,7 +201,8 @@ def load_config(path: Path) -> V2Config:
     if not isinstance(payload, dict):
         raise TypeError("configuration root must be a JSON object")
     required = {"schema_version", "run_name", "output_dir", "device", "seed", "data", "model", "training", "recon"}
-    unknown = set(payload) - required
+    allowed = required | {"content"}
+    unknown = set(payload) - allowed
     if unknown:
         raise ValueError(f"unknown top-level config fields: {sorted(unknown)}")
     missing = required - set(payload)
@@ -190,6 +213,10 @@ def load_config(path: Path) -> V2Config:
             raise TypeError(f"{name} must be a JSON integer")
     if type(payload["schema_version"]) is not int:
         raise TypeError("schema_version must be a JSON integer")
+    content = (
+        _parse_dataclass(ContentConfig, payload["content"], "content")
+        if "content" in payload else ContentConfig()
+    )
     cfg = V2Config(
         schema_version=payload["schema_version"],
         run_name=payload["run_name"],
@@ -200,6 +227,7 @@ def load_config(path: Path) -> V2Config:
         model=_parse_dataclass(ModelConfig, payload["model"], "model"),
         training=_parse_dataclass(TrainingConfig, payload["training"], "training"),
         recon=_parse_dataclass(ReconConfig, payload["recon"], "recon"),
+        content=content,
     )
     cfg.validate()
     return cfg
@@ -233,10 +261,10 @@ def _build_s10_decoder(widths: list[int]) -> Decoder:
 
 
 class VAEV2(nn.Module):
-    """A0 encoder + S10B decoder + latent style head (V2)."""
+    """A0 encoder + S10B decoder + latent style head (+ optional V3 content head)."""
 
     def __init__(self, a0_checkpoint: Path, s10b_checkpoint: Path, scaling_factor: float,
-                 num_styles: int, device: str):
+                 num_styles: int, device: str, *, use_content_head: bool = False):
         super().__init__()
         a0_ck = torch.load(a0_checkpoint, map_location="cpu", weights_only=False)
         if "state_dict" not in a0_ck or "config" not in a0_ck:
@@ -266,6 +294,7 @@ class VAEV2(nn.Module):
         self.post_quant_conv = nn.Conv2d(4, 4, 1)
         self.post_quant_conv.load_state_dict(s10_ck["post_quant_conv"], strict=True)
         self.style_head = LatentStyleHead(num_styles=num_styles)
+        self.content_head = LatentContentHead() if use_content_head else None
         self.a0_config = dict(a0_ck["config"])
         self.s10b_meta = dict(s10_ck["meta"])
         self.to(device)
@@ -283,6 +312,11 @@ class VAEV2(nn.Module):
     def style_logits(self, z_scaled: torch.Tensor) -> torch.Tensor:
         return self.style_head(z_scaled)
 
+    def content_features(self, z_scaled: torch.Tensor) -> torch.Tensor:
+        if self.content_head is None:
+            raise RuntimeError("content head is not enabled")
+        return self.content_head(z_scaled)
+
     def enable_compile(self) -> None:
         if self.__dict__.get("_enc_compiled") is not None:
             return
@@ -298,11 +332,14 @@ class VAEV2(nn.Module):
         for p in self.parameters():
             p.requires_grad_(False)
         names: list[str] = []
-        # Style head and quant_conv are trainable in both stages.
+        # Style/content heads and quant_conv are trainable in both stages.
         self.style_head.requires_grad_(True)
         self.quant_conv.requires_grad_(True)
         names.append("style_head")
         names.append("quant_conv")
+        if self.content_head is not None:
+            self.content_head.requires_grad_(True)
+            names.append("content_head")
         if stage == "A":
             tail = [self.encoder.mid_block, self.encoder.conv_norm_out, self.encoder.conv_out]
             for m in tail:
@@ -327,6 +364,8 @@ def build_optimizer(model: VAEV2, cfg: V2Config, device: str):
     enc_params = list(model.encoder.parameters()) + list(model.quant_conv.parameters())
     dec_params = list(model.decoder.mid_block.parameters()) + list(model.decoder.up_blocks[0].parameters())
     head_params = list(model.style_head.parameters())
+    if model.content_head is not None:
+        head_params += list(model.content_head.parameters())
     groups = [
         {"name": "encoder", "params": enc_params, "lr": cfg.training.lr_encoder},
         {"name": "decoder", "params": dec_params, "lr": cfg.training.lr_decoder},
@@ -375,18 +414,32 @@ def _gather_calibration_batches(dataset: WikiArtRGBDataset, cfg: V2Config, devic
         recs = [dataset[j] for j in sl]
         x = torch.stack([r["x"] for r in recs]).to(device)
         y = torch.tensor([r["style_id"] for r in recs], dtype=torch.long, device=device)
-        batches.append((x, y))
+        q32 = (
+            torch.stack([r["q32"] for r in recs]).to(device).float()
+            if "q32" in recs[0] else None
+        )
+        batches.append((x, y, q32))
     return batches
 
 
-def calibrate_style_weight(model: VAEV2, dataset: WikiArtRGBDataset, cfg: V2Config,
+def _median(values: list[float]) -> float:
+    values = sorted(values)
+    n = len(values)
+    return values[n // 2] if n % 2 else 0.5 * (values[n // 2 - 1] + values[n // 2])
+
+
+def calibrate_regularizers(model: VAEV2, dataset: WikiArtRGBDataset, cfg: V2Config,
                            recon_loss: ReconstructionLossTensors, device: str) -> dict:
-    """Measure ||grad_z L_rec|| / ||grad_z L_sty|| on fixed batches (median)."""
+    """Measure ||grad_z L_rec|| / ||grad_z L_reg|| on fixed batches (median)."""
     batches = _gather_calibration_batches(dataset, cfg, device)
+    use_content = model.content_head is not None
+    if use_content and batches[0][2] is None:
+        raise ValueError("content regularisation requires Q32 targets in the calibration dataset")
     was_training = model.training
     model.eval()
-    ratios: list[float] = []
-    for x, style in batches:
+    ratios_s: list[float] = []
+    ratios_c: list[float] = []
+    for x, style, q32 in batches:
         post = model.encode(x, compiled=False)
         mu = post.mean
         y = model.decode(mu, compiled=False)
@@ -395,25 +448,44 @@ def calibrate_style_weight(model: VAEV2, dataset: WikiArtRGBDataset, cfg: V2Conf
         logits = model.style_logits(z_scaled)
         l_sty = F.cross_entropy(logits, style)
         g_r, = torch.autograd.grad(l_rec, mu, retain_graph=True)
-        g_s, = torch.autograd.grad(l_sty, mu, retain_graph=False)
-        ratio = float((g_r.norm() / (g_s.norm() + 1e-12)).detach().cpu())
-        ratios.append(ratio)
-        del post, mu, y, l_rec, z_scaled, logits, l_sty, g_r, g_s
+        g_s, = torch.autograd.grad(l_sty, mu, retain_graph=use_content)
+        g_r_norm = g_r.norm()
+        ratios_s.append(float((g_r_norm / (g_s.norm() + 1e-12)).detach().cpu()))
+        l_con = None
+        if use_content:
+            l_con = content_cosine_loss(model.content_features(z_scaled), q32)
+            g_c, = torch.autograd.grad(l_con, mu, retain_graph=False)
+            ratios_c.append(float((g_r_norm / (g_c.norm() + 1e-12)).detach().cpu()))
+        del post, mu, y, l_rec, z_scaled, logits, l_sty, g_r, g_s, g_r_norm, l_con
+        if use_content:
+            del g_c
         torch.cuda.empty_cache()
     if was_training:
         model.train()
-    ratios.sort()
-    median = ratios[len(ratios) // 2] if len(ratios) % 2 else 0.5 * (ratios[len(ratios) // 2 - 1] + ratios[len(ratios) // 2])
-    raw_lambda = float(cfg.training.style_grad_share) * float(median)
+    median = _median(ratios_s)
+    raw_lambda = float(cfg.training.style_grad_share) * median
     lambda_s = float(min(max(raw_lambda, cfg.training.style_weight_min), cfg.training.style_weight_max))
-    return {
-        "ratios_grad_rec_over_style": [round(v, 6) for v in ratios],
+    out = {
+        "ratios_grad_rec_over_style": [round(v, 6) for v in sorted(ratios_s)],
         "median_ratio": round(float(median), 6),
         "target_share": float(cfg.training.style_grad_share),
         "raw_lambda_s": round(raw_lambda, 6),
         "lambda_s": round(lambda_s, 6),
         "clamped": raw_lambda != lambda_s,
     }
+    if use_content:
+        median_c = _median(ratios_c)
+        raw_lambda_c = float(cfg.content.grad_share) * median_c
+        lambda_c = float(min(max(raw_lambda_c, cfg.content.weight_min), cfg.content.weight_max))
+        out.update({
+            "ratios_grad_rec_over_content": [round(v, 6) for v in sorted(ratios_c)],
+            "median_ratio_content": round(float(median_c), 6),
+            "target_share_content": float(cfg.content.grad_share),
+            "raw_lambda_c": round(raw_lambda_c, 6),
+            "lambda_c": round(lambda_c, 6),
+            "clamped_content": raw_lambda_c != lambda_c,
+        })
+    return out
 
 
 # --------------------------------------------------------------------------- validation
@@ -422,8 +494,9 @@ def evaluate_model(model: VAEV2, dataset: WikiArtRGBDataset, cfg: V2Config,
                    lpips_fn, device: str, indices: list[int]) -> dict:
     was_training = model.training
     model.eval()
-    l1_sum = mse_sum = lpips_sum = acc_sum = 0.0
+    l1_sum = mse_sum = lpips_sum = acc_sum = content_sum = 0.0
     count = 0
+    has_content = False
     z_mean_sum = z_std_sum = z_rms_sum = 0.0
     ch_mean = torch.zeros(4, dtype=torch.float64, device=device)
     ch_std = torch.zeros(4, dtype=torch.float64, device=device)
@@ -435,6 +508,10 @@ def evaluate_model(model: VAEV2, dataset: WikiArtRGBDataset, cfg: V2Config,
         recs = [dataset[j] for j in sl]
         x = torch.stack([r["x"] for r in recs]).to(device)
         style = torch.tensor([r["style_id"] for r in recs], dtype=torch.long, device=device)
+        q32 = (
+            torch.stack([r["q32"] for r in recs]).to(device).float()
+            if "q32" in recs[0] else None
+        )
         with torch.autocast(device_type=device.split(":")[0], dtype=torch.bfloat16, enabled=autocast_enabled):
             post = model.encode(x, compiled=False)
             y = model.decode(post.mean, compiled=False)
@@ -447,11 +524,17 @@ def evaluate_model(model: VAEV2, dataset: WikiArtRGBDataset, cfg: V2Config,
         z_scaled = post.mean.float() * model.scaling_factor
         logits = model.style_logits(z_scaled)
         acc = (logits.argmax(dim=1) == style).float().mean()
+        l_con = None
+        if q32 is not None:
+            has_content = True
+            l_con = content_cosine_loss(model.content_features(z_scaled), q32)
         b = len(recs)
         l1_sum += float(l1.detach().cpu()) * b
         mse_sum += float(mse.detach().cpu()) * b
         lpips_sum += float(lp.detach().cpu()) * b
         acc_sum += float(acc.detach().cpu()) * b
+        if l_con is not None:
+            content_sum += float(l_con.detach().cpu()) * b
         count += b
         zf = z_scaled.detach().float()
         z_mean_sum += float(zf.mean().cpu())
@@ -460,13 +543,15 @@ def evaluate_model(model: VAEV2, dataset: WikiArtRGBDataset, cfg: V2Config,
         ch_mean += zf.mean(dim=(0, 2, 3)).double()
         ch_std += zf.std(dim=(0, 2, 3)).double()
         z_batches += 1
-        del x, style, post, y, y_f, x_f, l1, mse, lp, z_scaled, logits, acc, zf
+        del x, style, post, y, y_f, x_f, l1, mse, lp, z_scaled, logits, acc, zf, l_con
+        if q32 is not None:
+            del q32
         torch.cuda.empty_cache()
     if was_training:
         model.train()
     mse = mse_sum / max(count, 1)
     psnr = 10.0 * math.log10(4.0 / max(mse, 1e-12))
-    return {
+    out = {
         "n": count,
         "recon_l1": round(l1_sum / max(count, 1), 6),
         "recon_lpips": round(lpips_sum / max(count, 1), 6),
@@ -479,6 +564,11 @@ def evaluate_model(model: VAEV2, dataset: WikiArtRGBDataset, cfg: V2Config,
         "z_ch_mean": [round(float(v) / max(z_batches, 1), 6) for v in ch_mean.cpu()],
         "z_ch_std": [round(float(v) / max(z_batches, 1), 6) for v in ch_std.cpu()],
     }
+    if has_content:
+        c_loss = content_sum / max(count, 1)
+        out["content_loss"] = round(c_loss, 6)
+        out["content_cos"] = round(1.0 - c_loss, 6)
+    return out
 
 
 # --------------------------------------------------------------------------- checkpointing
@@ -493,12 +583,21 @@ def _atomic_save(payload: dict, path: Path) -> None:
     tmp.replace(path)
 
 
+def _atomic_write_json(payload: dict, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
 def save_training_state(path: Path, model: VAEV2, opt, sched, step: int, cfg: V2Config,
-                        lambda_s: float, calibration: dict, best_val: dict | None) -> None:
+                        lambda_s: float, lambda_c: float, calibration: dict,
+                        best_val: dict | None) -> None:
     payload = {
         "step": step,
         "config": asdict(cfg),
         "lambda_s": lambda_s,
+        "lambda_c": lambda_c,
         "calibration": calibration,
         "encoder": _cpu_state(model.encoder),
         "quant_conv": _cpu_state(model.quant_conv),
@@ -513,41 +612,80 @@ def save_training_state(path: Path, model: VAEV2, opt, sched, step: int, cfg: V2
         "rng_python": random.getstate(),
         "best_val": best_val,
     }
+    if model.content_head is not None:
+        payload["content_head"] = _cpu_state(model.content_head)
     _atomic_save(payload, path)
 
 
 def export_inference_snapshot(snapshot_dir: Path, model: VAEV2, cfg: V2Config, step: int,
-                              lambda_s: float) -> None:
-    """Save optimizer-free inference weights for an intermediate step."""
+                              lambda_s: float, lambda_c: float) -> None:
+    """Save optimizer-free inference weights (all trainable modules) for a step."""
     snapshot_dir.mkdir(parents=True, exist_ok=True)
+    variant = "v3_dual_ce" if model.content_head is not None else "v2_style_ce"
     meta = {
         "widths_forward": list(model.decoder_widths),
-        "stage": "v2_style_ce",
+        "stage": variant,
         "updates": int(cfg.training.updates),
         "step": int(step),
         "seed": int(cfg.seed),
         "lambda_s": float(lambda_s),
+        "lambda_c": float(lambda_c),
         "needs_post_quant_conv": True,
         "latent_convention": "scaled_posterior_mean_0.18215",
         "source_initialization": "A0 encoder + S10B decoder",
         "style_head_classes": int(cfg.model.num_styles),
+        "content_head": model.content_head is not None,
     }
+    prefix = f"step{step:05d}"
     _atomic_save({
         "state_dict": _cpu_state(model.decoder),
         "post_quant_conv": _cpu_state(model.post_quant_conv),
         "meta": meta,
-    }, snapshot_dir / f"step{step:05d}_s10b_decoder.pt")
+    }, snapshot_dir / f"{prefix}_s10b_decoder.pt")
     _atomic_save({
         "encoder": _cpu_state(model.encoder),
         "quant_conv": _cpu_state(model.quant_conv),
         "post_quant_conv": _cpu_state(model.post_quant_conv),
         "config": dict(model.a0_config),
         "meta": {**meta, "scaling_factor": float(model.scaling_factor)},
-    }, snapshot_dir / f"step{step:05d}_vae_encoder.pt")
+    }, snapshot_dir / f"{prefix}_vae_encoder.pt")
+    _atomic_save({
+        "style_head": _cpu_state(model.style_head),
+        "meta": {
+            "stage": variant,
+            "step": int(step),
+            "num_styles": int(cfg.model.num_styles),
+            "lambda_s": float(lambda_s),
+        },
+    }, snapshot_dir / f"{prefix}_style_head.pt")
+    files = {
+        f"{prefix}_s10b_decoder.pt": None,
+        f"{prefix}_vae_encoder.pt": None,
+        f"{prefix}_style_head.pt": None,
+    }
+    if model.content_head is not None:
+        _atomic_save({
+            "content_head": _cpu_state(model.content_head),
+            "meta": {
+                "stage": variant,
+                "step": int(step),
+                "lambda_c": float(lambda_c),
+            },
+        }, snapshot_dir / f"{prefix}_content_head.pt")
+        files[f"{prefix}_content_head.pt"] = None
+    _atomic_write_json({
+        "variant": variant,
+        "step": int(step),
+        "lambda_s": float(lambda_s),
+        "lambda_c": float(lambda_c),
+        "files": {name: (snapshot_dir / name).stat().st_size for name in files},
+    }, snapshot_dir / f"{prefix}_meta.json")
 
 
 def export_final_models(out_dir: Path, model: VAEV2, cfg: V2Config, step: int,
-                        lambda_s: float, calibration: dict, best_val: dict | None) -> dict:
+                        lambda_s: float, lambda_c: float, calibration: dict,
+                        best_val: dict | None) -> dict:
+    variant = "v3_dual_ce" if model.content_head is not None else "v2_style_ce"
     s10_path = out_dir / "s10b_decoder.pt"
     enc_path = out_dir / "vae_encoder.pt"
     head_path = out_dir / "style_head.pt"
@@ -556,15 +694,17 @@ def export_final_models(out_dir: Path, model: VAEV2, cfg: V2Config, step: int,
         "post_quant_conv": _cpu_state(model.post_quant_conv),
         "meta": {
             "widths_forward": list(model.decoder_widths),
-            "stage": "v2_style_ce",
+            "stage": variant,
             "updates": int(cfg.training.updates),
             "step": int(step),
             "seed": int(cfg.seed),
             "lambda_s": float(lambda_s),
+            "lambda_c": float(lambda_c),
             "needs_post_quant_conv": True,
             "latent_convention": "scaled_posterior_mean_0.18215",
             "source_initialization": "A0 encoder + S10B decoder",
             "style_head_classes": int(cfg.model.num_styles),
+            "content_head": model.content_head is not None,
         },
     }, s10_path)
     _atomic_save({
@@ -573,33 +713,51 @@ def export_final_models(out_dir: Path, model: VAEV2, cfg: V2Config, step: int,
         "post_quant_conv": _cpu_state(model.post_quant_conv),
         "config": dict(model.a0_config),
         "meta": {
-            "stage": "v2_style_ce",
+            "stage": variant,
             "updates": int(cfg.training.updates),
             "step": int(step),
             "seed": int(cfg.seed),
             "lambda_s": float(lambda_s),
+            "lambda_c": float(lambda_c),
             "scaling_factor": float(model.scaling_factor),
             "latent_convention": "scaled_posterior_mean_0.18215",
             "style_head_classes": int(cfg.model.num_styles),
+            "content_head": model.content_head is not None,
         },
     }, enc_path)
     _atomic_save({
         "style_head": _cpu_state(model.style_head),
         "meta": {
-            "stage": "v2_style_ce",
+            "stage": variant,
             "step": int(step),
             "num_styles": int(cfg.model.num_styles),
             "lambda_s": float(lambda_s),
         },
     }, head_path)
-    return {
+    export = {
         "s10b_decoder": {"path": str(s10_path), "bytes": s10_path.stat().st_size, "sha256": _sha256_file(s10_path)},
         "vae_encoder": {"path": str(enc_path), "bytes": enc_path.stat().st_size, "sha256": _sha256_file(enc_path)},
         "style_head": {"path": str(head_path), "bytes": head_path.stat().st_size, "sha256": _sha256_file(head_path)},
         "lambda_s": float(lambda_s),
+        "lambda_c": float(lambda_c),
         "calibration": calibration,
         "best_val": best_val,
     }
+    if model.content_head is not None:
+        content_path = out_dir / "content_head.pt"
+        _atomic_save({
+            "content_head": _cpu_state(model.content_head),
+            "meta": {
+                "stage": variant,
+                "step": int(step),
+                "lambda_c": float(lambda_c),
+            },
+        }, content_path)
+        export["content_head"] = {
+            "path": str(content_path), "bytes": content_path.stat().st_size, "sha256": _sha256_file(content_path),
+        }
+    _atomic_write_json(export, out_dir / "export.json")
+    return export
 
 
 # --------------------------------------------------------------------------- main
@@ -611,6 +769,9 @@ def _check_assets(cfg: V2Config) -> dict:
         "a0_checkpoint": _resolve(cfg.model.a0_checkpoint),
         "s10b_checkpoint": _resolve(cfg.model.s10b_checkpoint),
     }
+    if cfg.content.enabled:
+        paths["q32_train_cache"] = _resolve(cfg.content.q32_train_cache)
+        paths["q32_holdout_cache"] = _resolve(cfg.content.q32_holdout_cache)
     for name, path in paths.items():
         if not path.is_file():
             raise FileNotFoundError(f"missing {name}: {path}")
@@ -630,14 +791,18 @@ def main() -> None:
     cfg = load_config(args.config)
     assets = _check_assets(cfg)
     out_dir = _resolve(cfg.output_dir)
+    q32_train = cfg.content.q32_train_cache if cfg.content.enabled else None
+    q32_holdout = cfg.content.q32_holdout_cache if cfg.content.enabled else None
     if args.check:
         train_ds = WikiArtRGBDataset(
             ROOT, cfg.data.manifest, list(cfg.data.image_roots),
             cfg.data.train_raw_index, resolution=cfg.data.resolution,
+            q32_cache_path=q32_train,
         )
         holdout_ds = WikiArtRGBDataset(
             ROOT, cfg.data.manifest, list(cfg.data.image_roots),
             cfg.data.holdout_raw_index, resolution=cfg.data.resolution,
+            q32_cache_path=q32_holdout,
         )
         print(json.dumps({
             "status": "READY",
@@ -648,11 +813,14 @@ def main() -> None:
             "holdout_rows": len(holdout_ds),
             "num_styles": train_ds.num_styles,
             "train_style_ids": [int(train_ds.style_ids.min()), int(train_ds.style_ids.max())],
+            "content_enabled": cfg.content.enabled,
+            "q32_train_shape": list(train_ds.q32_cache.shape) if train_ds.q32_cache is not None else None,
+            "q32_holdout_shape": list(holdout_ds.q32_cache.shape) if holdout_ds.q32_cache is not None else None,
         }, indent=2, ensure_ascii=False))
         return
 
     if not torch.cuda.is_available():
-        raise RuntimeError("CUDA is required for VAE V2 training")
+        raise RuntimeError("CUDA is required for VAE training")
     device = cfg.device
     if not str(device).startswith("cuda"):
         raise ValueError("device must be a CUDA device")
@@ -675,21 +843,26 @@ def main() -> None:
     train_ds = WikiArtRGBDataset(
         ROOT, cfg.data.manifest, list(cfg.data.image_roots),
         cfg.data.train_raw_index, resolution=cfg.data.resolution,
+        q32_cache_path=q32_train,
     )
     holdout_ds = WikiArtRGBDataset(
         ROOT, cfg.data.manifest, list(cfg.data.image_roots),
         cfg.data.holdout_raw_index, resolution=cfg.data.resolution,
+        q32_cache_path=q32_holdout,
     )
     if train_ds.num_styles != cfg.model.num_styles or holdout_ds.num_styles != cfg.model.num_styles:
         raise ValueError("manifest num_styles does not match config.model.num_styles")
     print(f"[Data] train={len(train_ds)} holdout={len(holdout_ds)} styles={cfg.model.num_styles} "
-          f"manifest={train_ds.manifest_path}", flush=True)
+          f"content={cfg.content.enabled} manifest={train_ds.manifest_path}", flush=True)
 
     model = VAEV2(_resolve(cfg.model.a0_checkpoint), _resolve(cfg.model.s10b_checkpoint),
-                  cfg.model.scaling_factor, cfg.model.num_styles, device)
+                  cfg.model.scaling_factor, cfg.model.num_styles, device,
+                  use_content_head=cfg.content.enabled)
+    content_params = sum(p.numel() for p in model.content_head.parameters()) if model.content_head is not None else 0
     print(f"[Model] params encoder={sum(p.numel() for p in model.encoder.parameters()):,} "
           f"decoder={sum(p.numel() for p in model.decoder.parameters()):,} "
-          f"head={sum(p.numel() for p in model.style_head.parameters()):,}", flush=True)
+          f"style_head={sum(p.numel() for p in model.style_head.parameters()):,} "
+          f"content_head={content_params:,}", flush=True)
 
     lpips_fn = load_lpips(device)
     recon_loss = ReconstructionLossTensors(
@@ -706,6 +879,7 @@ def main() -> None:
     start_step = 0
     calibration = None
     lambda_s = float(min(max(0.05, cfg.training.style_weight_min), cfg.training.style_weight_max))
+    lambda_c = 0.0
     best_val = None
     if args.resume and last_path.is_file():
         ck = torch.load(last_path, map_location="cpu", weights_only=False)
@@ -715,9 +889,16 @@ def main() -> None:
         model.post_quant_conv.load_state_dict(ck["post_quant_conv"], strict=True)
         model.decoder.load_state_dict(ck["decoder"], strict=True)
         model.style_head.load_state_dict(ck["style_head"], strict=True)
+        if model.content_head is not None:
+            if "content_head" not in ck:
+                raise ValueError("content head enabled but checkpoint has no content_head state")
+            model.content_head.load_state_dict(ck["content_head"], strict=True)
+        elif "content_head" in ck:
+            raise ValueError("checkpoint has content_head state but config content is disabled")
         opt.load_state_dict(ck["optimizer"])
         sched.load_state_dict(ck["scheduler"])
         lambda_s = float(ck["lambda_s"])
+        lambda_c = float(ck.get("lambda_c", 0.0))
         calibration = ck.get("calibration")
         best_val = ck.get("best_val")
         if ck.get("rng_torch") is not None:
@@ -728,14 +909,15 @@ def main() -> None:
             np.random.set_state(ck["rng_numpy"])
         if ck.get("rng_python") is not None:
             random.setstate(ck["rng_python"])
-        print(f"[Resume] loaded {last_path} step={start_step} lambda_s={lambda_s}", flush=True)
+        print(f"[Resume] loaded {last_path} step={start_step} lambda_s={lambda_s} lambda_c={lambda_c}", flush=True)
 
     stage = "A" if start_step < cfg.training.stage_a_updates else "B"
     names = model.set_stage(stage)
     model.train()
     if calibration is None:
-        calibration = calibrate_style_weight(model, train_ds, cfg, recon_loss, device)
+        calibration = calibrate_regularizers(model, train_ds, cfg, recon_loss, device)
         lambda_s = float(calibration["lambda_s"])
+        lambda_c = float(calibration.get("lambda_c", 0.0))
         print(f"[Calib] {json.dumps(calibration)}", flush=True)
     if cfg.training.compile:
         model.enable_compile()
@@ -782,11 +964,13 @@ def main() -> None:
     log_line(f"[Run] {cfg.run_name} updates={cfg.training.updates} stage_a={cfg.training.stage_a_updates} "
              f"eff_batch={cfg.training.effective_batch} micro_a={cfg.training.microbatch_stage_a} "
              f"micro_b={cfg.training.microbatch_stage_b} compile={cfg.training.compile} "
-             f"seed={cfg.seed} lambda_s={lambda_s:.6f}")
+             f"seed={cfg.seed} lambda_s={lambda_s:.6f} lambda_c={lambda_c:.6f}")
     log_line(f"[Stage {stage}] trainable={names}")
 
-    acc_stats = {k: torch.zeros((), device=device) for k in
-                 ("rec", "l1", "lpips", "kl", "sty", "acc", "z_abs")}
+    stat_keys = ["rec", "l1", "lpips", "kl", "sty", "acc", "z_abs"]
+    if cfg.content.enabled:
+        stat_keys.append("con")
+    acc_stats = {k: torch.zeros((), device=device) for k in stat_keys}
     t0 = time.time()
     steps_run = 0
     step = start_step
@@ -802,6 +986,7 @@ def main() -> None:
             log_line(f"[Stage B] step={step} unfrozen={names} micro={cfg.training.microbatch_stage_b}")
         x = batch["x"].to(device, non_blocking=True)
         style = batch["style_id"].to(device, non_blocking=True)
+        q32 = batch["q32"].to(device, non_blocking=True).float() if cfg.content.enabled else None
         for k in acc_stats:
             acc_stats[k].zero_()
         opt.zero_grad(set_to_none=True)
@@ -819,7 +1004,12 @@ def main() -> None:
             z_scaled = post.mean.float() * model.scaling_factor
             logits = model.style_logits(z_scaled)
             l_sty = F.cross_entropy(logits, yc)
-            loss = (l_rec + lambda_s * l_sty) * weight
+            l_con = None
+            if cfg.content.enabled:
+                l_con = content_cosine_loss(model.content_features(z_scaled), q32[a:z])
+                loss = (l_rec + lambda_s * l_sty + lambda_c * l_con) * weight
+            else:
+                loss = (l_rec + lambda_s * l_sty) * weight
             loss.backward()
             acc_stats["rec"] += l_rec.detach() * weight
             acc_stats["l1"] += parts["l1"] * weight
@@ -828,12 +1018,14 @@ def main() -> None:
             acc_stats["sty"] += l_sty.detach() * weight
             acc_stats["acc"] += (logits.argmax(dim=1) == yc).float().mean().detach() * weight
             acc_stats["z_abs"] += post.mean.detach().float().abs().mean() * weight
-            del post, yhat, l_rec, parts, z_scaled, logits, l_sty, loss
+            if l_con is not None:
+                acc_stats["con"] += l_con.detach() * weight
+            del post, yhat, l_rec, parts, z_scaled, logits, l_sty, l_con, loss
         params = [p for grp in opt.param_groups for p in grp["params"] if p.grad is not None]
         gn = torch.nn.utils.clip_grad_norm_(params, cfg.training.grad_clip)
         opt.step()
         sched.step()
-        del x, style
+        del x, style, q32
 
         if step % cfg.training.log_interval == 0 or step == start_step + 1:
             el = time.time() - t0
@@ -857,13 +1049,21 @@ def main() -> None:
                 "img_per_sec": round(cfg.training.effective_batch * steps_run / max(el, 1e-6), 2),
                 "eta_min": round((cfg.training.updates - step) * el / max(steps_run, 1) / 60.0, 1),
             }
+            if cfg.content.enabled:
+                rec["content_loss"] = round(vals["con"], 6)
+                rec["content_cos"] = round(1.0 - vals["con"], 6)
+                rec["lambda_c"] = round(lambda_c, 6)
             write_metric(rec)
             log_line(f"  [step {step:4d}/{cfg.training.updates}] {stage} "
                      f"rec={rec['rec']:.4f} l1={rec['l1']:.4f} lpips={rec['lpips']:.4f} "
                      f"kl={rec['kl_elem']:.5f} sty={rec['style_ce']:.4f} acc={rec['style_acc']:.3f} "
-                     f"zabs={rec['z_abs_mean']:.4f} gn={rec['grad_norm']:.2f} "
+                     + (f"con={rec['content_loss']:.4f} " if cfg.content.enabled else "")
+                     + f"zabs={rec['z_abs_mean']:.4f} gn={rec['grad_norm']:.2f} "
                      f"lr={lrs} {rec['img_per_sec']:.1f} img/s eta={rec['eta_min']:.1f}min")
-            if not all(math.isfinite(rec[k]) for k in ("rec", "l1", "lpips", "kl_elem", "style_ce", "grad_norm")):
+            finite_keys = ["rec", "l1", "lpips", "kl_elem", "style_ce", "grad_norm"]
+            if cfg.content.enabled:
+                finite_keys.append("content_loss")
+            if not all(math.isfinite(rec[k]) for k in finite_keys):
                 raise RuntimeError(f"non-finite training statistics at step {step}: {rec}")
 
         if step % cfg.training.val_interval == 0 or step == cfg.training.updates:
@@ -877,28 +1077,30 @@ def main() -> None:
                 raise RuntimeError(f"non-finite validation metrics at step {step}: {val}")
 
         if step % cfg.training.save_interval == 0 or step == cfg.training.updates:
-            save_training_state(last_path, model, opt, sched, step, cfg, lambda_s, calibration, best_val)
-            export_inference_snapshot(out_dir / "inference", model, cfg, step, lambda_s)
+            save_training_state(last_path, model, opt, sched, step, cfg, lambda_s, lambda_c, calibration, best_val)
+            export_inference_snapshot(out_dir / "inference", model, cfg, step, lambda_s, lambda_c)
             log_line(f"  [save] {last_path} step={step} (+ inference snapshot)")
 
     if step != cfg.training.updates:
         raise RuntimeError(f"training ended at step {step}, expected {cfg.training.updates}")
     wall = time.time() - t0
-    save_training_state(last_path, model, opt, sched, step, cfg, lambda_s, calibration, best_val)
-    export = export_final_models(out_dir, model, cfg, step, lambda_s, calibration, best_val)
+    save_training_state(last_path, model, opt, sched, step, cfg, lambda_s, lambda_c, calibration, best_val)
+    export = export_final_models(out_dir, model, cfg, step, lambda_s, lambda_c, calibration, best_val)
     summary = {
         "run_name": cfg.run_name,
         "status": "DONE",
         "config": asdict(cfg),
         "assets": assets,
         "step": step,
+        "lambda_s": round(lambda_s, 6),
+        "lambda_c": round(lambda_c, 6),
         "wall_sec": round(wall, 2),
         "wall_min": round(wall / 60.0, 2),
         "img_per_sec": round(cfg.training.effective_batch * steps_run / max(wall, 1e-6), 2),
         "exports": export,
         "final_val": best_val,
     }
-    (out_dir / "run_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    _atomic_write_json(summary, out_dir / "run_summary.json")
     log_line(f"[DONE] {cfg.run_name} wall={summary['wall_min']}min final_val={best_val}")
 
 

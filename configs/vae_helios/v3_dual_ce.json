@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "run_name": "v3_dual_ce_seed42",
+  "output_dir": "runs/vae_helios/v3_dual_ce",
+  "device": "cuda:0",
+  "seed": 42,
+  "data": {
+    "manifest": "data/wikiart_512_raw/wikiart_512_raw_manifest.json",
+    "image_roots": [
+      "data/wikiart/train/train",
+      "data/wikiart/test/test"
+    ],
+    "train_raw_index": "runs/vae_helios/v2_style_ce/data/raw_index_train.npy",
+    "holdout_raw_index": "runs/vae_helios/v2_style_ce/data/raw_index_holdout.npy",
+    "resolution": 512,
+    "num_workers": 8
+  },
+  "model": {
+    "a0_checkpoint": "runs/a0/a0_encoder_only.pt",
+    "s10b_checkpoint": "deliver/checkpoints/runs/vae_decoder_prune/s10_p5_lowlr/decoder.pt",
+    "scaling_factor": 0.18215,
+    "num_styles": 136
+  },
+  "training": {
+    "updates": 8192,
+    "stage_a_updates": 500,
+    "effective_batch": 16,
+    "microbatch_stage_a": 8,
+    "microbatch_stage_b": 6,
+    "lr_encoder": 1e-5,
+    "lr_decoder": 5e-6,
+    "lr_head": 3e-4,
+    "betas": [0.9, 0.99],
+    "weight_decay": 1e-4,
+    "warmup_updates": 150,
+    "min_lr_ratio": 0.1,
+    "grad_clip": 1.0,
+    "precision": "bf16",
+    "compile": true,
+    "fused_adamw": true,
+    "style_grad_share": 0.2,
+    "calibration_batches": 5,
+    "calibration_microbatch": 4,
+    "calibration_seed": 4242,
+    "style_weight_min": 1e-4,
+    "style_weight_max": 10.0,
+    "log_interval": 20,
+    "val_interval": 500,
+    "val_samples": 256,
+    "save_interval": 250
+  },
+  "recon": {
+    "lam_p": 0.5,
+    "beta": 1e-4,
+    "kl_reduction": "elem",
+    "lpips_size": 512
+  },
+  "content": {
+    "enabled": true,
+    "q32_train_cache": "runs/vae_helios/v3_dual_ce/data/q32_train.npy",
+    "q32_holdout_cache": "runs/vae_helios/v3_dual_ce/data/q32_holdout.npy",
+    "grad_share": 0.1,
+    "weight_min": 1e-4,
+    "weight_max": 10.0
+  }
+}

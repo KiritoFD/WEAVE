@@ -87,7 +87,8 @@ class WikiArtRGBDataset(Dataset):
     """Deterministic 512x512 RGB images in [-1,1] from ordered raw indices."""
 
     def __init__(self, root: Path, manifest_path: str, image_roots: list[str],
-                 raw_index_path: str, resolution: int = 512):
+                 raw_index_path: str, resolution: int = 512,
+                 q32_cache_path: str | None = None):
         self.resolution = int(resolution)
         if self.resolution != 512:
             raise ValueError("this experiment fixes 512x512 RGB preprocessing")
@@ -102,6 +103,19 @@ class WikiArtRGBDataset(Dataset):
         self.root = Path(root)
         self.manifest_path = index.manifest_path
         self.raw_index_path = raw_path
+        self.q32_cache = None
+        if q32_cache_path is not None:
+            q32_path = _resolve(Path(root), q32_cache_path)
+            if not q32_path.is_file():
+                raise FileNotFoundError(f"Q32 cache is missing: {q32_path}")
+            q32 = np.load(q32_path, mmap_mode="r")
+            if q32.shape != (len(self.paths), 32, 16, 16) or q32.dtype != np.float16:
+                raise ValueError(
+                    f"Q32 cache must be float16 {(len(self.paths), 32, 16, 16)}, "
+                    f"got {q32.dtype} {q32.shape}: {q32_path}"
+                )
+            self.q32_cache = q32
+            self.q32_cache_path = q32_path
 
     def __len__(self) -> int:
         return len(self.paths)
@@ -111,11 +125,15 @@ class WikiArtRGBDataset(Dataset):
             rgb = im.convert("RGB").resize((512, 512), Image.BICUBIC)
             arr = np.array(rgb, dtype=np.uint8, copy=True)
         x = torch.from_numpy(np.ascontiguousarray(arr)).permute(2, 0, 1).float().div_(127.5).sub_(1.0)
-        return {
+        item = {
             "x": x,
             "style_id": int(self.style_ids[pos]),
             "raw_index": int(self.raw_indices[pos]),
         }
+        if self.q32_cache is not None:
+            q32 = np.array(self.q32_cache[pos], dtype=np.float16, copy=True)
+            item["q32"] = torch.from_numpy(q32)
+        return item
 
 
 def decode_rgb_tensor(path: Path) -> torch.Tensor:

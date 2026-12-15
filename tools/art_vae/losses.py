@@ -90,6 +90,16 @@ def vicreg_var(q: torch.Tensor, gamma: float) -> torch.Tensor:
     return F.relu(gamma - std).mean()
 
 
+def content_cosine_loss(pred: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+    """Mean spatial (1 - cosine) between 32x16x16 latent features and Q32."""
+    if pred.shape != target.shape or pred.ndim != 4:
+        raise ValueError(f"content cosine shape mismatch: {tuple(pred.shape)} vs {tuple(target.shape)}")
+    p = F.normalize(pred.float(), dim=1, eps=1e-6)
+    t = F.normalize(target.float(), dim=1, eps=1e-6)
+    cos = (p * t).sum(dim=1)
+    return (1.0 - cos).mean()
+
+
 def kl_divergence(post) -> tuple[torch.Tensor, torch.Tensor]:
     """(per-sample-sum mean, elementwise mean) -- diffusers vs our convention."""
     per = 0.5 * (post.logvar.exp() + post.mean.pow(2) - 1.0 - post.logvar)

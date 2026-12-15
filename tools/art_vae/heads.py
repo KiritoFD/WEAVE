@@ -1,14 +1,37 @@
-"""Latent-side heads for the HELIOS VAE style regularisation experiment.
+"""Latent-side heads for the HELIOS VAE regularisation experiments.
 
-V2 uses only the style head: a small convolutional feature extractor on the
-native 4x64x64 latent followed by parameter-free spatial statistics and an MLP
-classifier. The head is trained with direct cross-entropy on the latent, with
-gradients flowing back into the encoder (no detach).
+V2 uses the style head: a small convolutional feature extractor on the native
+4x64x64 latent followed by parameter-free spatial statistics and an MLP
+classifier, trained with direct cross-entropy on the latent (no detach).
+
+V3 adds the content head: two stride-2 convolutions mapping the same latent to
+32x16x16 features supervised by the frozen ConvNeXt/Stiefel Q32 target.
 """
 from __future__ import annotations
 
 import torch
 import torch.nn as nn
+
+
+class LatentContentHead(nn.Module):
+    """Spatial content head: 4x64x64 scaled latent -> 32x16x16 features."""
+
+    def __init__(self):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv2d(4, 32, 3, stride=2, padding=1),
+            nn.GroupNorm(8, 32),
+            nn.SiLU(),
+            nn.Conv2d(32, 32, 3, stride=2, padding=1),
+        )
+
+    def forward(self, z: torch.Tensor) -> torch.Tensor:
+        if z.dim() != 4 or z.shape[1] != 4:
+            raise ValueError(f"LatentContentHead expects (B,4,H,W), got {tuple(z.shape)}")
+        out = self.net(z.float())
+        if out.shape[-2:] != (16, 16):
+            raise ValueError(f"LatentContentHead expects 64x64 latent, got {tuple(z.shape)}")
+        return out
 
 
 class LatentStyleHead(nn.Module):
