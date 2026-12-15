@@ -534,9 +534,11 @@ def calibrate_encoder_grads(model: VAEV2, dataset: WikiArtRGBDataset, cfg: V2Con
         # Pass 1 (reconstruction): gradient wrt mu only, then free the decoder
         # graph. Pass 2: encoder-only forward, backpropagate the mu-gradient
         # into encoder parameters (chain rule, mathematically identical).
-        post = model.encode(x, compiled=False)
-        mu = post.mean
-        y = model.decode(mu, compiled=False)
+        with torch.autocast(device_type="cuda", dtype=torch.bfloat16,
+                            enabled=cfg.training.precision == "bf16"):
+            post = model.encode(x, compiled=False)
+            mu = post.mean
+            y = model.decode(mu, compiled=False)
         l_rec, _ = recon_loss(x, y, post)
         g_mu_rec, = torch.autograd.grad(l_rec, mu, retain_graph=False)
         del post, mu, y, l_rec
