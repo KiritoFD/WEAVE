@@ -516,6 +516,36 @@ def save_training_state(path: Path, model: VAEV2, opt, sched, step: int, cfg: V2
     _atomic_save(payload, path)
 
 
+def export_inference_snapshot(snapshot_dir: Path, model: VAEV2, cfg: V2Config, step: int,
+                              lambda_s: float) -> None:
+    """Save optimizer-free inference weights for an intermediate step."""
+    snapshot_dir.mkdir(parents=True, exist_ok=True)
+    meta = {
+        "widths_forward": list(model.decoder_widths),
+        "stage": "v2_style_ce",
+        "updates": int(cfg.training.updates),
+        "step": int(step),
+        "seed": int(cfg.seed),
+        "lambda_s": float(lambda_s),
+        "needs_post_quant_conv": True,
+        "latent_convention": "scaled_posterior_mean_0.18215",
+        "source_initialization": "A0 encoder + S10B decoder",
+        "style_head_classes": int(cfg.model.num_styles),
+    }
+    _atomic_save({
+        "state_dict": _cpu_state(model.decoder),
+        "post_quant_conv": _cpu_state(model.post_quant_conv),
+        "meta": meta,
+    }, snapshot_dir / f"step{step:05d}_s10b_decoder.pt")
+    _atomic_save({
+        "encoder": _cpu_state(model.encoder),
+        "quant_conv": _cpu_state(model.quant_conv),
+        "post_quant_conv": _cpu_state(model.post_quant_conv),
+        "config": dict(model.a0_config),
+        "meta": {**meta, "scaling_factor": float(model.scaling_factor)},
+    }, snapshot_dir / f"step{step:05d}_vae_encoder.pt")
+
+
 def export_final_models(out_dir: Path, model: VAEV2, cfg: V2Config, step: int,
                         lambda_s: float, calibration: dict, best_val: dict | None) -> dict:
     s10_path = out_dir / "s10b_decoder.pt"
@@ -848,7 +878,8 @@ def main() -> None:
 
         if step % cfg.training.save_interval == 0 or step == cfg.training.updates:
             save_training_state(last_path, model, opt, sched, step, cfg, lambda_s, calibration, best_val)
-            log_line(f"  [save] {last_path} step={step}")
+            export_inference_snapshot(out_dir / "inference", model, cfg, step, lambda_s)
+            log_line(f"  [save] {last_path} step={step} (+ inference snapshot)")
 
     if step != cfg.training.updates:
         raise RuntimeError(f"training ended at step {step}, expected {cfg.training.updates}")
