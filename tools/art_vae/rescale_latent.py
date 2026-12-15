@@ -90,10 +90,11 @@ def _decode_pair(decoder_ck: dict, pqc_weight_alpha: float, z_unscaled: torch.Te
     pqc = nn.Conv2d(4, 4, 1)
     pqc.load_state_dict(decoder_ck["post_quant_conv"], strict=True)
     with torch.no_grad():
-        w = pqc.weight.clone()
+        w = pqc.weight.clone().to(device)
         w.div_(pqc_weight_alpha)
         dec = dec.to(device).eval()
-        return dec(torch.nn.functional.conv2d(z_unscaled.to(device), w, pqc.bias)).float()
+        return dec(torch.nn.functional.conv2d(z_unscaled.to(device), w,
+                                              pqc.bias.to(device))).float()
 
 
 def main() -> None:
