@@ -22,6 +22,7 @@ WEAVE 当前交付主线是 V35 派生 HELIOS：E-Core `E00_pixel4_frozen`、P-C
   AdamW、`zero_grad(set_to_none=True)`及 checkpoint `use_reentrant=False`按活跃训练合同执行。
 - EMA 使用向量化 foreach 更新。新增训练/缓存逻辑不引入静默 fallback、吞错异常、隐式 CPU 备选或缺字段默认值。错误配置和非法硬件状态应尽早失败。
 - 不覆盖现存 run、权重或活动进程正在读取的源码。长任务先核对 PID、命令行、日志、输出和 GPU 使用；不得因显存空闲推断没有活动作业。
+- 每个阶段确认稳定运行（进度推进、GPU 利用率与日志无异常）后，可以直接 sleep 到该阶段 ETA 再接着工作，不必短间隔反复巡检；唤醒后先复核状态与产物完整性，再推进下一阶段。
 
 ## 模型、解码与条件合同
 
