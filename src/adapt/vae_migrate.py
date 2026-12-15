@@ -113,7 +113,7 @@ def encode_paths(paths: list[Path], encoder: _NewEncoder, *, batch: int = 32,
 
 @torch.no_grad()
 def bridge_latents(z_old_scaled: torch.Tensor, old_dec, encoder: _NewEncoder, *,
-                   device: str, batch: int = 64) -> torch.Tensor:
+                   device: str, batch: int = 8) -> torch.Tensor:
     from src.utils import decode_s10
     out = []
     t0 = time.time()
@@ -434,6 +434,8 @@ def main() -> None:
 
     teacher_meta = None
     if not args.skip_teacher:
+        del cnx_ext, feats_train, feats_hold
+        torch.cuda.empty_cache()
         print("[6/8] migrating E-Core V22 teacher pool via old S10B decode -> new VAE encode", flush=True)
         old_pool = torch.load(_resolve(root, args.old_teacher), map_location="cpu", weights_only=False)
         for key in ("src", "tid", "same", "hiC", "hiS"):
