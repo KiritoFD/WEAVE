@@ -163,8 +163,8 @@ def extract_features(z_scaled: torch.Tensor, dec, cnx_ext, device: str, *, batch
 def latent_stats(z: torch.Tensor) -> dict:
     zf = z.float()
     flat = zf.flatten(1)
-    step = max(1, flat.shape[0] // 200_000)
-    qflat = flat[::step]
+    step = max(1, flat.numel() // 200_000)
+    qflat = flat.reshape(-1)[::step]
     ch = zf.permute(1, 0, 2, 3).reshape(4, -1)
     cov = (ch @ ch.T) / ch.shape[1]
     return {
@@ -480,6 +480,9 @@ def main() -> None:
         }, out_teacher)
         teacher_meta = bridge_meta
         print(f"  [teacher] wrote {out_teacher} bridge_l1={bridge_l1:.5f}", flush=True)
+    elif out_teacher.exists():
+        existing = torch.load(out_teacher, map_location="cpu", weights_only=False)
+        teacher_meta = existing.get("vae_migration")
 
     print("[7/8] migrating P-Core Pool C z_real into new latent space", flush=True)
     old_pc = torch.load(_resolve(root, args.old_pool_c), map_location="cpu", weights_only=False)
