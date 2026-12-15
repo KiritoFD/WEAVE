@@ -22,10 +22,11 @@
     "num_styles": 136
   },
   "training": {
-    "updates": 9832,
+    "updates": 8192,
     "stage_a_updates": 500,
     "effective_batch": 16,
-    "microbatch": 8,
+    "microbatch_stage_a": 8,
+    "microbatch_stage_b": 6,
     "lr_encoder": 1e-5,
     "lr_decoder": 5e-6,
     "lr_head": 3e-4,
@@ -35,6 +36,7 @@
     "min_lr_ratio": 0.1,
     "grad_clip": 1.0,
     "precision": "bf16",
+    "compile": true,
     "fused_adamw": true,
     "style_grad_share": 0.2,
     "calibration_batches": 5,

@@ -62,10 +62,11 @@ class ModelConfig:
 
 @dataclass(frozen=True)
 class TrainingConfig:
-    updates: int = 3000
+    updates: int = 8192
     stage_a_updates: int = 500
     effective_batch: int = 16
-    microbatch: int = 4
+    microbatch_stage_a: int = 8
+    microbatch_stage_b: int = 6
     lr_encoder: float = 1e-5
     lr_decoder: float = 5e-6
     lr_head: float = 3e-4
@@ -75,6 +76,7 @@ class TrainingConfig:
     min_lr_ratio: float = 0.1
     grad_clip: float = 1.0
     precision: str = "bf16"
+    compile: bool = True
     fused_adamw: bool = True
     style_grad_share: float = 0.2
     calibration_batches: int = 5
@@ -118,8 +120,14 @@ class V2Config:
         t = self.training
         if t.updates <= 0 or not (0 <= t.stage_a_updates < t.updates):
             raise ValueError("invalid updates / stage_a_updates")
-        if t.effective_batch <= 0 or t.microbatch <= 0 or t.effective_batch % t.microbatch:
-            raise ValueError("microbatch must divide effective_batch")
+        if t.effective_batch <= 0:
+            raise ValueError("invalid effective_batch")
+        for name in ("microbatch_stage_a", "microbatch_stage_b"):
+            mb = getattr(t, name)
+            if mb <= 0 or mb > t.effective_batch:
+                raise ValueError(f"invalid {name}: {mb}")
+        if type(t.compile) is not bool:
+            raise TypeError("compile must be a JSON boolean")
         if t.warmup_updates < 0 or t.warmup_updates > t.updates:
             raise ValueError("invalid warmup_updates")
         if not 0.0 <= t.min_lr_ratio <= 1.0:
@@ -262,14 +270,27 @@ class VAEV2(nn.Module):
         self.s10b_meta = dict(s10_ck["meta"])
         self.to(device)
 
-    def encode(self, x: torch.Tensor) -> DiagonalGaussianDistribution:
-        return DiagonalGaussianDistribution(self.quant_conv(self.encoder(x)))
+    def encode(self, x: torch.Tensor, *, compiled: bool = True) -> DiagonalGaussianDistribution:
+        enc = self.__dict__.get("_enc_compiled") if compiled else None
+        h = enc(x) if enc is not None else self.encoder(x)
+        return DiagonalGaussianDistribution(self.quant_conv(h))
 
-    def decode(self, mean: torch.Tensor) -> torch.Tensor:
-        return self.decoder(self.post_quant_conv(mean))
+    def decode(self, mean: torch.Tensor, *, compiled: bool = True) -> torch.Tensor:
+        dec = self.__dict__.get("_dec_compiled") if compiled else None
+        projected = self.post_quant_conv(mean)
+        return dec(projected) if dec is not None else self.decoder(projected)
 
     def style_logits(self, z_scaled: torch.Tensor) -> torch.Tensor:
         return self.style_head(z_scaled)
+
+    def enable_compile(self) -> None:
+        if self.__dict__.get("_enc_compiled") is not None:
+            return
+        torch._dynamo.config.cache_size_limit = max(torch._dynamo.config.cache_size_limit, 32)
+        # Keep compiled wrappers out of nn.Module registration so exported
+        # state_dict keys remain the original A0/S10B parameter names.
+        self.__dict__["_enc_compiled"] = torch.compile(self.encoder, dynamic=False)
+        self.__dict__["_dec_compiled"] = torch.compile(self.decoder, dynamic=False)
 
     def set_stage(self, stage: str) -> list[str]:
         if stage not in {"A", "B"}:
@@ -366,9 +387,9 @@ def calibrate_style_weight(model: VAEV2, dataset: WikiArtRGBDataset, cfg: V2Conf
     model.eval()
     ratios: list[float] = []
     for x, style in batches:
-        post = model.encode(x)
+        post = model.encode(x, compiled=False)
         mu = post.mean
-        y = model.decode(mu)
+        y = model.decode(mu, compiled=False)
         l_rec, _ = recon_loss(x, y, post)
         z_scaled = mu.float() * model.scaling_factor
         logits = model.style_logits(z_scaled)
@@ -415,8 +436,8 @@ def evaluate_model(model: VAEV2, dataset: WikiArtRGBDataset, cfg: V2Config,
         x = torch.stack([r["x"] for r in recs]).to(device)
         style = torch.tensor([r["style_id"] for r in recs], dtype=torch.long, device=device)
         with torch.autocast(device_type=device.split(":")[0], dtype=torch.bfloat16, enabled=autocast_enabled):
-            post = model.encode(x)
-            y = model.decode(post.mean)
+            post = model.encode(x, compiled=False)
+            y = model.decode(post.mean, compiled=False)
         y_f = y.float()
         x_f = x.float()
         l1 = (y_f - x_f).abs().mean()
@@ -686,6 +707,10 @@ def main() -> None:
         calibration = calibrate_style_weight(model, train_ds, cfg, recon_loss, device)
         lambda_s = float(calibration["lambda_s"])
         print(f"[Calib] {json.dumps(calibration)}", flush=True)
+    if cfg.training.compile:
+        model.enable_compile()
+        print(f"[Compile] enabled for encoder+decoder; TORCHINDUCTOR_CACHE_DIR="
+              f"{__import__('os').environ.get('TORCHINDUCTOR_CACHE_DIR', '<default>')}", flush=True)
 
     # Deterministic multi-epoch order; each epoch gets its own fixed permutation.
     n_batches_needed = cfg.training.updates
@@ -725,7 +750,8 @@ def main() -> None:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
     log_line(f"[Run] {cfg.run_name} updates={cfg.training.updates} stage_a={cfg.training.stage_a_updates} "
-             f"eff_batch={cfg.training.effective_batch} micro={cfg.training.microbatch} "
+             f"eff_batch={cfg.training.effective_batch} micro_a={cfg.training.microbatch_stage_a} "
+             f"micro_b={cfg.training.microbatch_stage_b} compile={cfg.training.compile} "
              f"seed={cfg.seed} lambda_s={lambda_s:.6f}")
     log_line(f"[Stage {stage}] trainable={names}")
 
@@ -734,7 +760,6 @@ def main() -> None:
     t0 = time.time()
     steps_run = 0
     step = start_step
-    n_micro = cfg.training.effective_batch // cfg.training.microbatch
     autocast_enabled = cfg.training.precision == "bf16"
 
     for batch in train_loader:
@@ -744,16 +769,19 @@ def main() -> None:
             stage = "B"
             names = model.set_stage(stage)
             model.train()
-            log_line(f"[Stage B] step={step} unfrozen={names}")
+            log_line(f"[Stage B] step={step} unfrozen={names} micro={cfg.training.microbatch_stage_b}")
         x = batch["x"].to(device, non_blocking=True)
         style = batch["style_id"].to(device, non_blocking=True)
         for k in acc_stats:
             acc_stats[k].zero_()
         opt.zero_grad(set_to_none=True)
-        for m in range(n_micro):
-            sl = slice(m * cfg.training.microbatch, (m + 1) * cfg.training.microbatch)
-            xc = x[sl]
-            yc = style[sl]
+        mb = cfg.training.microbatch_stage_a if stage == "A" else cfg.training.microbatch_stage_b
+        chunk_ranges = [(a, min(a + mb, cfg.training.effective_batch))
+                        for a in range(0, cfg.training.effective_batch, mb)]
+        for a, z in chunk_ranges:
+            xc = x[a:z]
+            yc = style[a:z]
+            weight = float(z - a) / float(cfg.training.effective_batch)
             with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=autocast_enabled):
                 post = model.encode(xc)
                 yhat = model.decode(post.mean)
@@ -761,15 +789,15 @@ def main() -> None:
             z_scaled = post.mean.float() * model.scaling_factor
             logits = model.style_logits(z_scaled)
             l_sty = F.cross_entropy(logits, yc)
-            loss = (l_rec + lambda_s * l_sty) / float(n_micro)
+            loss = (l_rec + lambda_s * l_sty) * weight
             loss.backward()
-            acc_stats["rec"] += l_rec.detach() / float(n_micro)
-            acc_stats["l1"] += parts["l1"] / float(n_micro)
-            acc_stats["lpips"] += parts["lpips"] / float(n_micro)
-            acc_stats["kl"] += parts["kl_elem"] / float(n_micro)
-            acc_stats["sty"] += l_sty.detach() / float(n_micro)
-            acc_stats["acc"] += (logits.argmax(dim=1) == yc).float().mean().detach() / float(n_micro)
-            acc_stats["z_abs"] += post.mean.detach().float().abs().mean() / float(n_micro)
+            acc_stats["rec"] += l_rec.detach() * weight
+            acc_stats["l1"] += parts["l1"] * weight
+            acc_stats["lpips"] += parts["lpips"] * weight
+            acc_stats["kl"] += parts["kl_elem"] * weight
+            acc_stats["sty"] += l_sty.detach() * weight
+            acc_stats["acc"] += (logits.argmax(dim=1) == yc).float().mean().detach() * weight
+            acc_stats["z_abs"] += post.mean.detach().float().abs().mean() * weight
             del post, yhat, l_rec, parts, z_scaled, logits, l_sty, loss
         params = [p for grp in opt.param_groups for p in grp["params"] if p.grad is not None]
         gn = torch.nn.utils.clip_grad_norm_(params, cfg.training.grad_clip)
