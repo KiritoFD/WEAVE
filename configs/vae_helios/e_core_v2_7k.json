@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "run_name": "v2_7k_e00_seed42",
+  "cores": [
+    "E"
+  ],
+  "device": "cuda:0",
+  "output_dir": "runs/vae_helios/v2_style_ce_7k/downstream",
+  "evaluate": false,
+  "scratch": true,
+  "seed": 42,
+  "e": {
+    "architecture": "unet",
+    "source_gate_mode": "release",
+    "spatial_route": true,
+    "chroma_scale": 0.35,
+    "noise_scale": 0.12,
+    "teacher_pool_path": "runs/vae_helios/v2_style_ce_7k/pool_V22_clean_v2.pt",
+    "teacher_pool_sha256": "35226d008c334eb15a953b4cc9375e7e120c9b1e4d3709137f7e511d173a3ec9",
+    "teacher_pair_fraction": 1.0,
+    "teacher_pair_seed": 20261130,
+    "updates": 2800,
+    "lr": 0.00045,
+    "discriminator_lr": 0.0002,
+    "batch_size": 32,
+    "micro": 32,
+    "pixel_micro": 4,
+    "betas": [
+      0.5,
+      0.99
+    ],
+    "discriminator_betas": [
+      0.5,
+      0.99
+    ],
+    "weight_decay": 0.00015,
+    "discriminator_weight_decay": 0.0001,
+    "ema_decay": 0.994,
+    "warmup_steps": 150,
+    "min_lr_ratio": 0.08,
+    "grad_clip": 1.5,
+    "discriminator_grad_clip": 2.0,
+    "pixel_weight": 0.38,
+    "adversarial_weight": 0.05,
+    "adversarial_start": 350,
+    "adversarial_ramp": 300,
+    "canonical_assets": false,
+    "style_scale": 1.0,
+    "disable_patch_swd": false,
+    "disable_moment_matching": false,
+    "include_vgg_discriminator": true,
+    "disable_gss": false,
+    "disable_lcn": false,
+    "include_gan_discriminator": true,
+    "include_cnx_discriminator": true,
+    "paired_rng": false,
+    "online_only": true,
+    "trajectory_interval": 100,
+    "resume_interval_updates": 0,
+    "posthoc_beta": 0.994,
+    "compute_dtype": "bf16",
+    "channels_last": true,
+    "fused_adamw": true,
+    "priors_path": "runs/deploy_bundle_v35/a3_priors.pt"
+  },
+  "assets": {
+    "s10": "runs/vae_helios/v2_style_ce_7k/exports/step7000_s10b_decoder.pt",
+    "convnext": "@weights/convnext_tiny-983f1562.pth",
+    "vgg16": "@weights/vgg16-397923af.pth"
+  }
+}
