@@ -55,6 +55,7 @@ def _frontier(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--results", type=Path, required=True)
+    ap.add_argument("--v2-results", type=Path, default=None)
     ap.add_argument("--frontier-json", type=Path,
                     default=ROOT / "docs/performance/data/paper_frontier_final.json")
     ap.add_argument("--out-prefix", type=Path,
@@ -83,6 +84,12 @@ def main() -> None:
         [p for p in v3 if p["mode"] == "E"], "#d97706", "o")
     curves["V3 E->P (dual-reg VAE)"] = (
         [p for p in v3 if p["mode"] == "P"], "#dc2626", "s")
+    if args.v2_results is not None:
+        v2 = json.loads(args.v2_results.read_text(encoding="utf-8"))["points"]
+        curves["V2 E-only (style-CE VAE)"] = (
+            [p for p in v2 if p["mode"] == "E"], "#0e7490", "o")
+        curves["V2 E->P (style-CE VAE)"] = (
+            [p for p in v2 if p["mode"] == "P"], "#2563eb", "s")
     for label, (pts, _, _) in curves.items():
         mapped = []
         for p in pts:
@@ -124,7 +131,7 @@ def main() -> None:
         ax.legend(fontsize=8.5, loc="best")
     axes[0].set_title("Style accuracy vs content")
     axes[1].set_title("BSS vs content")
-    fig.suptitle("HELIOS Pareto: adopted A0/S10B vs V3 dual-reg VAE (Test750, All750)",
+    fig.suptitle("HELIOS Pareto: adopted A0/S10B vs V2/V3 VAE (Test750, All750)",
                  fontsize=12, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.94))
     args.out_prefix.parent.mkdir(parents=True, exist_ok=True)

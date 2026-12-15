@@ -1,9 +1,10 @@
-"""Evaluate V3 downstream E/P on frozen Test750 with the adopted I09/K1+2B path.
+"""Evaluate downstream E/P on frozen Test750 with the adopted I09/K1+2B path.
 
 Builds eval-only weight files (post-hoc EMA merged with training metadata),
 generates raw outputs through deploy.helios.pipeline at the frozen discrete
 strengths, measures them with the isolated referee (src.eval.measure), and
-writes All750 aggregates plus BSS.
+writes All750 aggregates plus BSS. Defaults describe the V3 run; pass
+--exp-dir/--encoder/--decoder/--e-dir/--p-dir/--arm-prefix for V2.
 
 Usage (remote deployment root):
     WEAVE_ASSET_ROOT=<root>/_asset_root python -m tools.art_vae.eval_v3_downstream \
@@ -55,14 +56,15 @@ def build_bss(dino_c: float, dino_s: float, top1_ratio: float) -> float:
     return -0.2 * math.log(sum(terms) / 3.0)
 
 
-def build_eval_assets(a0_orig: Path) -> dict[str, Path]:
-    asset_dir = EXP / "eval_assets"
+def build_eval_assets(a0_orig: Path, cfg: dict) -> dict[str, Path]:
+    exp: Path = cfg["exp_dir"]
+    asset_dir = exp / "eval_assets"
     asset_dir.mkdir(parents=True, exist_ok=True)
 
     ecore_path = asset_dir / "ecore_posthoc994.pt"
     if not ecore_path.is_file():
-        online = torch.load(E_DIR / "online.pt", map_location="cpu", weights_only=False)
-        post = torch.load(E_DIR / "posthoc_994.pt", map_location="cpu", weights_only=False)
+        online = torch.load(cfg["e_dir"] / "online.pt", map_location="cpu", weights_only=False)
+        post = torch.load(cfg["e_dir"] / "posthoc_994.pt", map_location="cpu", weights_only=False)
         merged = dict(online)
         merged["ema"] = post["ema"]
         merged["weight_type"] = "posthoc_snapshot_ema_eval"
@@ -71,7 +73,7 @@ def build_eval_assets(a0_orig: Path) -> dict[str, Path]:
 
     pcore_path = asset_dir / "pcore_posthoc996.pt"
     if not pcore_path.is_file():
-        post = torch.load(P_DIR / "posthoc_996.pt", map_location="cpu", weights_only=False)
+        post = torch.load(cfg["p_dir"] / "posthoc_996.pt", map_location="cpu", weights_only=False)
         recipe = post["recipe"]
         cfg = dict(post["cfg"])
         cfg["style_bank_mode"] = recipe["style_bank_mode"]
@@ -84,10 +86,10 @@ def build_eval_assets(a0_orig: Path) -> dict[str, Path]:
         payload["cfg"] = cfg
         _atomic_torch_save(payload, pcore_path)
 
-    a0_path = asset_dir / "a0_encoder_v3.pt"
+    a0_path = asset_dir / "a0_encoder_eval.pt"
     if not a0_path.is_file():
         orig = torch.load(a0_orig, map_location="cpu", weights_only=False)
-        enc = torch.load(ENCODER, map_location="cpu", weights_only=False)
+        enc = torch.load(cfg["encoder"], map_location="cpu", weights_only=False)
         sd = dict(orig["state_dict"])
         for key, value in enc["encoder"].items():
             sd[f"encoder.{key}"] = value
@@ -113,7 +115,7 @@ def build_eval_assets(a0_orig: Path) -> dict[str, Path]:
         "ecore": ecore_path,
         "pcore": pcore_path,
         "a0_encoder": a0_path,
-        "s10_decoder": DECODER,
+        "s10_decoder": cfg["decoder"],
         "convnext_tiny": convnext,
         "tiny_tensors": tiny_path,
         "k8_bank": ROOT / "runs/v32_nodino/cache/k8_cnx417_bank.pt",
@@ -121,8 +123,8 @@ def build_eval_assets(a0_orig: Path) -> dict[str, Path]:
     }
 
 
-def load_source_images(tasks: list[dict]) -> list[torch.Tensor]:
-    index = json.loads((EXP / "source_image_index.json").read_text(encoding="utf-8"))
+def load_source_images(tasks: list[dict], cfg: dict) -> list[torch.Tensor]:
+    index = json.loads((cfg["exp_dir"] / "source_image_index.json").read_text(encoding="utf-8"))
     sha_by_source = {r["source_path"]: r["sha256"] for r in index["test750_mapping"]}
     images = []
     for task in tasks:
@@ -135,7 +137,7 @@ def load_source_images(tasks: list[dict]) -> list[torch.Tensor]:
     return images
 
 
-def generate(eval_root: Path, assets: dict[str, Path], *, modes: str,
+def generate(eval_root: Path, assets: dict[str, Path], cfg: dict, *, modes: str,
              e_strengths: tuple[float, ...], p_strengths: tuple[float, ...],
              limit: int, batch: int) -> list[str]:
     from deploy.helios.pipeline import HeliosPipeline, inference_roles
@@ -145,7 +147,7 @@ def generate(eval_root: Path, assets: dict[str, Path], *, modes: str,
     tasks = json.loads((ROOT / "eval_protocol/tasks_750.json").read_text(encoding="utf-8"))["tasks"]
     if limit:
         tasks = tasks[:limit]
-    images = load_source_images(tasks)
+    images = load_source_images(tasks, cfg)
     eps_all = torch.randn((len(tasks), 4, 64, 64),
                           generator=torch.Generator().manual_seed(EVAL_SEED))
     arms: list[str] = []
@@ -159,9 +161,9 @@ def generate(eval_root: Path, assets: dict[str, Path], *, modes: str,
         pipe = HeliosPipeline(weights, device="cuda", mode=mode, check_hashes=False)
         for strength in strengths:
             if mode == "e":
-                arm = f"V3E_l{int(round(strength * 100)):03d}"
+                arm = f"{cfg['prefix']}E_l{int(round(strength * 100)):03d}"
             else:
-                arm = f"V3P_s{int(round(strength * 100)):03d}"
+                arm = f"{cfg['prefix']}P_s{int(round(strength * 100)):03d}"
             arms.append(arm)
             meta_path = eval_root / "raw" / arm / "meta.json"
             if meta_path.is_file() and not limit:
@@ -192,7 +194,7 @@ def generate(eval_root: Path, assets: dict[str, Path], *, modes: str,
     return arms
 
 
-def summarize(eval_root: Path, arms: list[str]) -> Path:
+def summarize(eval_root: Path, arms: list[str], cfg: dict) -> Path:
     rows_out = []
     for arm in arms:
         measured = json.loads((eval_root / "measured" / arm / "eval.json").read_text(encoding="utf-8"))
@@ -214,7 +216,7 @@ def summarize(eval_root: Path, arms: list[str]) -> Path:
         same = [r for r in rows if not r["is_cross"]]
         all750 = block(rows)
         all750["bss"] = build_bss(all750["dino_c"], all750["dino_s"], all750["csd_top1_pct"] / 100.0)
-        mode = "E" if arm.startswith("V3E") else "P"
+        mode = "E" if arm.startswith(f"{cfg['prefix']}E") else "P"
         token = arm.rsplit("_", 1)[-1]
         strength = int(token[1:]) / 100.0
         rows_out.append({
@@ -226,10 +228,11 @@ def summarize(eval_root: Path, arms: list[str]) -> Path:
               f"Top1={a['csd_top1_pct']:.2f}% CLIP={a['clip_s']:.4f} "
               f"LPIPS={a['lpips']:.4f} BSS={a['bss']:.4f}", flush=True)
 
-    out_json = eval_root / "results_v3_test750.json"
+    tag = cfg["prefix"].lower()
+    out_json = eval_root / f"results_{tag}_test750.json"
     out_json.write_text(json.dumps({"points": rows_out}, indent=2, ensure_ascii=False) + "\n",
                         encoding="utf-8")
-    out_csv = eval_root / "results_v3_test750.csv"
+    out_csv = eval_root / f"results_{tag}_test750.csv"
     with out_csv.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["arm", "mode", "strength", "all750_dino_c", "all750_dino_s",
@@ -255,12 +258,26 @@ def main() -> None:
     ap.add_argument("--p-strengths", default="0.75,0.80,0.85,0.90,0.95,1.00,1.10,1.25")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--exp-dir", type=Path, default=EXP)
+    ap.add_argument("--encoder", type=Path, default=None)
+    ap.add_argument("--decoder", type=Path, default=None)
+    ap.add_argument("--e-dir", type=Path, default=E_DIR)
+    ap.add_argument("--p-dir", type=Path, default=P_DIR)
+    ap.add_argument("--arm-prefix", default="V3")
     args = ap.parse_args()
 
     if not torch.cuda.is_available():
-        raise RuntimeError("CUDA is required for V3 downstream evaluation")
+        raise RuntimeError("CUDA is required for downstream evaluation")
     eval_root = _resolve(str(args.eval_root))
-    assets = build_eval_assets(args.a0_orig)
+    cfg = {
+        "prefix": args.arm_prefix,
+        "exp_dir": _resolve(str(args.exp_dir)),
+        "encoder": _resolve(str(args.encoder)) if args.encoder else _resolve(str(args.exp_dir)) / "exports/step08000_vae_encoder.pt",
+        "decoder": _resolve(str(args.decoder)) if args.decoder else _resolve(str(args.exp_dir)) / "exports/step08000_s10b_decoder.pt",
+        "e_dir": _resolve(str(args.e_dir)),
+        "p_dir": _resolve(str(args.p_dir)),
+    }
+    assets = build_eval_assets(args.a0_orig, cfg)
     print(f"[assets] {json.dumps({k: str(v) for k, v in assets.items()}, indent=2)}", flush=True)
     if args.stage == "assets":
         return
@@ -269,20 +286,20 @@ def main() -> None:
     p_strengths = tuple(float(v) for v in args.p_strengths.split(",") if v)
     arms: list[str] = []
     if args.stage in ("generate", "all"):
-        arms = generate(eval_root, assets, modes=args.modes, e_strengths=e_strengths,
+        arms = generate(eval_root, assets, cfg, modes=args.modes, e_strengths=e_strengths,
                         p_strengths=p_strengths, limit=args.limit, batch=args.batch)
     if args.limit:
         print("[smoke] limit set; skipping measure/summarize", flush=True)
         return
     if not arms:
         if "e" in args.modes:
-            arms += [f"V3E_l{int(round(s * 100)):03d}" for s in e_strengths]
+            arms += [f"{cfg['prefix']}E_l{int(round(s * 100)):03d}" for s in e_strengths]
         if "p" in args.modes:
-            arms += [f"V3P_s{int(round(s * 100)):03d}" for s in p_strengths]
+            arms += [f"{cfg['prefix']}P_s{int(round(s * 100)):03d}" for s in p_strengths]
     if args.stage in ("measure", "all"):
         from exp.v35_final import measure_and_summarize_batch_v35
         measure_and_summarize_batch_v35(arms, device="cuda", output_root=eval_root)
-    out = summarize(eval_root, arms)
+    out = summarize(eval_root, arms, cfg)
     print(f"[DONE] {out}", flush=True)
 
 

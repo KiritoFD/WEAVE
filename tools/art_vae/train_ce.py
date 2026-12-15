@@ -36,7 +36,7 @@ from diffusers import AutoencoderKL
 from diffusers.models.autoencoders.vae import Decoder, DiagonalGaussianDistribution
 from torch.utils.data import DataLoader, Subset
 
-from tools.art_vae.heads import LatentContentHead, LatentStyleHead
+from tools.art_vae.heads import LatentContentHead, LatentStatsHead, LatentStyleHead
 from tools.art_vae.losses import ReconstructionLossTensors, content_cosine_loss
 from tools.art_vae.wikiart_data import WikiArtRGBDataset
 
@@ -90,6 +90,10 @@ class TrainingConfig:
     val_interval: int = 500
     val_samples: int = 256
     save_interval: int = 250
+    # Corrected V2R flow (defaults preserve the original V2/V3 behaviour).
+    head_type: str = "conv"
+    head_pretrain_updates: int = 0
+    recalibrate_interval: int = 0
 
 
 @dataclass(frozen=True)
@@ -170,6 +174,14 @@ class V2Config:
                 raise ValueError("invalid content grad_share")
             if self.content.weight_min <= 0 or self.content.weight_max < self.content.weight_min:
                 raise ValueError("invalid content weight bounds")
+        if t.head_type not in {"conv", "stats"}:
+            raise ValueError("invalid head_type")
+        if not (0 <= t.head_pretrain_updates < t.updates):
+            raise ValueError("invalid head_pretrain_updates")
+        if t.recalibrate_interval < 0:
+            raise ValueError("invalid recalibrate_interval")
+        if t.head_pretrain_updates > 0 and t.recalibrate_interval <= 0:
+            raise ValueError("corrected flow requires recalibrate_interval > 0")
 
 
 def _parse_dataclass(cls, payload, name: str):
@@ -264,8 +276,12 @@ class VAEV2(nn.Module):
     """A0 encoder + S10B decoder + latent style head (+ optional V3 content head)."""
 
     def __init__(self, a0_checkpoint: Path, s10b_checkpoint: Path, scaling_factor: float,
-                 num_styles: int, device: str, *, use_content_head: bool = False):
+                 num_styles: int, device: str, *, use_content_head: bool = False,
+                 head_type: str = "conv"):
         super().__init__()
+        if head_type not in {"conv", "stats"}:
+            raise ValueError(f"unknown head_type: {head_type}")
+        self.head_type = head_type
         a0_ck = torch.load(a0_checkpoint, map_location="cpu", weights_only=False)
         if "state_dict" not in a0_ck or "config" not in a0_ck:
             raise ValueError("A0 checkpoint must contain state_dict and config")
@@ -293,7 +309,8 @@ class VAEV2(nn.Module):
         self.decoder.load_state_dict(s10_ck["state_dict"], strict=True)
         self.post_quant_conv = nn.Conv2d(4, 4, 1)
         self.post_quant_conv.load_state_dict(s10_ck["post_quant_conv"], strict=True)
-        self.style_head = LatentStyleHead(num_styles=num_styles)
+        self.style_head = (LatentStatsHead(num_styles=num_styles) if head_type == "stats"
+                           else LatentStyleHead(num_styles=num_styles))
         self.content_head = LatentContentHead() if use_content_head else None
         self.a0_config = dict(a0_ck["config"])
         self.s10b_meta = dict(s10_ck["meta"])
@@ -327,19 +344,27 @@ class VAEV2(nn.Module):
         self.__dict__["_dec_compiled"] = torch.compile(self.decoder, dynamic=False)
 
     def set_stage(self, stage: str) -> list[str]:
-        if stage not in {"A", "B"}:
+        if stage not in {"A", "B", "H", "J"}:
             raise ValueError(f"unknown stage: {stage}")
         for p in self.parameters():
             p.requires_grad_(False)
+        if stage == "J":
+            # Corrected joint training: full VAE (incl. PQC) trainable.
+            for p in self.parameters():
+                p.requires_grad_(True)
+            return ["all_full_vae_joint"]
         names: list[str] = []
-        # Style/content heads and quant_conv are trainable in both stages.
+        # Style/content heads train in every stage; quant_conv too except in H.
         self.style_head.requires_grad_(True)
-        self.quant_conv.requires_grad_(True)
         names.append("style_head")
-        names.append("quant_conv")
         if self.content_head is not None:
             self.content_head.requires_grad_(True)
             names.append("content_head")
+        if stage == "H":
+            # Head-pretrain stage: encoder/decoder/quant fully frozen.
+            return names
+        self.quant_conv.requires_grad_(True)
+        names.append("quant_conv")
         if stage == "A":
             tail = [self.encoder.mid_block, self.encoder.conv_norm_out, self.encoder.conv_out]
             for m in tail:
@@ -362,7 +387,9 @@ class VAEV2(nn.Module):
 
 def build_optimizer(model: VAEV2, cfg: V2Config, device: str):
     enc_params = list(model.encoder.parameters()) + list(model.quant_conv.parameters())
-    dec_params = list(model.decoder.mid_block.parameters()) + list(model.decoder.up_blocks[0].parameters())
+    # Full decoder (+PQC) group: frozen layers are skipped by AdamW in A/B/H
+    # stages and become trainable only in the corrected joint stage J.
+    dec_params = list(model.decoder.parameters()) + list(model.post_quant_conv.parameters())
     head_params = list(model.style_head.parameters())
     if model.content_head is not None:
         head_params += list(model.content_head.parameters())
@@ -486,6 +513,49 @@ def calibrate_regularizers(model: VAEV2, dataset: WikiArtRGBDataset, cfg: V2Conf
             "clamped_content": raw_lambda_c != lambda_c,
         })
     return out
+
+
+def calibrate_encoder_grads(model: VAEV2, dataset: WikiArtRGBDataset, cfg: V2Config,
+                            recon_loss: ReconstructionLossTensors, device: str) -> dict:
+    """Corrected calibration: ||grad_enc L_rec|| / ||grad_enc L_sty|| (median).
+
+    Gradients are measured on encoder+quant_conv parameters (what the encoder
+    actually receives), with the style head already pretrained -- not on mu
+    with a freshly initialised head.
+    """
+    batches = _gather_calibration_batches(dataset, cfg, device)
+    enc_params = list(model.encoder.parameters()) + list(model.quant_conv.parameters())
+    if not all(p.requires_grad for p in enc_params):
+        raise RuntimeError("encoder calibration requires trainable encoder parameters (stage J)")
+    was_training = model.training
+    ratios: list[float] = []
+    for x, style, _q32 in batches:
+        post = model.encode(x, compiled=False)
+        mu = post.mean
+        y = model.decode(mu, compiled=False)
+        l_rec, _ = recon_loss(x, y, post)
+        z_scaled = mu.float() * model.scaling_factor
+        l_sty = F.cross_entropy(model.style_logits(z_scaled), style)
+        g_r = torch.autograd.grad(l_rec, enc_params, retain_graph=True)
+        g_s = torch.autograd.grad(l_sty, enc_params, retain_graph=False)
+        norm_r = math.sqrt(sum(float((g.detach() ** 2).sum().item()) for g in g_r))
+        norm_s = math.sqrt(sum(float((g.detach() ** 2).sum().item()) for g in g_s))
+        ratios.append(norm_r / (norm_s + 1e-12))
+        del post, mu, y, l_rec, z_scaled, l_sty, g_r, g_s
+        torch.cuda.empty_cache()
+    model.train(was_training)
+    median = _median(ratios)
+    raw_lambda = float(cfg.training.style_grad_share) * median
+    lambda_s = float(min(max(raw_lambda, cfg.training.style_weight_min), cfg.training.style_weight_max))
+    return {
+        "calibration_target": "encoder_params",
+        "ratios_grad_rec_over_style_encoder": [round(v, 6) for v in sorted(ratios)],
+        "median_ratio": round(float(median), 6),
+        "target_share": float(cfg.training.style_grad_share),
+        "raw_lambda_s": round(raw_lambda, 6),
+        "lambda_s": round(lambda_s, 6),
+        "clamped": raw_lambda != lambda_s,
+    }
 
 
 # --------------------------------------------------------------------------- validation
@@ -857,7 +927,7 @@ def main() -> None:
 
     model = VAEV2(_resolve(cfg.model.a0_checkpoint), _resolve(cfg.model.s10b_checkpoint),
                   cfg.model.scaling_factor, cfg.model.num_styles, device,
-                  use_content_head=cfg.content.enabled)
+                  use_content_head=cfg.content.enabled, head_type=cfg.training.head_type)
     content_params = sum(p.numel() for p in model.content_head.parameters()) if model.content_head is not None else 0
     print(f"[Model] params encoder={sum(p.numel() for p in model.encoder.parameters()):,} "
           f"decoder={sum(p.numel() for p in model.decoder.parameters()):,} "
@@ -911,13 +981,21 @@ def main() -> None:
             random.setstate(ck["rng_python"])
         print(f"[Resume] loaded {last_path} step={start_step} lambda_s={lambda_s} lambda_c={lambda_c}", flush=True)
 
-    stage = "A" if start_step < cfg.training.stage_a_updates else "B"
+    corrected = cfg.training.head_pretrain_updates > 0
+    if corrected:
+        stage = "H" if start_step < cfg.training.head_pretrain_updates else "J"
+    else:
+        stage = "A" if start_step < cfg.training.stage_a_updates else "B"
     names = model.set_stage(stage)
     model.train()
-    if calibration is None:
+    if calibration is None and not corrected:
         calibration = calibrate_regularizers(model, train_ds, cfg, recon_loss, device)
         lambda_s = float(calibration["lambda_s"])
         lambda_c = float(calibration.get("lambda_c", 0.0))
+        print(f"[Calib] {json.dumps(calibration)}", flush=True)
+    elif calibration is None and corrected and stage == "J":
+        calibration = calibrate_encoder_grads(model, train_ds, cfg, recon_loss, device)
+        lambda_s = float(calibration["lambda_s"])
         print(f"[Calib] {json.dumps(calibration)}", flush=True)
     if cfg.training.compile:
         model.enable_compile()
@@ -962,6 +1040,8 @@ def main() -> None:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
     log_line(f"[Run] {cfg.run_name} updates={cfg.training.updates} stage_a={cfg.training.stage_a_updates} "
+             f"head_type={cfg.training.head_type} head_pretrain={cfg.training.head_pretrain_updates} "
+             f"recalibrate_interval={cfg.training.recalibrate_interval} "
              f"eff_batch={cfg.training.effective_batch} micro_a={cfg.training.microbatch_stage_a} "
              f"micro_b={cfg.training.microbatch_stage_b} compile={cfg.training.compile} "
              f"seed={cfg.seed} lambda_s={lambda_s:.6f} lambda_c={lambda_c:.6f}")
@@ -979,7 +1059,15 @@ def main() -> None:
     for batch in train_loader:
         step += 1
         steps_run += 1
-        if step == cfg.training.stage_a_updates + 1 and stage == "A":
+        if corrected and stage == "H" and step == cfg.training.head_pretrain_updates + 1:
+            stage = "J"
+            names = model.set_stage(stage)
+            model.train()
+            calibration = calibrate_encoder_grads(model, train_ds, cfg, recon_loss, device)
+            lambda_s = float(calibration["lambda_s"])
+            log_line(f"[Stage J] step={step} unfrozen={names} micro={cfg.training.microbatch_stage_b} "
+                     f"calibration={json.dumps(calibration)}")
+        elif step == cfg.training.stage_a_updates + 1 and stage == "A":
             stage = "B"
             names = model.set_stage(stage)
             model.train()
@@ -990,7 +1078,7 @@ def main() -> None:
         for k in acc_stats:
             acc_stats[k].zero_()
         opt.zero_grad(set_to_none=True)
-        mb = cfg.training.microbatch_stage_a if stage == "A" else cfg.training.microbatch_stage_b
+        mb = cfg.training.microbatch_stage_a if stage in ("A", "H") else cfg.training.microbatch_stage_b
         chunk_ranges = [(a, min(a + mb, cfg.training.effective_batch))
                         for a in range(0, cfg.training.effective_batch, mb)]
         for a, z in chunk_ranges:
@@ -999,11 +1087,19 @@ def main() -> None:
             weight = float(z - a) / float(cfg.training.effective_batch)
             with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=autocast_enabled):
                 post = model.encode(xc)
-                yhat = model.decode(post.mean)
-            l_rec, parts = recon_loss(xc, yhat, post)
+                yhat = model.decode(post.mean) if stage != "H" else None
             z_scaled = post.mean.float() * model.scaling_factor
             logits = model.style_logits(z_scaled)
             l_sty = F.cross_entropy(logits, yc)
+            if stage == "H":
+                loss = l_sty * weight
+                loss.backward()
+                acc_stats["sty"] += l_sty.detach() * weight
+                acc_stats["acc"] += (logits.argmax(dim=1) == yc).float().mean().detach() * weight
+                acc_stats["z_abs"] += post.mean.detach().float().abs().mean() * weight
+                del post, yhat, z_scaled, logits, l_sty, loss
+                continue
+            l_rec, parts = recon_loss(xc, yhat, post)
             l_con = None
             if cfg.content.enabled:
                 l_con = content_cosine_loss(model.content_features(z_scaled), q32[a:z])
@@ -1026,6 +1122,17 @@ def main() -> None:
         opt.step()
         sched.step()
         del x, style, q32
+        if (corrected and stage == "J" and cfg.training.recalibrate_interval > 0
+                and step % cfg.training.recalibrate_interval == 0
+                and step < cfg.training.updates):
+            fresh = calibrate_encoder_grads(model, train_ds, cfg, recon_loss, device)
+            new_lambda = float(fresh["lambda_s"])
+            lambda_s = float(min(max(0.5 * lambda_s + 0.5 * new_lambda,
+                                     cfg.training.style_weight_min),
+                                 cfg.training.style_weight_max))
+            calibration = {**(calibration or {}), "recalibration_step": step,
+                           "lambda_s": round(lambda_s, 6), "fresh": fresh}
+            log_line(f"[Recalib] step={step} fresh_lambda_s={new_lambda:.6f} lambda_s={lambda_s:.6f}")
 
         if step % cfg.training.log_interval == 0 or step == start_step + 1:
             el = time.time() - t0
