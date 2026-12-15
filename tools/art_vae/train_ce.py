@@ -687,15 +687,20 @@ def main() -> None:
         lambda_s = float(calibration["lambda_s"])
         print(f"[Calib] {json.dumps(calibration)}", flush=True)
 
-    # Deterministic training order for the single pass (<1 epoch for 3,000 x 16).
+    # Deterministic multi-epoch order; each epoch gets its own fixed permutation.
     n_batches_needed = cfg.training.updates
-    total_needed = n_batches_needed * cfg.training.effective_batch
-    if total_needed > len(train_ds):
-        raise ValueError("requested updates exceed one epoch of the train split")
-    g = torch.Generator().manual_seed(cfg.seed + 1000)
-    perm = torch.randperm(len(train_ds), generator=g).tolist()
-    batch_sampler = [perm[i:i + cfg.training.effective_batch]
-                     for i in range(0, total_needed, cfg.training.effective_batch)]
+    bs = cfg.training.effective_batch
+    batches_per_epoch = len(train_ds) // bs
+    if batches_per_epoch <= 0:
+        raise ValueError("effective_batch exceeds dataset size")
+    batch_sampler: list[list[int]] = []
+    epoch = 0
+    while len(batch_sampler) < n_batches_needed:
+        g = torch.Generator().manual_seed(cfg.seed + 1000 + epoch)
+        perm = torch.randperm(len(train_ds), generator=g).tolist()
+        batch_sampler.extend(perm[i:i + bs] for i in range(0, batches_per_epoch * bs, bs))
+        epoch += 1
+    batch_sampler = batch_sampler[:n_batches_needed]
     if len(batch_sampler) != n_batches_needed:
         raise RuntimeError("batch sampler length mismatch")
     remaining_batches = batch_sampler[start_step:]
