@@ -129,3 +129,48 @@ class ReconstructionLoss(nn.Module):
         parts["kl_sum"] = float(kl_sum.detach())
         parts["kl_elem"] = float(kl_elem.detach())
         return total, parts
+
+
+class ReconstructionLossTensors(nn.Module):
+    """Device-resident reconstruction loss for BF16 training loops.
+
+    Same objective and conventions as ``ReconstructionLoss`` (L1 + lam_p *
+    LPIPS@512 + beta * elementwise-mean KL), but every returned scalar remains
+    a device tensor so the training step performs no host synchronisation.
+    LPIPS is evaluated in FP32 outside the autocast region.
+    """
+
+    def __init__(self, lpips_fn=None, lam_p: float = 0.5, beta: float = 1e-4,
+                 kl_reduction: str = "elem", lpips_size: int = 512):
+        super().__init__()
+        self.lpips_fn = lpips_fn
+        self.lam_p = float(lam_p)
+        self.beta = float(beta)
+        self.kl_reduction = kl_reduction
+        self.lpips_size = int(lpips_size)
+
+    def forward(self, x: torch.Tensor, y: torch.Tensor, post):
+        x = x.float()
+        y = y.float()
+        l1 = (y - x).abs().mean()
+        parts = {"l1": l1.detach()}
+        total = l1
+        if self.lpips_fn is not None:
+            if self.lpips_size and self.lpips_size != y.shape[-1]:
+                ys = F.interpolate(y, self.lpips_size, mode="bilinear", align_corners=False)
+                xs = F.interpolate(x, self.lpips_size, mode="bilinear", align_corners=False)
+            else:
+                ys, xs = y, x
+            with torch.autocast(device_type=y.device.type, enabled=False):
+                l_p = self.lpips_fn(ys.float(), xs.float()).mean()
+            total = total + self.lam_p * l_p
+            parts["lpips"] = l_p.detach()
+        mean = post.mean.float()
+        logvar = post.logvar.float()
+        per = 0.5 * (logvar.exp() + mean.pow(2) - 1.0 - logvar)
+        kl_sum = per.sum(dim=[1, 2, 3]).mean()
+        kl_elem = per.mean()
+        total = total + self.beta * (kl_sum if self.kl_reduction == "sum" else kl_elem)
+        parts["kl_sum"] = kl_sum.detach()
+        parts["kl_elem"] = kl_elem.detach()
+        return total, parts
