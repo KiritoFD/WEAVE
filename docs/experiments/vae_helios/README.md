@@ -9,6 +9,7 @@
 | V0 | 原始 A0 Encoder + S10B Decoder | 冻结基线 |
 | V1 | 仅重建微调对照 | 未启动 |
 | V2 | 重建 + latent Style CE | 已完成 step 7000，结果见 [RESULTS.md](RESULTS.md) |
+| V2R | 修正版：统计头预训练 + Encoder 梯度校准/重校准 + 全联合训练 + 尺度恢复，下游恢复采纳 batch 与 pixel_micro=4 | 已完成训练与下游评测，结果见 [RESULTS.md](RESULTS.md) 第 3 节 |
 | V3 | 重建 + latent Style CE + Content Q32 cosine | 已完成训练（best step 8000）与下游 P/E 评测；Pareto 未外移，见 [RESULTS.md](RESULTS.md) 第 2 节 |
 
 所有实验共享同一份 WikiArt RGB 数据、同一切分与顺序、同一套 A0/S10B 初始化和下游固定 E/P 配方。最终判断以下游 E/P 重训后的 All750/Holdout 质量前沿为准，不只看 VAE 分类准确率。
