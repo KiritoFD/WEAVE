@@ -529,20 +529,27 @@ def calibrate_encoder_grads(model: VAEV2, dataset: WikiArtRGBDataset, cfg: V2Con
         raise RuntimeError("encoder calibration requires trainable encoder parameters (stage J)")
     was_training = model.training
     ratios: list[float] = []
+    torch.cuda.empty_cache()
     for x, style, _q32 in batches:
+        # Separate forwards per loss so only one autograd graph is alive at a
+        # time (the reconstruction graph through the full decoder is large).
         post = model.encode(x, compiled=False)
         mu = post.mean
         y = model.decode(mu, compiled=False)
         l_rec, _ = recon_loss(x, y, post)
+        g_r = torch.autograd.grad(l_rec, enc_params, retain_graph=False)
+        norm_r = math.sqrt(sum(float((g.detach() ** 2).sum().item()) for g in g_r))
+        del post, mu, y, l_rec, g_r
+        torch.cuda.empty_cache()
+        post = model.encode(x, compiled=False)
+        mu = post.mean
         z_scaled = mu.float() * model.scaling_factor
         l_sty = F.cross_entropy(model.style_logits(z_scaled), style)
-        g_r = torch.autograd.grad(l_rec, enc_params, retain_graph=True)
         g_s = torch.autograd.grad(l_sty, enc_params, retain_graph=False)
-        norm_r = math.sqrt(sum(float((g.detach() ** 2).sum().item()) for g in g_r))
         norm_s = math.sqrt(sum(float((g.detach() ** 2).sum().item()) for g in g_s))
-        ratios.append(norm_r / (norm_s + 1e-12))
-        del post, mu, y, l_rec, z_scaled, l_sty, g_r, g_s
+        del post, mu, z_scaled, l_sty, g_s
         torch.cuda.empty_cache()
+        ratios.append(norm_r / (norm_s + 1e-12))
     model.train(was_training)
     median = _median(ratios)
     raw_lambda = float(cfg.training.style_grad_share) * median
