@@ -1,0 +1,53 @@
+{
+  "data": {
+    "splits_json": "runs/calli/cache/splits.json",
+    "cache_dir": "runs/calli/cache"
+  },
+  "model": {
+    "vae_path": "pretrained_models/sd-vae-ft-ema"
+  },
+  "training": {
+    "run_name": "calli_recon_seed42",
+    "output_dir": "runs/calli/recon",
+    "use_glyph": false,
+    "use_writer": false,
+    "updates": 16000,
+    "pretrain_steps": 0,
+    "pretrain_lr": 0.001,
+    "effective_batch": 32,
+    "microbatch": 8,
+    "lr_encoder": 5e-05,
+    "lr_decoder": 3e-05,
+    "lr_head": 0.0001,
+    "betas": [0.9, 0.99],
+    "weight_decay": 0.0001,
+    "warmup_updates": 300,
+    "min_lr_ratio": 0.1,
+    "grad_clip": 1.0,
+    "precision": "bf16",
+    "compile": true,
+    "fused_adamw": true,
+    "ema_decay": 0.999,
+    "ramp_steps": 1000,
+    "recalibrate_interval": 1000,
+    "share_glyph": 0.35,
+    "share_writer": 0.35,
+    "weight_min": 0.0001,
+    "weight_max": 10.0,
+    "calibration_batches": 5,
+    "calibration_microbatch": 4,
+    "calibration_seed": 4242,
+    "log_interval": 20,
+    "val_interval": 1000,
+    "val_samples": 512,
+    "ckpt_interval": 1000,
+    "seed": 42,
+    "num_workers": 8
+  },
+  "recon": {
+    "lpips_weight": 0.3,
+    "edge_weight": 0.1,
+    "beta_kl": 0.0001,
+    "pair_weight": 0.5
+  }
+}
