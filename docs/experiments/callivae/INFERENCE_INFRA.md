@@ -11,13 +11,23 @@
 | T0 PyTorch Eager | 18.1 ms | 900 ms | — | — | 基准 |
 | T1 CUDA Graph（整段采样） | — | **183–219 ms** | 否 | capture 4.9 s | bit-exact |
 | T1 + VAE decode | — | **212–249 ms** | 否 | capture 4.9 s | bit-exact |
-| T2 AOTInductor | 未测 | 未测 | 是 | 未测 | 未测 |
-| T3 TensorRT（UNet engine） | **6.86 ms** | **276 ms** | 是 | load 7.6 s | mean_abs 0.003 |
+| T2 AOTInductor（UNet package） | **7.29 ms** | 未测整段 | 是（`.pt2`） | **load 0.52 s** | max_diff 0.0045 |
+| T3 TensorRT（UNet engine） | **6.86 ms** | **276 ms** | 是（`.engine`） | load 7.6 s | mean_abs 0.003 |
 | T4 TensorRT + CUDA Graph | 未测 | 未测 | 部分 | 未测 | 未测 |
 
 - 稳态最快：**T1 CUDA Graph 212 ms/字（约 4.7 字/秒）**，比 eager 快约 4×，且 bit-exact。
-- 落盘最快：**T3 TensorRT 276 ms/字（约 3.6 字/秒）**，engine 持久化，单步 UNet 比 eager 快 2.64×，但整段略慢于 graph（Python 循环仍在，且 fp16 vs bf16 有微小数值差）。
+- **冷启动最快：T2 AOTInductor，package 加载仅 0.52 s**（编译 51.9 s 离线完成），单步 7.29 ms（2.43× eager），且落盘持久化。
+- 落盘次优：**T3 TensorRT 276 ms/字（约 3.6 字/秒）**，engine 持久化，单步 UNet 比 eager 快 2.64×，但整段略慢于 graph（Python 循环仍在，且 fp16 vs bf16 有微小数值差）。
+- **显存关键发现：CUDA Graph 峰值 11,418 MiB（比基线 +10.7 GB 私有池），而 AOT 仅 +97 MiB、TRT +0 MiB**。Graph 在服务进程（已加载多模型+参考特征）中频繁 OOM 的根因就是这笔私有池；TRT/AOT 在显存受限时稳定启动，这是 TRT/AOT 的核心价值，而非单纯稳态速度。
 - 20 步与 50 步生成质量无实质差异（val ink-SSIM 0.5169 vs 0.5173，LPIPS 0.2375 vs 0.2368），服务默认步数改为 20。50 步 CUDA Graph 因 activation 链过长在 24GB 上 OOM，不可行。
+
+### 峰值显存实测（3090，model+VAE 常驻）
+
+| 后端 | baseline | 加载后 | 推理后 | 额外占用 |
+|---|---:|---:|---:|---:|
+| CUDA Graph（20 步） | 760 MiB | 11,416 MiB | 11,418 MiB | **+10.7 GB** |
+| AOTInductor | 760 MiB | 760 MiB | 857 MiB | +97 MiB |
+| TensorRT | 760 MiB | 760 MiB | 760 MiB | 0 |
 
 ## 关键工程发现
 
@@ -63,9 +73,45 @@ gradio `/render` 端到端约 4 s/字，但纯推理（服务内 `render_char`�
 - cloudflared quick tunnel 曾因 429 限流失效，公网 URL 问题单独处理（见后续记录）。
 - 相关实现：[graph_sampler.py](../../../tools/calligraphy_vae/graph_sampler.py)、[bench 脚本见 docs/experiments/callivae/ 的评测记录]。
 
-## 后续建议（未实测，不作为结论）
+## 下一轮 Infra 实验矩阵（I0–I7）
 
-- T2 AOTInductor：导出整个采样 loop 或 denoiser，落盘 `.pt2`，可能兼顾持久化与接近 graph 的稳态；优先级高、迁移成本低。
-- T4 TensorRT + CUDA Graph：把 TRT engine 整段 capture 进 graph，可能超过 T1，需验证。
-- Foundry / Persistent Megakernel：面向更大规模或极致性能，当前规模收益不足以覆盖适配成本。
+基于 S 级优先级（消除同步 / CFG 合批 / inference-only 产物 / TRT-AOT 无 Graph）与实测显存账，规划：
+
+| Arm | 优化内容 | 状态 |
+|---|---|---|
+| I0 | 当前线上实现（eager + graph 可选） | 已测 baseline |
+| I1 | 去除 GPU 标量同步、CFG 合批（B2 一次 forward）、decoder 常驻 | 待做（S 级，最高优先） |
+| I2 | I1 + 条件预计算（STD/embedding/timestep）+ 静态 GPU Buffer | 待做 |
+| I3 | I2 + 整段 PyTorch CUDA Graph | 已部分测（+10.7GB 显存，OOM 风险） |
+| I4 | I2 + AOTInductor（无 Graph） | 单步已测（7.29ms / load 0.52s / +97MiB），整段待做 |
+| I5 | I2 + TensorRT（无 Graph） | 单步已测（6.86ms / load 7.6s / +0MiB），整段 276ms 已测 |
+| I6 | I5 + 小粒度 Heun Step Graph（非整段 50 步） | 待做，推荐方向替代整段 graph |
+| I7 | TensorRT-RTX + Runtime Cache | 待做 |
+
+I1 的具体源码问题（app_s4.py / pred50k.py）：`float(t_val)` 强制 GPU 标量回读同步；CFG 条件/无条件分支串成两次 forward（应 cat 成 B2 一次）；每字重复 `decoder.load_state_dict()`。这些与模型质量无关，应先于 TRT/AOT 处理。
+
+**回本点**：Graph capture 4.9 s，每字相对 eager 省 ~688 ms → 约 7 字回本（本机实测；远小于一般 LLM 场景的 100 字）。但 Graph 的 +10.7GB 私有池是硬约束——显存不充裕时 TRT/AOT 是唯一稳定选择。
+
+## 最终架构建议
+
+磁盘部署产物（inference-only，不再用含 optimizer/EMA/delta 的训练 ckpt 作服务入口）：
+
+```
+deployment/pred50k/
+  manifest.json
+  inference.safetensors      # EMA + decoder, no optimizer
+  velocity_b1.engine / velocity_b2.engine / velocity_b8.engine
+  decoder_b1.engine / decoder_b8.engine
+  velocity.pt2               # AOTInductor package
+  timing.cache
+```
+
+统一 inference runtime：静态 GPU buffer + 无 Graph 快速推理（AOT/TRT），可选小粒度 Heun Step Graph；服务器长期在线常驻 engine+graph，本地频繁启动优先 AOT/TRT 无 Graph；B1 逐字、B4/B8 整句、B16/B32 批量生成。
+
+## 未实测项声明
+
+- T2 整段管线（AOT UNet ×20 + VAE decode）延迟未测；AOT 单步 7.29ms 推得整段约 150–250ms，但**未验证**。
+- I1 的 CFG 合批 / 条件缓存收益未测。
+- TRT-RTX Runtime Cache、Foundry 均未测；当前规模 capture 仅 4.9s，Foundry 收益不足以覆盖适配成本。
+- INT8/INT4 量化暂缓（模型本身不大，固定开销更值得优化）。
 
