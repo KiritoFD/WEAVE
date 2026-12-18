@@ -95,7 +95,11 @@ def graph_sample(forward, x_T, g, y_script, y_callig, cfg_scale: float,
     """Return graph-sampled latent, or None when the case is unsupported."""
     if sampler != "heun" or x_T.shape[0] != 1 or x_T.device.type != "cuda":
         return None
-    key = (id(forward), int(steps), float(cfg_scale))
+    # Bound methods are ephemeral: id(model.forward_with_cfg) changes on every
+    # attribute access, which would force a fresh capture (and OOM) each call.
+    # Key on the underlying module so one graph is reused for all requests.
+    owner = getattr(forward, "__self__", None)
+    key = (id(owner) if owner is not None else id(forward), int(steps), float(cfg_scale))
     gs = _CACHE.get(key)
     if gs is None:
         try:
