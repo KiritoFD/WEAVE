@@ -31,6 +31,12 @@
 
 ## 关键工程发现
 
+### 0. CFG 合批（S 级实测）
+
+`forward_with_cfg` 的 CFG≠1 路径把 cond/null 拆成两次串行 forward。改为 `[x;x]` 拼成 B2 一次 forward 再 chunk，20 步 CFG=2 从 2238ms 降到 1129ms（**1.98×**），数值 mean_abs 0.001、max_abs 0.035。实现见 [cfg_batched.py](../../../tools/calligraphy_vae/cfg_batched.py)，已接入 pred50k 服务（CFG>1 时启用，CFG=1 走原路径）。
+
+注意 `app_s4.py` 的 legacy 路径仍有 `float(t_val)` GPU 标量同步（L710-711），但当前 pred50k 服务走 `flow_matching.ddim_sample_loop`（t_batch 已提到循环外），无此问题；legacy 路径的同步仍待修。
+
 ### 1. CUDA Graph 缓存 key 的正确写法（bug 根因）
 
 `model.forward_with_cfg` 是 bound method，每次属性访问都会生成新对象：`id(model.forward_with_cfg)` 每次不同。最初用 `id(forward)` 作缓存 key，导致每次请求都重新 capture → 显存耗尽 → 降级 eager，服务里实测 3.8 s/字（graph 实际未生效）。
@@ -80,7 +86,7 @@ gradio `/render` 端到端约 4 s/字，但纯推理（服务内 `render_char`�
 | Arm | 优化内容 | 状态 |
 |---|---|---|
 | I0 | 当前线上实现（eager + graph 可选） | 已测 baseline |
-| I1 | 去除 GPU 标量同步、CFG 合批（B2 一次 forward）、decoder 常驻 | 待做（S 级，最高优先） |
+| I1 | 去除 GPU 标量同步、CFG 合批（B2 一次 forward）、decoder 常驻 | **CFG 合批已实现并实测：CFG=2 时 1.98×（2238→1129ms，mean_abs 0.001）；pred50k 路径无 GPU 标量同步；decoder 未重复加载** |
 | I2 | I1 + 条件预计算（STD/embedding/timestep）+ 静态 GPU Buffer | 待做 |
 | I3 | I2 + 整段 PyTorch CUDA Graph | 已部分测（+10.7GB 显存，OOM 风险） |
 | I4 | I2 + AOTInductor（无 Graph） | 单步已测（7.29ms / load 0.52s / +97MiB），整段待做 |
