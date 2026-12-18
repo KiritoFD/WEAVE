@@ -61,10 +61,11 @@ gradio `/render` 端到端约 4 s/字，但纯推理（服务内 `render_char`�
 - 3090 为腾出显存停掉 qwen 服务（VRAM 23GB→1.2GB）。
 - 书法服务 gradio `pred50k` 在 tmux `pred50k`，端口 7862；加载 pred50k(cuda)/110k(cpu)/calli_c4(cuda)，默认模型已切到 `calli_c4`，默认 steps=20、CFG=1。
 - cloudflared quick tunnel 曾因 429 限流失效，公网 URL 问题单独处理（见后续记录）。
-- 相关实现：[graph_sampler.py](../../../../tools/calligraphy_vae/graph_sampler.py)、[bench 脚本见 docs/experiments/callivae/ 的评测记录]。
+- 相关实现：[graph_sampler.py](../../../tools/calligraphy_vae/graph_sampler.py)、[bench 脚本见 docs/experiments/callivae/ 的评测记录]。
 
 ## 后续建议（未实测，不作为结论）
 
 - T2 AOTInductor：导出整个采样 loop 或 denoiser，落盘 `.pt2`，可能兼顾持久化与接近 graph 的稳态；优先级高、迁移成本低。
 - T4 TensorRT + CUDA Graph：把 TRT engine 整段 capture 进 graph，可能超过 T1，需验证。
 - Foundry / Persistent Megakernel：面向更大规模或极致性能，当前规模收益不足以覆盖适配成本。
+
