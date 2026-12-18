@@ -84,3 +84,24 @@ C4 在两个集上 SSIM、ink-SSIM、LPIPS、ink-IoU、frag 一致改善，未�
 - 首轮保持 4 通道 latent；若后续需要进一步提升，按方案研究 8 通道书法专用 latent。
 - 复算脚本/数据：本目录 `*_result.json` 与 `*_probe.json`，远端完整日志与快照在 4090 `/root/Workspace/DiT/runs/calli/`。
 
+## 推理服务部署与加速（3090）
+
+C4 ckpt 已加入 3090 上的书法推理服务（gradio `pred50k`，端口 7862，cloudflared 隧道）：
+
+- 精简 serving ckpt（`runs/calli/calli_c4_serving.pt`，442MB，去掉 optimizer/rng/scheduler，只保留 `architecture/config/ema/train_steps`，带 `.pt.done` marker）。
+- 新 VAE（`pretrained_models/calli_dual_vae/`）+ scale/shift 标定；`pred50k.py` 的 `PATHS` 新增 `calli_c4`，`VAE_SPECS` 按 label 选 VAE 与 scale/shift，`render_char` 按 label 解码。
+- 为腾出显存停掉了 3090 上的 qwen 服务（VRAM 23GB→1.2GB）。服务现加载 pred50k(cuda) / 110k(cpu) / calli_c4(cuda)，HTTP 200。
+- 20 步与 50 步生成质量无实质差异（val ink-SSIM 0.5169 vs 0.5173，LPIPS 0.2375 vs 0.2368，frag 1.353 vs 1.302），服务默认采样步数改为 20。
+
+推理优化（[graph_sampler.py](../../../../tools/calligraphy_vae/graph_sampler.py)）：把整个固定步 Heun 采样 loop 捕获为单个 CUDA Graph（含 CFG 的每步两次 UNet forward），bit-exact（latent 与 RGB 差异均为 0）。捕获在服务初始化早期完成（显存干净时），其他配置/OOM 自动降级 eager。
+
+实测速度（3090，B=1，干净进程，含完整服务加载）：
+
+| 配置 | eager | CUDA Graph | 加速 |
+|---|---:|---:|---:|
+| 20 步采样 | 905 ms | 183–219 ms | 4–5× |
+| 20 步完整管线（采样+VAE decode） | ~950 ms | **212–249 ms（约 4–4.7 字/秒）** | ~4× |
+| 50 步采样 | 2210 ms | graph 不可行（activation 链 OOM） | — |
+
+说明：50/100 步的 CUDA Graph 因 activation 链过长在 24GB 卡上 OOM；ONNX/TensorRT 编译单个 UNet 无法消除 Python 循环与逐字 kernel launch 开销，而整段 CUDA Graph 是最有效的方案。gradio 端到端往返约 4s/字，主要来自参考图/poster 生成与客户端通信，不是模型推理。
+
